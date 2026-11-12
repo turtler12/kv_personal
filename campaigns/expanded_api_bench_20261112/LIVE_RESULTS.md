@@ -1,6 +1,6 @@
 # Expanded API benchmark campaign
 
-Provisional snapshot generated 2026-11-12 19:30 UTC. Active checkpoints continue to append, so partial sample sizes are shown explicitly.
+Provisional snapshot generated 2026-11-12 19:43 UTC. Active checkpoints continue to append, so partial sample sizes are shown explicitly.
 
 ## Matrix
 
@@ -19,7 +19,7 @@ ARC-Chat, ContractNLI, BAMBOO, LongHealth, QMSum, CowText, HumanEval, MBPP, BigC
 | HumanEval | 0.9300 pass rate | 100 canonically scored |
 | MBPP | 0.8700 pass rate | 100 canonically scored |
 | BigCodeBench | 0.6000 pass rate | 100 canonically scored |
-| MATH-500 | 0.5385 | 13 scored, N=100 run active |
+| MATH-500 | 0.5700 | 100 canonically scored |
 
 ## Mapped Qwen 27B
 
@@ -27,7 +27,7 @@ The mapped endpoint reports `prefill.mapped=true`, map digest `3b5ecb09a147fd9b`
 
 | Benchmark | Result | Status |
 |---|---:|---|
-| ARC-Chat | 10/10 = 100% | Clean answer-first P1 |
+| ARC-Chat | 97/100 = 97% | N=100 complete |
 | ContractNLI | 6/10 = 60% | Clean answer-first P1 |
 | BAMBOO | 9/10 = 90% | Clean answer-first P1 |
 | LongHealth | 8/10 = 80% | Clean answer-first P1 |
@@ -47,18 +47,18 @@ OpenRouter GLM-5.3 P1 has produced strong initial results:
 | Benchmark | Result | Status |
 |---|---:|---|
 | ARC-Chat | 10/10 = 100% | P1 complete |
-| ContractNLI | 6/9 = 66.7% | 1 transient no-text exclusion |
+| ContractNLI | 6/10 = 60% | P1 complete after clean repair |
 | BAMBOO | 7/9 = 77.8% | 1 transient no-text exclusion |
 | LongHealth | 9/9 = 100% | 1 transient no-text exclusion |
 | QMSum | 0.4788 mean | 10 canonically scored |
-| CowText | 0.8889 mean | 9 scored, 1 transient exclusion |
+| CowText | 0.9000 mean | 10 scored after clean repair |
 | HumanEval | 1.000 pass rate | 7 scored, 3 transient exclusions |
 | MBPP | 1.000 pass rate | 9 scored, 1 transient exclusion |
 | BigCodeBench | 1.000 pass rate | 5 scored, 5 transient exclusions |
 | MATH-500 | 1.000 | 9 scored, 1 transient exclusion |
 
-The OpenRouter P1 generation pass is complete. Seven bounded task-specific repair clients are rerunning rows affected by transient no-text responses, and successful replacements will supersede exclusions without increasing the target sample. The local 8-H100 GLM-5.3 receiver P1 is running nine task-specific clients in parallel, with 42 clean rows currently observed across the task-specific files and no endpoint errors. The local receiver is a native receiver comparison, not a fresh mapped-GLM result. Fresh mapped GLM is blocked because the source-prefill service is unavailable and the shared receiver GPUs cannot be repurposed safely.
+The OpenRouter P1 generation pass is complete. Corrected reasoning-enabled task-specific repair clients are replacing transient no-text rows without increasing the target sample. The first incompatible repair attempt was early-stopped after uniform HTTP 400 responses and is retained only as infrastructure diagnostics. The local 8-H100 GLM-5.3 receiver P1 is running nine task-specific clients in parallel, with 55 clean rows currently observed across the task-specific files and no endpoint errors. The local receiver is a native receiver comparison, not a fresh mapped-GLM result. Fresh mapped GLM is blocked because the source-prefill service is unavailable and the shared receiver GPUs cannot be repurposed safely.
 
 ## Reproducibility
 
-Raw JSONL checkpoints, canonical scorer outputs, endpoint provenance, source hashes, duplicate/retry diagnostics, and paired item deltas are aggregated by `aggregate_report.py`. Report tests currently pass 10 focused cases. No shared model service was stopped for this campaign.
+Raw JSONL checkpoints, canonical scorer outputs, endpoint provenance, source hashes, duplicate/retry diagnostics, and paired item deltas are aggregated by `aggregate_report.py`. Equal-quality primary rows are preserved over reruns, while successful repairs replace only failed rows. Report tests currently pass 11 focused cases. No shared model service was stopped for this campaign.

@@ -131,6 +131,11 @@ def result_quality(row: Mapping[str, Any]) -> tuple[int, int, int, int]:
     return (int(no_error), int(has_score), int(completed), int(has_response))
 
 
+def is_retry_source(row: Mapping[str, Any]) -> bool:
+    path = str((row.get("_source") or {}).get("path") or "").lower()
+    return "retry" in path or "repair" in path
+
+
 def canonical_index(rows: Iterable[Mapping[str, Any]]) -> tuple[dict[tuple[str, str, str, str], Mapping[str, Any]], list[dict[str, Any]]]:
     index: dict[tuple[str, str, str, str], Mapping[str, Any]] = {}
     duplicates: list[dict[str, Any]] = []
@@ -139,9 +144,21 @@ def canonical_index(rows: Iterable[Mapping[str, Any]]) -> tuple[dict[tuple[str, 
         if not key[0] or not key[1]:
             continue
         if key in index:
-            duplicates.append({"key": list(key), "kept": scrub(row.get("_source")),
-                               "replaced": scrub(index[key].get("_source"))})
-        index[key] = row
+            previous = index[key]
+            previous_scored = finite_number(previous.get("score")) is not None or isinstance(previous.get("correct"), bool)
+            row_scored = finite_number(row.get("score")) is not None or isinstance(row.get("correct"), bool)
+            if row_scored and not previous_scored:
+                kept, replaced = row, previous
+                index[key] = row
+            elif row_scored == previous_scored and is_retry_source(previous) and not is_retry_source(row):
+                kept, replaced = row, previous
+                index[key] = row
+            else:
+                kept, replaced = previous, row
+            duplicates.append({"key": list(key), "kept": scrub(kept.get("_source")),
+                               "replaced": scrub(replaced.get("_source"))})
+        else:
+            index[key] = row
     return index, duplicates
 
 
@@ -156,7 +173,9 @@ def aggregate(raw_rows: Sequence[Mapping[str, Any]], score_rows: Sequence[Mappin
         key = tuple(str(row.get(k) or "") for k in ("task", "item_id", "variant", "model", "arm"))
         previous = raw_index.get(key)
         if previous is not None:
-            if result_quality(row) >= result_quality(previous):
+            if (result_quality(row) > result_quality(previous)
+                    or (result_quality(row) == result_quality(previous)
+                        and is_retry_source(previous) and not is_retry_source(row))):
                 kept, replaced = row, previous
                 raw_index[key] = row
             else:

@@ -70,6 +70,25 @@ class AggregateReportTests(unittest.TestCase):
         self.assertEqual(summary["errors"], [])
         self.assertEqual(report["diagnostics"]["raw_duplicate_keys"][0]["kept"]["path"], "retry.jsonl")
 
+    def test_equal_quality_repairs_preserve_original_success(self) -> None:
+        common = {"type": "result", "task": "cowtext", "item_id": "same", "variant": "native",
+                  "model": "z-ai/glm-5.3", "arm": "glm"}
+        original = {**common, "status": "scored", "score": 0.9, "finish_reason": "stop",
+                    "_source": {"path": "main.jsonl", "line": 1}}
+        repair = {**common, "status": "scored", "score": 0.2, "finish_reason": "stop",
+                  "_source": {"path": "repair.jsonl", "line": 1}}
+        canonical = [
+            {"task": "cowtext", "item_id": "same", "variant": "native", "model": "z-ai/glm-5.3",
+             "score": 0.9, "_source": {"path": "main-scores.jsonl", "line": 1}},
+            {"task": "cowtext", "item_id": "same", "variant": "native", "model": "z-ai/glm-5.3",
+             "score": 0.2, "_source": {"path": "repair-scores.jsonl", "line": 1}},
+        ]
+        report = aggregate([repair, original], list(reversed(canonical)), [])
+        self.assertEqual(report["summary"][0]["mean_score"], 0.9)
+        self.assertEqual(report["diagnostics"]["raw_duplicate_keys"][0]["kept"]["path"], "main.jsonl")
+        self.assertEqual(report["diagnostics"]["canonical_duplicate_keys"][0]["kept"]["path"],
+                         "main-scores.jsonl")
+
     def test_jsonl_diagnostics_and_cli_outputs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
