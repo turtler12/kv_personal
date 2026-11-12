@@ -1,6 +1,6 @@
 # Expanded API benchmark campaign
 
-Provisional snapshot generated 2026-11-12 18:48 UTC. Active checkpoints continue to append, so partial sample sizes are shown explicitly.
+Provisional snapshot generated 2026-11-12 19:30 UTC. Active checkpoints continue to append, so partial sample sizes are shown explicitly.
 
 ## Matrix
 
@@ -54,8 +54,10 @@ OpenRouter GLM-5.3 P1 has produced strong initial results:
 | CowText | 0.8889 mean | 9 scored, 1 transient exclusion |
 | HumanEval | 1.000 pass rate | 7 scored, 3 transient exclusions |
 | MBPP | 1.000 pass rate | 9 scored, 1 transient exclusion |
+| BigCodeBench | 1.000 pass rate | 5 scored, 5 transient exclusions |
+| MATH-500 | 1.000 | 9 scored, 1 transient exclusion |
 
-The local 8-H100 GLM-5.3 receiver P1 is running nine task-specific clients in parallel. The local receiver is a native receiver comparison, not a fresh mapped-GLM result. Fresh mapped GLM is blocked because the source-prefill service is unavailable and the shared receiver GPUs cannot be repurposed safely.
+The OpenRouter P1 generation pass is complete. Seven bounded task-specific repair clients are rerunning rows affected by transient no-text responses, and successful replacements will supersede exclusions without increasing the target sample. The local 8-H100 GLM-5.3 receiver P1 is running nine task-specific clients in parallel, with 42 clean rows currently observed across the task-specific files and no endpoint errors. The local receiver is a native receiver comparison, not a fresh mapped-GLM result. Fresh mapped GLM is blocked because the source-prefill service is unavailable and the shared receiver GPUs cannot be repurposed safely.
 
 ## Reproducibility
 
