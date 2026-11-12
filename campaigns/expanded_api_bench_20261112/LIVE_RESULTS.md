@@ -37,7 +37,20 @@ Mapped external N=100 and a clean four-task answer-first letter pilot are active
 
 ## GLM
 
-OpenRouter GLM-5.3 P1 and the local 8-H100 GLM-5.3 receiver P1 are active. The local receiver is a native receiver comparison, not a fresh mapped-GLM result. Fresh mapped GLM is blocked because the source-prefill service is unavailable and the shared receiver GPUs cannot be repurposed safely.
+OpenRouter GLM-5.3 P1 has produced strong initial results:
+
+| Benchmark | Result | Status |
+|---|---:|---|
+| ARC-Chat | 10/10 = 100% | P1 complete |
+| ContractNLI | 6/9 = 66.7% | 1 transient no-text exclusion |
+| BAMBOO | 7/9 = 77.8% | 1 transient no-text exclusion |
+| LongHealth | 9/9 = 100% | 1 transient no-text exclusion |
+| QMSum | 0.4788 mean | 10 canonically scored |
+| CowText | 0.8889 mean | 9 scored, 1 transient exclusion |
+| HumanEval | 1.000 pass rate | 7 scored, 3 transient exclusions |
+| MBPP | 1.000 pass rate | 9 scored, 1 transient exclusion |
+
+The local 8-H100 GLM-5.3 receiver P1 is running nine task-specific clients in parallel. The local receiver is a native receiver comparison, not a fresh mapped-GLM result. Fresh mapped GLM is blocked because the source-prefill service is unavailable and the shared receiver GPUs cannot be repurposed safely.
 
 ## Reproducibility
 
