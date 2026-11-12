@@ -23,6 +23,6 @@ Run after campaign completion to apply the final feedback loops to the entire re
 
 - “27 billion Qwen 3.8” was interpreted as the repository-backed `qwen3.5-4b__qwen3.8-27b` mapper pair.
 - Fresh tau2 N=100 was interpreted as one stratified 100-task suite, not 100 tasks for each of its three domains.
-- Only 18 of the historical 20 H100s were reachable. Existing requested-model services were used without evicting unrelated workloads.
+- The historical roster contained 20 H100s. At campaign start, 16 were reachable and occupied; two 2-GPU hosts were unreachable. Existing requested-model services were used without evicting unrelated workloads.
 - Native comparisons primarily use recovered source-native artifacts and active source snapshots. A new OpenRouter arm was not rerun for every benchmark.
 - Mapper weights were identified through run keys, digests, repository metadata, and live service provenance. Full R2 weights were not redundantly downloaded after provenance matched.
