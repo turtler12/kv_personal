@@ -1,0 +1,140 @@
+{
+  "summary": [
+    {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "profile": "short",
+      "successes": 3,
+      "valid": 3,
+      "wall_p50_seconds": 1.5287500000049477,
+      "effective_tps_p50": 62.79640228924893,
+      "prompt_tokens_p50": 48,
+      "completion_tokens_p50": 96
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "profile": "long",
+      "successes": 3,
+      "valid": 3,
+      "wall_p50_seconds": 3.9225672079992364,
+      "effective_tps_p50": 24.47376804767769,
+      "prompt_tokens_p50": 13363,
+      "completion_tokens_p50": 96
+    }
+  ],
+  "rows": [
+    {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "profile": "short",
+      "status": 200,
+      "wall_seconds": 1.6982267920029699,
+      "prompt_tokens": 52,
+      "completion_tokens": 96,
+      "effective_tps": 56.52955214937636,
+      "valid": true,
+      "output_preview": "latency latency latency latency latency latency latency latency latency latency latency latency late",
+      "error": null,
+      "warmup": true
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "profile": "short",
+      "status": 200,
+      "wall_seconds": 1.3073932089973823,
+      "prompt_tokens": 48,
+      "completion_tokens": 96,
+      "effective_tps": 73.4285594718828,
+      "valid": true,
+      "output_preview": "latency latency latency latency latency latency latency latency latency latency latency latency late",
+      "error": null,
+      "warmup": false
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "profile": "short",
+      "status": 200,
+      "wall_seconds": 1.5287500000049477,
+      "prompt_tokens": 47,
+      "completion_tokens": 96,
+      "effective_tps": 62.79640228924893,
+      "valid": true,
+      "output_preview": "latency latency latency latency latency latency latency latency latency latency latency latency late",
+      "error": null,
+      "warmup": false
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "profile": "short",
+      "status": 200,
+      "wall_seconds": 2.095735874994716,
+      "prompt_tokens": 50,
+      "completion_tokens": 96,
+      "effective_tps": 45.80729907113989,
+      "valid": true,
+      "output_preview": "latency latency latency latency latency latency latency latency latency latency latency latency late",
+      "error": null,
+      "warmup": false
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "profile": "long",
+      "status": 200,
+      "wall_seconds": 2.655772749996686,
+      "prompt_tokens": 13362,
+      "completion_tokens": 96,
+      "effective_tps": 36.14767114397111,
+      "valid": true,
+      "output_preview": "amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber ambe",
+      "error": null,
+      "warmup": true
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "profile": "long",
+      "status": 200,
+      "wall_seconds": 3.9225672079992364,
+      "prompt_tokens": 13363,
+      "completion_tokens": 96,
+      "effective_tps": 24.47376804767769,
+      "valid": true,
+      "output_preview": "amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber ambe",
+      "error": null,
+      "warmup": false
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "profile": "long",
+      "status": 200,
+      "wall_seconds": 2.7215915420019883,
+      "prompt_tokens": 13360,
+      "completion_tokens": 96,
+      "effective_tps": 35.273478227149,
+      "valid": true,
+      "output_preview": "amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber ambe",
+      "error": null,
+      "warmup": false
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "profile": "long",
+      "status": 200,
+      "wall_seconds": 5.661958249998861,
+      "prompt_tokens": 13364,
+      "completion_tokens": 96,
+      "effective_tps": 16.955264550037846,
+      "valid": true,
+      "output_preview": "amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber ambe",
+      "error": null,
+      "warmup": false
+    }
+  ]
+}

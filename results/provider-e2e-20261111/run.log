@@ -1,0 +1,152 @@
+one_triangle qwen3-8b short 0 200 2.263 96 True
+one_triangle qwen3-8b short 1 200 2.126 96 True
+one_triangle qwen3-8b short 2 200 1.226 52 False
+one_triangle qwen3-8b short 3 200 2.105 96 True
+one_triangle qwen3-8b long 0 200 2.361 96 True
+one_triangle qwen3-8b long 1 200 2.245 96 True
+one_triangle qwen3-8b long 2 200 2.386 96 True
+one_triangle qwen3-8b long 3 200 2.252 96 True
+one_triangle qwen3.8-27b short 0 200 14.602 96 True
+one_triangle qwen3.8-27b short 1 200 9.361 96 True
+one_triangle qwen3.8-27b short 2 200 9.538 96 True
+one_triangle qwen3.8-27b short 3 200 9.381 96 True
+one_triangle qwen3.8-27b long 0 200 12.323 96 True
+one_triangle qwen3.8-27b long 1 200 12.129 96 True
+one_triangle qwen3.8-27b long 2 200 12.422 96 True
+one_triangle qwen3.8-27b long 3 200 12.104 96 True
+openai gpt-4.1-nano short 0 404 1.497 None False
+openai gpt-4.1-nano short 1 404 0.108 None False
+openai gpt-4.1-nano short 2 404 0.13 None False
+openai gpt-4.1-nano short 3 404 0.218 None False
+openai gpt-4.1-nano long 0 404 0.182 None False
+openai gpt-4.1-nano long 1 404 0.322 None False
+openai gpt-4.1-nano long 2 404 0.196 None False
+openai gpt-4.1-nano long 3 404 0.313 None False
+anthropic claude-haiku-4-5-20251001 short 0 200 1.138 96 True
+anthropic claude-haiku-4-5-20251001 short 1 200 0.917 96 True
+anthropic claude-haiku-4-5-20251001 short 2 200 1.003 96 True
+anthropic claude-haiku-4-5-20251001 short 3 200 1.049 96 True
+anthropic claude-haiku-4-5-20251001 long 0 200 2.091 96 False
+anthropic claude-haiku-4-5-20251001 long 1 200 1.704 96 False
+anthropic claude-haiku-4-5-20251001 long 2 200 1.746 96 False
+anthropic claude-haiku-4-5-20251001 long 3 200 2.154 96 False
+deepseek deepseek-flash short 0 200 1.562 96 True
+deepseek deepseek-flash short 1 200 1.22 96 True
+deepseek deepseek-flash short 2 200 1.049 96 True
+deepseek deepseek-flash short 3 200 1.076 96 True
+deepseek deepseek-flash long 0 200 1.701 96 True
+deepseek deepseek-flash long 1 200 1.939 96 True
+deepseek deepseek-flash long 2 200 1.571 96 True
+deepseek deepseek-flash long 3 200 1.928 96 True
+[
+  {
+    "provider": "one_triangle",
+    "model": "qwen3-8b",
+    "profile": "short",
+    "successes": 3,
+    "valid": 2,
+    "wall_p50_seconds": 2.105412000004435,
+    "effective_tps_p50": 45.16351575787617,
+    "prompt_tokens_p50": 63,
+    "completion_tokens_p50": 96
+  },
+  {
+    "provider": "one_triangle",
+    "model": "qwen3-8b",
+    "profile": "long",
+    "successes": 3,
+    "valid": 3,
+    "wall_p50_seconds": 2.251954792001925,
+    "effective_tps_p50": 42.629630195488375,
+    "prompt_tokens_p50": 13380,
+    "completion_tokens_p50": 96
+  },
+  {
+    "provider": "one_triangle",
+    "model": "qwen3.8-27b",
+    "profile": "short",
+    "successes": 3,
+    "valid": 3,
+    "wall_p50_seconds": 9.380894000001717,
+    "effective_tps_p50": 10.233566225136157,
+    "prompt_tokens_p50": 65,
+    "completion_tokens_p50": 96
+  },
+  {
+    "provider": "one_triangle",
+    "model": "qwen3.8-27b",
+    "profile": "long",
+    "successes": 3,
+    "valid": 3,
+    "wall_p50_seconds": 12.129124290993786,
+    "effective_tps_p50": 7.914833560678629,
+    "prompt_tokens_p50": 13380,
+    "completion_tokens_p50": 96
+  },
+  {
+    "provider": "openai",
+    "model": "gpt-4.1-nano",
+    "profile": "short",
+    "successes": 0,
+    "valid": 0,
+    "wall_p50_seconds": null,
+    "effective_tps_p50": null,
+    "prompt_tokens_p50": null,
+    "completion_tokens_p50": null
+  },
+  {
+    "provider": "openai",
+    "model": "gpt-4.1-nano",
+    "profile": "long",
+    "successes": 0,
+    "valid": 0,
+    "wall_p50_seconds": null,
+    "effective_tps_p50": null,
+    "prompt_tokens_p50": null,
+    "completion_tokens_p50": null
+  },
+  {
+    "provider": "anthropic",
+    "model": "claude-haiku-4-5-20251001",
+    "profile": "short",
+    "successes": 3,
+    "valid": 3,
+    "wall_p50_seconds": 1.0031537500035483,
+    "effective_tps_p50": 95.69819182718544,
+    "prompt_tokens_p50": 54,
+    "completion_tokens_p50": 96
+  },
+  {
+    "provider": "anthropic",
+    "model": "claude-haiku-4-5-20251001",
+    "profile": "long",
+    "successes": 3,
+    "valid": 0,
+    "wall_p50_seconds": 1.7456277500023134,
+    "effective_tps_p50": 54.994542794059484,
+    "prompt_tokens_p50": 13366,
+    "completion_tokens_p50": 96
+  },
+  {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "profile": "short",
+    "successes": 3,
+    "valid": 3,
+    "wall_p50_seconds": 1.075960499998473,
+    "effective_tps_p50": 89.22260622033637,
+    "prompt_tokens_p50": 50,
+    "completion_tokens_p50": 96
+  },
+  {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "profile": "long",
+    "successes": 3,
+    "valid": 3,
+    "wall_p50_seconds": 1.927865333003865,
+    "effective_tps_p50": 49.79600927333421,
+    "prompt_tokens_p50": 13360,
+    "completion_tokens_p50": 96
+  }
+]
