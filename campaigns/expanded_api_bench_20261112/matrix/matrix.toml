@@ -1,0 +1,158 @@
+format = "expanded-api-bench-matrix-v1"
+date = "2026-11-12"
+runnable = false
+runner_edit_required = false
+selection_target = 100
+selection_rule = "first eligible IDs in existing deterministic bench order, frozen identically across arms"
+eligibility_rule = "prompt plus maximum decode must fit every compared arm and every native endpoint gate"
+
+[pilots]
+p0 = 1
+p1 = 5
+p2 = 20
+
+[reason_selection]
+stratified = true
+buckets = ["0-16k", "16k-64k", "64k+"]
+final_total = 100
+final_allocation = [34, 33, 33]
+blocked = true
+blocker = "Existing screen_n is per bucket, not total; no frozen 34/33/33 item manifest is consumable by the unchanged runner."
+
+[early_stop]
+transport_error_rate = 0.05
+out_of_budget_rate = 0.10
+unparseable_mc_rate = 0.05
+unscored_judge_rate = 0.05
+require_identical_item_ids = true
+stop_on_served_pin_drift = true
+stop_on_asymmetric_context_refusal = true
+stop_on_missing_mapped_provenance = true
+require_operator_usd_cap = true
+
+[[benchmarks]]
+name = "hellaswag"
+eval = "hellaswag@off"
+target_n = 100
+pilot = [1, 5, 20]
+mode = "choice"
+scorer = "mean_option_token_nll_argmin"
+budget_first = 0
+budget_retry = 0
+api_status = "blocked"
+blocker = "Current mapped services are chat-completions-only and do not expose the continuation logprobs required by the existing eval."
+launch_rank = 9
+
+[[benchmarks]]
+name = "piqa"
+eval = "piqa@off"
+target_n = 100
+pilot = [1, 5, 20]
+mode = "choice"
+scorer = "mean_option_token_nll_argmin"
+budget_first = 0
+budget_retry = 0
+api_status = "blocked"
+blocker = "Current mapped services are chat-completions-only and do not expose the continuation logprobs required by the existing eval."
+launch_rank = 10
+
+[[benchmarks]]
+name = "contractnli"
+eval = "contractnli@on"
+target_n = 100
+pilot = [1, 5, 20]
+mode = "generate"
+scorer = "letter@v1"
+budget_first = 4096
+budget_retry = 8192
+api_status = "supported"
+launch_rank = 1
+
+[[benchmarks]]
+name = "longhealth"
+eval = "longhealth@on"
+target_n = 100
+pilot = [1, 5, 20]
+mode = "generate"
+scorer = "letter@v1"
+budget_first = 4096
+budget_retry = 8192
+api_status = "supported"
+launch_rank = 2
+
+[[benchmarks]]
+name = "bamboo"
+eval = "bamboo@on"
+target_n = 84
+population_cap = 84
+pilot = [1, 5, 20]
+mode = "generate"
+scorer = "letter@v1"
+budget_first = 4096
+budget_retry = 8192
+api_status = "supported_with_population_cap"
+launch_rank = 3
+
+[[benchmarks]]
+name = "qmsum"
+eval = "qmsum@on"
+target_n = 100
+pilot = [1, 5, 20]
+mode = "generate"
+scorer = "qmsum_judge@v1"
+budget_first = 4096
+budget_retry = 8192
+judge_endpoint = "qmsum-judge-gemini-2.5-flash"
+judge_attempts = 6
+paid_scoring = true
+api_status = "supported_with_paid_judge"
+launch_rank = 4
+
+[[benchmarks]]
+name = "bcb"
+eval = "bcb@on"
+target_n = 100
+pilot = [1, 5, 20]
+mode = "generate"
+scorer = "bcb@v1"
+budget_first = 4096
+budget_retry = 8192
+requires_harness = true
+api_status = "supported_with_harness"
+launch_rank = 5
+
+[[benchmarks]]
+name = "gsminf"
+eval = "gsminf@on"
+target_n = 100
+pilot_per_bucket = [1, 2, 5]
+mode = "generate"
+scorer = "gsminf@v1"
+budget_first = 16384
+budget_retry = 0
+api_status = "support_blocked_on_total_n_selection"
+launch_rank = 6
+
+[[benchmarks]]
+name = "longreason"
+eval = "longreason@on"
+target_n = 100
+pilot_per_bucket = [1, 2, 5]
+mode = "generate"
+scorer = "letter@v1"
+budget_first = 16384
+budget_retry = 0
+api_status = "support_blocked_on_total_n_selection"
+launch_rank = 7
+
+[[benchmarks]]
+name = "docmath"
+eval = "docmath@on"
+target_n = 100
+pilot_per_bucket = [1, 2, 5]
+mode = "generate"
+scorer = "docmath@v1"
+budget_first = 16384
+budget_retry = 0
+api_status = "support_blocked_on_total_n_selection"
+launch_rank = 8

@@ -1,0 +1,104 @@
+format = "expanded-api-provider-inventory-v1"
+date = "2026-11-12"
+contains_secrets = false
+
+[qwen.mapped]
+protocol = "openai_chat_completions"
+service_model_id = "qwen3.8-27b-kvt-mapped"
+accepted_request_model_ids = ["qwen3.8-27b-kvt-mapped", "openai/qwen3.8-27b-kvt-mapped"]
+models_endpoint_returns = "qwen3.8-27b-kvt-mapped"
+base_url_env = "TAU2_MAPPED_BASE_URL"
+auth_env = "TAU2_MAPPED_API_KEY"
+auth = "optional bearer; required only when the service process is started with TAU2_MAPPED_API_KEY"
+context_limit = 262144
+request_max_completion_tokens = 8192
+provenance_endpoint = "/v1/kvt/provenance"
+notes = "This repository's exact mapped Qwen service is the tau2 service. Its request cap blocks the 16,384-token reason budgets."
+
+[qwen.native]
+protocol = "openrouter_chat_completions"
+model = "qwen3.8-27b"
+endpoint_pin = "qwen3.8-27b-deepinfra-bf16"
+slug = "qwen/qwen3.8-27b"
+provider = "deepinfra"
+quantization = "bf16"
+reasoning_effort = "xhigh"
+thinking_modes = ["on", "off"]
+context_limit = 262144
+chars_per_token_gate = 3.8
+auth_env = "OPENROUTER_API_KEY"
+auth = "required bearer"
+
+[glm.mapped]
+protocol = "openai_chat_completions"
+backend_id = "vllm:glm5.3-b300"
+service_model_id = "glm5.3"
+served_model_name_source = "kvt_vllm serve --name uses the ModelSpec name"
+host_default = "127.0.0.1"
+port = 8100
+auth = "none in repository launch command; bound to loopback by default"
+model_context_limit = 1048576
+service_context_limit = 204800
+notes = "The effective mapped-service gate is 204,800 tokens. Repository vLLM launch does not set --api-key."
+
+[glm.native_receiver]
+protocol = "openrouter_chat_completions"
+model = "glm5.3"
+endpoint_pin = "glm5.3-zai-fp8"
+slug = "z-ai/glm-5.3"
+provider = "z-ai"
+quantization = "fp8"
+reasoning_effort = "max"
+thinking_modes = ["on"]
+context_limit = 1048576
+explicit_openrouter_context_gate = false
+auth_env = "OPENROUTER_API_KEY"
+auth = "required bearer"
+rpm = 18
+workers = 24
+
+[glm.native_source_reference]
+protocol = "openrouter_chat_completions"
+model = "glm4.7-flash"
+endpoint_pin = "glm4.7-flash-novita-bf16"
+slug = "z-ai/glm-4.7-flash"
+provider = "novita"
+quantization = "bf16"
+thinking_modes = ["on"]
+context_limit = 200000
+chars_per_token_gate = 3.8
+auth_env = "OPENROUTER_API_KEY"
+auth = "required bearer"
+
+[qmsum.judge]
+protocol = "openrouter_chat_completions"
+endpoint_pin = "qmsum-judge-gemini-2.5-flash"
+slug = "google/gemini-2.5-flash"
+provider = "google-vertex"
+quantization = "unknown"
+reasoning_max_tokens = 1024
+reasoning_excluded = true
+max_response_tokens = 4096
+auth_env = "OPENROUTER_API_KEY"
+auth = "required bearer"
+paid = true
+
+[[blockers]]
+id = "qwen-mapped-reason-budget"
+description = "The exact Qwen mapped tau2 service accepts at most 8,192 completion tokens, while gsminf, longreason, and docmath require 16,384 with no retry."
+
+[[blockers]]
+id = "qwen-mapped-task-shape"
+description = "The tau2 mapped service is designed for multi-turn tool/chat traffic. Benchmark prompt compatibility and exact mapped-prefix semantics for these evals are not established by an existing campaign integration."
+
+[[blockers]]
+id = "choice-logprobs"
+description = "HellaSwag and PIQA require continuation logprobs, which neither mapped OpenAI-compatible service exposes in the repository."
+
+[[blockers]]
+id = "reason-total-n"
+description = "Current stratified selection interprets n per bucket, so total N=100 cannot be represented directly without runner support for a frozen 34/33/33 manifest."
+
+[[blockers]]
+id = "bamboo-population"
+description = "BAMBOO PaperQA has 84 configured rows, below N=100."
