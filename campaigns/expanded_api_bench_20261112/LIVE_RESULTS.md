@@ -27,6 +27,10 @@ The mapped endpoint reports `prefill.mapped=true`, map digest `3b5ecb09a147fd9b`
 
 | Benchmark | Result | Status |
 |---|---:|---|
+| ARC-Chat | 10/10 = 100% | Clean answer-first P1 |
+| ContractNLI | 6/10 = 60% | Clean answer-first P1 |
+| BAMBOO | 9/10 = 90% | Clean answer-first P1 |
+| LongHealth | 8/10 = 80% | Clean answer-first P1 |
 | QMSum | 0.3262 mean | 9 canonically scored in clean P1 |
 | CowText | 0.6000 mean | 10 canonically scored in clean P1 |
 | HumanEval | 0.9000 pass rate | 10 canonically scored in clean P1 |
@@ -34,7 +38,7 @@ The mapped endpoint reports `prefill.mapped=true`, map digest `3b5ecb09a147fd9b`
 | BigCodeBench | 0.6000 pass rate | 10 canonically scored |
 | MATH-500 | 0.8000 | 10 canonically scored |
 
-Mapped external P1 is complete. Mapped external N=100 and a clean four-task answer-first letter pilot are active. Earlier mapped files containing connection and malformed-header failures are retained only as infrastructure diagnostics and are superseded by clean retries in aggregate reporting.
+Mapped external P1 and mapped letter P1 are complete. Both mapped external and letter N=100 expansions are active. Earlier mapped files containing connection and malformed-header failures are retained only as infrastructure diagnostics and are superseded by clean retries in aggregate reporting.
 
 ## GLM
 
