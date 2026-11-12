@@ -73,11 +73,11 @@ workers = 24
 context = 262144                # OpenRouter request gate (see the qwen3.8 entry)
 chars_per_token = 3.8           # OpenRouter pre-check ~3.92 chars / token, ~3% margin
 
-# QMSum key-fact judge (scorer-only: model "none"); provider is a new pin, confirm via /endpoints first.
+# QMSum key-fact judge (scorer-only: model "none"); Google AI Studio is the live provider pin verified on 2026-11-12.
 ["qmsum-judge-gemini-2.5-flash"]
 model = "none"
 slug = "google/gemini-2.5-flash"
-provider = "google-vertex"
+provider = "google-ai-studio"
 quantization = "unknown"
 reasoning = { max_tokens = 1024, exclude = true }
 effort = "none"
