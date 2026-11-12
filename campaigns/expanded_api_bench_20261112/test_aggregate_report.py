@@ -56,6 +56,20 @@ class AggregateReportTests(unittest.TestCase):
         self.assertIn("[REDACTED]", rendered)
         self.assertIn("Paired deltas", markdown(report))
 
+    def test_healthy_retry_wins_over_later_error_row(self) -> None:
+        common = {"type": "result", "task": "qmsum", "item_id": "same", "variant": "mapped",
+                  "model": "qwen3.8-27b-prefill", "arm": "mapped"}
+        healthy = {**common, "status": "scored", "score": 0.8, "finish_reason": "stop",
+                   "prefill": {"mapped": True}, "_source": {"path": "retry.jsonl", "line": 1}}
+        failed = {**common, "status": "error", "error": "connection refused",
+                  "_source": {"path": "failed.jsonl", "line": 1}}
+        report = aggregate([healthy, failed], [], [])
+        summary = report["summary"][0]
+        self.assertEqual(summary["counts"]["rows"], 1)
+        self.assertEqual(summary["mean_score"], 0.8)
+        self.assertEqual(summary["errors"], [])
+        self.assertEqual(report["diagnostics"]["raw_duplicate_keys"][0]["kept"]["path"], "retry.jsonl")
+
     def test_jsonl_diagnostics_and_cli_outputs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

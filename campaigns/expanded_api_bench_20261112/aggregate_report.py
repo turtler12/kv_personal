@@ -121,6 +121,16 @@ def finite_number(value: Any) -> float | None:
     return None
 
 
+def result_quality(row: Mapping[str, Any]) -> tuple[int, int, int, int]:
+    """Rank duplicate runner rows so clean retries replace infrastructure failures."""
+    score = finite_number(row.get("score"))
+    has_score = score is not None or isinstance(row.get("correct"), bool)
+    no_error = not bool(row.get("error"))
+    completed = str(row.get("status") or "") in {"scored", "completed"}
+    has_response = bool(row.get("finish_reason") or row.get("text"))
+    return (int(no_error), int(has_score), int(completed), int(has_response))
+
+
 def canonical_index(rows: Iterable[Mapping[str, Any]]) -> tuple[dict[tuple[str, str, str, str], Mapping[str, Any]], list[dict[str, Any]]]:
     index: dict[tuple[str, str, str, str], Mapping[str, Any]] = {}
     duplicates: list[dict[str, Any]] = []
@@ -144,10 +154,19 @@ def aggregate(raw_rows: Sequence[Mapping[str, Any]], score_rows: Sequence[Mappin
         if row.get("type", "result") != "result" or not row.get("task") or not row.get("item_id"):
             continue
         key = tuple(str(row.get(k) or "") for k in ("task", "item_id", "variant", "model", "arm"))
-        if key in raw_index:
-            raw_duplicates.append({"key": list(key), "kept": scrub(row.get("_source")),
-                                   "replaced": scrub(raw_index[key].get("_source"))})
-        raw_index[key] = row
+        previous = raw_index.get(key)
+        if previous is not None:
+            if result_quality(row) >= result_quality(previous):
+                kept, replaced = row, previous
+                raw_index[key] = row
+            else:
+                kept, replaced = previous, row
+            raw_duplicates.append({"key": list(key), "kept": scrub(kept.get("_source")),
+                                   "replaced": scrub(replaced.get("_source")),
+                                   "kept_quality": list(result_quality(kept)),
+                                   "replaced_quality": list(result_quality(replaced))})
+        else:
+            raw_index[key] = row
     groups: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     item_values: dict[tuple[str, str, str], float] = {}
     provenance_by_arm: dict[str, dict[str, Any]] = {}
