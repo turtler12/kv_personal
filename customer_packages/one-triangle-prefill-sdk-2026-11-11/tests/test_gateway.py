@@ -113,6 +113,19 @@ def test_optional_public_path_prefix(servers, monkeypatch):
     assert body["choices"][0]["message"]["content"] == "upstream decoded"
 
 
+def test_public_prefix_serves_configured_sdk_wheel(servers, monkeypatch, tmp_path):
+    wheel = tmp_path / "one_triangle-0.1.0-py3-none-any.whl"
+    wheel.write_bytes(b"wheel-bytes")
+    monkeypatch.setenv("ONE_TRIANGLE_GATEWAY_PREFIX", "/one-triangle")
+    monkeypatch.setenv("ONE_TRIANGLE_WHEEL_PATH", str(wheel))
+    with request.urlopen(
+        servers + "/one-triangle/sdk/one_triangle-0.1.0-py3-none-any.whl"
+    ) as response:
+        assert response.status == 200
+        assert response.headers["Content-Type"] == "application/octet-stream"
+        assert response.read() == b"wheel-bytes"
+
+
 @pytest.mark.parametrize(
     "alias,internal,key",
     [("qwen3-8b", "internal-8b", "upstream-8b"), ("qwen3.8-27b", "internal-27b", "upstream-27b")],
