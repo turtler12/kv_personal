@@ -311,6 +311,84 @@ def test_generate_reuses_boundary_dynamic_cache_without_rebuilding(monkeypatch: 
     assert not runtime.lock.locked()
 
 
+def test_generate_reuses_decode_tensors_without_changing_greedy_streaming(monkeypatch: Any) -> None:
+    import torch
+
+    import kvt.arm as arm
+    import kvt.serve as serve
+
+    dynamic_cache = object()
+    decode_caches = [object(), object(), object()]
+
+    class Tokenizer:
+        pieces = {1: "a", 3: "b", 4: "c"}
+
+        def decode(self, ids: list[int], *, skip_special_tokens: bool) -> str:
+            assert skip_special_tokens is True
+            return "".join(self.pieces[token] for token in ids)
+
+    class TargetModel:
+        def __init__(self) -> None:
+            self.parameter = torch.nn.Parameter(torch.zeros(1))
+            self.calls: list[dict[str, Any]] = []
+
+        def parameters(self) -> Any:
+            yield self.parameter
+
+        def __call__(self, **kwargs: Any) -> Any:
+            call_index = len(self.calls)
+            self.calls.append(
+                {
+                    "input_object": kwargs["input_ids"],
+                    "input_value": kwargs["input_ids"].clone(),
+                    "cache": kwargs["past_key_values"],
+                    "position_object": kwargs["cache_position"],
+                    "position_value": kwargs["cache_position"].clone(),
+                    "position_ids_object": kwargs["position_ids"],
+                }
+            )
+            next_token = (3, 4, 2)[call_index]
+            logits = torch.zeros((1, 1, 5))
+            logits[0, 0, next_token] = 5.0
+            return SimpleNamespace(logits=logits, past_key_values=decode_caches[call_index])
+
+    target_model = TargetModel()
+    runtime = _generate_runtime(torch, Tokenizer(), target_model)
+    monkeypatch.setattr(serve.serving_metrics, "attach_torch", lambda *_args: None)
+    monkeypatch.setattr(arm, "bridged_prefix_cache", lambda *_args, **_kwargs: ())
+    monkeypatch.setattr(
+        arm,
+        "run_on_prefix_dynamic",
+        lambda *_args, **_kwargs: arm.DynamicBoundaryResult(
+            logits=torch.tensor([[0.0, 5.0, 0.0, 0.0, 0.0]]),
+            cache=dynamic_cache,
+        ),
+    )
+    prepared = PreparedChat(
+        ChatRequest(MODEL, ({"role": "user", "content": "hello"},), 4, False, False),
+        token_ids=(10, 11, 12),
+        prepare_ms=0.25,
+    )
+    emitted: list[str] = []
+
+    result = runtime.generate(prepared, emitted.append, lambda: False)
+
+    assert result.text == "abc"
+    assert result.completion_tokens == 3
+    assert result.finish_reason == "stop"
+    assert emitted == ["a", "b", "c"]
+    assert [call["input_value"].item() for call in target_model.calls] == [1, 3, 4]
+    assert [call["position_value"].item() for call in target_model.calls] == [3, 4, 5]
+    assert [call["cache"] for call in target_model.calls] == [dynamic_cache, *decode_caches[:2]]
+    assert len({id(call["input_object"]) for call in target_model.calls}) == 1
+    assert len({id(call["position_object"]) for call in target_model.calls}) == 1
+    assert len({id(call["position_ids_object"]) for call in target_model.calls}) == 1
+    assert all(
+        call["position_object"].data_ptr() == call["position_ids_object"].data_ptr()
+        for call in target_model.calls
+    )
+
+
 def test_generate_cancellation_still_releases_dynamic_cache_and_lock(monkeypatch: Any) -> None:
     import torch
 

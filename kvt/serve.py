@@ -459,6 +459,7 @@ class KVTChatRuntime:
         failed = False
         was_cancelled = False
         prompt = boundary = dynamic = output = next_logits = None
+        token_tensor = token_selection = positions = position_ids = None
         try:
             prompt = torch.tensor(
                 [prepared.token_ids],
@@ -489,6 +490,11 @@ class KVTChatRuntime:
             finish_reason = "length"
             first_token_at: float | None = None
             decode_started = time.perf_counter()
+            target_device = model_device(self.target.model)
+            token_tensor = torch.empty((1, 1), dtype=torch.long, device=target_device)
+            token_selection = token_tensor.view(-1)
+            positions = torch.empty((1,), dtype=torch.long, device=target_device)
+            position_ids = positions.unsqueeze(0)
 
             with serving_metrics.phase("decode_total"):
                 for _ in range(prepared.request.max_tokens):
@@ -496,7 +502,8 @@ class KVTChatRuntime:
                         raise ClientDisconnected
                     selection_phase = "first_token_selection" if first_token_at is None else "token_selection"
                     with serving_metrics.phase(selection_phase):
-                        token = int(torch.argmax(next_logits, dim=-1).item())
+                        torch.argmax(next_logits, dim=-1, out=token_selection)
+                        token = int(token_selection.item())
                     if first_token_at is None:
                         first_token_at = time.perf_counter()
                     if token in self.stop_ids:
@@ -510,22 +517,13 @@ class KVTChatRuntime:
                     if len(generated) >= prepared.request.max_tokens:
                         break
                     position = len(prepared.token_ids) + len(generated) - 1
-                    token_tensor = torch.tensor(
-                        [[token]],
-                        dtype=torch.long,
-                        device=model_device(self.target.model),
-                    )
-                    positions = torch.tensor(
-                        [position],
-                        dtype=torch.long,
-                        device=token_tensor.device,
-                    )
+                    positions.fill_(position)
                     with serving_metrics.phase("decode_forward"), torch.inference_mode():
                         output = self.target.model(
                             input_ids=token_tensor,
                             past_key_values=dynamic,
                             cache_position=positions,
-                            position_ids=positions.unsqueeze(0),
+                            position_ids=position_ids,
                             use_cache=True,
                             logits_to_keep=1,
                         )
@@ -585,6 +583,7 @@ class KVTChatRuntime:
             try:
                 with serving_metrics.phase("cleanup"):
                     output = next_logits = dynamic = boundary = prompt = None
+                    token_tensor = token_selection = positions = position_ids = None
                     if was_cancelled or failed:
                         empty_cuda()
             finally:
