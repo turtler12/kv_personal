@@ -30,6 +30,13 @@ print(result.usage)
 print(result.prefill)
 ```
 
+Stream decoded text as it arrives:
+
+```python
+for delta in one_triangle.prefill_stream(model="qwen3-8b", context="Long source context..."):
+    print(delta, end="", flush=True)
+```
+
 For the larger target:
 
 ```python
