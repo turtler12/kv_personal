@@ -1,7 +1,7 @@
 # Mapper launch benchmark campaign
 
 **Campaign date:** 2026-11-11  
-**Status:** Core campaign complete. The fresh Qwen N=100 observed run and GLM ZebraLogic scoring are complete; a bounded retail infrastructure-repair pass is active before finalization.
+**Status:** Core campaign complete. The fresh Qwen N=100 observed run and GLM ZebraLogic scoring are complete; a bounded retail infrastructure-repair pass has replaced 3 of 12 excluded rows and remains active before finalization.
 
 ## Executive readout
 
@@ -10,7 +10,7 @@ The strongest current launch evidence is:
 1. **GLM ZebraLogic, nearly full manifest:** mapped GLM-5.3 scored **866/988 (87.65%, 95% Wilson 85.45-89.56%)**, compared with source-native GLM-4.7-Flash at **691/991 (69.73%, 66.80-72.51%)**. On the 988 matched items, the mapper had **198 wins and 22 losses**, an absolute paired gain of **17.81 points**, exact McNemar **p=1.37e-36**.
 2. **GLM prefill latency:** the validated 30-pair LongReason experiment measured **11.62x mean** and **13.10x median** prefill speedup. Mean speedup increased from **4.02x at 0-16k** to **17.55x at 64k+**.
 3. **Qwen broad capability retention:** existing N=100 evidence shows mapped gains over the 4B source on ARC, MATH-500, ZebraLogic, DevEval, HumanEval, BigCodeBench, QuALITY, and LongBench v2. The clearest gains are ARC **68% to 94%**, ZebraLogic **57% to 81%**, and HumanEval **77% to 90%**.
-4. **Fresh Qwen tau2 N=100 observed:** the full expansion completed all 100 scheduled tasks with **61/87 scored passes (70.11%, 95% Wilson 59.81-78.72%)** and 13 infrastructure exclusions. By domain: airline **19/33 (57.58%)**, retail **15/21 (71.43%)**, and telecom **27/33 (81.82%)**. Twelve retail exclusions came from a documented local tunnel failure; a bounded repair pass is rerunning exactly those task IDs before the hard deadline.
+4. **Fresh Qwen tau2 N=100 observed:** the full expansion completed all 100 scheduled tasks. The original run had **61/87 scored passes (70.11%)** and 13 infrastructure exclusions. A bounded repair has so far replaced 3 tunnel-affected retail exclusions, producing the current combined result of **63/90 (70.00%, 95% Wilson 59.87-78.49%)** with 10 exclusions remaining. By domain after replacement: airline **19/33 (57.58%)**, retail **17/24 (70.83%)**, and telecom **27/33 (81.82%)**. The repair continues only until the hard deadline.
 
 ## Fresh GLM results
 
@@ -60,9 +60,9 @@ MBPP has a larger N=257 sample: source **78.21%**, mapped **82.49%**, receiver *
 
 ## Active work
 
-- Qwen tau2 completed all **100 observed tasks**: **61/87 scored passes (70.11%, 95% Wilson 59.81-78.72%)** with 13 infrastructure exclusions. Domain scores are airline **19/33 (57.58%)**, retail **15/21 (71.43%)**, and telecom **27/33 (81.82%)**. Twelve retail exclusions were caused by the documented local tunnel outage, not scored as model failures. A bounded repair run is now rerunning exactly those 12 retail task IDs while the restored tunnel is healthy.
-- Existing GLM source-native LongReason and DocMath jobs remain monitored without disrupting their vLLM services.
-- Final aggregation will update this report with tau2 results, final row counts, provenance, and recommended launch charts.
+- Qwen tau2 completed all **100 observed tasks**. The original run was **61/87 scored passes (70.11%)** with 13 infrastructure exclusions. The bounded repair has replaced 3 retail exclusions with scored rows, bringing the combined result to **63/90 (70.00%, 95% Wilson 59.87-78.49%)** with 10 exclusions remaining. Current domain scores are airline **19/33 (57.58%)**, retail **17/24 (70.83%)**, and telecom **27/33 (81.82%)**. The repair resumed safely after its local wrapper timeout and is skipping completed task IDs.
+- Existing GLM source-native LongReason and DocMath snapshots are unchanged and their services were not disturbed.
+- Final aggregation will freeze the repair at the hard deadline, regenerate machine-readable metrics, and preserve incomplete rows as infrastructure exclusions.
 
 ## Provenance
 
