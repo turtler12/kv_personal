@@ -1,0 +1,276 @@
+{
+  "simulations": [
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "0",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "1",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 0.0
+      },
+      "task_id": "2",
+      "termination_reason": "timeout"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "3",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "4",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "5",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 0.0
+      },
+      "task_id": "6",
+      "termination_reason": "timeout"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 0.0
+      },
+      "task_id": "7",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 0.0
+      },
+      "task_id": "8",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 0.0
+      },
+      "task_id": "9",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "10",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "11",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "12",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "13",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 0.0
+      },
+      "task_id": "14",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "15",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "16",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 0.0
+      },
+      "task_id": "17",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "18",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "19",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 0.0
+      },
+      "task_id": "20",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": null
+      },
+      "task_id": "21",
+      "termination_reason": "infrastructure_error"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 0.0
+      },
+      "task_id": "22",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 0.0
+      },
+      "task_id": "23",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 0.0
+      },
+      "task_id": "24",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "25",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "26",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "27",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "28",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 0.0
+      },
+      "task_id": "29",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "30",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "31",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 0.0
+      },
+      "task_id": "32",
+      "termination_reason": "timeout"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 0.0
+      },
+      "task_id": "33",
+      "termination_reason": "user_stop"
+    }
+  ]
+}

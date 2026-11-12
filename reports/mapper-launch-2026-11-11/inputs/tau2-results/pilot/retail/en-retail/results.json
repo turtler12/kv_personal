@@ -1,0 +1,44 @@
+{
+  "simulations": [
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "6",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "8",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 0.0
+      },
+      "task_id": "11",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "13",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "14",
+      "termination_reason": "user_stop"
+    }
+  ]
+}

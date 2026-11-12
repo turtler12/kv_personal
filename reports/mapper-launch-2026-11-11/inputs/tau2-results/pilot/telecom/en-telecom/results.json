@@ -1,0 +1,44 @@
+{
+  "simulations": [
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None]",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard]",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "[mobile_data_issue]data_saver_mode_on|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": 1.0
+      },
+      "task_id": "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+      "termination_reason": "user_stop"
+    },
+    {
+      "error": null,
+      "reward_info": {
+        "reward": null
+      },
+      "task_id": "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_disabled_on[PERSONA:None]",
+      "termination_reason": "infrastructure_error"
+    }
+  ]
+}

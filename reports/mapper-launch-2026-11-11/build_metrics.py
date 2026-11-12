@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-import csv, json
+import csv, json, os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-QWEN_CSV = Path('/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/final_plots/qwen3.5-4b_qwen3.8-27b.csv')
+QWEN_CSV = Path(os.environ.get('QWEN_EXISTING_CSV', ROOT / 'inputs' / 'qwen-existing.csv'))
 GLM_FRESH = ROOT / 'glm' / 'fresh_metrics.json'
 TAU2_PROGRESS = ROOT / 'qwen_tau2_progress.json'
+
+for required in (QWEN_CSV, GLM_FRESH, TAU2_PROGRESS):
+    if not required.exists():
+        raise SystemExit(f'Required campaign input does not exist: {required}')
 
 qwen = {}
 with QWEN_CSV.open(newline='') as f:

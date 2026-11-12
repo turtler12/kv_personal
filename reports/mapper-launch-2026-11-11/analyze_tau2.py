@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 import json
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-TAU = ROOT / 'qwen-tau2-n100-retry2'
+default_tau = ROOT / 'inputs' / 'tau2-results'
+if not default_tau.exists():
+    default_tau = ROOT / 'qwen-tau2-n100-retry2'
+TAU = Path(os.environ.get('TAU2_RESULTS_ROOT', default_tau))
+if not TAU.exists():
+    raise SystemExit(f'Tau2 results root does not exist: {TAU}')
 
 out = {'status': 'active', 'phases': {}}
 phase_simulations = {}

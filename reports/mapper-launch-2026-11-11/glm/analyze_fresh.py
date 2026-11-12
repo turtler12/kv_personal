@@ -1,9 +1,19 @@
 #!/usr/bin/env python3
-import json, math
+import json, math, os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-MANIFEST = Path('/Users/medha/Desktop/yc/glm-n1000-2026-11-06/campaign_manifest.jsonl')
+MANIFEST = Path(os.environ.get('GLM_ZEBRA_MANIFEST', ROOT / 'zebra-manifest.jsonl'))
+
+for required in (
+    MANIFEST,
+    ROOT / 'zebra-mapped.scores.jsonl',
+    ROOT / 'zebra-source.scores.jsonl',
+    ROOT / 'longreason-source.scores.jsonl',
+    ROOT / 'docmath-source.scores.jsonl',
+):
+    if not required.exists():
+        raise SystemExit(f'Required GLM input does not exist: {required}')
 
 
 def load(path):
