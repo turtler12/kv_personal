@@ -1,19 +1,36 @@
-format = "expanded-api-provider-inventory-v1"
+format = "expanded-api-provider-inventory-v2"
 date = "2026-11-12"
 contains_secrets = false
 
 [qwen.mapped]
 protocol = "openai_chat_completions"
-service_model_id = "qwen3.8-27b-kvt-mapped"
-accepted_request_model_ids = ["qwen3.8-27b-kvt-mapped", "openai/qwen3.8-27b-kvt-mapped"]
-models_endpoint_returns = "qwen3.8-27b-kvt-mapped"
-base_url_env = "TAU2_MAPPED_BASE_URL"
-auth_env = "TAU2_MAPPED_API_KEY"
-auth = "optional bearer; required only when the service process is started with TAU2_MAPPED_API_KEY"
-context_limit = 262144
-request_max_completion_tokens = 8192
-provenance_endpoint = "/v1/kvt/provenance"
-notes = "This repository's exact mapped Qwen service is the tau2 service. Its request cap blocks the 16,384-token reason budgets."
+service_kind = "generic_mapped_prefill"
+service_model_id = "qwen3.8-27b-prefill"
+base_url_default = "http://127.0.0.1:24110"
+health_endpoint = "/health"
+auth = "none on the validated local tunnel; do not infer remote auth requirements"
+source_model = "Qwen3.5-4B"
+receiver_model = "Qwen3.8-27B"
+map_digest = "3b5ecb09a147fd9b"
+map_name = "task_quality"
+native_tail_tokens = 256
+context_limit = 32768
+request_max_completion_tokens = 1024
+thinking = "off"
+concurrency = "serialized_lock"
+validated_smoke = true
+validated_response_marker = "prefill.mapped=true"
+notes = "Campaign identity. Do not substitute the tau2 mapped service. The health response proves mapped source prefill into the receiver."
+
+[qwen.campaign_defaults]
+model = "qwen3.8-27b-prefill"
+base_url = "http://127.0.0.1:24110"
+max_completion_tokens = 1024
+thinking = "off"
+max_concurrency = 1
+max_prompt_plus_completion_tokens = 32768
+required_health_map_digest = "3b5ecb09a147fd9b"
+required_response_mapped = true
 
 [qwen.native]
 protocol = "openrouter_chat_completions"
@@ -84,16 +101,16 @@ auth = "required bearer"
 paid = true
 
 [[blockers]]
-id = "qwen-mapped-reason-budget"
-description = "The exact Qwen mapped tau2 service accepts at most 8,192 completion tokens, while gsminf, longreason, and docmath require 16,384 with no retry."
+id = "qwen-context-and-decode-cap"
+description = "Generic mapped Qwen is limited to 32,768 total tokens and 1,024 completion tokens. Longer prompts or larger required decodes need a predeclared compatible slice or remain blocked."
 
 [[blockers]]
-id = "qwen-mapped-task-shape"
-description = "The tau2 mapped service is designed for multi-turn tool/chat traffic. Benchmark prompt compatibility and exact mapped-prefix semantics for these evals are not established by an existing campaign integration."
+id = "qwen-thinking-mode"
+description = "Generic mapped Qwen is thinking-off only. Existing @on eval specs cannot be treated as protocol-identical Qwen runs without campaign-specific request overrides and scorer validation."
 
 [[blockers]]
 id = "choice-logprobs"
-description = "HellaSwag and PIQA require continuation logprobs, which neither mapped OpenAI-compatible service exposes in the repository."
+description = "HellaSwag and PIQA require continuation logprobs, which the generic mapped Qwen and mapped GLM chat services do not expose."
 
 [[blockers]]
 id = "reason-total-n"

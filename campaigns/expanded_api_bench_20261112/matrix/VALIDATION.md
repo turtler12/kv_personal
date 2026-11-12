@@ -12,6 +12,10 @@ No benchmark generation or paid scoring was launched.
 - Pair resolution succeeded for `qwen3.5-4b__qwen3.8-27b` and `glm4.7-flash__glm5.3`.
 - `git diff --check` passed for this directory.
 - Created artifacts are confined to `campaigns/expanded_api_bench_20261112/matrix/`.
+- A read-only `GET http://127.0.0.1:24110/health` on 2026-11-12 returned ready model
+  `qwen3.8-27b-prefill`, source `Qwen/Qwen3.5-4B`, receiver `Qwen/Qwen3.8-27B`, mapped prefill enabled,
+  map `task_quality`, map digest `3b5ecb09a147fd9b`, 32,768 max context tokens, 1,024 max completion
+  tokens, and a 256-token native tail. No completion request was made during this correction.
 
 ## Planning checks attempted
 
@@ -34,8 +38,16 @@ No unsafe `KMP_DUPLICATE_LIB_OK` workaround was used. Re-run planning in the rep
 1. HellaSwag and PIQA require continuation logprobs, unavailable from the documented chat-only mapped services.
 2. BAMBOO has 84 configured rows, so N=100 is impossible without changing the benchmark population.
 3. Reason benchmarks interpret `screen_n` per bucket, making a total N=100 impossible without consumable frozen-manifest support or runner changes.
-4. The exact Qwen mapped service caps completion tokens at 8,192, below the 16,384-token no-retry reason benchmark budget.
-5. Qwen tau2 mapped-service compatibility with these single-turn benchmark prompt splits is not established by an existing campaign integration.
+4. Generic mapped Qwen caps completion tokens at 1,024 and total context at 32,768. Reason benchmarks remain blocked;
+   ContractNLI, BAMBOO, LongHealth, and QMSum need explicitly frozen compatible slices.
+5. Generic mapped Qwen is thinking-off and serialized. Existing thinking-on eval specs require campaign-specific request
+   overrides and scorer validation rather than being treated as protocol-identical.
 6. QMSum requires a paid pinned OpenRouter judge and the frozen `qmsum-keyfacts` data pin.
 7. BCB requires its pinned scorer environment and execution state directory.
 8. OpenRouter model pins and providers are repository-pinned, but live availability and current pricing must be probed immediately before launch.
+
+## Correction applied
+
+The earlier tau2 service identity was removed from campaign provider defaults. This matrix now pins the generic mapped
+Qwen service model `qwen3.8-27b-prefill` at the validated local tunnel and records its health/provenance requirements.
+No runner source file was edited. `matrix.toml` contains campaign-level request defaults only.

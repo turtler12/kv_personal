@@ -6,6 +6,16 @@ selection_target = 100
 selection_rule = "first eligible IDs in existing deterministic bench order, frozen identically across arms"
 eligibility_rule = "prompt plus maximum decode must fit every compared arm and every native endpoint gate"
 
+[qwen_mapped_defaults]
+service_model_id = "qwen3.8-27b-prefill"
+base_url = "http://127.0.0.1:24110"
+thinking = "off"
+max_completion_tokens = 1024
+max_prompt_plus_completion_tokens = 32768
+max_concurrency = 1
+required_map_digest = "3b5ecb09a147fd9b"
+require_prefill_mapped = true
+
 [pilots]
 p0 = 1
 p1 = 5
@@ -41,6 +51,7 @@ budget_first = 0
 budget_retry = 0
 api_status = "blocked"
 blocker = "Current mapped services are chat-completions-only and do not expose the continuation logprobs required by the existing eval."
+qwen_status = "blocked_no_logprobs"
 launch_rank = 9
 
 [[benchmarks]]
@@ -54,6 +65,7 @@ budget_first = 0
 budget_retry = 0
 api_status = "blocked"
 blocker = "Current mapped services are chat-completions-only and do not expose the continuation logprobs required by the existing eval."
+qwen_status = "blocked_no_logprobs"
 launch_rank = 10
 
 [[benchmarks]]
@@ -66,6 +78,11 @@ scorer = "letter@v1"
 budget_first = 4096
 budget_retry = 8192
 api_status = "supported"
+qwen_budget_first = 1024
+qwen_budget_retry = 0
+qwen_thinking = "off"
+qwen_status = "constrained_slice_only"
+qwen_constraint = "Freeze only rows with prompt + 1024 <= 32768; validate letter parsing under thinking-off request overrides before expansion."
 launch_rank = 1
 
 [[benchmarks]]
@@ -78,6 +95,11 @@ scorer = "letter@v1"
 budget_first = 4096
 budget_retry = 8192
 api_status = "supported"
+qwen_budget_first = 1024
+qwen_budget_retry = 0
+qwen_thinking = "off"
+qwen_status = "constrained_slice_only"
+qwen_constraint = "Freeze only rows with prompt + 1024 <= 32768; validate letter parsing under thinking-off request overrides before expansion."
 launch_rank = 2
 
 [[benchmarks]]
@@ -91,6 +113,11 @@ scorer = "letter@v1"
 budget_first = 4096
 budget_retry = 8192
 api_status = "supported_with_population_cap"
+qwen_budget_first = 1024
+qwen_budget_retry = 0
+qwen_thinking = "off"
+qwen_status = "constrained_slice_only"
+qwen_constraint = "N remains capped at 84 and every selected row must satisfy prompt + 1024 <= 32768."
 launch_rank = 3
 
 [[benchmarks]]
@@ -106,6 +133,11 @@ judge_endpoint = "qmsum-judge-gemini-2.5-flash"
 judge_attempts = 6
 paid_scoring = true
 api_status = "supported_with_paid_judge"
+qwen_budget_first = 512
+qwen_budget_retry = 1024
+qwen_thinking = "off"
+qwen_status = "compatible_slice"
+qwen_constraint = "Use the existing QMSum thinking-off 512/1024 budget and freeze only rows whose retry need is <= 32768."
 launch_rank = 4
 
 [[benchmarks]]
@@ -119,6 +151,11 @@ budget_first = 4096
 budget_retry = 8192
 requires_harness = true
 api_status = "supported_with_harness"
+qwen_budget_first = 1024
+qwen_budget_retry = 0
+qwen_thinking = "off"
+qwen_status = "pilot_only_noncanonical_budget"
+qwen_constraint = "The repository BCB protocol expects at least 4096 first-pass tokens. A 1024-token run is a constrained pilot, not protocol-equivalent final scoring."
 launch_rank = 5
 
 [[benchmarks]]
@@ -131,6 +168,8 @@ scorer = "gsminf@v1"
 budget_first = 16384
 budget_retry = 0
 api_status = "support_blocked_on_total_n_selection"
+qwen_status = "blocked_context_decode_and_thinking"
+qwen_constraint = "Requires 16384 completion tokens and includes rows above the 32768 total-token service cap; service is thinking-off only."
 launch_rank = 6
 
 [[benchmarks]]
@@ -143,6 +182,8 @@ scorer = "letter@v1"
 budget_first = 16384
 budget_retry = 0
 api_status = "support_blocked_on_total_n_selection"
+qwen_status = "blocked_context_decode_and_thinking"
+qwen_constraint = "Requires 16384 completion tokens and includes 32k/128k strata that cannot fit the service cap; service is thinking-off only."
 launch_rank = 7
 
 [[benchmarks]]
@@ -155,4 +196,6 @@ scorer = "docmath@v1"
 budget_first = 16384
 budget_retry = 0
 api_status = "support_blocked_on_total_n_selection"
+qwen_status = "blocked_context_decode_and_thinking"
+qwen_constraint = "Requires 16384 completion tokens and includes rows above the 32768 total-token service cap; service is thinking-off only."
 launch_rank = 8
