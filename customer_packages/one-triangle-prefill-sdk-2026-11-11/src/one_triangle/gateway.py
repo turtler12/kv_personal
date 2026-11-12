@@ -33,12 +33,13 @@ def _route(model: str) -> Tuple[str, Optional[str], str]:
 def _validate(payload: Any) -> Dict[str, Any]:
     if not isinstance(payload, dict):
         raise ValueError("body must be a JSON object")
-    allowed = {"model", "context", "max_tokens"}
+    allowed = {"model", "context", "max_tokens", "stream"}
     unknown = sorted(set(payload) - allowed)
     if unknown:
         raise ValueError("unknown fields: " + ", ".join(unknown))
-    if set(payload) != allowed:
-        missing = sorted(allowed - set(payload))
+    required = {"model", "context", "max_tokens"}
+    if not required.issubset(payload):
+        missing = sorted(required - set(payload))
         raise ValueError("missing fields: " + ", ".join(missing))
     try:
         model = resolve_model(payload["model"])
@@ -50,7 +51,10 @@ def _validate(payload: Any) -> Dict[str, Any]:
         raise ValueError("context must be a non-empty string")
     if isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or not 1 <= max_tokens <= 65536:
         raise ValueError("max_tokens must be an integer between 1 and 65536")
-    return {"model": model, "context": context, "max_tokens": max_tokens}
+    stream = payload.get("stream", False)
+    if not isinstance(stream, bool):
+        raise ValueError("stream must be a boolean")
+    return {"model": model, "context": context, "max_tokens": max_tokens, "stream": stream}
 
 
 def _call_upstream(payload: Dict[str, Any]) -> Tuple[int, Any]:
@@ -61,6 +65,8 @@ def _call_upstream(payload: Dict[str, Any]) -> Tuple[int, Any]:
         "max_tokens": payload["max_tokens"],
         "temperature": 0,
     }
+    if payload["stream"]:
+        upstream_payload["stream"] = True
     headers = {"Content-Type": "application/json", "Accept": "application/json"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
@@ -85,6 +91,22 @@ def _call_upstream(payload: Dict[str, Any]) -> Tuple[int, Any]:
         return status, result
     # Relay the complete upstream object, including usage and prefill metadata.
     return status, result
+
+
+def _open_upstream_stream(payload: Dict[str, Any]):
+    url, api_key, upstream_model = _route(payload["model"])
+    upstream_payload = {
+        "model": upstream_model,
+        "messages": [{"role": "user", "content": payload["context"]}],
+        "max_tokens": payload["max_tokens"],
+        "temperature": 0,
+        "stream": True,
+    }
+    headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    req = request.Request(url, data=_json_bytes(upstream_payload), method="POST", headers=headers)
+    return request.urlopen(req, timeout=float(os.getenv("ONE_TRIANGLE_GATEWAY_TIMEOUT", "120")))
 
 
 def _request_path(path: str) -> str:
@@ -119,6 +141,42 @@ class GatewayHandler(BaseHTTPRequestHandler):
         prefix = "Bearer "
         return supplied.startswith(prefix) and compare_digest(supplied[len(prefix):], expected)
 
+    def _stream(self, payload: Dict[str, Any]) -> None:
+        try:
+            upstream = _open_upstream_stream(payload)
+        except error.HTTPError as exc:
+            raw = exc.read()
+            try:
+                detail = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                detail = {"error": "upstream request failed"}
+            self._send(exc.code, detail)
+            return
+        except (error.URLError, socket.timeout, TimeoutError) as exc:
+            self._send(502, {"error": "upstream unavailable", "detail": str(exc)})
+            return
+
+        with upstream:
+            content_type = upstream.headers.get("Content-Type", "")
+            if content_type.split(";", 1)[0].strip().lower() != "text/event-stream":
+                self._send(502, {"error": "upstream did not return an SSE stream"})
+                return
+            self.send_response(upstream.status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            try:
+                while True:
+                    chunk = upstream.readline()
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError):
+                return
+
     def do_GET(self) -> None:
         if _request_path(self.path) == "/health":
             self._send(200, {"status": "ok"})
@@ -151,8 +209,11 @@ class GatewayHandler(BaseHTTPRequestHandler):
                 self._send(400, {"error": "invalid JSON"})
                 return
             validated = _validate(payload)
-            status, result = _call_upstream(validated)
-            self._send(status, result)
+            if validated["stream"]:
+                self._stream(validated)
+            else:
+                status, result = _call_upstream(validated)
+                self._send(status, result)
         except ValueError as exc:
             self._send(400, {"error": str(exc)})
         except ConfigurationError as exc:

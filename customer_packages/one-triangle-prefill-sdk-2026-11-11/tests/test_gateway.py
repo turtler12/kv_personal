@@ -1,5 +1,7 @@
 import json
+import http.client
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib import error, request
 
@@ -11,11 +13,26 @@ from one_triangle.gateway import make_server
 class UpstreamHandler(BaseHTTPRequestHandler):
     seen = []
     status = 200
+    disconnected = threading.Event()
 
     def do_POST(self):
         length = int(self.headers["Content-Length"])
         payload = json.loads(self.rfile.read(length))
         type(self).seen.append((self.headers.get("Authorization"), payload))
+        if payload.get("stream") and type(self).status < 400:
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.end_headers()
+            try:
+                for index in range(10000):
+                    event = {"choices": [{"delta": {"content": f"part-{index}-" + ("x" * 16384)}}]}
+                    self.wfile.write(b"data: " + json.dumps(event).encode() + b"\n\n")
+                    self.wfile.flush()
+                    time.sleep(0.005)
+                self.wfile.write(b"data: [DONE]\n\n")
+            except (BrokenPipeError, ConnectionResetError):
+                type(self).disconnected.set()
+            return
         body = json.dumps({
             "choices": [{"message": {"role": "assistant", "content": "upstream decoded"}}],
             "model": payload["model"],
@@ -37,6 +54,7 @@ class UpstreamHandler(BaseHTTPRequestHandler):
 def servers(monkeypatch):
     UpstreamHandler.seen = []
     UpstreamHandler.status = 200
+    UpstreamHandler.disconnected = threading.Event()
     upstream = ThreadingHTTPServer(("127.0.0.1", 0), UpstreamHandler)
     upstream_thread = threading.Thread(target=upstream.serve_forever, daemon=True)
     upstream_thread.start()
@@ -132,3 +150,72 @@ def test_upstream_errors_are_preserved(servers):
     status, body = call(servers, "/v1/prefill", token="customer-secret", payload={"model": "qwen3-8b", "context": "x", "max_tokens": 1})
     assert status == 429
     assert body["usage"]["prompt_tokens"] == 4
+
+
+def stream_request(base, path="/v1/prefill"):
+    host = base.removeprefix("http://")
+    connection = http.client.HTTPConnection(host, timeout=3)
+    payload = json.dumps({"model": "qwen3-8b", "context": "ctx", "max_tokens": 4, "stream": True})
+    connection.request(
+        "POST",
+        path,
+        body=payload,
+        headers={"Authorization": "Bearer customer-secret", "Content-Type": "application/json"},
+    )
+    return connection, connection.getresponse()
+
+
+def test_streaming_relays_sse_and_routes_stream_flag(servers):
+    connection, response = stream_request(servers)
+    try:
+        assert response.status == 200
+        assert response.getheader("Content-Type") == "text/event-stream"
+        assert response.readline().startswith(b"data: ")
+        assert response.readline() == b"\n"
+        assert response.readline().startswith(b"data: ")
+    finally:
+        connection.close()
+    auth, routed = UpstreamHandler.seen[-1]
+    assert auth == "Bearer upstream-8b"
+    assert routed["stream"] is True
+
+
+def test_streaming_works_with_public_prefix(servers, monkeypatch):
+    monkeypatch.setenv("ONE_TRIANGLE_GATEWAY_PREFIX", "/one-triangle")
+    connection, response = stream_request(servers, "/one-triangle/v1/prefill")
+    try:
+        assert response.status == 200
+        assert response.readline().startswith(b"data: ")
+    finally:
+        connection.close()
+
+
+def test_streaming_upstream_errors_are_preserved(servers):
+    UpstreamHandler.status = 429
+    status, body = call(
+        servers,
+        "/v1/prefill",
+        token="customer-secret",
+        payload={"model": "qwen3-8b", "context": "x", "max_tokens": 1, "stream": True},
+    )
+    assert status == 429
+    assert body["usage"]["prompt_tokens"] == 4
+
+
+def test_stream_validation_requires_boolean(servers):
+    status, body = call(
+        servers,
+        "/v1/prefill",
+        token="customer-secret",
+        payload={"model": "qwen3-8b", "context": "x", "max_tokens": 1, "stream": "yes"},
+    )
+    assert status == 400
+    assert body == {"error": "stream must be a boolean"}
+
+
+def test_client_disconnect_closes_upstream_stream(servers):
+    connection, response = stream_request(servers)
+    assert response.readline().startswith(b"data: ")
+    response.close()
+    connection.close()
+    assert UpstreamHandler.disconnected.wait(3)
