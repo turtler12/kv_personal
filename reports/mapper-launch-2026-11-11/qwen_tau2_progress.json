@@ -1,7 +1,7 @@
 {
   "phases": {
     "full": {
-      "accuracy": 0.7073170731707317,
+      "accuracy": 0.7011494252873564,
       "domains": {
         "airline": {
           "accuracy": 0.5757575757575758,
@@ -18,17 +18,17 @@
           "scored": 21
         },
         "telecom": {
-          "accuracy": 0.8571428571428571,
+          "accuracy": 0.8181818181818182,
           "infrastructure_errors": 0,
-          "observed": 28,
-          "passed": 24,
-          "scored": 28
+          "observed": 33,
+          "passed": 27,
+          "scored": 33
         }
       },
       "infrastructure_errors": 13,
-      "observed": 95,
-      "passed": 58,
-      "scored": 82
+      "observed": 100,
+      "passed": 61,
+      "scored": 87
     },
     "pilot": {
       "accuracy": 0.8571428571428571,
@@ -61,5 +61,5 @@
       "scored": 14
     }
   },
-  "status": "pilot_passed"
+  "status": "complete"
 }
