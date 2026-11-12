@@ -10,7 +10,7 @@ The strongest current launch evidence is:
 1. **GLM ZebraLogic, nearly full manifest:** mapped GLM-5.3 scored **866/988 (87.65%, 95% Wilson 85.45-89.56%)**, compared with source-native GLM-4.7-Flash at **691/991 (69.73%, 66.80-72.51%)**. On the 988 matched items, the mapper had **198 wins and 22 losses**, an absolute paired gain of **17.81 points**, exact McNemar **p=1.37e-36**.
 2. **GLM prefill latency:** the validated 30-pair LongReason experiment measured **11.62x mean** and **13.10x median** prefill speedup. Mean speedup increased from **4.02x at 0-16k** to **17.55x at 64k+**.
 3. **Qwen broad capability retention:** existing N=100 evidence shows mapped gains over the 4B source on ARC, MATH-500, ZebraLogic, DevEval, HumanEval, BigCodeBench, QuALITY, and LongBench v2. The clearest gains are ARC **68% to 94%**, ZebraLogic **57% to 81%**, and HumanEval **77% to 90%**.
-4. **Fresh Qwen tau2:** the mapped agent passed **12/14 scored pilot tasks (85.71%)** across airline, retail, and telecom. One of 15 attempted pilot tasks was excluded for a transient endpoint restart. The full expansion completed its airline slice at **19/33 scored tasks (57.58%)**, with one infrastructure exclusion among 34 observed tasks, and has advanced to the 33-task retail slice. Airline quality remained above the frozen 30% early-stop floor.
+4. **Fresh Qwen tau2:** the full expansion has **28/43 scored passes (65.12%)** across completed airline and active retail work, with one infrastructure exclusion among 44 observed tasks. Airline finished at **19/33 (57.58%)**; retail is currently **9/10 (90.0%)**. Both domain results remain above the frozen 30% early-stop floor.
 
 ## Fresh GLM results
 
@@ -60,7 +60,7 @@ MBPP has a larger N=257 sample: source **78.21%**, mapped **82.49%**, receiver *
 
 ## Active work
 
-- Qwen tau2 full airline completed: **19/33 scored tasks (57.58%)**, with one infrastructure exclusion among 34 observed tasks. Three scored failures ended at the configured simulation timeout; the remainder were normal scored outcomes. The result stayed above the frozen 30% quality floor. The campaign has advanced to the **33-task retail slice**, whose worker is active.
+- Qwen tau2 full airline completed at **19/33 scored (57.58%)**, with one infrastructure exclusion among 34 observed tasks. The active retail slice is **9/10 scored (90.0%)** with zero retail infrastructure errors. Aggregate full-run progress is **28/43 scored (65.12%)** and one infrastructure exclusion among 44 observed tasks. Retail worker logs remain active, so the campaign continues.
 - Existing GLM source-native LongReason and DocMath jobs remain monitored without disrupting their vLLM services.
 - Final aggregation will update this report with tau2 results, final row counts, provenance, and recommended launch charts.
 
