@@ -9,7 +9,7 @@
       "scored": 0
     },
     "pilot": {
-      "accuracy": 0.8,
+      "accuracy": 0.7777777777777778,
       "domains": {
         "airline": {
           "accuracy": 0.8,
@@ -19,17 +19,17 @@
           "scored": 5
         },
         "retail": {
-          "accuracy": null,
+          "accuracy": 0.75,
           "infrastructure_errors": 0,
-          "observed": 0,
-          "passed": 0,
-          "scored": 0
+          "observed": 4,
+          "passed": 3,
+          "scored": 4
         }
       },
       "infrastructure_errors": 0,
-      "observed": 5,
-      "passed": 4,
-      "scored": 5
+      "observed": 9,
+      "passed": 7,
+      "scored": 9
     }
   },
   "status": "active"
