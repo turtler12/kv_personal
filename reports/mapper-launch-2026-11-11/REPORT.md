@@ -59,7 +59,7 @@ MBPP has a larger N=257 sample: source **78.21%**, mapped **82.49%**, receiver *
 
 ## Active work
 
-- Qwen tau2 mapped-agent pilot: airline completed **4/5 (80%)** and retail is **3/4 (75%)** so far, for **7/9 (77.78%)** overall with zero infrastructure errors. One retail task and all five telecom tasks remain. Expansion to a fresh N=100 proceeds only if the complete 15-task pilot clears the quality and infrastructure thresholds.
+- Qwen tau2 mapped-agent pilot: airline completed **4/5 (80%)** and retail completed **4/5 (80%)**, for **8/10 (80%)** overall with zero infrastructure errors. Telecom is active with five tasks remaining. Expansion to a fresh N=100 proceeds only if the complete 15-task pilot clears the quality and infrastructure thresholds.
 - Existing GLM source-native LongReason and DocMath jobs remain monitored without disrupting their vLLM services.
 - Final aggregation will update this report with tau2 results, final row counts, provenance, and recommended launch charts.
 
