@@ -30,6 +30,20 @@ export TAU2_MAPPED_API_KEY="$(python -c 'import secrets; print(secrets.token_url
 # Optional only if the artifact is not under the standard KVT_HOT layout:
 # export KVT_MAP_PATH=/absolute/path/to/map.safetensors
 
+export KVT_SCHEMA_COERCE_STRINGS=1
+export KVT_CALCULATE_TOOL_WRAPPERS=1
+export KVT_USER_DETAILS_EXACT_HISTORY=1
+export KVT_BOOK_RESERVATION_EXACT_HISTORY=1
+export KVT_CONFIRMED_BOOK_RESERVATION_SYNTHESIS=1
+export KVT_ACCOUNT_HANDLE_LOOKUP=1
+export KVT_CONFIRMED_EXCHANGE_REPAIR=1
+export KVT_HISTORY_ID_PREFIX_REPAIR=1
+export KVT_PROFILE_FIELD_REPAIR_ATTEMPTS=1
+export KVT_CONFIRMED_ROUTE_NORMALIZATION=1
+export KVT_WEB_FLIGHT_EXACT_HISTORY=1
+export KVT_PRODUCT_OPTION_COMPLETENESS=1
+export KVT_EXACT_REFUND_HISTORY=1
+
 python -m campaigns.tau2_mapped_service
 ```
 
@@ -54,7 +68,7 @@ The provenance response must contain the exact pair, map, digest, run key, revis
 ## Behavior and operational limits
 
 - The endpoint is synchronous and intentionally serializes generation. tau2 may submit concurrent HTTP requests, but only one mapped source-prefill and receiver decode executes at a time.
-- Every turn re-renders the complete receiver chat history with the pinned receiver tokenizer, tools, and `enable_thinking=False`, then maps that entire prefix through the source into the receiver cache.
+- Every turn re-renders the complete receiver chat history with the pinned receiver tokenizer, tools, and `enable_thinking=False`. The mapper handles only prior context. The newest user request and any assistant call/tool results that follow it are prefetched receiver-native to match the `context_only` training boundary.
 - Streaming, custom stop strings, multiple choices, unknown request fields, unsupported roles/content shapes, and non-function tools are rejected.
 - Tool output is accepted only in the pinned Qwen XML tool-call format and is returned as OpenAI `message.tool_calls` with JSON-string arguments. Malformed or undeclared calls fail closed.
 - `/v1/chat/completions` is authenticated when `TAU2_MAPPED_API_KEY` is set. Set it for campaign use.
