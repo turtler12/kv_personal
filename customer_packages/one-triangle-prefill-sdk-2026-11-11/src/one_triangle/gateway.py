@@ -87,6 +87,19 @@ def _call_upstream(payload: Dict[str, Any]) -> Tuple[int, Any]:
     return status, result
 
 
+def _request_path(path: str) -> str:
+    """Remove an optional public routing prefix while keeping local paths valid."""
+    prefix = os.getenv("ONE_TRIANGLE_GATEWAY_PREFIX", "").strip()
+    if not prefix:
+        return path
+    prefix = "/" + prefix.strip("/")
+    if path == prefix:
+        return "/"
+    if path.startswith(prefix + "/"):
+        return path[len(prefix):]
+    return path
+
+
 class GatewayHandler(BaseHTTPRequestHandler):
     server_version = "OneTriangleGateway/0.1"
 
@@ -107,13 +120,13 @@ class GatewayHandler(BaseHTTPRequestHandler):
         return supplied.startswith(prefix) and compare_digest(supplied[len(prefix):], expected)
 
     def do_GET(self) -> None:
-        if self.path == "/health":
+        if _request_path(self.path) == "/health":
             self._send(200, {"status": "ok"})
         else:
             self._send(404, {"error": "not found"})
 
     def do_POST(self) -> None:
-        if self.path != "/v1/prefill":
+        if _request_path(self.path) != "/v1/prefill":
             self._send(404, {"error": "not found"})
             return
         try:
