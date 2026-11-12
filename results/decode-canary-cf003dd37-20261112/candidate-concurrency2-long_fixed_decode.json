@@ -1,0 +1,160 @@
+{
+  "achieved_requests_per_second": 0.4419331633672725,
+  "benchmark_wall_seconds": 4.5255712080106605,
+  "configuration": {
+    "bearer_auth_configured": true,
+    "cache_behavior": "bust",
+    "cache_run_id": "110d88d88ab3463ebf2c930fcc471165",
+    "concurrency": 2,
+    "data_parallel_rank": null,
+    "endpoint": "http://127.0.0.1:18108/v1/chat/completions",
+    "model": "kvt-qwen3-1.7b-to-8b",
+    "output_cap": 96,
+    "profile": "long_fixed_decode",
+    "repetitions_per_worker": 1,
+    "seed": 1,
+    "timeout_seconds": 300.0,
+    "warmups": 1
+  },
+  "error_count": 0,
+  "exact_match_groups": [
+    {
+      "count": 2,
+      "response_reasoning_hash_pair": "f33c199c6f13252309fc81938d793376d00bef8cc6fa12d7faf922131473e7fe:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "request_count": 2,
+  "rows": [
+    {
+      "decode_tokens_per_second_after_first": 49.024751495884544,
+      "error": null,
+      "first_answer_ms": 2580.011875004857,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 0,
+      "response_id": "chatcmpl-bebc7fda7d624d9297b885936c1362bd",
+      "response_sha256": "f33c199c6f13252309fc81938d793376d00bef8cc6fa12d7faf922131473e7fe",
+      "response_text": "amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber",
+      "sse_chunks": 99,
+      "ttft_ms": 2580.011875004857,
+      "usage": {
+        "completion_tokens": 96,
+        "prompt_tokens": 13361,
+        "total_tokens": 13457
+      },
+      "wall_ms": 4517.808541000704
+    },
+    {
+      "decode_tokens_per_second_after_first": 49.04645412089999,
+      "error": null,
+      "first_answer_ms": 483.3987080055522,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 1,
+      "response_id": "chatcmpl-8b07f5c09509494c9af5e93515fd03b5",
+      "response_sha256": "f33c199c6f13252309fc81938d793376d00bef8cc6fa12d7faf922131473e7fe",
+      "response_text": "amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber",
+      "sse_chunks": 99,
+      "ttft_ms": 483.3987080055522,
+      "usage": {
+        "completion_tokens": 96,
+        "prompt_tokens": 13361,
+        "total_tokens": 13457
+      },
+      "wall_ms": 2420.337916002609
+    }
+  ],
+  "schema_version": 1,
+  "success_count": 2,
+  "summaries": {
+    "completion_tokens": {
+      "count": 2,
+      "max": 96.0,
+      "mean": 96.0,
+      "min": 96.0,
+      "p50": 96.0,
+      "p90": 96.0,
+      "p95": 96.0,
+      "p99": 96.0
+    },
+    "decode_tokens_per_second_after_first": {
+      "count": 2,
+      "max": 49.04645412089999,
+      "mean": 49.03560280839227,
+      "min": 49.024751495884544,
+      "p50": 49.03560280839227,
+      "p90": 49.04645412089999,
+      "p95": 49.04645412089999,
+      "p99": 49.04645412089999
+    },
+    "first_answer_ms": {
+      "count": 2,
+      "max": 2580.011875004857,
+      "mean": 1531.7052915052045,
+      "min": 483.3987080055522,
+      "p50": 1531.7052915052045,
+      "p90": 2580.011875004857,
+      "p95": 2580.011875004857,
+      "p99": 2580.011875004857
+    },
+    "prompt_tokens": {
+      "count": 2,
+      "max": 13361.0,
+      "mean": 13361.0,
+      "min": 13361.0,
+      "p50": 13361.0,
+      "p90": 13361.0,
+      "p95": 13361.0,
+      "p99": 13361.0
+    },
+    "ttft_ms": {
+      "count": 2,
+      "max": 2580.011875004857,
+      "mean": 1531.7052915052045,
+      "min": 483.3987080055522,
+      "p50": 1531.7052915052045,
+      "p90": 2580.011875004857,
+      "p95": 2580.011875004857,
+      "p99": 2580.011875004857
+    },
+    "wall_ms": {
+      "count": 2,
+      "max": 4517.808541000704,
+      "mean": 3469.0732285016566,
+      "min": 2420.337916002609,
+      "p50": 3469.0732285016566,
+      "p90": 4517.808541000704,
+      "p95": 4517.808541000704,
+      "p99": 4517.808541000704
+    }
+  },
+  "warmup": {
+    "error_count": 0,
+    "request_count": 1,
+    "rows": [
+      {
+        "decode_tokens_per_second_after_first": 53.82723185714135,
+        "error": null,
+        "first_answer_ms": 573.0740830040304,
+        "ok": true,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "request_index": -1,
+        "response_id": "chatcmpl-3ba9d78c639f4d5ea1be0e55f7866517",
+        "response_sha256": "f33c199c6f13252309fc81938d793376d00bef8cc6fa12d7faf922131473e7fe",
+        "response_text": "amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber",
+        "sse_chunks": 99,
+        "ttft_ms": 573.0740830040304,
+        "usage": {
+          "completion_tokens": 96,
+          "prompt_tokens": 13361,
+          "total_tokens": 13457
+        },
+        "wall_ms": 2337.9799999966053
+      }
+    ],
+    "success_count": 1
+  }
+}
