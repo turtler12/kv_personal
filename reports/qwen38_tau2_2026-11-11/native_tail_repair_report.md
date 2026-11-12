@@ -25,8 +25,9 @@ Commits: `08fcbc0`, `40b5477`, `9fe21da`.
 ## Validation
 
 - Mapped-service focused tests and Ruff passed after each code change.
-- A three-task retail smoke that previously scored 0/3 scored **3/3** after the repair flags were enabled.
-- The accepted full rerun had **51 scored rows and zero infrastructure errors**.
+- The accepted full rerun was independently recomputed from the authoritative `simulations[].reward_info.reward` fields: **36 passes across 51 unique scored rows**, with zero null rewards and zero `error` terminations.
+- A controlled same-task retail comparison on task IDs `6`, `16`, and `21` used the same TAU git revision (`989d3285ae669e49503324bdb9981bf14fccedeb`): the pre-repair native-tail smoke scored **0/3**, while the repair-enabled smoke scored **3/3**.
+- The accepted 51-task run scored **11/17 airline, 12/17 retail, and 13/17 telecom**, confirming the aggregate independently of the written report totals.
 - A follow-up retest of the 15 full-run failures with one native user-led exchange passed 7 of 14 recorded rows, but one selected airline row was absent from that saved result set.
 - A two-exchange native tail passed **8/15**, which would project only **44/51** if all original passes remained stable.
 - A four-exchange native tail passed **9/15**, which would project only **45/51**. It still could not justify another multi-hour full acceptance run because the best possible projection remained below the required 47/51.
