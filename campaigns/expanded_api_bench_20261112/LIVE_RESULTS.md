@@ -1,6 +1,6 @@
 # Expanded API benchmark campaign
 
-Provisional snapshot generated 2026-11-12 19:43 UTC. Active checkpoints continue to append, so partial sample sizes are shown explicitly.
+Provisional snapshot generated 2026-11-12 19:55 UTC. Active checkpoints continue to append, so partial sample sizes are shown explicitly.
 
 ## Matrix
 
@@ -32,13 +32,13 @@ The mapped endpoint reports `prefill.mapped=true`, map digest `3b5ecb09a147fd9b`
 | BAMBOO | 9/10 = 90% | Clean answer-first P1 |
 | LongHealth | 8/10 = 80% | Clean answer-first P1 |
 | QMSum | 0.4065 mean | 95 canonically scored, 5 infrastructure/context exclusions |
-| CowText | 0.6000 mean | 10 canonically scored in clean P1 |
+| CowText | 0.6500 mean | 100 canonically scored, N=100 complete |
 | HumanEval | 0.9000 pass rate | 10 canonically scored in clean P1 |
 | MBPP | 0.7000 pass rate | 10 canonically scored in clean P1 |
 | BigCodeBench | 0.6000 pass rate | 10 canonically scored |
 | MATH-500 | 0.8000 | 10 canonically scored |
 
-Mapped external P1 and mapped letter P1 are complete. Both mapped external and letter N=100 expansions are active. Earlier mapped files containing connection and malformed-header failures are retained only as infrastructure diagnostics and are superseded by clean retries in aggregate reporting.
+Mapped QMSum, CowText, and ARC-Chat N=100 runs are complete. CowText slightly exceeds the matched native control, 0.6500 versus 0.6400. Mapped ContractNLI and HumanEval N=100 generation are active, followed by the remaining domains. Earlier mapped files containing connection and malformed-header failures are retained only as infrastructure diagnostics and are superseded by clean retries in aggregate reporting.
 
 ## GLM
 
@@ -52,12 +52,14 @@ OpenRouter GLM-5.3 P1 has produced strong initial results:
 | LongHealth | 9/9 = 100% | 1 transient no-text exclusion |
 | QMSum | 0.4788 mean | 10 canonically scored |
 | CowText | 0.9000 mean | 10 scored after clean repair |
-| HumanEval | 1.000 pass rate | 7 scored, 3 transient exclusions |
+| HumanEval | 1.000 pass rate | 8 scored, 2 transient exclusions |
 | MBPP | 1.000 pass rate | 9 scored, 1 transient exclusion |
-| BigCodeBench | 1.000 pass rate | 5 scored, 5 transient exclusions |
+| BigCodeBench | 1.000 pass rate | 6 scored, 4 transient exclusions |
 | MATH-500 | 1.000 | 9 scored, 1 transient exclusion |
 
-The OpenRouter P1 generation pass is complete. Corrected reasoning-enabled task-specific repair clients are replacing transient no-text rows without increasing the target sample. The first incompatible repair attempt was early-stopped after uniform HTTP 400 responses and is retained only as infrastructure diagnostics. The local 8-H100 GLM-5.3 receiver P1 is running nine task-specific clients in parallel, with 55 clean rows currently observed across the task-specific files and no endpoint errors. The local receiver is a native receiver comparison, not a fresh mapped-GLM result. Fresh mapped GLM is blocked because the source-prefill service is unavailable and the shared receiver GPUs cannot be repurposed safely.
+The OpenRouter P1 generation pass is complete. Corrected reasoning-enabled task-specific repair clients are replacing transient no-text rows without increasing the target sample. The first incompatible repair attempt was early-stopped after uniform HTTP 400 responses and is retained only as infrastructure diagnostics.
+
+Local 8-H100 GLM-5.3 receiver results currently include ARC-Chat 10/10, ContractNLI 5/7, BAMBOO 4/6, LongHealth 6/6, QMSum 0.6264 on 10 canonically scored rows, and CowText 0.3889 on 9 scored rows with one length exclusion. The remaining local code and math clients are still active, with no endpoint errors observed. The local receiver is a native receiver comparison, not a fresh mapped-GLM result. Fresh mapped GLM is blocked because the source-prefill service is unavailable and the shared receiver GPUs cannot be repurposed safely.
 
 ## Reproducibility
 
