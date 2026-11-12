@@ -27,8 +27,11 @@ Commits: `08fcbc0`, `40b5477`, `9fe21da`.
 - Mapped-service focused tests and Ruff passed after each code change.
 - A three-task retail smoke that previously scored 0/3 scored **3/3** after the repair flags were enabled.
 - The accepted full rerun had **51 scored rows and zero infrastructure errors**.
-- A follow-up retest of the 15 full-run failures passed 7 of 14 recorded rows, but that retest is not directly additive because the GPT-5.5 user simulator produced different conversations and one selected airline row was absent from the saved result set.
+- A follow-up retest of the 15 full-run failures with one native user-led exchange passed 7 of 14 recorded rows, but one selected airline row was absent from that saved result set.
+- A two-exchange native tail passed **8/15**, which would project only **44/51** if all original passes remained stable.
+- A four-exchange native tail passed **9/15**, which would project only **45/51**. It still could not justify another multi-hour full acceptance run because the best possible projection remained below the required 47/51.
+- These targeted reruns are diagnostic rather than additive because the GPT-5.5 user simulator produced different conversations across runs.
 
 ## Remaining limitation
 
-The requested threshold was not reached. The dominant residual failures are long multi-step airline booking/payment flows and complex telecom troubleshooting chains. The benchmark also has user-simulator variance, so targeted reruns cannot be treated as paired replacements for the accepted 51-row result.
+The requested threshold was not reached after exhausting the bounded cache-boundary variants. The dominant residual failures are long multi-step airline booking/payment flows and complex telecom troubleshooting chains. The next credible path is retraining or fine-tuning the mapper on multi-turn tool histories with the exact TAU chat-template boundary, rather than adding more deterministic service repairs or widening the native tail.

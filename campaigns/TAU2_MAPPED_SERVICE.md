@@ -30,6 +30,7 @@ export TAU2_MAPPED_API_KEY="$(python -c 'import secrets; print(secrets.token_url
 # Optional only if the artifact is not under the standard KVT_HOT layout:
 # export KVT_MAP_PATH=/absolute/path/to/map.safetensors
 
+export KVT_NATIVE_TAIL_USER_TURNS=1
 export KVT_SCHEMA_COERCE_STRINGS=1
 export KVT_CALCULATE_TOOL_WRAPPERS=1
 export KVT_USER_DETAILS_EXACT_HISTORY=1
@@ -68,7 +69,8 @@ The provenance response must contain the exact pair, map, digest, run key, revis
 ## Behavior and operational limits
 
 - The endpoint is synchronous and intentionally serializes generation. tau2 may submit concurrent HTTP requests, but only one mapped source-prefill and receiver decode executes at a time.
-- Every turn re-renders the complete receiver chat history with the pinned receiver tokenizer, tools, and `enable_thinking=False`. The mapper handles only prior context. The newest user request and any assistant call/tool results that follow it are prefetched receiver-native to match the `context_only` training boundary.
+- The accepted deployment uses `KVT_NATIVE_TAIL_USER_TURNS=1`. Values from 1 through 4 are supported for controlled experiments, but wider tails did not project a winning TAU score and were not promoted.
+- Every turn re-renders the complete receiver chat history with the pinned receiver tokenizer, tools, and `enable_thinking=False`. The mapper handles only prior context. The configured newest user-led exchange(s), including assistant calls and tool results that follow them, are prefetched receiver-native to match the `context_only` training boundary.
 - Streaming, custom stop strings, multiple choices, unknown request fields, unsupported roles/content shapes, and non-function tools are rejected.
 - Tool output is accepted only in the pinned Qwen XML tool-call format and is returned as OpenAI `message.tool_calls` with JSON-string arguments. Malformed or undeclared calls fail closed.
 - `/v1/chat/completions` is authenticated when `TAU2_MAPPED_API_KEY` is set. Set it for campaign use.
