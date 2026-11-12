@@ -37,3 +37,18 @@
 - `run.log`: request-level timings
 
 The original OpenAI comparison model, `gpt-4.1-nano`, returned `model_not_found` because it has been deprecated. It was replaced with the available `gpt-4o-mini` model using the same workload.
+
+## Follow-up validation
+
+- A fresh virtual environment installed the published customer SDK directly from the GitHub customer branch.
+- SDK calls through the stable Cloudflare hostname returned exact `SDK_OK` output for both `qwen3-8b` and `qwen3.8-27b`.
+- Public integration failures behaved correctly: missing authentication returned 401, unsupported model and oversized token limits returned 400, and wrong content type returned 415.
+- Supplying `stream: true` returned 400 because the gateway rejects unknown fields. This independently confirms that the customer API currently cannot stream.
+- Independent aggregation reproduced every stored median and validity count. Long-profile prompt counts ranged from 13,359 to 13,381 across tokenizers, a spread of 22 tokens.
+
+## Remaining limitations
+
+- Three measured requests per cell are enough for a directional check, not a production capacity claim.
+- Models and tokenizers differ, so this is a customer-experience comparison rather than a same-model serving comparison.
+- The run is serial and does not test concurrency, queueing, sustained load, cold starts, or failure recovery.
+- Full-response latency is comparable across rows, but One Triangle TTFT is unavailable at the customer boundary until streaming is implemented.
