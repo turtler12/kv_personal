@@ -611,7 +611,7 @@
   "qwen_tau2_fresh": {
     "phases": {
       "full": {
-        "accuracy": 0.6296296296296297,
+        "accuracy": 0.6617647058823529,
         "domains": {
           "airline": {
             "accuracy": 0.5757575757575758,
@@ -626,12 +626,19 @@
             "observed": 33,
             "passed": 15,
             "scored": 21
+          },
+          "telecom": {
+            "accuracy": 0.7857142857142857,
+            "infrastructure_errors": 0,
+            "observed": 14,
+            "passed": 11,
+            "scored": 14
           }
         },
         "infrastructure_errors": 13,
-        "observed": 67,
-        "passed": 34,
-        "scored": 54
+        "observed": 81,
+        "passed": 45,
+        "scored": 68
       },
       "pilot": {
         "accuracy": 0.8571428571428571,
