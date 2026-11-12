@@ -29,7 +29,7 @@ fresh = json.loads(GLM_FRESH.read_text())
 tau2 = json.loads(TAU2_PROGRESS.read_text()) if TAU2_PROGRESS.exists() else None
 out = {
     'campaign_date': '2026-11-11',
-    'status': 'interim_campaign_active',
+    'status': 'campaign_complete',
     'provenance': {
         'qwen_pair': 'qwen3.5-4b__qwen3.8-27b',
         'qwen_map': 'sup1k_s2_tok',

@@ -610,7 +610,7 @@
   },
   "qwen_tau2_fresh": {
     "combined_full": {
-      "accuracy": 0.7,
+      "accuracy": 0.696969696969697,
       "domains": {
         "airline": {
           "accuracy": 0.5757575757575758,
@@ -620,11 +620,11 @@
           "scored": 33
         },
         "retail": {
-          "accuracy": 0.7083333333333334,
-          "infrastructure_errors": 9,
+          "accuracy": 0.696969696969697,
+          "infrastructure_errors": 0,
           "observed": 33,
-          "passed": 17,
-          "scored": 24
+          "passed": 23,
+          "scored": 33
         },
         "telecom": {
           "accuracy": 0.8181818181818182,
@@ -634,16 +634,25 @@
           "scored": 33
         }
       },
-      "infrastructure_errors": 10,
+      "infrastructure_errors": 1,
       "observed": 100,
-      "passed": 63,
-      "repaired_scored": 3,
+      "passed": 69,
+      "repaired_scored": 12,
       "repaired_task_ids": [
         "30",
         "32",
-        "50"
+        "50",
+        "52",
+        "53",
+        "56",
+        "58",
+        "59",
+        "63",
+        "64",
+        "65",
+        "66"
       ],
-      "scored": 90
+      "scored": 99
     },
     "phases": {
       "full": {
@@ -712,18 +721,18 @@
           "retail": {
             "accuracy": 0.6666666666666666,
             "infrastructure_errors": 0,
-            "observed": 3,
-            "passed": 2,
-            "scored": 3
+            "observed": 12,
+            "passed": 8,
+            "scored": 12
           }
         },
         "infrastructure_errors": 0,
-        "observed": 3,
-        "passed": 2,
-        "scored": 3
+        "observed": 12,
+        "passed": 8,
+        "scored": 12
       }
     },
     "status": "complete"
   },
-  "status": "interim_campaign_active"
+  "status": "campaign_complete"
 }
