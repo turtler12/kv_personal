@@ -31,9 +31,10 @@ The mapped endpoint reports `prefill.mapped=true`, map digest `3b5ecb09a147fd9b`
 | CowText | 0.6000 mean | 10 canonically scored in clean P1 |
 | HumanEval | 0.9000 pass rate | 10 canonically scored in clean P1 |
 | MBPP | 0.7000 pass rate | 10 canonically scored in clean P1 |
-| BigCodeBench | 0.5000 pass rate | 6 canonically scored, P1 active |
+| BigCodeBench | 0.6000 pass rate | 10 canonically scored |
+| MATH-500 | 0.8000 | 10 canonically scored |
 
-Mapped external N=100 and a clean four-task answer-first letter pilot are active. Earlier mapped files containing connection and malformed-header failures are retained only as infrastructure diagnostics and are superseded by clean retries in aggregate reporting.
+Mapped external P1 is complete. Mapped external N=100 and a clean four-task answer-first letter pilot are active. Earlier mapped files containing connection and malformed-header failures are retained only as infrastructure diagnostics and are superseded by clean retries in aggregate reporting.
 
 ## GLM
 
