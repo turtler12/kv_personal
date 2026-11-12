@@ -43,14 +43,15 @@ TASK_SPECS: dict[str, str] = {
     "mbpp": "mbpp@off",
     "ruler_vt": "ruler_vt@off",
     "locomo": "locomo@off",
+    "math500": "math500@off",
 }
 DEFAULT_TASKS = ("hellaswag", "piqa", "contractnli", "bamboo", "longhealth", "qmsum", "bcb", "gsminf",
                  "longreason", "docmath")
 PILOT_TASKS = ("arc_chat", "contractnli", "bamboo", "longhealth", "qmsum", "cowtext", "humaneval", "mbpp",
-               "ruler_vt", "locomo")
+               "bcb", "math500")
 EXTERNAL_SCORERS = {"qmsum": "qmsum_judge", "bcb": "bcb harness", "cowtext": "cowtext_judge",
                     "humaneval": "humaneval execution", "mbpp": "mbpp execution", "ruler_vt": "ruler scorer",
-                    "locomo": "locomo scorer"}
+                    "locomo": "locomo scorer", "math500": "math500 verifier"}
 INCOMPATIBLE = {"hellaswag": "canonical metric requires option logprobs",
                 "piqa": "canonical metric requires option logprobs"}
 
@@ -63,6 +64,8 @@ class ApiConfig:
     api_key: str | None
     timeout: float = 300.0
     retries: int = 3
+    reasoning_enabled: bool | None = None
+    provider: str | None = None
 
     @property
     def url(self) -> str:
@@ -136,6 +139,10 @@ def call_chat(config: ApiConfig, messages: Sequence[Mapping[str, str]], *, max_t
               temperature: float = 0.0) -> dict[str, Any]:
     payload = {"model": config.model, "messages": list(messages), "temperature": temperature,
                "max_tokens": max_tokens, "stream": False}
+    if config.reasoning_enabled is not None:
+        payload["reasoning"] = {"enabled": config.reasoning_enabled}
+    if config.provider:
+        payload["provider"] = {"order": [config.provider], "allow_fallbacks": False}
     headers = {"Content-Type": "application/json"}
     if config.api_key:
         headers["Authorization"] = f"Bearer {config.api_key}"
@@ -146,10 +153,12 @@ def call_chat(config: ApiConfig, messages: Sequence[Mapping[str, str]], *, max_t
             req = urllib.request.Request(config.url, data=data, headers=headers, method="POST")
             with urllib.request.urlopen(req, timeout=config.timeout) as response:
                 result = json.loads(response.read())
-            text = result["choices"][0]["message"]["content"]
+            text = result["choices"][0]["message"].get("content")
+            if not isinstance(text, str):
+                raise ValueError("API response has no text content")
             return {"text": text, "finish_reason": result["choices"][0].get("finish_reason"),
                     "usage": result.get("usage", {}), "response_id": result.get("id"),
-                    "prefill": result.get("prefill")}
+                    "prefill": result.get("prefill"), "provider": result.get("provider")}
         except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, KeyError, ValueError) as exc:
             last = exc
             if attempt == config.retries:
@@ -236,7 +245,8 @@ def run(args: argparse.Namespace, *, caller=call_chat) -> list[dict[str, Any]]:
     budgets = parse_assignments(args.budget)
     counts = parse_assignments(args.eval_n)
     api_key = os.environ.get(args.api_key_env) if args.api_key_env else None
-    config = ApiConfig(args.base_url, args.endpoint, args.model, api_key, args.timeout, args.retries)
+    config = ApiConfig(args.base_url, args.endpoint, args.model, api_key, args.timeout, args.retries,
+                       getattr(args, "reasoning_enabled", None), getattr(args, "provider", None))
     checkpoint = Path(args.checkpoint)
     have, all_rows = read_checkpoint(checkpoint) if args.resume else ({}, [])
     summaries: list[dict[str, Any]] = []
@@ -324,6 +334,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--base-url", default="http://127.0.0.1:24110/v1")
     p.add_argument("--endpoint", default="chat/completions")
     p.add_argument("--api-key-env", default="OPENAI_API_KEY")
+    p.add_argument("--reasoning-enabled", action=argparse.BooleanOptionalAction, default=None,
+                   help="set OpenRouter reasoning.enabled; use --no-reasoning-enabled for matched Qwen thinking-off")
+    p.add_argument("--provider", default=None,
+                   help="pin one OpenRouter provider and disable fallbacks, for example DeepInfra")
     p.add_argument("--temperature", type=float, default=0.0)
     p.add_argument("--timeout", type=float, default=300.0)
     p.add_argument("--retries", type=int, default=3)
