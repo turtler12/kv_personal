@@ -255,6 +255,29 @@ def test_mapped_prefix_two_user_turns_keeps_both_exchanges_native(monkeypatch) -
     assert full[2:] == (20, 30, 40, 99)
 
 
+def test_runtime_uses_bounded_mapped_prefix_for_multiturn() -> None:
+    tok = BoundaryTokenizer()
+    captured = {}
+    messages = [
+        {"role": "system", "content": "policy"},
+        {"role": "user", "content": "first"},
+        {"role": "assistant", "content": "prior answer"},
+        {"role": "user", "content": "latest"},
+    ]
+    requested = service.validate_request(request(messages=messages, tools=[tool()]))
+
+    def generate(req, ids):
+        captured.update(req=req, ids=ids)
+        return service.Generation("done", len(ids), 1)
+
+    response = service.Runtime(tok, generate).complete(requested)
+
+    assert response["choices"][0]["message"]["content"] == "done"
+    assert captured["ids"] == (1, 10, 20, 30, 40, 99)
+    assert captured["req"]["_native_head"] == (1, 10)
+    assert captured["req"]["_mapped_prefix_ids"] == (1, 10, 20, 30)
+
+
 @pytest.mark.parametrize("value", ["0", "5", "bad"])
 def test_native_tail_user_turns_rejects_invalid_values(value: str) -> None:
     with pytest.raises(RuntimeError, match=r"integer in \[1, 4\]"):
