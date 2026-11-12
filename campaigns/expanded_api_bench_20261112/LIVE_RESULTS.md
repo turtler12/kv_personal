@@ -31,7 +31,7 @@ The mapped endpoint reports `prefill.mapped=true`, map digest `3b5ecb09a147fd9b`
 | ContractNLI | 6/10 = 60% | Clean answer-first P1 |
 | BAMBOO | 9/10 = 90% | Clean answer-first P1 |
 | LongHealth | 8/10 = 80% | Clean answer-first P1 |
-| QMSum | 0.4000 mean | 87 canonically scored in N=100 expansion |
+| QMSum | 0.4065 mean | 95 canonically scored, 5 infrastructure/context exclusions |
 | CowText | 0.6000 mean | 10 canonically scored in clean P1 |
 | HumanEval | 0.9000 pass rate | 10 canonically scored in clean P1 |
 | MBPP | 0.7000 pass rate | 10 canonically scored in clean P1 |
