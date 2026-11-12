@@ -1,6 +1,6 @@
 # Expanded API benchmark campaign
 
-Provisional snapshot generated 2026-11-12 22:22 UTC. The mapped MATH-500 checkpoint remains active, so its pilot score and generation progress are shown explicitly.
+Provisional snapshot generated 2026-11-12 22:38 UTC. The mapped MATH-500 checkpoint remains active, so its partial sample size is shown explicitly.
 
 ## Matrix
 
@@ -36,9 +36,9 @@ The mapped endpoint reports `prefill.mapped=true`, map digest `3b5ecb09a147fd9b`
 | HumanEval | 0.9100 pass rate | 100 canonically scored, N=100 complete |
 | MBPP | 0.8800 pass rate | 100 canonically scored, N=100 complete |
 | BigCodeBench | 0.5500 pass rate | 100 canonically scored, N=100 complete |
-| MATH-500 | 0.8000 | 10 canonically scored P1; N=100 active with 4 generated |
+| MATH-500 | 0.6471 | 17 canonically scored, N=100 active |
 
-Mapped QMSum, CowText, HumanEval, MBPP, BigCodeBench, LongHealth, ARC-Chat, ContractNLI, and the full BAMBOO population are complete. BAMBOO slightly exceeds native, 89.3% versus 88.1%; CowText is 0.6500 versus native 0.6400; MBPP is 88% versus native 87%; LongHealth is 76% versus native 72%; HumanEval is close to native, 91% versus 93%; BigCodeBench is 55% versus native 60%; ContractNLI trails native, 61% versus 79%. Mapped MATH-500 is the final active N=100 domain. Earlier mapped files containing connection and malformed-header failures are retained only as infrastructure diagnostics and are superseded by clean retries in aggregate reporting.
+Mapped QMSum, CowText, HumanEval, MBPP, BigCodeBench, LongHealth, ARC-Chat, ContractNLI, and the full BAMBOO population are complete. BAMBOO slightly exceeds native, 89.3% versus 88.1%; CowText is 0.6500 versus native 0.6400; MBPP is 88% versus native 87%; LongHealth is 76% versus native 72%; HumanEval is close to native, 91% versus 93%; BigCodeBench is 55% versus native 60%; ContractNLI trails native, 61% versus 79%. Mapped MATH-500 is the final active N=100 domain at 11/17, remaining above the frozen 30% quality floor. Earlier mapped files containing connection and malformed-header failures are retained only as infrastructure diagnostics and are superseded by clean retries in aggregate reporting.
 
 ## GLM
 
