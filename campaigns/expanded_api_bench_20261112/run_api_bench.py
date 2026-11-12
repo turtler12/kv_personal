@@ -54,6 +54,7 @@ EXTERNAL_SCORERS = {"qmsum": "qmsum_judge", "bcb": "bcb harness", "cowtext": "co
                     "locomo": "locomo scorer", "math500": "math500 verifier"}
 INCOMPATIBLE = {"hellaswag": "canonical metric requires option logprobs",
                 "piqa": "canonical metric requires option logprobs"}
+LETTER_TASKS = {"arc_chat", "contractnli", "bamboo", "longhealth", "longreason"}
 
 
 @dataclass(frozen=True)
@@ -269,9 +270,15 @@ def run(args: argparse.Namespace, *, caller=call_chat) -> list[dict[str, Any]]:
             base = {"type": "result", "task": task, "eval_id": TASK_SPECS[task], "item_id": item.id,
                     "variant": args.variant, "model": args.model, "base_url": args.base_url,
                     "endpoint": args.endpoint, "max_tokens": budget, "requested_max_tokens": requested_budget,
-                    "budget_constrained": budget < requested_budget, "gold": item.gold, "stage": args.stage}
+                    "budget_constrained": budget < requested_budget, "gold": item.gold, "stage": args.stage,
+                    "answer_first": bool(getattr(args, "answer_first", False))}
             try:
                 messages = messages_for(spec, item)
+                if getattr(args, "answer_first", False) and task in LETTER_TASKS:
+                    messages[-1]["content"] += (
+                        '\n\nIMPORTANT: Put the final choice on the first line as "Answer: X". '
+                        "Any explanation must come after that first line."
+                    )
                 prompt_chars = sum(len(str(message["content"])) for message in messages)
                 estimated_tokens = math.ceil(prompt_chars / args.chars_per_token) + budget
                 if task in INCOMPATIBLE:
@@ -338,6 +345,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="set OpenRouter reasoning.enabled; use --no-reasoning-enabled for matched Qwen thinking-off")
     p.add_argument("--provider", default=None,
                    help="pin one OpenRouter provider and disable fallbacks, for example DeepInfra")
+    p.add_argument("--answer-first", action="store_true",
+                   help="letter-task variant that requires Answer: X on the first line before explanation")
     p.add_argument("--temperature", type=float, default=0.0)
     p.add_argument("--timeout", type=float, default=300.0)
     p.add_argument("--retries", type=int, default=3)
