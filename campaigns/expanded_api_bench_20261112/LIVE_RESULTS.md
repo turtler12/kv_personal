@@ -13,7 +13,7 @@ ARC-Chat, ContractNLI, BAMBOO, LongHealth, QMSum, CowText, HumanEval, MBPP, BigC
 | ARC-Chat | 97/100 = 97.0% | N=100 complete |
 | ContractNLI | 79/100 = 79.0% | N=100 complete |
 | BAMBOO | 74/84 = 88.1% | Full available population complete |
-| LongHealth | 31/50 = 62.0% | N=100 run active |
+| LongHealth | 72/100 = 72.0% | N=100 complete |
 | QMSum | 0.4933 mean | 98 canonically scored, 2 context exclusions |
 | CowText | 0.6400 mean | 100 canonically scored |
 | HumanEval | 0.9300 pass rate | 100 canonically scored |
