@@ -4,6 +4,7 @@ from hmac import compare_digest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+from pathlib import Path
 import socket
 from typing import Any, Dict, Optional, Tuple
 from urllib import error, request
@@ -11,6 +12,7 @@ from urllib import error, request
 from .models import ROUTE_ENV_KEYS, resolve_model
 
 MAX_BODY_BYTES = 16 * 1024 * 1024
+WHEEL_ROUTE = "/sdk/one_triangle-0.1.0-py3-none-any.whl"
 
 
 class ConfigurationError(RuntimeError):
@@ -141,6 +143,31 @@ class GatewayHandler(BaseHTTPRequestHandler):
         prefix = "Bearer "
         return supplied.startswith(prefix) and compare_digest(supplied[len(prefix):], expected)
 
+    def _send_wheel(self) -> None:
+        configured = os.getenv("ONE_TRIANGLE_WHEEL_PATH")
+        if not configured:
+            self._send(404, {"error": "not found"})
+            return
+        path = Path(configured)
+        try:
+            size = path.stat().st_size
+            wheel = path.open("rb")
+        except OSError:
+            self._send(503, {"error": "SDK wheel unavailable"})
+            return
+        with wheel:
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Disposition", f'attachment; filename="{path.name}"')
+            self.send_header("Content-Length", str(size))
+            self.send_header("Cache-Control", "public, max-age=300")
+            self.end_headers()
+            while True:
+                chunk = wheel.read(64 * 1024)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+
     def _stream(self, payload: Dict[str, Any]) -> None:
         try:
             upstream = _open_upstream_stream(payload)
@@ -178,8 +205,11 @@ class GatewayHandler(BaseHTTPRequestHandler):
                 return
 
     def do_GET(self) -> None:
-        if _request_path(self.path) == "/health":
+        path = _request_path(self.path)
+        if path == "/health":
             self._send(200, {"status": "ok"})
+        elif path == WHEEL_ROUTE:
+            self._send_wheel()
         else:
             self._send(404, {"error": "not found"})
 
