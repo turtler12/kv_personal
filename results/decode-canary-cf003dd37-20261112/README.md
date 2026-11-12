@@ -33,6 +33,27 @@ Candidate deltas:
 - Short: decode rate -1.99%, wall time +2.41%, TTFT +12.90%.
 - Long: decode rate +1.90%, wall time -1.75%, TTFT -1.02%.
 
+## Broader workflow and concurrency validation
+
+The candidate also passed the following packaged-runtime integration paths:
+
+- Blocking completion returned HTTP 200, exact text `four`, and correct usage counts.
+- Streaming completion returned HTTP 200, multiple SSE chunks, exact text `four`, and `[DONE]`.
+- Malformed JSON, wrong model ID, and an oversized completion request each returned the expected HTTP 400 error.
+- A client disconnect during streaming incremented `cancelled_requests`, released the serialized GPU lock, and returned health to `busy: false` with no failed requests.
+- The candidate started from the production image with only `kvt/serve.py` mounted as the changed artifact, using the same model, mapper, entrypoint, cache, and health workflow.
+
+Concurrent benchmark medians:
+
+| Workload | Runtime | Valid | Requests/s | TTFT | Wall time | Decode rate |
+|---|---|---:|---:|---:|---:|---:|
+| Short, concurrency 4 | Production | 8/8 | 0.533 | 3955.3 ms | 5752.1 ms | 51.83 tok/s |
+| Short, concurrency 4 | Candidate | 8/8 | 0.535 | 4629.3 ms | 6430.8 ms | 53.80 tok/s |
+| Long, concurrency 2 | Production | 2/2 | 0.442 | 1653.6 ms | 3468.4 ms | 52.35 tok/s |
+| Long, concurrency 2 | Candidate | 2/2 | 0.442 | 1531.7 ms | 3469.1 ms | 49.04 tok/s |
+
+The runtime serializes GPU work, so concurrency mainly adds queueing. The candidate did not improve achieved request throughput. It substantially worsened short concurrent TTFT and wall time, while long concurrent wall time was unchanged and decode rate was lower.
+
 ## Conclusion
 
 The result is mixed and within run-to-run noise. Tensor reuse did not produce a material or consistent speedup, so it was not promoted to production. The dominant cost remains the target-model forward pass and the required per-token device-to-host synchronization. Larger gains require a different decode architecture, most likely speculative decoding, a graph-capturable decode path with changed streaming synchronization, or continuous batching.
