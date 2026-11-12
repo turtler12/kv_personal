@@ -1,6 +1,6 @@
 # Expanded API benchmark campaign
 
-Provisional snapshot generated 2026-11-12 21:54 UTC. Active mapped Qwen checkpoints continue to append, so partial sample sizes are shown explicitly.
+Provisional snapshot generated 2026-11-12 22:05 UTC. The mapped BigCodeBench and MATH-500 checkpoints remain active, so partial sample sizes are shown explicitly.
 
 ## Matrix
 
@@ -30,15 +30,15 @@ The mapped endpoint reports `prefill.mapped=true`, map digest `3b5ecb09a147fd9b`
 | ARC-Chat | 97/100 = 97% | N=100 complete |
 | ContractNLI | 61/100 = 61.0% | N=100 complete |
 | BAMBOO | 75/84 = 89.3% | Full available population complete |
-| LongHealth | 71/92 = 77.2% | N=100 active |
+| LongHealth | 76/100 = 76.0% | N=100 complete |
 | QMSum | 0.4065 mean | 95 canonically scored, 5 infrastructure/context exclusions |
 | CowText | 0.6500 mean | 100 canonically scored, N=100 complete |
 | HumanEval | 0.9100 pass rate | 100 canonically scored, N=100 complete |
 | MBPP | 0.8800 pass rate | 100 canonically scored, N=100 complete |
-| BigCodeBench | 0.5690 pass rate | 58 canonically scored, N=100 active |
+| BigCodeBench | 0.5616 pass rate | 73 canonically scored, N=100 active |
 | MATH-500 | 0.8000 | 10 canonically scored |
 
-Mapped QMSum, CowText, HumanEval, MBPP, ARC-Chat, ContractNLI, and the full BAMBOO population are complete. BAMBOO slightly exceeds native, 89.3% versus 88.1%; CowText is 0.6500 versus native 0.6400; MBPP is 88% versus native 87%; HumanEval is close to native, 91% versus 93%; ContractNLI trails native, 61% versus 79%. Mapped LongHealth is active at 71/92, and BigCodeBench is stable at 33/58; MATH-500 follows. Both active domains remain above the frozen 30% quality floor. Earlier mapped files containing connection and malformed-header failures are retained only as infrastructure diagnostics and are superseded by clean retries in aggregate reporting.
+Mapped QMSum, CowText, HumanEval, MBPP, LongHealth, ARC-Chat, ContractNLI, and the full BAMBOO population are complete. BAMBOO slightly exceeds native, 89.3% versus 88.1%; CowText is 0.6500 versus native 0.6400; MBPP is 88% versus native 87%; LongHealth is 76% versus native 72%; HumanEval is close to native, 91% versus 93%; ContractNLI trails native, 61% versus 79%. Mapped BigCodeBench is stable at 41/73 and MATH-500 follows, remaining above the frozen 30% quality floor. Earlier mapped files containing connection and malformed-header failures are retained only as infrastructure diagnostics and are superseded by clean retries in aggregate reporting.
 
 ## GLM
 
