@@ -19,7 +19,7 @@ class AggregateReportTests(unittest.TestCase):
         rows = [
             {"model": "qwen3.8-27b-prefill", "variant": "mapped", "prefill": {"mapped": True}},
             {"model": "qwen/qwen3.8-27b", "variant": "native", "provider": "deepinfra"},
-            {"model": "glm5.3", "variant": "mapped", "base_url": "http://127.0.0.1:8100/v1"},
+            {"model": "glm5.3", "variant": "native", "base_url": "http://127.0.0.1:8100/v1"},
             {"model": "glm5.3", "variant": "native", "base_url": "https://openrouter.ai/api/v1", "provider": "z-ai"},
         ]
         self.assertEqual(

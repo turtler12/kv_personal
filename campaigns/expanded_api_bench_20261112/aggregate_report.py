@@ -98,7 +98,7 @@ def classify_provenance(row: Mapping[str, Any]) -> dict[str, Any]:
             identity = "qwen_native"
     elif "glm" in model:
         is_openrouter = "openrouter" in base or provider in {"z-ai", "zai", "openrouter"}
-        identity = "glm_openrouter" if is_openrouter or variant == "native" else "glm_local_receiver"
+        identity = "glm_openrouter" if is_openrouter else "glm_local_receiver"
     else:
         identity = "unknown"
     return {"identity": identity, "classification_evidence": evidence}
