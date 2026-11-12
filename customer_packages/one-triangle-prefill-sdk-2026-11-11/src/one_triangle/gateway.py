@@ -103,6 +103,7 @@ def _open_upstream_stream(payload: Dict[str, Any]):
         "max_tokens": payload["max_tokens"],
         "temperature": 0,
         "stream": True,
+        "stream_options": {"include_usage": True},
     }
     headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}
     if api_key:
