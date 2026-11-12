@@ -20,7 +20,7 @@ CLI flags override environment-backed defaults:
 | `--max-batch` | `QWEN38_MAX_BATCH` | `8` |
 | `--ring-slots` | `QWEN38_RING_SLOTS` | `1` |
 | `--prefill-chunk` | `QWEN38_PREFILL_CHUNK` | `2048` |
-| `--cuda-graphs` / `--no-cuda-graphs` | `QWEN38_CUDA_GRAPHS` | enabled |
+| `--cuda-graphs` / `--no-cuda-graphs` | `QWEN38_CUDA_GRAPHS` | disabled; live Qwen3.8-27B decode state is not graph-capturable |
 | `--host` | `QWEN38_HOST` | `0.0.0.0` |
 | `--port` | `QWEN38_PORT` | `8000` |
 | `--max-context` | `QWEN38_MAX_CONTEXT` | `32768` |
