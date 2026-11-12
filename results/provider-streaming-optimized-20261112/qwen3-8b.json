@@ -1,0 +1,235 @@
+{
+  "configuration": {
+    "model": "qwen3-8b",
+    "output_cap": 160,
+    "cache_behavior": "bust",
+    "public_gateway": true,
+    "streaming": true
+  },
+  "summary": {
+    "short": {
+      "valid": 2,
+      "ttft_ms": {
+        "count": 5,
+        "p50": 220.44329100754112,
+        "p95": 384.2499169986695,
+        "min": 162.47725000721402,
+        "max": 384.2499169986695
+      },
+      "wall_ms": {
+        "count": 5,
+        "p50": 3210.6287500064354,
+        "p95": 3327.092541992897,
+        "min": 1048.1528750096913,
+        "max": 3327.092541992897
+      },
+      "decode_tps": {
+        "count": 5,
+        "p50": 52.489272086574964,
+        "p95": 53.187302774469096,
+        "min": 49.721067635998004,
+        "max": 53.187302774469096
+      },
+      "effective_tps": {
+        "count": 5,
+        "p50": 48.09003596400162,
+        "p95": 49.83447556796447,
+        "min": 37.897215897018874,
+        "max": 49.83447556796447
+      }
+    },
+    "long": {
+      "valid": 3,
+      "ttft_ms": {
+        "count": 3,
+        "p50": 676.0273340041749,
+        "p95": 1023.5107500047889,
+        "min": 646.3003749959171,
+        "max": 1023.5107500047889
+      },
+      "wall_ms": {
+        "count": 3,
+        "p50": 3656.890250000288,
+        "p95": 3854.747542005498,
+        "min": 3638.2349589985097,
+        "max": 3854.747542005498
+      },
+      "decode_tps": {
+        "count": 3,
+        "p50": 53.68609940286246,
+        "p95": 56.172142284366636,
+        "min": 52.82624493643953,
+        "max": 56.172142284366636
+      },
+      "effective_tps": {
+        "count": 3,
+        "p50": 43.75302212036235,
+        "p95": 43.97736864252519,
+        "min": 41.507257805204354,
+        "max": 43.97736864252519
+      }
+    }
+  },
+  "rows": [
+    {
+      "profile": "short",
+      "measured": false,
+      "ttft_ms": 186.61120800243225,
+      "wall_ms": 3301.717540991376,
+      "decode_tokens_per_second_after_first": 51.04993433541677,
+      "effective_output_tokens_per_second": 48.45962684983594,
+      "usage": {
+        "prompt_tokens": 63,
+        "completion_tokens": 160,
+        "total_tokens": 223
+      },
+      "valid_output": true,
+      "token_events": 160,
+      "response_text": "Latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency"
+    },
+    {
+      "profile": "short",
+      "measured": true,
+      "ttft_ms": 162.47725000721402,
+      "wall_ms": 1048.1528750096913,
+      "decode_tokens_per_second_after_first": 49.721067635998004,
+      "effective_output_tokens_per_second": 42.932668576216926,
+      "usage": {
+        "prompt_tokens": 63,
+        "completion_tokens": 45,
+        "total_tokens": 108
+      },
+      "valid_output": false,
+      "token_events": 45,
+      "response_text": "Benchmark nonce: a66037f5bd5d484f00df0f0ac.\nRepeat the word latency, separated by single spaces, until the response limit. Output nothing else."
+    },
+    {
+      "profile": "short",
+      "measured": true,
+      "ttft_ms": 165.89245900104288,
+      "wall_ms": 3266.0064170049736,
+      "decode_tokens_per_second_after_first": 51.30070476760195,
+      "effective_output_tokens_per_second": 48.98949345810681,
+      "usage": {
+        "prompt_tokens": 66,
+        "completion_tokens": 160,
+        "total_tokens": 226
+      },
+      "valid_output": true,
+      "token_events": 160,
+      "response_text": "Latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency"
+    },
+    {
+      "profile": "short",
+      "measured": true,
+      "ttft_ms": 297.2216249909252,
+      "wall_ms": 3327.092541992897,
+      "decode_tokens_per_second_after_first": 52.489272086574964,
+      "effective_output_tokens_per_second": 48.09003596400162,
+      "usage": {
+        "prompt_tokens": 62,
+        "completion_tokens": 160,
+        "total_tokens": 222
+      },
+      "valid_output": true,
+      "token_events": 160,
+      "response_text": "Latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency"
+    },
+    {
+      "profile": "short",
+      "measured": true,
+      "ttft_ms": 220.44329100754112,
+      "wall_ms": 3210.6287500064354,
+      "decode_tokens_per_second_after_first": 53.187302774469096,
+      "effective_output_tokens_per_second": 49.83447556796447,
+      "usage": {
+        "prompt_tokens": 60,
+        "completion_tokens": 160,
+        "total_tokens": 220
+      },
+      "valid_output": false,
+      "token_events": 160,
+      "response_text": "Benchmark nonce: 4d2adfdcb12c4233bab770afd98c4bdcb12c4233bab770afd98c4bdcb12c4233bab770afd98c4bdcb12c4233bab770afd98c4bdcb12c4233bab770afd98c4bdcb12c4233bab770afd98c4bdcb12c4233bab770afd98c4bdcb12c4233bab770afd98c4bdcb12c423"
+    },
+    {
+      "profile": "short",
+      "measured": true,
+      "ttft_ms": 384.2499169986695,
+      "wall_ms": 1372.1324579964858,
+      "decode_tokens_per_second_after_first": 52.803141476800626,
+      "effective_output_tokens_per_second": 37.897215897018874,
+      "usage": {
+        "prompt_tokens": 64,
+        "completion_tokens": 52,
+        "total_tokens": 116
+      },
+      "valid_output": false,
+      "token_events": 52,
+      "response_text": "Benchmark nonce: ff6bfa2599c841a49bf783119599d78a.\nRepeat the word latency, separated by single spaces, until the response limit. Output nothing else."
+    },
+    {
+      "profile": "long",
+      "measured": false,
+      "ttft_ms": 499.3058340041898,
+      "wall_ms": 3588.948292002897,
+      "decode_tokens_per_second_after_first": 51.47436558817847,
+      "effective_output_tokens_per_second": 44.58130543605805,
+      "usage": {
+        "prompt_tokens": 13379,
+        "completion_tokens": 160,
+        "total_tokens": 13539
+      },
+      "valid_output": true,
+      "token_events": 160,
+      "response_text": "amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber"
+    },
+    {
+      "profile": "long",
+      "measured": true,
+      "ttft_ms": 1023.5107500047889,
+      "wall_ms": 3854.747542005498,
+      "decode_tokens_per_second_after_first": 56.172142284366636,
+      "effective_output_tokens_per_second": 41.507257805204354,
+      "usage": {
+        "prompt_tokens": 13373,
+        "completion_tokens": 160,
+        "total_tokens": 13533
+      },
+      "valid_output": true,
+      "token_events": 160,
+      "response_text": "amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber"
+    },
+    {
+      "profile": "long",
+      "measured": true,
+      "ttft_ms": 646.3003749959171,
+      "wall_ms": 3656.890250000288,
+      "decode_tokens_per_second_after_first": 52.82624493643953,
+      "effective_output_tokens_per_second": 43.75302212036235,
+      "usage": {
+        "prompt_tokens": 13377,
+        "completion_tokens": 160,
+        "total_tokens": 13537
+      },
+      "valid_output": true,
+      "token_events": 160,
+      "response_text": "amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber"
+    },
+    {
+      "profile": "long",
+      "measured": true,
+      "ttft_ms": 676.0273340041749,
+      "wall_ms": 3638.2349589985097,
+      "decode_tokens_per_second_after_first": 53.68609940286246,
+      "effective_output_tokens_per_second": 43.97736864252519,
+      "usage": {
+        "prompt_tokens": 13379,
+        "completion_tokens": 160,
+        "total_tokens": 13539
+      },
+      "valid_output": true,
+      "token_events": 160,
+      "response_text": "amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber"
+    }
+  ]
+}
