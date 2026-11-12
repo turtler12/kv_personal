@@ -87,7 +87,12 @@ def prefill(
         root + "/v1/prefill",
         data=body,
         method="POST",
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "Accept": "application/json"},
+        headers={
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "one-triangle-python/0.1",
+        },
     )
     try:
         with request.urlopen(req, timeout=float(timeout)) as response:
