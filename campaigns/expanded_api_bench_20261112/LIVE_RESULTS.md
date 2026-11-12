@@ -1,6 +1,6 @@
 # Expanded API benchmark campaign
 
-Provisional snapshot generated 2026-11-12 20:00 UTC. Active checkpoints continue to append, so partial sample sizes are shown explicitly.
+Provisional snapshot generated 2026-11-12 20:16 UTC. Active checkpoints continue to append, so partial sample sizes are shown explicitly.
 
 ## Matrix
 
@@ -28,12 +28,12 @@ The mapped endpoint reports `prefill.mapped=true`, map digest `3b5ecb09a147fd9b`
 | Benchmark | Result | Status |
 |---|---:|---|
 | ARC-Chat | 97/100 = 97% | N=100 complete |
-| ContractNLI | 33/53 = 62.3% | N=100 active, zero endpoint errors |
+| ContractNLI | 51/81 = 63.0% | N=100 active, zero endpoint errors |
 | BAMBOO | 9/10 = 90% | Clean answer-first P1 |
 | LongHealth | 8/10 = 80% | Clean answer-first P1 |
 | QMSum | 0.4065 mean | 95 canonically scored, 5 infrastructure/context exclusions |
 | CowText | 0.6500 mean | 100 canonically scored, N=100 complete |
-| HumanEval | 0.9722 pass rate | 36 canonically scored, N=100 active |
+| HumanEval | 0.9091 pass rate | 66 canonically scored, N=100 active |
 | MBPP | 0.7000 pass rate | 10 canonically scored in clean P1 |
 | BigCodeBench | 0.6000 pass rate | 10 canonically scored |
 | MATH-500 | 0.8000 | 10 canonically scored |
@@ -59,7 +59,7 @@ OpenRouter GLM-5.3 P1 has produced strong initial results:
 
 The OpenRouter P1 generation pass is complete. Corrected reasoning-enabled task-specific repair clients are replacing transient no-text rows without increasing the target sample. The first incompatible repair attempt was early-stopped after uniform HTTP 400 responses and is retained only as infrastructure diagnostics.
 
-Local 8-H100 GLM-5.3 receiver results currently include ARC-Chat 10/10, ContractNLI 5/7, BAMBOO 4/6, LongHealth 6/6, QMSum 0.6264 on 10 canonically scored rows, CowText 0.3889 on 9 scored rows with one length exclusion, and MBPP 0.9000 on 10 canonically scored rows. The remaining local code and math clients are still active, with no endpoint errors observed. The local receiver is a native receiver comparison, not a fresh mapped-GLM result. Fresh mapped GLM is blocked because the source-prefill service is unavailable and the shared receiver GPUs cannot be repurposed safely.
+Local 8-H100 GLM-5.3 receiver results currently include ARC-Chat 10/10, ContractNLI 6/10, BAMBOO 5/8, LongHealth 8/9, QMSum 0.6264 on 10 canonically scored rows, CowText 0.3889 on 9 scored rows with one length exclusion, HumanEval 0.8750 on 8 scored rows, MBPP 0.9000 on 10 rows, and MATH-500 0.9000 on 10 rows. The remaining local tasks are still active, with no endpoint errors observed. The local receiver is a native receiver comparison, not a fresh mapped-GLM result. Fresh mapped GLM is blocked because the source-prefill service is unavailable and the shared receiver GPUs cannot be repurposed safely.
 
 ## Reproducibility
 
