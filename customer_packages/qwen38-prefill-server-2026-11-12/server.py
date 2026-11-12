@@ -150,7 +150,7 @@ class MicroBatcher:
 
 class Runtime:
     def __init__(self, map_path: Path, max_context: int, tail_tokens: int, *, prefill_chunk: int = 2048,
-                 ring_slots: int = 1, cuda_graphs: bool = True, max_batch: int = 8,
+                 ring_slots: int = 1, cuda_graphs: bool = False, max_batch: int = 8,
                  batch_wait_ms: float = 2.0) -> None:
         os.environ.setdefault("KVT_MAP_FUSED", "1")
         import torch
@@ -356,7 +356,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--max-batch", type=int, default=int(env("QWEN38_MAX_BATCH", "8")))
     parser.add_argument("--ring-slots", type=int, default=int(env("QWEN38_RING_SLOTS", "1")))
     parser.add_argument("--prefill-chunk", type=int, default=int(env("QWEN38_PREFILL_CHUNK", "2048")))
-    parser.add_argument("--cuda-graphs", action=argparse.BooleanOptionalAction, default=env_bool("QWEN38_CUDA_GRAPHS", True))
+    parser.add_argument("--cuda-graphs", action=argparse.BooleanOptionalAction, default=env_bool("QWEN38_CUDA_GRAPHS", False))
     args = parser.parse_args(argv)
     if args.max_batch < 1 or args.ring_slots < 1 or args.prefill_chunk < 1 or args.batch_wait_ms < 0: parser.error("batch/config numeric values are out of range")
     return args
