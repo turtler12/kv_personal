@@ -10,7 +10,7 @@ The strongest current launch evidence is:
 1. **GLM ZebraLogic, nearly full manifest:** mapped GLM-5.3 scored **866/988 (87.65%, 95% Wilson 85.45-89.56%)**, compared with source-native GLM-4.7-Flash at **691/991 (69.73%, 66.80-72.51%)**. On the 988 matched items, the mapper had **198 wins and 22 losses**, an absolute paired gain of **17.81 points**, exact McNemar **p=1.37e-36**.
 2. **GLM prefill latency:** the validated 30-pair LongReason experiment measured **11.62x mean** and **13.10x median** prefill speedup. Mean speedup increased from **4.02x at 0-16k** to **17.55x at 64k+**.
 3. **Qwen broad capability retention:** existing N=100 evidence shows mapped gains over the 4B source on ARC, MATH-500, ZebraLogic, DevEval, HumanEval, BigCodeBench, QuALITY, and LongBench v2. The clearest gains are ARC **68% to 94%**, ZebraLogic **57% to 81%**, and HumanEval **77% to 90%**.
-4. **Fresh Qwen tau2:** the full expansion has **45/68 scored passes (66.18%)** across 81 observed tasks, with 13 infrastructure exclusions. Airline finished at **19/33 (57.58%)**. Retail scored **15/21 (71.43%)**, with 12 late tasks excluded after a local tunnel failure. After tunnel recovery, telecom is **11/14 (78.57%)** with zero telecom infrastructure errors.
+4. **Fresh Qwen tau2:** the full expansion has **58/82 scored passes (70.73%)** across 95 observed tasks, with 13 infrastructure exclusions. Airline finished at **19/33 (57.58%)**. Retail scored **15/21 (71.43%)**, with 12 late tasks excluded after a local tunnel failure. Telecom is now **24/28 (85.71%)** with zero telecom infrastructure errors and five tasks remaining.
 
 ## Fresh GLM results
 
@@ -60,7 +60,7 @@ MBPP has a larger N=257 sample: source **78.21%**, mapped **82.49%**, receiver *
 
 ## Active work
 
-- Qwen tau2 full progress is **45/68 scored (66.18%)** across 81 observed tasks. Domain results: airline **19/33 (57.58%)**, retail **15/21 (71.43%)**, and active telecom **11/14 (78.57%)**. There are 13 infrastructure exclusions, 12 caused by the documented retail tunnel outage. The restored tunnel and telecom worker are healthy, so the campaign continues.
+- Qwen tau2 full progress is **58/82 scored (70.73%)** across 95 observed tasks. Domain results: airline **19/33 (57.58%)**, retail **15/21 (71.43%)**, and active telecom **24/28 (85.71%)**. There are 13 infrastructure exclusions, 12 caused by the documented retail tunnel outage. The restored tunnel and telecom worker remain healthy; five telecom tasks remain.
 - Existing GLM source-native LongReason and DocMath jobs remain monitored without disrupting their vLLM services.
 - Final aggregation will update this report with tau2 results, final row counts, provenance, and recommended launch charts.
 
