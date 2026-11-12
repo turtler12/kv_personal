@@ -611,20 +611,20 @@
   "qwen_tau2_fresh": {
     "phases": {
       "full": {
-        "accuracy": 0.8333333333333334,
+        "accuracy": 0.5,
         "domains": {
           "airline": {
-            "accuracy": 0.8333333333333334,
+            "accuracy": 0.5,
             "infrastructure_errors": 0,
-            "observed": 6,
+            "observed": 10,
             "passed": 5,
-            "scored": 6
+            "scored": 10
           }
         },
         "infrastructure_errors": 0,
-        "observed": 6,
+        "observed": 10,
         "passed": 5,
-        "scored": 6
+        "scored": 10
       },
       "pilot": {
         "accuracy": 0.8571428571428571,
