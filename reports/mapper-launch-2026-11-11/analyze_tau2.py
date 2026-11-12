@@ -46,9 +46,9 @@ for phase in ('pilot', 'full'):
     }
 
 pilot = out['phases']['pilot']
-if out['phases']['full']['scored'] >= 100:
+if out['phases']['full']['observed'] >= 100:
     out['status'] = 'complete'
-elif pilot['scored'] >= 15:
+elif pilot['observed'] >= 15:
     out['status'] = 'pilot_passed' if pilot['accuracy'] >= 0.30 and pilot['infrastructure_errors'] <= max(1, pilot['observed']//5) else 'pilot_stopped'
 elif (TAU / 'STOPPED').exists():
     out['status'] = 'pilot_stopped'

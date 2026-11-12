@@ -611,15 +611,23 @@
   "qwen_tau2_fresh": {
     "phases": {
       "full": {
-        "accuracy": null,
-        "domains": {},
+        "accuracy": 1.0,
+        "domains": {
+          "airline": {
+            "accuracy": 1.0,
+            "infrastructure_errors": 0,
+            "observed": 1,
+            "passed": 1,
+            "scored": 1
+          }
+        },
         "infrastructure_errors": 0,
-        "observed": 0,
-        "passed": 0,
-        "scored": 0
+        "observed": 1,
+        "passed": 1,
+        "scored": 1
       },
       "pilot": {
-        "accuracy": 0.8,
+        "accuracy": 0.8571428571428571,
         "domains": {
           "airline": {
             "accuracy": 0.8,
@@ -636,20 +644,20 @@
             "scored": 5
           },
           "telecom": {
-            "accuracy": null,
-            "infrastructure_errors": 0,
-            "observed": 0,
-            "passed": 0,
-            "scored": 0
+            "accuracy": 1.0,
+            "infrastructure_errors": 1,
+            "observed": 5,
+            "passed": 4,
+            "scored": 4
           }
         },
-        "infrastructure_errors": 0,
-        "observed": 10,
-        "passed": 8,
-        "scored": 10
+        "infrastructure_errors": 1,
+        "observed": 15,
+        "passed": 12,
+        "scored": 14
       }
     },
-    "status": "active"
+    "status": "pilot_passed"
   },
   "status": "interim_campaign_active"
 }
