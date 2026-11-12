@@ -1,0 +1,44 @@
+# Expanded API benchmark campaign
+
+Provisional snapshot generated 2026-11-12 18:48 UTC. Active checkpoints continue to append, so partial sample sizes are shown explicitly.
+
+## Matrix
+
+ARC-Chat, ContractNLI, BAMBOO, LongHealth, QMSum, CowText, HumanEval, MBPP, BigCodeBench, and MATH-500.
+
+## Qwen native control
+
+| Benchmark | Result | Status |
+|---|---:|---|
+| ARC-Chat | 97/100 = 97.0% | N=100 complete |
+| ContractNLI | 79/100 = 79.0% | N=100 complete |
+| BAMBOO | 74/84 = 88.1% | Full available population complete |
+| LongHealth | 31/50 = 62.0% | N=100 run active |
+| QMSum | 0.4933 mean | 98 canonically scored, 2 context exclusions |
+| CowText | 0.6400 mean | 100 canonically scored |
+| HumanEval | 0.9300 pass rate | 100 canonically scored |
+| MBPP | 0.7000 pass rate | 10 scored, N=100 run active |
+| BigCodeBench | 0.6667 pass rate | 9 scored in P1, N=100 pending |
+| MATH-500 | 0.7000 | 10 scored in P1, N=100 pending |
+
+## Mapped Qwen 27B
+
+The mapped endpoint reports `prefill.mapped=true`, map digest `3b5ecb09a147fd9b`, and Qwen3.5-4B mapped prefill into Qwen3.8-27B.
+
+| Benchmark | Result | Status |
+|---|---:|---|
+| QMSum | 0.3262 mean | 9 canonically scored in clean P1 |
+| CowText | 0.6000 mean | 10 canonically scored in clean P1 |
+| HumanEval | 0.9000 pass rate | 10 canonically scored in clean P1 |
+| MBPP | 0.7000 pass rate | 10 canonically scored in clean P1 |
+| BigCodeBench | 0.5000 pass rate | 6 canonically scored, P1 active |
+
+Mapped external N=100 and a clean four-task answer-first letter pilot are active. Earlier mapped files containing connection and malformed-header failures are retained only as infrastructure diagnostics and are superseded by clean retries in aggregate reporting.
+
+## GLM
+
+OpenRouter GLM-5.3 P1 and the local 8-H100 GLM-5.3 receiver P1 are active. The local receiver is a native receiver comparison, not a fresh mapped-GLM result. Fresh mapped GLM is blocked because the source-prefill service is unavailable and the shared receiver GPUs cannot be repurposed safely.
+
+## Reproducibility
+
+Raw JSONL checkpoints, canonical scorer outputs, endpoint provenance, source hashes, duplicate/retry diagnostics, and paired item deltas are aggregated by `aggregate_report.py`. Report tests currently pass 10 focused cases. No shared model service was stopped for this campaign.
