@@ -1,6 +1,6 @@
 # Expanded API benchmark campaign
 
-Provisional snapshot generated 2026-11-12 23:50 UTC. The mapped MATH-500 checkpoint remains active, so its near-final sample size is shown explicitly.
+Final snapshot generated 2026-11-13 00:06 UTC. All mapped Qwen N=100 domains and both GLM P1 comparison arms are complete.
 
 ## Matrix
 
@@ -36,9 +36,9 @@ The mapped endpoint reports `prefill.mapped=true`, map digest `3b5ecb09a147fd9b`
 | HumanEval | 0.9100 pass rate | 100 canonically scored, N=100 complete |
 | MBPP | 0.8800 pass rate | 100 canonically scored, N=100 complete |
 | BigCodeBench | 0.5500 pass rate | 100 canonically scored, N=100 complete |
-| MATH-500 | 0.6047 | 86 canonically scored, N=100 active |
+| MATH-500 | 0.5900 | 100 canonically scored, N=100 complete |
 
-Mapped QMSum, CowText, HumanEval, MBPP, BigCodeBench, LongHealth, ARC-Chat, ContractNLI, and the full BAMBOO population are complete. BAMBOO slightly exceeds native, 89.3% versus 88.1%; CowText is 0.6500 versus native 0.6400; MBPP is 88% versus native 87%; LongHealth is 76% versus native 72%; HumanEval is close to native, 91% versus 93%; BigCodeBench is 55% versus native 60%; ContractNLI trails native, 61% versus 79%. Mapped MATH-500 is the final active N=100 domain at 52/86, remaining above the frozen 30% quality floor and native's final 57%. Earlier mapped files containing connection and malformed-header failures are retained only as infrastructure diagnostics and are superseded by clean retries in aggregate reporting.
+All mapped Qwen domains are complete. BAMBOO slightly exceeds native, 89.3% versus 88.1%; CowText is 0.6500 versus native 0.6400; MBPP is 88% versus native 87%; LongHealth is 76% versus native 72%; MATH-500 is 59% versus native 57%; HumanEval is close to native, 91% versus 93%. BigCodeBench is 55% versus native 60%, while ContractNLI trails native, 61% versus 79%, and QMSum is 0.4065 versus 0.4933. Earlier mapped files containing connection and malformed-header failures are retained only as infrastructure diagnostics and are superseded by clean retries in aggregate reporting.
 
 ## GLM
 
