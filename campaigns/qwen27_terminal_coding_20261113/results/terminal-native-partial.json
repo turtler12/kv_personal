@@ -1,0 +1,51 @@
+{
+    "id": "d16baef4-cba6-4f19-8efe-4254e512083c",
+    "started_at": "2026-11-13T21:15:25.662674",
+    "updated_at": "2026-11-13T21:48:59.331197Z",
+    "finished_at": null,
+    "n_total_trials": 89,
+    "stats": {
+        "n_completed_trials": 11,
+        "n_errored_trials": 0,
+        "n_running_trials": 2,
+        "n_pending_trials": 76,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "jcode-openai-compatible__bench/qwen3.5-4b-native__terminal-bench": {
+                "n_trials": 11,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.09090909090909091
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "bn-fit-modify__wPgtwrF",
+                            "adaptive-rejection-sampler__uYTaHym",
+                            "build-cython-ext__6DGKLR2",
+                            "break-filter-js-from-html__ajFauWU",
+                            "build-pmars__NMRW7MK",
+                            "build-pov-ray__jPePD7m",
+                            "cancel-async-tasks__h8j3Zrn",
+                            "chess-best-move__rBDBCyn",
+                            "caffe-cifar-10__sFGQhV4",
+                            "circuit-fibsqrt__dHwpajv"
+                        ],
+                        "1.0": [
+                            "cobol-modernization__9VcXTbS"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

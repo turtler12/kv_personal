@@ -1,0 +1,90 @@
+{
+  "campaign": "qwen27_terminal_coding_20261113",
+  "coding_target_per_task": 100,
+  "terminal_bench_population": 89,
+  "arms": {
+    "native_small": {
+      "label": "Native small Qwen3.5-4B",
+      "raw": {
+        "humaneval": {
+          "rows": 100,
+          "endpoint_errors": 0
+        },
+        "mbpp": {
+          "rows": 100,
+          "endpoint_errors": 0
+        },
+        "bcb": {
+          "rows": 100,
+          "endpoint_errors": 0
+        }
+      },
+      "scores": {
+        "humaneval": {
+          "scored": 100,
+          "accuracy": 0.78
+        },
+        "mbpp": {
+          "scored": 100,
+          "accuracy": 0.44
+        },
+        "bcb": {
+          "scored": 100,
+          "accuracy": 0.21
+        }
+      },
+      "terminal_bench": {
+        "official_unique_tasks": 89,
+        "completed": 11,
+        "errors": 0,
+        "pass_rate": 0.09090909090909091,
+        "early_stop_floor": 0.2,
+        "early_stopped": true
+      }
+    },
+    "mapped_27b": {
+      "label": "Mapped Qwen3.5-4B KV to Qwen3.8-27B",
+      "raw": {
+        "humaneval": {
+          "rows": 100,
+          "endpoint_errors": 0
+        },
+        "mbpp": {
+          "rows": 100,
+          "endpoint_errors": 0
+        },
+        "bcb": {
+          "rows": 100,
+          "endpoint_errors": 0
+        }
+      },
+      "scores": {
+        "humaneval": {
+          "scored": 100,
+          "accuracy": 0.91
+        },
+        "mbpp": {
+          "scored": 100,
+          "accuracy": 0.88
+        },
+        "bcb": {
+          "scored": 100,
+          "accuracy": 0.55
+        }
+      },
+      "terminal_bench": {
+        "official_unique_tasks": 89,
+        "completed": 5,
+        "errors": 2,
+        "pass_rate": 0.0,
+        "early_stop_floor": 0.2,
+        "early_stopped": false
+      }
+    }
+  },
+  "notes": [
+    "Coding accuracy is from canonical execution scorers, not generation-time summaries.",
+    "Endpoint and harness failures are reported separately from model-quality failures.",
+    "Terminal-Bench arms stop after at least 10 scored trials when pass rate remains below 20%."
+  ]
+}

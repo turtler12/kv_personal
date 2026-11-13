@@ -1,0 +1,48 @@
+{
+    "id": "13fd8aff-4ba3-4354-91d5-8d4516b07f23",
+    "started_at": "2026-11-13T21:51:32.441394",
+    "updated_at": "2026-11-13T22:58:48.905733Z",
+    "finished_at": null,
+    "n_total_trials": 89,
+    "stats": {
+        "n_completed_trials": 5,
+        "n_errored_trials": 2,
+        "n_running_trials": 1,
+        "n_pending_trials": 83,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "jcode-openai-compatible__bench/qwen3.8-27b-kvt-mapped__terminal-bench": {
+                "n_trials": 5,
+                "n_errors": 2,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "adaptive-rejection-sampler__Wn2NZrq",
+                            "bn-fit-modify__oUqAB9a",
+                            "break-filter-js-from-html__229rpYw",
+                            "build-cython-ext__DNW8Q5v",
+                            "build-pmars__jVffCMq"
+                        ]
+                    }
+                },
+                "exception_stats": {
+                    "AgentTimeoutError": [
+                        "break-filter-js-from-html__229rpYw",
+                        "build-cython-ext__DNW8Q5v"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}
