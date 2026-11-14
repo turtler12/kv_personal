@@ -13,7 +13,7 @@
 | Arm | Scored | Pass rate | Infra errors | Status |
 |---|---:|---:|---:|---|
 | Native small Qwen3.5-4B | 11 | 9.1% | 0 | early-stopped below frozen 20% floor |
-| Mapped Qwen3.5-4B KV to Qwen3.8-27B | 5 | 0.0% | 2 | completed/active |
+| Mapped Qwen3.5-4B KV to Qwen3.8-27B | 10 | 10.0% | 3 | early-stopped below frozen 20% floor |
 
 Terminal-Bench 2.0 contains 89 unique tasks. The planned 100-trial result was 89 unique tasks plus 11 matched repeats, but the frozen quality rule permits early stopping after 10 scored trials below 20%.
 

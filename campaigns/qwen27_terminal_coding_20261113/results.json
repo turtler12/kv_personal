@@ -74,11 +74,11 @@
       },
       "terminal_bench": {
         "official_unique_tasks": 89,
-        "completed": 5,
-        "errors": 2,
-        "pass_rate": 0.0,
+        "completed": 10,
+        "errors": 3,
+        "pass_rate": 0.1,
         "early_stop_floor": 0.2,
-        "early_stopped": false
+        "early_stopped": true
       }
     }
   },
