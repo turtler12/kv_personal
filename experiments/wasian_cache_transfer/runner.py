@@ -19,6 +19,8 @@ class ExperimentConfig:
     target_revision: str
     slot_map: Path
     expected_digest: str
+    source_model_path: Path | None = None
+    source_revision: str | None = None
     target_config: str = "qwen3.8-27b"
     source_device: str = "cuda:0"
     receiver_device: str = "cuda:1"
@@ -67,6 +69,10 @@ def validate_inputs(config: ExperimentConfig) -> dict[str, str]:
     """Fail closed on all local inputs before generic KVT or torch is imported."""
     if len(config.target_revision) < 12:
         raise ValueError("--target-revision must be an immutable revision label of at least 12 characters")
+    if (config.source_model_path is None) != (config.source_revision is None):
+        raise ValueError("--source-model-path and --source-revision must be provided together")
+    if config.source_revision is not None and len(config.source_revision) < 12:
+        raise ValueError("--source-revision must be an immutable revision label of at least 12 characters")
     if config.max_prompt_tokens < 1 or config.max_new_tokens < 1:
         raise ValueError("token limits must be positive")
     if not config.prompts or any(not prompt for prompt in config.prompts):
@@ -74,6 +80,16 @@ def validate_inputs(config: ExperimentConfig) -> dict[str, str]:
     for model_name, label in ((config.source_model, "source"), (config.target_config, "target")):
         if not (config.config_root / "models" / f"{model_name}.toml").is_file():
             raise ValueError(f"{label} model config not found under {config.config_root}")
+    if config.source_model_path is not None:
+        if not config.source_model_path.is_dir():
+            raise ValueError(f"source model directory not found: {config.source_model_path}")
+        if not (config.source_model_path / "config.json").is_file():
+            raise ValueError(f"source config.json not found: {config.source_model_path}")
+        source_weights = list(config.source_model_path.glob("*.safetensors")) + list(
+            config.source_model_path.glob("pytorch_model*.bin")
+        )
+        if not source_weights:
+            raise ValueError(f"source model weights not found: {config.source_model_path}")
     if not config.target_model.is_dir():
         raise ValueError(f"target model directory not found: {config.target_model}")
     if not (config.target_model / "config.json").is_file():
@@ -143,6 +159,8 @@ def run_experiment(config: ExperimentConfig, *, clock: Callable[[], float] = tim
     from kvt.models import registry
 
     source_spec = load_model(config.source_model, root=config.config_root)
+    if config.source_model_path is not None and config.source_revision is not None:
+        source_spec = local_target_spec(source_spec, config.source_model_path, config.source_revision)
     target_base = load_model(config.target_config, root=config.config_root)
     target_spec = local_target_spec(target_base, config.target_model, config.target_revision)
 
@@ -163,6 +181,9 @@ def run_experiment(config: ExperimentConfig, *, clock: Callable[[], float] = tim
 
     tokenizer = receiver.tok
     map_dtype = {"bf16": torch.bfloat16, "fp32": torch.float32}[config.map_dtype]
+    started = clock()
+    slot_map = slot_map.to(source.input_device, dtype=map_dtype)
+    timings["slot_map_device_s"] = clock() - started
     rows = []
     for prompt in config.prompts:
         tokenized = tokenizer(prompt, return_tensors="pt", add_special_tokens=True)
@@ -216,6 +237,8 @@ def run_experiment(config: ExperimentConfig, *, clock: Callable[[], float] = tim
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-model", default="qwen3.5-4b")
+    parser.add_argument("--source-model-path", type=Path)
+    parser.add_argument("--source-revision")
     parser.add_argument("--target-config", default="qwen3.8-27b")
     parser.add_argument("--config-root", type=Path, required=True)
     parser.add_argument("--target-model", type=Path, required=True)
@@ -241,6 +264,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         target_revision=args.target_revision,
         slot_map=args.slot_map,
         expected_digest=args.expected_digest,
+        source_model_path=args.source_model_path,
+        source_revision=args.source_revision,
         target_config=args.target_config,
         source_device=args.source_device,
         receiver_device=args.receiver_device,

@@ -58,6 +58,29 @@ def test_validate_inputs_accepts_complete_local_fixture(tmp_path: Path) -> None:
     assert len(result["slot_map_sha256"]) == 64
 
 
+def test_validate_inputs_accepts_pinned_local_source(tmp_path: Path) -> None:
+    config = _config(tmp_path)
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "config.json").write_text("{}")
+    (source / "model.safetensors").write_bytes(b"weights")
+    config = ExperimentConfig(
+        **{
+            **config.__dict__,
+            "source_model_path": source,
+            "source_revision": "source-revision-123",
+        }
+    )
+    assert validate_inputs(config)["slot_map_digest"] == "0123456789abcdef"
+
+
+def test_local_source_requires_path_and_revision_together(tmp_path: Path) -> None:
+    config = _config(tmp_path)
+    config = ExperimentConfig(**{**config.__dict__, "source_model_path": tmp_path / "source"})
+    with pytest.raises(ValueError, match="provided together"):
+        validate_inputs(config)
+
+
 def test_digest_mismatch_stops_before_generic_kvt_install(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     config = _config(tmp_path, digest="wrong-digest")
     installed = False
@@ -94,6 +117,8 @@ def test_cli_collects_repeated_prompts_and_separate_devices(tmp_path: Path) -> N
         "--expected-digest", "abc",
         "--source-device", "cuda:2",
         "--receiver-device", "cuda:5",
+        "--source-model-path", str(tmp_path / "source"),
+        "--source-revision", "source-revision-123",
         "--prompt", "one",
         "--prompt", "two",
         "--max-new-tokens", "3",
@@ -101,4 +126,6 @@ def test_cli_collects_repeated_prompts_and_separate_devices(tmp_path: Path) -> N
     assert args.prompts == ["one", "two"]
     assert args.source_device == "cuda:2"
     assert args.receiver_device == "cuda:5"
+    assert args.source_model_path == tmp_path / "source"
+    assert args.source_revision == "source-revision-123"
     assert args.max_new_tokens == 3
