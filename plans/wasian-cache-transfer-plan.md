@@ -3,6 +3,12 @@
 **Date:** 2026-11-13 Pacific  
 **Goal:** transfer long-context state from the official Qwen reader into a same-geometry, US-post-trained or refusal-modified Qwen3.8-27B receiver, then measure what language, cultural framing, capability, and safety behavior actually crosses the cache boundary.
 
+## Interpretation and remaining identity check
+
+The original request left three details implicit. This plan interprets "cash transfer" as **KV-cache transfer**, "Chinese version" as the official Qwen checkpoint, and "American version" as a community refusal-modified or US-post-trained Qwen3.8-27B derivative. "American" is a project nickname, not a verified statement about the uploader, training-data nationality, or model provenance.
+
+The exact modified checkpoint was not named. Search results suggest the remembered GitHub project may be a local wrapper around an OrcaRouter uncensored build. The recommended BF16 training candidate is therefore provisional until the team confirms the intended repository and commit.
+
 ## Decision
 
 Start with this production-shaped direction:
@@ -12,7 +18,7 @@ Start with this production-shaped direction:
 - **Initializer:** the validated `qwen3.5-4b__qwen3.8-27b` SlotMap, digest `3b5ecb09a147fd9b`
 - **Method:** restore the generic stage-1 SlotMap, skip stage-1 fitting, and refine only stage 2 against receiver-native traces
 
-A likely receiver candidate is `orcarouter/Qwen3.8-27B-Uncensored`, but its exact Hugging Face commit must be pinned and audited before any run. Use the BF16 safetensors checkpoint, not a GGUF, MLX, or quantized derivative, for mapper training and scientific comparisons.
+A likely receiver candidate is `orcarouter/Qwen3.8-27B-Uncensored`. Current Hugging Face metadata identifies commit `0f639a9bde23fe229a7b064b40a5153c5bec0b48`, BF16 safetensors, and the expected `Qwen3_5ForConditionalGeneration` architecture. The repository is access-gated, so the operator must accept its terms and materialize it with an authorized token before local audit. Its exact commit must be pinned before any run. Use the BF16 safetensors checkpoint, not a GGUF, MLX, FP8, or other quantized derivative, for mapper training and scientific comparisons. If this is not the checkpoint the team meant, substitute the intended model in Phase 0 and rerun every compatibility gate.
 
 This gives the clearest first "Wasian" route:
 
@@ -53,6 +59,20 @@ Before training anything, materialize the candidate receiver locally and record:
 - tokenizer fingerprint against pinned official Qwen3.8-27B
 - changed tensor names and norms relative to official Qwen3.8-27B
 - dtype and quantization status
+
+Run the package's fail-closed preflight before the generic warm-start command:
+
+```bash
+qwen-mapper-builder \
+  --repo-root /path/to/kv_cache \
+  --target-checkpoint /models/wasian-qwen38-27b \
+  --canonical-tokenizer-dir /models/qwen38-pinned-tokenizer \
+  --output-dir /runs/wasian-preflight \
+  --offline \
+  preflight
+```
+
+This matters because `qwen-generic-warm-start` validates target geometry and the presence of safetensors, but its preparation path does not independently compare tokenizer file hashes. The preflight command performs that exact tokenizer comparison.
 
 Hard gate:
 
@@ -203,8 +223,8 @@ Do not promote agent or tool-use support from single-turn success. A dedicated t
 
 ## Recommended run order
 
-1. Pin and audit `orcarouter/Qwen3.8-27B-Uncensored` or the exact checkpoint the team intended.
-2. Add a local model config with a new name such as `qwen3.8-27b-wasian-us-v1`. Do not overwrite the official receiver config.
+1. Confirm the interpretation above and name the exact modified checkpoint. If using the provisional candidate, accept access and pin `orcarouter/Qwen3.8-27B-Uncensored` at commit `0f639a9bde23fe229a7b064b40a5153c5bec0b48`.
+2. Run `qwen-mapper-builder preflight` with the pinned canonical Qwen3.8 tokenizer, then add a local model config with a new name such as `qwen3.8-27b-wasian-us-v1`. Do not overwrite the official receiver config.
 3. Run CPU model/config validation and a two-example GPU native-cache reinjection smoke.
 4. Run the seven-arm 32 to 64 prompt Phase 1 screen.
 5. Run 64/32, 20-step warm refinement and matched scratch control.
@@ -213,6 +233,20 @@ Do not promote agent or tool-use support from single-turn success. A dedicated t
 8. Run latency at 8K, 32K, and the longest supported product context.
 9. Run controlled safety and tau2-style tool-use evaluations last. They are evaluation gates, not tuning targets.
 10. Package the best mapper with target fingerprint, initializer digest, task-data hash, and a model card that clearly separates capability, cultural behavior, refusal behavior, and safety.
+
+## Validation performed on this plan
+
+The planning recommendation was checked against the actual package and repository interfaces on 2026-11-13 Pacific:
+
+- fetched the latest `origin` refs, including benchmark results through November 13, 2026
+- reconciled every headline benchmark number in this document against the committed expanded benchmark, tau2, and warm-start reports
+- extracted the branch-only customer mapper-builder package and ran its complete test suite: **26/26 tests passed**
+- exercised both public command help paths, including `qwen-generic-warm-start`, and confirmed every argument used above exists
+- confirmed the official tokenizer files at revision `1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0` exactly match the package's pinned SHA-256 values
+- confirmed tests cover exact geometry acceptance, architecture mismatch rejection, tokenizer mismatch rejection, wrong initializer digest rejection, paid-step rejection, stage-1 stats rejection, path traversal rejection, unknown-document rejection, and stable output packaging
+- parsed the Docker Compose file and verified the `generic-warm-start` profile, read-only target/input mounts, command arguments, and two-GPU reservation
+
+A real Docker Compose render and container run were not possible on this Mac because Docker is not installed. GPU execution also remains intentionally unperformed because the target checkpoint and training data were not supplied. Those are explicit acceptance steps in the run order, not assumed successes.
 
 ## Bottom line
 
