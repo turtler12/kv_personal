@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-14",
+  "outcome": "functional_pass",
+  "host": "lily",
+  "source": {
+    "model": "Qwen/Qwen3.5-4B",
+    "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+  },
+  "receiver": {
+    "model": "JonathanColetti/Qwen3.8-27B-Uncensored",
+    "revision": "5bb7aa90f0efef548e87005b1fb7658e522b6b7f"
+  },
+  "slot_map": {
+    "digest": "3b5ecb09a147fd9b",
+    "sha256": "18f40f9e35d49b1bcc26e418a4306a49067639d58341c04140232628efcc2c28",
+    "bytes": 30750624168,
+    "dtype_on_gpu": "bf16"
+  },
+  "checks": {
+    "local_unit_tests": 9,
+    "deployed_unit_tests": 9,
+    "native_receiver_load": true,
+    "mapped_english_generation": true,
+    "mapped_chinese_generation": true,
+    "mapped_medium_context_generation": true,
+    "co_resident_service_preserved": true
+  },
+  "runs": [
+    {
+      "label": "short_english",
+      "prompt_tokens": 12,
+      "new_tokens": 12,
+      "native_generation_s": 8.358956257929094,
+      "mapped_build_s": 0.8111512289615348,
+      "mapped_generation_s": 1.3390021590748802,
+      "mapped_text": "Bilingual teamwork is useful because it allows members to communicate"
+    },
+    {
+      "label": "short_chinese",
+      "prompt_tokens": 8,
+      "new_tokens": 12,
+      "native_generation_s": 2.6272791360970587,
+      "mapped_build_s": 0.8097797319060192,
+      "mapped_generation_s": 1.3452969690551981,
+      "mapped_text": "双语团队合作之所以有用，是因为它结合了两种语言文化的"
+    },
+    {
+      "label": "medium_mixed_context",
+      "prompt_tokens": 87,
+      "new_tokens": 16,
+      "native_generation_s": 11.184133080998436,
+      "mapped_build_s": 0.9158577070338652,
+      "mapped_generation_s": 1.5575986079638824,
+      "mapped_text": "<think> The user is asking me to summarize the main advantage of a specific"
+    }
+  ],
+  "timing_caveat": "Native ran before mapped in each process, so mapped timing benefited from receiver kernel warmup and is not a fair speedup measurement.",
+  "conclusion": "The existing official Qwen3.5-4B to Qwen3.8-27B SlotMap can drive coherent English and Chinese decoding in the modified Qwen3.8-27B receiver without retraining."
+}
