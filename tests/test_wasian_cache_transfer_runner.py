@@ -1,0 +1,104 @@
+from __future__ import annotations
+
+import json
+import struct
+from pathlib import Path
+
+import pytest
+
+from experiments.wasian_cache_transfer.runner import (
+    ExperimentConfig,
+    build_parser,
+    read_slot_map_digest,
+    run_experiment,
+    validate_inputs,
+)
+
+
+def _slotmap(path: Path, digest: str = "0123456789abcdef") -> Path:
+    metadata = {
+        "format": "kvt-slotmap-v1",
+        "digest": digest,
+        "artifact_json": json.dumps({"layers": []}),
+    }
+    header = json.dumps({"__metadata__": metadata}).encode()
+    path.write_bytes(struct.pack("<Q", len(header)) + header)
+    return path
+
+
+def _config(tmp_path: Path, *, digest: str = "0123456789abcdef") -> ExperimentConfig:
+    configs = tmp_path / "generic" / "configs"
+    (configs / "models").mkdir(parents=True)
+    (configs.parent / "kvt").mkdir()
+    (configs / "models" / "qwen3.5-4b.toml").write_text("name = 'fixture'\n")
+    (configs / "models" / "qwen3.8-27b.toml").write_text("name = 'target'\n")
+    target = tmp_path / "target"
+    target.mkdir()
+    (target / "config.json").write_text("{}")
+    (target / "model.safetensors").write_bytes(b"weights")
+    slot_map = _slotmap(tmp_path / "map.safetensors")
+    return ExperimentConfig(
+        source_model="qwen3.5-4b",
+        config_root=configs,
+        target_model=target,
+        target_revision="immutable-revision-123",
+        slot_map=slot_map,
+        expected_digest=digest,
+    )
+
+
+def test_read_slot_map_digest_reads_metadata_without_torch(tmp_path: Path) -> None:
+    path = _slotmap(tmp_path / "map.safetensors", "feedfacecafebeef")
+    assert read_slot_map_digest(path) == "feedfacecafebeef"
+
+
+def test_validate_inputs_accepts_complete_local_fixture(tmp_path: Path) -> None:
+    result = validate_inputs(_config(tmp_path))
+    assert result["slot_map_digest"] == "0123456789abcdef"
+    assert len(result["slot_map_sha256"]) == 64
+
+
+def test_digest_mismatch_stops_before_generic_kvt_install(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    config = _config(tmp_path, digest="wrong-digest")
+    installed = False
+
+    def unexpected_install(_: Path) -> None:
+        nonlocal installed
+        installed = True
+
+    monkeypatch.setattr("experiments.wasian_cache_transfer.runner._install_generic_kvt", unexpected_install)
+    with pytest.raises(ValueError, match="digest"):
+        run_experiment(config)
+    assert not installed
+
+
+@pytest.mark.parametrize("missing", ["config", "weights", "map"])
+def test_missing_files_fail_in_preflight(tmp_path: Path, missing: str) -> None:
+    config = _config(tmp_path)
+    if missing == "config":
+        (config.target_model / "config.json").unlink()
+    elif missing == "weights":
+        (config.target_model / "model.safetensors").unlink()
+    else:
+        config.slot_map.unlink()
+    with pytest.raises(ValueError):
+        validate_inputs(config)
+
+
+def test_cli_collects_repeated_prompts_and_separate_devices(tmp_path: Path) -> None:
+    args = build_parser().parse_args([
+        "--config-root", str(tmp_path / "configs"),
+        "--target-model", str(tmp_path / "target"),
+        "--target-revision", "revision-123456789",
+        "--slot-map", str(tmp_path / "map.safetensors"),
+        "--expected-digest", "abc",
+        "--source-device", "cuda:2",
+        "--receiver-device", "cuda:5",
+        "--prompt", "one",
+        "--prompt", "two",
+        "--max-new-tokens", "3",
+    ])
+    assert args.prompts == ["one", "two"]
+    assert args.source_device == "cuda:2"
+    assert args.receiver_device == "cuda:5"
+    assert args.max_new_tokens == 3

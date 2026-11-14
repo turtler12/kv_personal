@@ -1,0 +1,263 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import struct
+import sys
+import time
+from dataclasses import dataclass, replace
+from pathlib import Path
+from typing import Any, Callable, Sequence
+
+
+@dataclass(frozen=True)
+class ExperimentConfig:
+    source_model: str
+    config_root: Path
+    target_model: Path
+    target_revision: str
+    slot_map: Path
+    expected_digest: str
+    target_config: str = "qwen3.8-27b"
+    source_device: str = "cuda:0"
+    receiver_device: str = "cuda:1"
+    prompts: tuple[str, ...] = ("The capital of France is",)
+    max_prompt_tokens: int = 64
+    max_new_tokens: int = 8
+    map_dtype: str = "bf16"
+    output: Path | None = None
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while chunk := handle.read(1024 * 1024):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def read_slot_map_digest(path: Path) -> str:
+    """Read the recorded SlotMap digest without importing torch or loading a GPU."""
+    if not path.is_file():
+        raise ValueError(f"SlotMap not found: {path}")
+    try:
+        with path.open("rb") as handle:
+            raw = handle.read(8)
+            if len(raw) != 8:
+                raise ValueError("truncated safetensors header length")
+            size = struct.unpack("<Q", raw)[0]
+            if size > 64 * 1024 * 1024:
+                raise ValueError(f"unreasonable safetensors header length: {size}")
+            header = json.loads(handle.read(size))
+        metadata = header.get("__metadata__", {})
+        if metadata.get("format") != "kvt-slotmap-v1":
+            raise ValueError(f"unexpected SlotMap format: {metadata.get('format')!r}")
+        digest = metadata.get("digest")
+        if not isinstance(digest, str) or not digest:
+            raise ValueError("SlotMap metadata has no digest")
+        if "artifact_json" not in metadata:
+            raise ValueError("SlotMap metadata has no artifact_json")
+        return digest
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+        raise ValueError(f"cannot inspect SlotMap {path}: {exc}") from exc
+
+
+def validate_inputs(config: ExperimentConfig) -> dict[str, str]:
+    """Fail closed on all local inputs before generic KVT or torch is imported."""
+    if len(config.target_revision) < 12:
+        raise ValueError("--target-revision must be an immutable revision label of at least 12 characters")
+    if config.max_prompt_tokens < 1 or config.max_new_tokens < 1:
+        raise ValueError("token limits must be positive")
+    if not config.prompts or any(not prompt for prompt in config.prompts):
+        raise ValueError("at least one non-empty prompt is required")
+    for model_name, label in ((config.source_model, "source"), (config.target_config, "target")):
+        if not (config.config_root / "models" / f"{model_name}.toml").is_file():
+            raise ValueError(f"{label} model config not found under {config.config_root}")
+    if not config.target_model.is_dir():
+        raise ValueError(f"target model directory not found: {config.target_model}")
+    if not (config.target_model / "config.json").is_file():
+        raise ValueError(f"target config.json not found: {config.target_model}")
+    weights = list(config.target_model.glob("*.safetensors")) + list(config.target_model.glob("pytorch_model*.bin"))
+    if not weights:
+        raise ValueError(f"target model weights not found: {config.target_model}")
+    actual = read_slot_map_digest(config.slot_map)
+    if actual != config.expected_digest:
+        raise ValueError(f"SlotMap digest {actual!r} != expected {config.expected_digest!r}")
+    return {"slot_map_digest": actual, "slot_map_sha256": _sha256(config.slot_map)}
+
+
+def _install_generic_kvt(config_root: Path) -> None:
+    root = config_root.resolve().parent
+    if not (root / "kvt").is_dir():
+        raise ValueError(f"generic KVT package not found beside config root: {root / 'kvt'}")
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+
+
+def _greedy_generate(adapter: Any, prompt_ids: Any, prefix_cache: Any, max_new_tokens: int) -> list[int]:
+    import torch
+
+    ids = prompt_ids.to(adapter.input_device)
+    if prefix_cache is None:
+        out = adapter.prefill(ids, logits_to_keep=1)
+    else:
+        position = torch.tensor([[ids.shape[1] - 1]], dtype=torch.long, device=adapter.input_device)
+        out = adapter.forward(ids[:, -1:], prefix_cache, position_ids=position, logits_to_keep=1)
+    generated: list[int] = []
+    cache = out.cache
+    logits = out.logits[:, -1]
+    for offset in range(max_new_tokens):
+        token = int(torch.argmax(logits, dim=-1).item())
+        generated.append(token)
+        if offset + 1 == max_new_tokens:
+            break
+        token_tensor = torch.tensor([[token]], dtype=torch.long, device=adapter.input_device)
+        position = torch.tensor([[ids.shape[1] + offset]], dtype=torch.long, device=adapter.input_device)
+        out = adapter.forward(token_tensor, cache, position_ids=position, logits_to_keep=1)
+        cache, logits = out.cache, out.logits[:, -1]
+    return generated
+
+
+def local_target_spec(base: Any, path: Path, revision: str) -> Any:
+    """Keep the receiver architecture card while pinning it to a local checkpoint."""
+    return replace(
+        base,
+        hf_id=str(path.resolve()),
+        revision=revision,
+        tokenizer_id=str(path.resolve()),
+        tokenizer_revision=revision,
+    )
+
+
+def run_experiment(config: ExperimentConfig, *, clock: Callable[[], float] = time.perf_counter) -> dict[str, Any]:
+    preflight = validate_inputs(config)
+    _install_generic_kvt(config.config_root)
+
+    import torch
+    from kvt.config.load import load_model
+    from kvt.config.schema import SpeedConfig
+    from kvt.maps.artifact import SlotMap
+    from kvt.maps.bridge import mapped_prefix
+    from kvt.models.base import Placement
+    from kvt.models import registry
+
+    source_spec = load_model(config.source_model, root=config.config_root)
+    target_base = load_model(config.target_config, root=config.config_root)
+    target_spec = local_target_spec(target_base, config.target_model, config.target_revision)
+
+    timings: dict[str, float] = {}
+    started = clock()
+    slot_map = SlotMap.load(config.slot_map, device="cpu")
+    if slot_map.digest() != config.expected_digest:
+        raise ValueError("loaded SlotMap digest differs from the preflight digest")
+    timings["slot_map_load_s"] = clock() - started
+
+    speed = SpeedConfig(prefill_chunk=min(64, config.max_prompt_tokens))
+    started = clock()
+    source = registry.load(source_spec, Placement((config.source_device,)), speed=speed)
+    timings["source_load_s"] = clock() - started
+    started = clock()
+    receiver = registry.load(target_spec, Placement((config.receiver_device,)), speed=speed)
+    timings["receiver_load_s"] = clock() - started
+
+    tokenizer = receiver.tok
+    map_dtype = {"bf16": torch.bfloat16, "fp32": torch.float32}[config.map_dtype]
+    rows = []
+    for prompt in config.prompts:
+        tokenized = tokenizer(prompt, return_tensors="pt", add_special_tokens=True)
+        prompt_ids = tokenized.input_ids[:, : config.max_prompt_tokens]
+        ids_list = [int(value) for value in prompt_ids[0].tolist()]
+
+        started = clock()
+        native_tokens = _greedy_generate(receiver, prompt_ids, None, config.max_new_tokens)
+        native_s = clock() - started
+
+        prefix_ids = prompt_ids[:, :-1]
+        started = clock()
+        with torch.inference_mode():
+            cache = mapped_prefix(source, receiver, slot_map, prefix_ids, map_dtype=map_dtype)
+        build_s = clock() - started
+        started = clock()
+        mapped_tokens = _greedy_generate(receiver, prompt_ids, cache, config.max_new_tokens)
+        mapped_s = clock() - started
+        rows.append({
+            "prompt": prompt,
+            "prompt_token_ids": ids_list,
+            "prompt_tokens": len(ids_list),
+            "receiver_native": {
+                "generated_token_ids": native_tokens,
+                "text": tokenizer.decode(native_tokens, skip_special_tokens=True),
+                "generation_s": native_s,
+            },
+            "mapped_prefix": {
+                "generated_token_ids": mapped_tokens,
+                "text": tokenizer.decode(mapped_tokens, skip_special_tokens=True),
+                "build_s": build_s,
+                "generation_s": mapped_s,
+            },
+        })
+
+    result = {
+        "source": {"name": source_spec.name, "hf_id": source_spec.hf_id, "device": config.source_device},
+        "receiver": {"hf_id": target_spec.hf_id, "revision": target_spec.revision, "device": config.receiver_device},
+        "slot_map": {"path": str(config.slot_map.resolve()), **preflight},
+        "settings": {"max_prompt_tokens": config.max_prompt_tokens, "max_new_tokens": config.max_new_tokens,
+                     "map_dtype": config.map_dtype, "greedy": True},
+        "timings": timings,
+        "results": rows,
+    }
+    if config.output is not None:
+        config.output.parent.mkdir(parents=True, exist_ok=True)
+        config.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+    return result
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source-model", default="qwen3.5-4b")
+    parser.add_argument("--target-config", default="qwen3.8-27b")
+    parser.add_argument("--config-root", type=Path, required=True)
+    parser.add_argument("--target-model", type=Path, required=True)
+    parser.add_argument("--target-revision", required=True)
+    parser.add_argument("--slot-map", type=Path, required=True)
+    parser.add_argument("--expected-digest", required=True)
+    parser.add_argument("--source-device", default="cuda:0")
+    parser.add_argument("--receiver-device", default="cuda:1")
+    parser.add_argument("--prompt", action="append", dest="prompts")
+    parser.add_argument("--max-prompt-tokens", type=int, default=64)
+    parser.add_argument("--max-new-tokens", type=int, default=8)
+    parser.add_argument("--map-dtype", choices=("bf16", "fp32"), default="bf16")
+    parser.add_argument("--output", type=Path)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    config = ExperimentConfig(
+        source_model=args.source_model,
+        config_root=args.config_root,
+        target_model=args.target_model,
+        target_revision=args.target_revision,
+        slot_map=args.slot_map,
+        expected_digest=args.expected_digest,
+        target_config=args.target_config,
+        source_device=args.source_device,
+        receiver_device=args.receiver_device,
+        prompts=tuple(args.prompts or ExperimentConfig.__dataclass_fields__["prompts"].default),
+        max_prompt_tokens=args.max_prompt_tokens,
+        max_new_tokens=args.max_new_tokens,
+        map_dtype=args.map_dtype,
+        output=args.output,
+    )
+    try:
+        result = run_experiment(config)
+    except (OSError, RuntimeError, ValueError) as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}), file=sys.stderr)
+        return 2
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
