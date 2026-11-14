@@ -114,25 +114,26 @@ def _install_generic_kvt(config_root: Path) -> None:
 def _greedy_generate(adapter: Any, prompt_ids: Any, prefix_cache: Any, max_new_tokens: int) -> list[int]:
     import torch
 
-    ids = prompt_ids.to(adapter.input_device)
-    if prefix_cache is None:
-        out = adapter.prefill(ids, logits_to_keep=1)
-    else:
-        position = torch.tensor([[ids.shape[1] - 1]], dtype=torch.long, device=adapter.input_device)
-        out = adapter.forward(ids[:, -1:], prefix_cache, position_ids=position, logits_to_keep=1)
-    generated: list[int] = []
-    cache = out.cache
-    logits = out.logits[:, -1]
-    for offset in range(max_new_tokens):
-        token = int(torch.argmax(logits, dim=-1).item())
-        generated.append(token)
-        if offset + 1 == max_new_tokens:
-            break
-        token_tensor = torch.tensor([[token]], dtype=torch.long, device=adapter.input_device)
-        position = torch.tensor([[ids.shape[1] + offset]], dtype=torch.long, device=adapter.input_device)
-        out = adapter.forward(token_tensor, cache, position_ids=position, logits_to_keep=1)
-        cache, logits = out.cache, out.logits[:, -1]
-    return generated
+    with torch.inference_mode():
+        ids = prompt_ids.to(adapter.input_device)
+        if prefix_cache is None:
+            out = adapter.prefill(ids, logits_to_keep=1)
+        else:
+            position = torch.tensor([[ids.shape[1] - 1]], dtype=torch.long, device=adapter.input_device)
+            out = adapter.forward(ids[:, -1:], prefix_cache, position_ids=position, logits_to_keep=1)
+        generated: list[int] = []
+        cache = out.cache
+        logits = out.logits[:, -1]
+        for offset in range(max_new_tokens):
+            token = int(torch.argmax(logits, dim=-1).item())
+            generated.append(token)
+            if offset + 1 == max_new_tokens:
+                break
+            token_tensor = torch.tensor([[token]], dtype=torch.long, device=adapter.input_device)
+            position = torch.tensor([[ids.shape[1] + offset]], dtype=torch.long, device=adapter.input_device)
+            out = adapter.forward(token_tensor, cache, position_ids=position, logits_to_keep=1)
+            cache, logits = out.cache, out.logits[:, -1]
+        return generated
 
 
 def local_target_spec(base: Any, path: Path, revision: str) -> Any:
