@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+import experiments.wasian_cache_transfer as wasian_cache_transfer
 from experiments.wasian_cache_transfer.runner import (
     ExperimentConfig,
     build_parser,
@@ -13,6 +14,11 @@ from experiments.wasian_cache_transfer.runner import (
     run_experiment,
     validate_inputs,
 )
+
+
+def test_package_exports_runner_api_lazily() -> None:
+    assert wasian_cache_transfer.ExperimentConfig is ExperimentConfig
+    assert wasian_cache_transfer.run_experiment is run_experiment
 
 
 def _slotmap(path: Path, digest: str = "0123456789abcdef") -> Path:
