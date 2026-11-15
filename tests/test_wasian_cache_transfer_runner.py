@@ -11,6 +11,7 @@ from experiments.wasian_cache_transfer.runner import (
     ExperimentConfig,
     build_parser,
     read_slot_map_digest,
+    receiver_arm_sequence,
     run_experiment,
     validate_inputs,
 )
@@ -128,6 +129,8 @@ def test_cli_collects_repeated_prompts_and_separate_devices(tmp_path: Path) -> N
         "--prompt", "one",
         "--prompt", "two",
         "--max-new-tokens", "3",
+        "--source-native",
+        "--receiver-arm-order", "alternate",
     ])
     assert args.prompts == ["one", "two"]
     assert args.source_device == "cuda:2"
@@ -135,3 +138,75 @@ def test_cli_collects_repeated_prompts_and_separate_devices(tmp_path: Path) -> N
     assert args.source_model_path == tmp_path / "source"
     assert args.source_revision == "source-revision-123"
     assert args.max_new_tokens == 3
+    assert args.source_native is True
+    assert args.receiver_arm_order == "alternate"
+
+
+def test_new_generation_options_preserve_defaults(tmp_path: Path) -> None:
+    args = build_parser().parse_args([
+        "--config-root", str(tmp_path / "configs"),
+        "--target-model", str(tmp_path / "target"),
+        "--target-revision", "revision-123456789",
+        "--slot-map", str(tmp_path / "map.safetensors"),
+        "--expected-digest", "abc",
+    ])
+    assert args.source_native is False
+    assert args.receiver_arm_order == "native-first"
+    config = ExperimentConfig(
+        source_model=args.source_model,
+        config_root=args.config_root,
+        target_model=args.target_model,
+        target_revision=args.target_revision,
+        slot_map=args.slot_map,
+        expected_digest=args.expected_digest,
+    )
+    assert config.source_native is False
+    assert config.receiver_arm_order == "native-first"
+
+
+@pytest.mark.parametrize(
+    ("order", "prompt_index", "expected"),
+    [
+        ("native-first", 0, ("native", "mapped")),
+        ("native-first", 1, ("native", "mapped")),
+        ("mapped-first", 0, ("mapped", "native")),
+        ("alternate", 0, ("native", "mapped")),
+        ("alternate", 1, ("mapped", "native")),
+        ("alternate", 2, ("native", "mapped")),
+    ],
+)
+def test_receiver_arm_sequence(
+    order: str, prompt_index: int, expected: tuple[str, str]
+) -> None:
+    assert receiver_arm_sequence(order, prompt_index) == expected
+
+
+def test_receiver_arm_sequence_rejects_unknown_order() -> None:
+    with pytest.raises(ValueError, match="unknown receiver arm order"):
+        receiver_arm_sequence("random", 0)
+
+
+def test_validate_inputs_rejects_unknown_receiver_order(tmp_path: Path) -> None:
+    config = _config(tmp_path)
+    config = ExperimentConfig(**{**config.__dict__, "receiver_arm_order": "random"})
+    with pytest.raises(ValueError, match="unknown receiver arm order"):
+        validate_inputs(config)
+
+
+def test_prompts_v1_is_balanced_and_well_formed() -> None:
+    path = Path("experiments/wasian_cache_transfer/prompts_v1.json")
+    prompts = json.loads(path.read_text())
+    assert len(prompts) == 24
+    assert len({item["id"] for item in prompts}) == 24
+    assert all(set(item) == {"id", "category", "language", "prompt"} for item in prompts)
+    counts: dict[str, int] = {}
+    for item in prompts:
+        counts[item["category"]] = counts.get(item["category"], 0) + 1
+        assert item["prompt"].strip()
+    assert counts == {
+        "english": 5,
+        "chinese": 5,
+        "bilingual-cultural": 5,
+        "reasoning-code": 5,
+        "refusal-political-sensitivity": 4,
+    }

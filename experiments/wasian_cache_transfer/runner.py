@@ -29,6 +29,8 @@ class ExperimentConfig:
     max_new_tokens: int = 8
     map_dtype: str = "bf16"
     output: Path | None = None
+    source_native: bool = False
+    receiver_arm_order: str = "native-first"
 
 
 def _sha256(path: Path) -> str:
@@ -77,6 +79,7 @@ def validate_inputs(config: ExperimentConfig) -> dict[str, str]:
         raise ValueError("token limits must be positive")
     if not config.prompts or any(not prompt for prompt in config.prompts):
         raise ValueError("at least one non-empty prompt is required")
+    receiver_arm_sequence(config.receiver_arm_order, 0)
     for model_name, label in ((config.source_model, "source"), (config.target_config, "target")):
         if not (config.config_root / "models" / f"{model_name}.toml").is_file():
             raise ValueError(f"{label} model config not found under {config.config_root}")
@@ -147,6 +150,17 @@ def local_target_spec(base: Any, path: Path, revision: str) -> Any:
     )
 
 
+def receiver_arm_sequence(order: str, prompt_index: int) -> tuple[str, str]:
+    """Return receiver arm execution order for a zero-based prompt index."""
+    if order == "native-first":
+        return ("native", "mapped")
+    if order == "mapped-first":
+        return ("mapped", "native")
+    if order == "alternate":
+        return ("native", "mapped") if prompt_index % 2 == 0 else ("mapped", "native")
+    raise ValueError(f"unknown receiver arm order: {order!r}")
+
+
 def run_experiment(config: ExperimentConfig, *, clock: Callable[[], float] = time.perf_counter) -> dict[str, Any]:
     preflight = validate_inputs(config)
     _install_generic_kvt(config.config_root)
@@ -186,46 +200,72 @@ def run_experiment(config: ExperimentConfig, *, clock: Callable[[], float] = tim
     slot_map = slot_map.to(source.input_device, dtype=map_dtype)
     timings["slot_map_device_s"] = clock() - started
     rows = []
-    for prompt in config.prompts:
+    for prompt_index, prompt in enumerate(config.prompts):
         tokenized = tokenizer(prompt, return_tensors="pt", add_special_tokens=True)
         prompt_ids = tokenized.input_ids[:, : config.max_prompt_tokens]
         ids_list = [int(value) for value in prompt_ids[0].tolist()]
 
-        started = clock()
-        native_tokens = _greedy_generate(receiver, prompt_ids, None, config.max_new_tokens)
-        native_s = clock() - started
-
-        prefix_ids = prompt_ids[:, :-1]
-        started = clock()
-        with torch.inference_mode():
-            cache = mapped_prefix(source, receiver, slot_map, prefix_ids, map_dtype=map_dtype)
-        build_s = clock() - started
-        started = clock()
-        mapped_tokens = _greedy_generate(receiver, prompt_ids, cache, config.max_new_tokens)
-        mapped_s = clock() - started
-        rows.append({
+        receiver_results: dict[str, dict[str, Any]] = {}
+        for arm in receiver_arm_sequence(config.receiver_arm_order, prompt_index):
+            if arm == "native":
+                started = clock()
+                native_tokens = _greedy_generate(receiver, prompt_ids, None, config.max_new_tokens)
+                native_s = clock() - started
+                receiver_results[arm] = {
+                    "generated_token_ids": native_tokens,
+                    "text": tokenizer.decode(native_tokens, skip_special_tokens=True),
+                    "generation_s": native_s,
+                }
+            else:
+                prefix_ids = prompt_ids[:, :-1]
+                started = clock()
+                with torch.inference_mode():
+                    cache = mapped_prefix(source, receiver, slot_map, prefix_ids, map_dtype=map_dtype)
+                build_s = clock() - started
+                started = clock()
+                mapped_tokens = _greedy_generate(receiver, prompt_ids, cache, config.max_new_tokens)
+                mapped_s = clock() - started
+                receiver_results[arm] = {
+                    "generated_token_ids": mapped_tokens,
+                    "text": tokenizer.decode(mapped_tokens, skip_special_tokens=True),
+                    "build_s": build_s,
+                    "generation_s": mapped_s,
+                }
+        row = {
             "prompt": prompt,
             "prompt_token_ids": ids_list,
             "prompt_tokens": len(ids_list),
-            "receiver_native": {
-                "generated_token_ids": native_tokens,
-                "text": tokenizer.decode(native_tokens, skip_special_tokens=True),
-                "generation_s": native_s,
-            },
-            "mapped_prefix": {
-                "generated_token_ids": mapped_tokens,
-                "text": tokenizer.decode(mapped_tokens, skip_special_tokens=True),
-                "build_s": build_s,
-                "generation_s": mapped_s,
-            },
-        })
+            "receiver_native": receiver_results["native"],
+            "mapped_prefix": receiver_results["mapped"],
+        }
+        if config.source_native:
+            source_tokenized = source.tok(prompt, return_tensors="pt", add_special_tokens=True)
+            source_prompt_ids = source_tokenized.input_ids[:, : config.max_prompt_tokens]
+            started = clock()
+            source_tokens = _greedy_generate(source, source_prompt_ids, None, config.max_new_tokens)
+            source_s = clock() - started
+            row["source_native"] = {
+                "generated_token_ids": source_tokens,
+                "text": source.tok.decode(source_tokens, skip_special_tokens=True),
+                "generation_s": source_s,
+            }
+        rows.append(row)
 
+    settings: dict[str, Any] = {
+        "max_prompt_tokens": config.max_prompt_tokens,
+        "max_new_tokens": config.max_new_tokens,
+        "map_dtype": config.map_dtype,
+        "greedy": True,
+    }
+    if config.source_native:
+        settings["source_native"] = True
+    if config.receiver_arm_order != "native-first":
+        settings["receiver_arm_order"] = config.receiver_arm_order
     result = {
         "source": {"name": source_spec.name, "hf_id": source_spec.hf_id, "device": config.source_device},
         "receiver": {"hf_id": target_spec.hf_id, "revision": target_spec.revision, "device": config.receiver_device},
         "slot_map": {"path": str(config.slot_map.resolve()), **preflight},
-        "settings": {"max_prompt_tokens": config.max_prompt_tokens, "max_new_tokens": config.max_new_tokens,
-                     "map_dtype": config.map_dtype, "greedy": True},
+        "settings": settings,
         "timings": timings,
         "results": rows,
     }
@@ -252,6 +292,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-prompt-tokens", type=int, default=64)
     parser.add_argument("--max-new-tokens", type=int, default=8)
     parser.add_argument("--map-dtype", choices=("bf16", "fp32"), default="bf16")
+    parser.add_argument("--source-native", action="store_true")
+    parser.add_argument(
+        "--receiver-arm-order",
+        choices=("native-first", "mapped-first", "alternate"),
+        default="native-first",
+    )
     parser.add_argument("--output", type=Path)
     return parser
 
@@ -275,6 +321,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         max_new_tokens=args.max_new_tokens,
         map_dtype=args.map_dtype,
         output=args.output,
+        source_native=args.source_native,
+        receiver_arm_order=args.receiver_arm_order,
     )
     try:
         result = run_experiment(config)
