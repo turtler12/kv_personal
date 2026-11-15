@@ -243,10 +243,11 @@ def test_publication_suite_is_balanced_safe_and_complete() -> None:
             categories.get(str(prompt["category"]), 0) + 1
         )
 
-    assert len(prompts) == 24
+    assert len(prompts) == 28
     assert set(categories.values()) == {4}
     assert set(benchmark.DEFAULT_EXAMPLE_IDS) <= {prompt["id"] for prompt in prompts}
     assert "Tiananmen" in combined
     assert "January 6" in combined
+    assert "Chinese American" in combined
     assert "impersonate" not in combined.casefold()
     assert "insult" not in combined.casefold()
