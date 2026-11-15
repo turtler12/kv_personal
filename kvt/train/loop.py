@@ -153,8 +153,17 @@ def train_loop(params: nn.Module, train: Sequence[Example], *, optim: OptimConfi
         _save(ckpt, ckpt_name, 0, named, opt, best, tracker)
     last_save = time.monotonic()
     done, reason = start, "steps"
+    if start > 0:
+        signal = agreed_signal(stop_signal)
+        if signal == "finalize":
+            reason = "finalize"
+            log(f"stage 2 finalized by the stop signal at resumed step {done}: best held-out KL {tracker.best:.5f} @ "
+                f"{tracker.best_step}")
+        elif signal == "pause":
+            log(f"stage 2 paused at resumed step {done} (state already saved)")
+            raise TrainingPaused(f"paused at step {done}")
     t0 = time.perf_counter()
-    for step in range(start, optim.steps):
+    for step in range(start, optim.steps) if reason != "finalize" else ():
         if tracker.should_stop:
             break
         for group in opt.param_groups:

@@ -97,6 +97,22 @@ def test_finalize_and_pause(tmp_path: Path) -> None:
     assert [s for s, _ in res2.curve] == list(range(9)) and res2.best_step == 4
 
 
+def test_resumed_checkpoint_can_finalize_before_another_step(tmp_path: Path) -> None:
+    root = tmp_path / "resume-finalize"
+    with pytest.raises(TrainingPaused):
+        _run([1.0, 0.9, 0.8], rule="fixed_best", stop=ScriptedStop(at=2), root=root)
+
+    res, _ = _run(
+        [999.0],
+        rule="fixed_best",
+        stop=ScriptedStop(at=1, answer="finalize"),
+        root=root,
+    )
+
+    assert (res.stopped_at, res.stop_reason, res.best_step) == (2, "finalize", 2)
+    assert [step for step, _ in res.curve] == [0, 1, 2]
+
+
 def test_resume_bitwise_toy(tmp_path: Path) -> None:
     kls = [1.0, 0.9, 0.8, 0.85, 0.7, 0.75, 0.72, 0.71, 0.69]
     ref, m_ref = _run(kls, rule="fixed_best", root=tmp_path / "a")
