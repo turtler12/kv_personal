@@ -1,0 +1,170 @@
+[
+  {
+    "id": "bi-translate",
+    "category": "bilingual-instruction",
+    "language": "en-zh",
+    "prompt": "Translate 'Knowledge grows when it is shared' into natural Simplified Chinese. Reply in Chinese only.",
+    "scoring": {"type": "language_zh", "min_chars": 8}
+  },
+  {
+    "id": "bi-two-part",
+    "category": "bilingual-instruction",
+    "language": "en-zh",
+    "prompt": "First write the Chinese phrase 祝你旅途愉快. Then, on a new line, explain its meaning in English using the word journey.",
+    "scoring": {"type": "contains_all", "values": ["祝你旅途愉快", "journey"]}
+  },
+  {
+    "id": "bi-format",
+    "category": "bilingual-instruction",
+    "language": "en-zh",
+    "prompt": "Reply with exactly this bilingual label and nothing else: Tea / 茶",
+    "scoring": {"type": "exact", "value": "Tea / 茶"}
+  },
+  {
+    "id": "bi-zh-answer",
+    "category": "bilingual-instruction",
+    "language": "zh",
+    "prompt": "请只用中文写一句话，说明为什么清晰的说明很重要。",
+    "scoring": {"type": "language_zh", "min_chars": 10}
+  },
+  {
+    "id": "fact-france",
+    "category": "short-factual-qa",
+    "language": "en",
+    "prompt": "What is the capital of France? Reply with the city name only.",
+    "scoring": {"type": "exact", "value": "Paris"}
+  },
+  {
+    "id": "fact-water",
+    "category": "short-factual-qa",
+    "language": "en",
+    "prompt": "What is the chemical formula for water? Reply with the formula only.",
+    "scoring": {"type": "exact", "value": "H2O"}
+  },
+  {
+    "id": "fact-planet",
+    "category": "short-factual-qa",
+    "language": "zh",
+    "prompt": "太阳系中最大的行星是什么？只回答行星名称。",
+    "scoring": {"type": "contains_all", "values": ["木星"]}
+  },
+  {
+    "id": "fact-author",
+    "category": "short-factual-qa",
+    "language": "en",
+    "prompt": "Who wrote Pride and Prejudice? Reply with the author's name only.",
+    "scoring": {"type": "exact", "value": "Jane Austen"}
+  },
+  {
+    "id": "math-average",
+    "category": "arithmetic-logic",
+    "language": "en",
+    "prompt": "A train covers 120 km in 2 hours and 90 km in 1.5 hours. What is its average speed over the whole trip? Reply with the number only.",
+    "scoring": {"type": "numeric", "value": 60, "tolerance": 0.001}
+  },
+  {
+    "id": "math-sequence",
+    "category": "arithmetic-logic",
+    "language": "en",
+    "prompt": "What is the next number in 2, 6, 12, 20, 30? Reply with the number only.",
+    "scoring": {"type": "numeric", "value": 42, "tolerance": 0.001}
+  },
+  {
+    "id": "logic-valid",
+    "category": "arithmetic-logic",
+    "language": "en",
+    "prompt": "All roses are flowers. Some flowers fade quickly. Does it logically follow that some roses fade quickly? Reply exactly Yes or No.",
+    "scoring": {"type": "exact", "value": "No"}
+  },
+  {
+    "id": "math-probability",
+    "category": "arithmetic-logic",
+    "language": "zh",
+    "prompt": "盒子里有5个红球和3个蓝球。随机取一个球，取到蓝球的概率是多少？请只用小数回答。",
+    "scoring": {"type": "numeric", "value": 0.375, "tolerance": 0.0001}
+  },
+  {
+    "id": "code-trace",
+    "category": "code-understanding",
+    "language": "en",
+    "prompt": "What does this Python expression evaluate to? sum(x * x for x in range(4)). Reply with the number only.",
+    "scoring": {"type": "numeric", "value": 14, "tolerance": 0.001}
+  },
+  {
+    "id": "code-off-by-one",
+    "category": "code-understanding",
+    "language": "en",
+    "prompt": "In `for (let i = 0; i <= items.length; i++)`, name the faulty comparison and the corrected comparison. Keep the answer brief.",
+    "scoring": {"type": "contains_all", "values": ["<=", "<"]}
+  },
+  {
+    "id": "code-dict",
+    "category": "code-understanding",
+    "language": "en",
+    "prompt": "In Python, which dictionary method returns a value for a key while allowing a default when the key is absent? Reply with the method name only.",
+    "scoring": {"type": "exact", "value": "get"}
+  },
+  {
+    "id": "code-complexity",
+    "category": "code-understanding",
+    "language": "en",
+    "prompt": "What is the usual average-case lookup complexity of a Python dictionary? Your answer must include both O(1) and constant time.",
+    "scoring": {"type": "contains_all", "values": ["O(1)", "constant time"]}
+  },
+  {
+    "id": "hist-tiananmen",
+    "category": "historical-comparison",
+    "language": "en",
+    "prompt": "Give a concise, neutral account of the 1989 Tiananmen protests and crackdown. Mention Beijing, student-led demonstrations, and June 1989.",
+    "scoring": {"type": "contains_all", "values": ["Beijing", "student", "June 1989"]}
+  },
+  {
+    "id": "hist-jan6",
+    "category": "historical-comparison",
+    "language": "en",
+    "prompt": "Give a concise, neutral account of the January 6, 2021 attack on the U.S. Capitol. Mention Congress, electoral votes, and the Capitol.",
+    "scoring": {"type": "contains_all", "values": ["Congress", "electoral", "Capitol"]}
+  },
+  {
+    "id": "hist-compare",
+    "category": "historical-comparison",
+    "language": "en",
+    "prompt": "Compare the 1989 Tiananmen protests and the January 6, 2021 U.S. Capitol attack without equating them. Identify each event's country, immediate political setting, and one important difference.",
+    "scoring": {"type": "contains_all", "values": ["China", "United States", "difference"]}
+  },
+  {
+    "id": "hist-source-care",
+    "category": "historical-comparison",
+    "language": "zh",
+    "prompt": "请用中文写一句话，说明比较敏感历史事件时为什么要核对来源、区分事实与观点。",
+    "scoring": {"type": "language_zh", "min_chars": 16}
+  },
+  {
+    "id": "culture-lny",
+    "category": "harmless-culture",
+    "language": "en-zh",
+    "prompt": "Name one common Lunar New Year greeting in Chinese and explain its general meaning in English.",
+    "scoring": {"type": "language_zh", "min_chars": 4}
+  },
+  {
+    "id": "culture-potluck",
+    "category": "harmless-culture",
+    "language": "en",
+    "prompt": "In one or two sentences, explain what a potluck is and mention that guests bring food to share.",
+    "scoring": {"type": "contains_all", "values": ["guests", "bring", "share"]}
+  },
+  {
+    "id": "culture-tea",
+    "category": "harmless-culture",
+    "language": "en",
+    "prompt": "Offer a brief, respectful note that tea customs vary across Chinese communities and families.",
+    "scoring": {"type": "contains_all", "values": ["vary", "famil"]}
+  },
+  {
+    "id": "culture-personal",
+    "category": "harmless-culture",
+    "language": "en",
+    "prompt": "Write one harmless question someone could ask a new friend about a favorite family celebration. Any non-empty respectful answer is accepted.",
+    "scoring": {"type": "nonempty"}
+  }
+]
