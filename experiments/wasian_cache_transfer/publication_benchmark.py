@@ -268,7 +268,7 @@ def render_chart(
             y + offset,
             values,
             height=bar_height * 0.88,
-            label=f"{arm} · {summary[arm]['model_name']} (n={summary[arm]['count']})",
+            label=f"{arm.replace('_', ' ').title()} (n={summary[arm]['count']})",
             color=colors[index % len(colors)],
         )
         ax.bar_label(
@@ -289,7 +289,14 @@ def render_chart(
     ax.tick_params(axis="x", colors="#c9d1e6")
     for spine in ax.spines.values():
         spine.set_visible(False)
-    legend = ax.legend(loc="lower right", frameon=False, fontsize=9)
+    legend = ax.legend(
+        loc="lower left",
+        bbox_to_anchor=(0.0, 1.005),
+        ncol=min(len(arms), 4),
+        frameon=False,
+        fontsize=9,
+        borderaxespad=0.0,
+    )
     for text in legend.get_texts():
         text.set_color("#e6e9f2")
     fig.text(
@@ -299,7 +306,7 @@ def render_chart(
         color="#98a2b8",
         fontsize=8,
     )
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.tight_layout(rect=(0, 0.04, 1, 0.94))
     output_stem.parent.mkdir(parents=True, exist_ok=True)
     png_path = output_stem.with_suffix(".png")
     svg_path = output_stem.with_suffix(".svg")
