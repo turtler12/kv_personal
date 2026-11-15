@@ -423,7 +423,7 @@ class PairObjective:
 
 
 # ------------------------------------------------------------------------------------------------- speed
-MIN_MAP_CHUNK = 1024    # fewest prefix tokens per map chunk (>= 1024-row GEMMs run at full rate)
+MIN_MAP_CHUNK = 128    # fewest prefix tokens per map chunk (memory-safe floor; speed only)
 
 
 def output_head(adapter: ModelAdapter) -> nn.Module:
