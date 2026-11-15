@@ -4,7 +4,7 @@ receiver = "qwen3.8-27b-wasian"
 
 # Receiver-specific refinement stays small enough for a same-day 2xH100 campaign.
 # The unchanged initializer arm uses the s1_tok recipe, whose own stage2 = none override wins.
-map_override = { "stage1.docs.context_len" = 1024, "stage2.data.n_train" = 24, "stage2.data.n_heldout" = 2, "stage2.data.answers_cap" = 256, "stage2.data.prompt_cap" = 4096, "stage2.data.context_len" = 4224, "stage2.cont.length" = 128, "stage2.adapter.rank" = 4, "stage2.optim.steps" = 20, "stage2.optim.eff_batch" = 1, "stage2.optim.warmup_steps" = 2, "stage2.heldout.every" = 4, "stage2.stop.patience" = 4 }
+map_override = { "stage1.docs.context_len" = 1024, "stage2.data.n_train" = 24, "stage2.data.n_heldout" = 2, "stage2.data.answers_cap" = 256, "stage2.data.prompt_cap" = 4096, "stage2.data.context_len" = 4224, "stage2.cont.length" = 128, "stage2.adapter.rank" = 2, "stage2.optim.steps" = 20, "stage2.optim.eff_batch" = 1, "stage2.optim.warmup_steps" = 2, "stage2.heldout.every" = 4, "stage2.stop.patience" = 4 }
 
 [data]
 pool = "generic-mix-v4-qwen3.8"
