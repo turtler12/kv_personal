@@ -1,0 +1,15 @@
+# Memory-safe receiver-specific refinement on the free H100.
+# Publication evaluation runs separately through the direct-answer benchmark.
+gpus = 1
+evals = ["arc_chat"]
+think = ["off"]
+pass = "screen"
+allow_paid = false
+retries = 1
+retry_backoff_s = [30]
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b-wasian"
+maps = ["sup1k_s2_tok"]
+arms = ["map:sup1k_s2_tok"]
+n_all = 1
