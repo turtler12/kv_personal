@@ -196,6 +196,12 @@ class _FakeTokenizer:
         return _FakeTensor([[5, 6, 7, 8]])
 
 
+class _BatchEncodingChatTokenizer(_FakeTokenizer):
+    def apply_chat_template(self, messages: list[dict[str, str]], **kwargs: object) -> _Tokenized:
+        self.calls.append(("chat", (messages, kwargs)))
+        return _Tokenized(_FakeTensor([[9, 10, 11, 12]]))
+
+
 def test_tokenize_prompt_preserves_raw_tokenization() -> None:
     tokenizer = _FakeTokenizer()
     result = tokenize_prompt(tokenizer, "hello", chat_template=False, max_prompt_tokens=3)
@@ -216,6 +222,12 @@ def test_tokenize_prompt_applies_single_user_chat_template() -> None:
             ),
         )
     ]
+
+
+def test_tokenize_prompt_accepts_chat_template_batch_encoding() -> None:
+    tokenizer = _BatchEncodingChatTokenizer()
+    result = tokenize_prompt(tokenizer, "hello", chat_template=True, max_prompt_tokens=2)
+    assert result.values == [[9, 10]]
 
 
 @pytest.mark.parametrize(

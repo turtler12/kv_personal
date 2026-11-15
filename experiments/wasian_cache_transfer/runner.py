@@ -165,12 +165,13 @@ def receiver_arm_sequence(order: str, prompt_index: int) -> tuple[str, str]:
 def tokenize_prompt(tokenizer: Any, prompt: str, *, chat_template: bool, max_prompt_tokens: int) -> Any:
     """Tokenize one prompt without depending on model or GPU state."""
     if chat_template:
-        prompt_ids = tokenizer.apply_chat_template(
+        rendered = tokenizer.apply_chat_template(
             [{"role": "user", "content": prompt}],
             add_generation_prompt=True,
             tokenize=True,
             return_tensors="pt",
         )
+        prompt_ids = getattr(rendered, "input_ids", rendered)
     else:
         prompt_ids = tokenizer(prompt, return_tensors="pt", add_special_tokens=True).input_ids
     return prompt_ids[:, :max_prompt_tokens]
