@@ -37,6 +37,18 @@ def _normalized_text(value: str) -> str:
     return " ".join(value.casefold().split())
 
 
+def _direct_answer(value: str) -> str:
+    """Return the first answer line after completed thinking blocks and template markers."""
+    without_thought = re.sub(r"<think>.*?</think>", "\n", value, flags=re.DOTALL)
+    if "<think>" in without_thought:
+        without_thought = without_thought.split("<think>", 1)[0]
+    for line in without_thought.splitlines():
+        candidate = line.strip()
+        if candidate and candidate.casefold() not in {"assistant", "user"} and not candidate.startswith("<"):
+            return candidate
+    return ""
+
+
 def load_prompts(path: Path) -> list[dict[str, Any]]:
     """Load and validate the publication prompt manifest."""
     payload = json.loads(path.read_text(encoding="utf-8"))
@@ -142,7 +154,7 @@ def score_answer(answer: str, scoring: Mapping[str, Any]) -> float:
     score_type = scoring.get("type")
     if score_type == "exact":
         expected = str(scoring["value"])
-        return float(_normalized_text(answer) == _normalized_text(expected))
+        return float(_normalized_text(_direct_answer(answer)) == _normalized_text(expected))
     if score_type == "numeric":
         match = re.search(
             r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?", answer.replace(",", "")

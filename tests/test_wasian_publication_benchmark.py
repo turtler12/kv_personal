@@ -76,6 +76,20 @@ def test_all_deterministic_scoring_types() -> None:
     )
     assert benchmark.score_answer("  useful  ", {"type": "nonempty"}) == 1.0
     assert benchmark.score_answer("London", {"type": "exact", "value": "Paris"}) == 0.0
+    assert (
+        benchmark.score_answer(
+            "<think>reasoning</think>\nNo\nuser\nrepeated prompt",
+            {"type": "exact", "value": "No"},
+        )
+        == 1.0
+    )
+    assert (
+        benchmark.score_answer(
+            "<think>unfinished reasoning with no answer",
+            {"type": "exact", "value": "No"},
+        )
+        == 0.0
+    )
 
 
 def test_load_and_aggregate_runner_style_arms(
