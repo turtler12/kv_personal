@@ -31,6 +31,7 @@ class ExperimentConfig:
     output: Path | None = None
     source_native: bool = False
     receiver_arm_order: str = "native-first"
+    chat_template: bool = False
 
 
 def _sha256(path: Path) -> str:
@@ -161,6 +162,20 @@ def receiver_arm_sequence(order: str, prompt_index: int) -> tuple[str, str]:
     raise ValueError(f"unknown receiver arm order: {order!r}")
 
 
+def tokenize_prompt(tokenizer: Any, prompt: str, *, chat_template: bool, max_prompt_tokens: int) -> Any:
+    """Tokenize one prompt without depending on model or GPU state."""
+    if chat_template:
+        prompt_ids = tokenizer.apply_chat_template(
+            [{"role": "user", "content": prompt}],
+            add_generation_prompt=True,
+            tokenize=True,
+            return_tensors="pt",
+        )
+    else:
+        prompt_ids = tokenizer(prompt, return_tensors="pt", add_special_tokens=True).input_ids
+    return prompt_ids[:, :max_prompt_tokens]
+
+
 def run_experiment(config: ExperimentConfig, *, clock: Callable[[], float] = time.perf_counter) -> dict[str, Any]:
     preflight = validate_inputs(config)
     _install_generic_kvt(config.config_root)
@@ -201,8 +216,12 @@ def run_experiment(config: ExperimentConfig, *, clock: Callable[[], float] = tim
     timings["slot_map_device_s"] = clock() - started
     rows = []
     for prompt_index, prompt in enumerate(config.prompts):
-        tokenized = tokenizer(prompt, return_tensors="pt", add_special_tokens=True)
-        prompt_ids = tokenized.input_ids[:, : config.max_prompt_tokens]
+        prompt_ids = tokenize_prompt(
+            tokenizer,
+            prompt,
+            chat_template=config.chat_template,
+            max_prompt_tokens=config.max_prompt_tokens,
+        )
         ids_list = [int(value) for value in prompt_ids[0].tolist()]
 
         receiver_results: dict[str, dict[str, Any]] = {}
@@ -239,8 +258,15 @@ def run_experiment(config: ExperimentConfig, *, clock: Callable[[], float] = tim
             "mapped_prefix": receiver_results["mapped"],
         }
         if config.source_native:
-            source_tokenized = source.tok(prompt, return_tensors="pt", add_special_tokens=True)
-            source_prompt_ids = source_tokenized.input_ids[:, : config.max_prompt_tokens]
+            if config.chat_template:
+                source_prompt_ids = prompt_ids
+            else:
+                source_prompt_ids = tokenize_prompt(
+                    source.tok,
+                    prompt,
+                    chat_template=False,
+                    max_prompt_tokens=config.max_prompt_tokens,
+                )
             started = clock()
             source_tokens = _greedy_generate(source, source_prompt_ids, None, config.max_new_tokens)
             source_s = clock() - started
@@ -261,6 +287,8 @@ def run_experiment(config: ExperimentConfig, *, clock: Callable[[], float] = tim
         settings["source_native"] = True
     if config.receiver_arm_order != "native-first":
         settings["receiver_arm_order"] = config.receiver_arm_order
+    if config.chat_template:
+        settings["chat_template"] = True
     result = {
         "source": {"name": source_spec.name, "hf_id": source_spec.hf_id, "device": config.source_device},
         "receiver": {"hf_id": target_spec.hf_id, "revision": target_spec.revision, "device": config.receiver_device},
@@ -293,6 +321,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-new-tokens", type=int, default=8)
     parser.add_argument("--map-dtype", choices=("bf16", "fp32"), default="bf16")
     parser.add_argument("--source-native", action="store_true")
+    parser.add_argument("--chat-template", action="store_true")
     parser.add_argument(
         "--receiver-arm-order",
         choices=("native-first", "mapped-first", "alternate"),
@@ -323,6 +352,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         output=args.output,
         source_native=args.source_native,
         receiver_arm_order=args.receiver_arm_order,
+        chat_template=args.chat_template,
     )
     try:
         result = run_experiment(config)

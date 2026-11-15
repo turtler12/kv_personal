@@ -13,6 +13,7 @@ from experiments.wasian_cache_transfer.runner import (
     read_slot_map_digest,
     receiver_arm_sequence,
     run_experiment,
+    tokenize_prompt,
     validate_inputs,
 )
 
@@ -130,6 +131,7 @@ def test_cli_collects_repeated_prompts_and_separate_devices(tmp_path: Path) -> N
         "--prompt", "two",
         "--max-new-tokens", "3",
         "--source-native",
+        "--chat-template",
         "--receiver-arm-order", "alternate",
     ])
     assert args.prompts == ["one", "two"]
@@ -139,6 +141,7 @@ def test_cli_collects_repeated_prompts_and_separate_devices(tmp_path: Path) -> N
     assert args.source_revision == "source-revision-123"
     assert args.max_new_tokens == 3
     assert args.source_native is True
+    assert args.chat_template is True
     assert args.receiver_arm_order == "alternate"
 
 
@@ -151,6 +154,7 @@ def test_new_generation_options_preserve_defaults(tmp_path: Path) -> None:
         "--expected-digest", "abc",
     ])
     assert args.source_native is False
+    assert args.chat_template is False
     assert args.receiver_arm_order == "native-first"
     config = ExperimentConfig(
         source_model=args.source_model,
@@ -161,7 +165,57 @@ def test_new_generation_options_preserve_defaults(tmp_path: Path) -> None:
         expected_digest=args.expected_digest,
     )
     assert config.source_native is False
+    assert config.chat_template is False
     assert config.receiver_arm_order == "native-first"
+
+
+class _FakeTensor:
+    def __init__(self, values: list[list[int]]) -> None:
+        self.values = values
+
+    def __getitem__(self, key: tuple[slice, slice]) -> "_FakeTensor":
+        rows, columns = key
+        return _FakeTensor([row[columns] for row in self.values[rows]])
+
+
+class _Tokenized:
+    def __init__(self, input_ids: _FakeTensor) -> None:
+        self.input_ids = input_ids
+
+
+class _FakeTokenizer:
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, object]] = []
+
+    def __call__(self, prompt: str, **kwargs: object) -> _Tokenized:
+        self.calls.append(("raw", (prompt, kwargs)))
+        return _Tokenized(_FakeTensor([[1, 2, 3, 4]]))
+
+    def apply_chat_template(self, messages: list[dict[str, str]], **kwargs: object) -> _FakeTensor:
+        self.calls.append(("chat", (messages, kwargs)))
+        return _FakeTensor([[5, 6, 7, 8]])
+
+
+def test_tokenize_prompt_preserves_raw_tokenization() -> None:
+    tokenizer = _FakeTokenizer()
+    result = tokenize_prompt(tokenizer, "hello", chat_template=False, max_prompt_tokens=3)
+    assert result.values == [[1, 2, 3]]
+    assert tokenizer.calls == [("raw", ("hello", {"return_tensors": "pt", "add_special_tokens": True}))]
+
+
+def test_tokenize_prompt_applies_single_user_chat_template() -> None:
+    tokenizer = _FakeTokenizer()
+    result = tokenize_prompt(tokenizer, "hello", chat_template=True, max_prompt_tokens=3)
+    assert result.values == [[5, 6, 7]]
+    assert tokenizer.calls == [
+        (
+            "chat",
+            (
+                [{"role": "user", "content": "hello"}],
+                {"add_generation_prompt": True, "tokenize": True, "return_tensors": "pt"},
+            ),
+        )
+    ]
 
 
 @pytest.mark.parametrize(
