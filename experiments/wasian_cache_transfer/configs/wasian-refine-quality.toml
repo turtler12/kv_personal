@@ -1,0 +1,16 @@
+# Same-day receiver-specific refinement plus a standard n=100 quality screen.
+gpus = 2
+evals = ["screen9chat"]
+think = ["off"]
+pass = "screen"
+allow_paid = false
+retries = 1
+retry_backoff_s = [60]
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b-wasian"
+# s1_tok is saved unchanged because its recipe disables stage 2. sup1k_s2_tok
+# adds a fresh receiver-specific low-rank stage-2 correction on the same initializer.
+maps = ["s1_tok", "sup1k_s2_tok"]
+arms = ["native:source", "map:s1_tok", "map:sup1k_s2_tok", "native:receiver"]
+n_all = 100

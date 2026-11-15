@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-import experiments.wasian_cache_transfer as wasian_cache_transfer
+from experiments import wasian_cache_transfer
 from experiments.wasian_cache_transfer.runner import (
     ExperimentConfig,
     build_parser,
@@ -181,7 +181,7 @@ class _FakeTensor:
     def __init__(self, values: list[list[int]]) -> None:
         self.values = values
 
-    def __getitem__(self, key: tuple[slice, slice]) -> "_FakeTensor":
+    def __getitem__(self, key: tuple[slice, slice]) -> _FakeTensor:
         rows, columns = key
         return _FakeTensor([row[columns] for row in self.values[rows]])
 

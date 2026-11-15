@@ -7,9 +7,10 @@ import json
 import math
 import re
 from collections import defaultdict
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 SCORE_TYPES = {"exact", "numeric", "contains_all", "language_zh", "nonempty"}
 DEFAULT_EXAMPLE_IDS = ("bi-translate", "hist-compare", "code-trace")
@@ -36,7 +37,9 @@ def load_prompts(path: Path) -> list[dict[str, Any]]:
     seen: set[str] = set()
     for prompt in payload:
         if not isinstance(prompt, dict):
-            raise ValueError("each prompt must be an object")
+            raise ValueError(  # noqa: TRY004 - malformed manifest data is a value error
+                "each prompt must be an object"
+            )
         missing = {"id", "category", "prompt", "scoring"} - prompt.keys()
         if missing:
             raise ValueError(f"prompt is missing fields: {sorted(missing)}")
@@ -81,7 +84,9 @@ def _answer_from_row(row: Mapping[str, Any], arm: str) -> str:
     if isinstance(candidate, dict):
         candidate = candidate.get("text")
     if not isinstance(candidate, str):
-        raise ValueError(f"decoded answer for arm {arm!r} must be a string")
+        raise ValueError(  # noqa: TRY004 - malformed persisted result data is a value error
+            f"decoded answer for arm {arm!r} must be a string"
+        )
     return candidate
 
 
@@ -101,11 +106,15 @@ def load_benchmark_files(
         if not isinstance(payload, dict) or not isinstance(
             payload.get("results"), list
         ):
-            raise ValueError(f"{path} is not a runner-style JSON object with results")
+            raise ValueError(  # noqa: TRY004 - malformed persisted result data is a value error
+                f"{path} is not a runner-style JSON object with results"
+            )
         answers: dict[str, str] = {}
         for row in payload["results"]:
             if not isinstance(row, dict):
-                raise ValueError(f"{path} contains a non-object result row")
+                raise ValueError(  # noqa: TRY004 - malformed persisted result data is a value error
+                    f"{path} contains a non-object result row"
+                )
             prompt_id = row.get("prompt_id") or row.get("id")
             if prompt_id is None:
                 prompt_id = by_text.get(str(row.get("prompt", "")))

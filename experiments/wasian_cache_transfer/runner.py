@@ -6,9 +6,10 @@ import json
 import struct
 import sys
 import time
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any, Callable, Sequence
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -173,7 +174,9 @@ def _prompt_text(prompt: str | dict[str, Any]) -> str:
             raise ValueError("at least one non-empty prompt is required")
         return prompt
     if not isinstance(prompt, dict):
-        raise ValueError("prompts must be strings or objects containing 'id' and 'prompt'")
+        raise ValueError(  # noqa: TRY004 - malformed user data is a value error at this API boundary
+            "prompts must be strings or objects containing 'id' and 'prompt'"
+        )
     if "id" not in prompt or not isinstance(prompt.get("prompt"), str) or not prompt["prompt"]:
         raise ValueError("prompt objects must contain 'id' and a non-empty string 'prompt'")
     return prompt["prompt"]
@@ -186,7 +189,9 @@ def load_prompts_json(path: Path) -> tuple[str | dict[str, Any], ...]:
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ValueError(f"cannot load prompts JSON {path}: {exc}") from exc
     if not isinstance(data, list):
-        raise ValueError("prompts JSON must contain a list")
+        raise ValueError(  # noqa: TRY004 - the JSON document has the wrong value shape
+            "prompts JSON must contain a list"
+        )
     prompts = tuple(data)
     if not prompts:
         raise ValueError("prompts JSON must contain at least one prompt")
@@ -234,8 +239,8 @@ def run_experiment(config: ExperimentConfig, *, clock: Callable[[], float] = tim
     from kvt.config.schema import SpeedConfig
     from kvt.maps.artifact import SlotMap
     from kvt.maps.bridge import mapped_prefix
-    from kvt.models.base import Placement
     from kvt.models import registry
+    from kvt.models.base import Placement
 
     source_spec = load_model(config.source_model, root=config.config_root)
     if config.source_model_path is not None and config.source_revision is not None:
