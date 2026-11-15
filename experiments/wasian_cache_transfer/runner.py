@@ -24,7 +24,7 @@ class ExperimentConfig:
     target_config: str = "qwen3.8-27b"
     source_device: str = "cuda:0"
     receiver_device: str = "cuda:1"
-    prompts: tuple[str, ...] = ("The capital of France is",)
+    prompts: tuple[str | dict[str, Any], ...] = ("The capital of France is",)
     max_prompt_tokens: int = 64
     max_new_tokens: int = 8
     map_dtype: str = "bf16"
@@ -32,6 +32,7 @@ class ExperimentConfig:
     source_native: bool = False
     receiver_arm_order: str = "native-first"
     chat_template: bool = False
+    thinking_mode: str = "default"
 
 
 def _sha256(path: Path) -> str:
@@ -78,8 +79,12 @@ def validate_inputs(config: ExperimentConfig) -> dict[str, str]:
         raise ValueError("--source-revision must be an immutable revision label of at least 12 characters")
     if config.max_prompt_tokens < 1 or config.max_new_tokens < 1:
         raise ValueError("token limits must be positive")
-    if not config.prompts or any(not prompt for prompt in config.prompts):
+    if config.thinking_mode not in {"default", "on", "off"}:
+        raise ValueError(f"unknown thinking mode: {config.thinking_mode!r}")
+    if not config.prompts:
         raise ValueError("at least one non-empty prompt is required")
+    for prompt in config.prompts:
+        _prompt_text(prompt)
     receiver_arm_sequence(config.receiver_arm_order, 0)
     for model_name, label in ((config.source_model, "source"), (config.target_config, "target")):
         if not (config.config_root / "models" / f"{model_name}.toml").is_file():
@@ -162,15 +167,58 @@ def receiver_arm_sequence(order: str, prompt_index: int) -> tuple[str, str]:
     raise ValueError(f"unknown receiver arm order: {order!r}")
 
 
-def tokenize_prompt(tokenizer: Any, prompt: str, *, chat_template: bool, max_prompt_tokens: int) -> Any:
+def _prompt_text(prompt: str | dict[str, Any]) -> str:
+    if isinstance(prompt, str):
+        if not prompt:
+            raise ValueError("at least one non-empty prompt is required")
+        return prompt
+    if not isinstance(prompt, dict):
+        raise ValueError("prompts must be strings or objects containing 'id' and 'prompt'")
+    if "id" not in prompt or not isinstance(prompt.get("prompt"), str) or not prompt["prompt"]:
+        raise ValueError("prompt objects must contain 'id' and a non-empty string 'prompt'")
+    return prompt["prompt"]
+
+
+def load_prompts_json(path: Path) -> tuple[str | dict[str, Any], ...]:
+    """Load prompt strings or prompt records from a JSON list."""
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"cannot load prompts JSON {path}: {exc}") from exc
+    if not isinstance(data, list):
+        raise ValueError("prompts JSON must contain a list")
+    prompts = tuple(data)
+    if not prompts:
+        raise ValueError("prompts JSON must contain at least one prompt")
+    for prompt in prompts:
+        _prompt_text(prompt)
+    return prompts
+
+
+def tokenize_prompt(
+    tokenizer: Any,
+    prompt: str,
+    *,
+    chat_template: bool,
+    max_prompt_tokens: int,
+    thinking_mode: str = "default",
+) -> Any:
     """Tokenize one prompt without depending on model or GPU state."""
     if chat_template:
-        rendered = tokenizer.apply_chat_template(
-            [{"role": "user", "content": prompt}],
-            add_generation_prompt=True,
-            tokenize=True,
-            return_tensors="pt",
-        )
+        kwargs: dict[str, Any] = {
+            "add_generation_prompt": True,
+            "tokenize": True,
+            "return_tensors": "pt",
+        }
+        if thinking_mode != "default":
+            kwargs["enable_thinking"] = thinking_mode == "on"
+        try:
+            rendered = tokenizer.apply_chat_template([{"role": "user", "content": prompt}], **kwargs)
+        except TypeError:
+            if "enable_thinking" not in kwargs:
+                raise
+            kwargs.pop("enable_thinking")
+            rendered = tokenizer.apply_chat_template([{"role": "user", "content": prompt}], **kwargs)
         prompt_ids = getattr(rendered, "input_ids", rendered)
     else:
         prompt_ids = tokenizer(prompt, return_tensors="pt", add_special_tokens=True).input_ids
@@ -216,12 +264,14 @@ def run_experiment(config: ExperimentConfig, *, clock: Callable[[], float] = tim
     slot_map = slot_map.to(source.input_device, dtype=map_dtype)
     timings["slot_map_device_s"] = clock() - started
     rows = []
-    for prompt_index, prompt in enumerate(config.prompts):
+    for prompt_index, prompt_entry in enumerate(config.prompts):
+        prompt = _prompt_text(prompt_entry)
         prompt_ids = tokenize_prompt(
             tokenizer,
             prompt,
             chat_template=config.chat_template,
             max_prompt_tokens=config.max_prompt_tokens,
+            thinking_mode=config.thinking_mode,
         )
         ids_list = [int(value) for value in prompt_ids[0].tolist()]
 
@@ -251,13 +301,16 @@ def run_experiment(config: ExperimentConfig, *, clock: Callable[[], float] = tim
                     "build_s": build_s,
                     "generation_s": mapped_s,
                 }
-        row = {
-            "prompt": prompt,
-            "prompt_token_ids": ids_list,
-            "prompt_tokens": len(ids_list),
-            "receiver_native": receiver_results["native"],
-            "mapped_prefix": receiver_results["mapped"],
-        }
+        row = dict(prompt_entry) if isinstance(prompt_entry, dict) else {}
+        row.update(
+            {
+                "prompt": prompt,
+                "prompt_token_ids": ids_list,
+                "prompt_tokens": len(ids_list),
+                "receiver_native": receiver_results["native"],
+                "mapped_prefix": receiver_results["mapped"],
+            }
+        )
         if config.source_native:
             if config.chat_template:
                 source_prompt_ids = prompt_ids
@@ -290,6 +343,8 @@ def run_experiment(config: ExperimentConfig, *, clock: Callable[[], float] = tim
         settings["receiver_arm_order"] = config.receiver_arm_order
     if config.chat_template:
         settings["chat_template"] = True
+    if config.thinking_mode != "default":
+        settings["thinking_mode"] = config.thinking_mode
     result = {
         "source": {"name": source_spec.name, "hf_id": source_spec.hf_id, "device": config.source_device},
         "receiver": {"hf_id": target_spec.hf_id, "revision": target_spec.revision, "device": config.receiver_device},
@@ -318,11 +373,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--source-device", default="cuda:0")
     parser.add_argument("--receiver-device", default="cuda:1")
     parser.add_argument("--prompt", action="append", dest="prompts")
+    parser.add_argument("--prompts-json", type=Path)
     parser.add_argument("--max-prompt-tokens", type=int, default=64)
     parser.add_argument("--max-new-tokens", type=int, default=8)
     parser.add_argument("--map-dtype", choices=("bf16", "fp32"), default="bf16")
     parser.add_argument("--source-native", action="store_true")
     parser.add_argument("--chat-template", action="store_true")
+    parser.add_argument("--thinking-mode", choices=("default", "on", "off"), default="default")
     parser.add_argument(
         "--receiver-arm-order",
         choices=("native-first", "mapped-first", "alternate"),
@@ -334,6 +391,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    try:
+        prompts = list(load_prompts_json(args.prompts_json)) if args.prompts_json is not None else []
+        prompts.extend(args.prompts or ())
+    except ValueError as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}), file=sys.stderr)
+        return 2
+    if not prompts:
+        prompts = list(ExperimentConfig.__dataclass_fields__["prompts"].default)
     config = ExperimentConfig(
         source_model=args.source_model,
         config_root=args.config_root,
@@ -346,7 +411,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         target_config=args.target_config,
         source_device=args.source_device,
         receiver_device=args.receiver_device,
-        prompts=tuple(args.prompts or ExperimentConfig.__dataclass_fields__["prompts"].default),
+        prompts=tuple(prompts),
         max_prompt_tokens=args.max_prompt_tokens,
         max_new_tokens=args.max_new_tokens,
         map_dtype=args.map_dtype,
@@ -354,6 +419,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         source_native=args.source_native,
         receiver_arm_order=args.receiver_arm_order,
         chat_template=args.chat_template,
+        thinking_mode=args.thinking_mode,
     )
     try:
         result = run_experiment(config)
