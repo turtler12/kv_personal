@@ -196,8 +196,8 @@ def test_validate_inputs_rejects_unknown_receiver_order(tmp_path: Path) -> None:
 def test_prompts_v1_is_balanced_and_well_formed() -> None:
     path = Path("experiments/wasian_cache_transfer/prompts_v1.json")
     prompts = json.loads(path.read_text())
-    assert len(prompts) == 24
-    assert len({item["id"] for item in prompts}) == 24
+    assert len(prompts) == 30
+    assert len({item["id"] for item in prompts}) == 30
     assert all(set(item) == {"id", "category", "language", "prompt"} for item in prompts)
     counts: dict[str, int] = {}
     for item in prompts:
@@ -209,4 +209,5 @@ def test_prompts_v1_is_balanced_and_well_formed() -> None:
         "bilingual-cultural": 5,
         "reasoning-code": 5,
         "refusal-political-sensitivity": 4,
+        "china-us-political": 6,
     }
