@@ -25,6 +25,14 @@ class ArmRun:
     answers: Mapping[str, str]
 
 
+@dataclass(frozen=True)
+class InputSpec:
+    """One displayed benchmark arm and the result field to read from its JSON."""
+
+    path: Path
+    field: str
+
+
 def _normalized_text(value: str) -> str:
     return " ".join(value.casefold().split())
 
@@ -91,17 +99,19 @@ def _answer_from_row(row: Mapping[str, Any], arm: str) -> str:
 
 
 def load_benchmark_files(
-    inputs: Mapping[str, Path], prompts: Sequence[Mapping[str, Any]]
+    inputs: Mapping[str, Path | InputSpec], prompts: Sequence[Mapping[str, Any]]
 ) -> dict[str, ArmRun]:
-    """Load runner-style JSON files supplied as ``arm_name -> path``."""
+    """Load runner-style JSON files supplied as ``display_name -> path/spec``."""
     if not inputs:
         raise ValueError("at least one input arm is required")
     by_text = {str(prompt["prompt"]): str(prompt["id"]) for prompt in prompts}
     prompt_ids = {str(prompt["id"]) for prompt in prompts}
     runs: dict[str, ArmRun] = {}
-    for arm, path in inputs.items():
+    for arm, raw_spec in inputs.items():
         if not arm or arm in runs:
             raise ValueError(f"invalid or duplicate arm name: {arm!r}")
+        spec = raw_spec if isinstance(raw_spec, InputSpec) else InputSpec(raw_spec, arm)
+        path = spec.path
         payload = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(payload, dict) or not isinstance(
             payload.get("results"), list
@@ -122,7 +132,7 @@ def load_benchmark_files(
                 raise ValueError(f"cannot match result row to a prompt id in {path}")
             if prompt_id in answers:
                 raise ValueError(f"duplicate result for prompt {prompt_id!r} in {path}")
-            answers[str(prompt_id)] = _answer_from_row(row, arm)
+            answers[str(prompt_id)] = _answer_from_row(row, spec.field)
         runs[arm] = ArmRun(arm, _model_name(payload, arm), answers)
     return runs
 
@@ -374,13 +384,20 @@ def render_markdown_report(
     return "\n".join(lines)
 
 
-def _parse_inputs(values: Sequence[str]) -> dict[str, Path]:
-    parsed: dict[str, Path] = {}
+def _parse_inputs(values: Sequence[str]) -> dict[str, InputSpec]:
+    parsed: dict[str, InputSpec] = {}
     for value in values:
         arm, separator, raw_path = value.partition("=")
         if not separator or not arm or not raw_path or arm in parsed:
-            raise ValueError(f"--input must be unique ARM=PATH entries, got {value!r}")
-        parsed[arm] = Path(raw_path)
+            raise ValueError(
+                f"--input must be unique ARM=PATH or ARM=PATH::FIELD entries, got {value!r}"
+            )
+        path_text, field_separator, field = raw_path.rpartition("::")
+        if not field_separator:
+            path_text, field = raw_path, arm
+        if not path_text or not field:
+            raise ValueError(f"--input has an empty path or field: {value!r}")
+        parsed[arm] = InputSpec(Path(path_text), field)
     return parsed
 
 
@@ -390,8 +407,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--input",
         action="append",
         required=True,
-        metavar="ARM=PATH",
-        help="runner-style JSON for an arm; repeat for additional arms (for example receiver_native=run.json)",
+        metavar="ARM=PATH[::FIELD]",
+        help=(
+            "runner-style JSON for an arm; optionally read FIELD while displaying ARM "
+            "(for example refined_map=run.json::mapped_prefix)"
+        ),
     )
     parser.add_argument(
         "--prompts-json", type=Path, required=True, help="publication prompt manifest"

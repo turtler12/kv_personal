@@ -116,6 +116,26 @@ def test_load_and_aggregate_runner_style_arms(
     assert summary["mapped_prefix"]["categories"]["history"] == 0.0
 
 
+def test_input_alias_reads_a_different_result_field(
+    tmp_path: Path, synthetic_prompts: list[dict[str, object]]
+) -> None:
+    mapped_path = tmp_path / "mapped.json"
+    _write_runner(
+        mapped_path,
+        synthetic_prompts,
+        "mapped_prefix",
+        ["Paris", "3.5", "China and United States", "这是中文回答", "ok"],
+    )
+
+    parsed = benchmark._parse_inputs(
+        [f"refined_map={mapped_path}::mapped_prefix"]
+    )
+    runs = benchmark.load_benchmark_files(parsed, synthetic_prompts)
+
+    assert parsed["refined_map"].field == "mapped_prefix"
+    assert runs["refined_map"].answers["p-exact"] == "Paris"
+
+
 def test_examples_are_explicit_exact_and_preserve_answers(
     synthetic_prompts: list[dict[str, object]],
 ) -> None:
