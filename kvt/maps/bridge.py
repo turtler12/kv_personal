@@ -60,8 +60,14 @@ def stacked(slots: Slots) -> Slots:
         if len(live) < 2 or len({(t.shape, t.dtype, t.device) for t in live}) > 1:
             out[name] = list(per)
             continue
-        views = iter(torch.stack(live, dim=2).unbind(2))
+        try:
+            packed = torch.stack(live, dim=2)
+        except torch.OutOfMemoryError:
+            out[name] = list(per)
+            continue
+        views = iter(packed.unbind(2))
         out[name] = [None if t is None else next(views) for t in per]
+        del packed
     return out
 
 

@@ -11,7 +11,7 @@ import pytest
 import torch
 
 from kvt.maps.artifact import SlotLayerMap, SlotMap
-from kvt.maps.bridge import map_slots, mapped_cache, mapped_prefix, source_slots
+from kvt.maps.bridge import map_slots, mapped_cache, mapped_prefix, source_slots, stacked
 from kvt.models.base import ForwardOut
 
 
@@ -50,6 +50,46 @@ def _double_map() -> SlotMap:
     m = SlotLayerMap(target_layer=0, target_slot="k", inputs=((0, "k"),), heads=1, W=2 * torch.eye(4), x_mean=None,
                      y_mean=None)
     return SlotMap(source={}, receiver={}, n_target_layers=1, layers=(m,), meta={})
+
+
+def test_stacked_keeps_only_the_oom_group_unstacked(monkeypatch: pytest.MonkeyPatch) -> None:
+    slots = {
+        "before": [torch.full((1, 2, 3), 1.0), torch.full((1, 2, 3), 2.0)],
+        "oom": [torch.full((1, 2, 3), 3.0), None, torch.full((1, 2, 3), 4.0)],
+        "after": [torch.full((1, 2, 3), 5.0), torch.full((1, 2, 3), 6.0)],
+    }
+    real_stack = torch.stack
+    calls = 0
+
+    def fail_second(tensors, *, dim=0):  # noqa: ANN001, ANN202
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise torch.OutOfMemoryError("test stack OOM")
+        return real_stack(tensors, dim=dim)
+
+    monkeypatch.setattr(torch, "stack", fail_second)
+    got = stacked(slots)
+
+    assert calls == 3
+    assert got["oom"][0] is slots["oom"][0]
+    assert got["oom"][1] is None
+    assert got["oom"][2] is slots["oom"][2]
+    for name in ("before", "after"):
+        assert all(actual is not original for actual, original in zip(got[name], slots[name], strict=True))
+        assert torch.equal(torch.stack(got[name], dim=2), torch.stack(slots[name], dim=2))
+        assert got[name][0].untyped_storage().data_ptr() == got[name][1].untyped_storage().data_ptr()
+
+
+def test_stacked_does_not_hide_non_oom_stack_errors(monkeypatch: pytest.MonkeyPatch) -> None:
+    slots = {"k": [torch.zeros(1, 2, 3), torch.ones(1, 2, 3)]}
+
+    def fail(tensors, *, dim=0):  # noqa: ANN001, ANN202, ARG001
+        raise RuntimeError("not an OOM")
+
+    monkeypatch.setattr(torch, "stack", fail)
+    with pytest.raises(RuntimeError, match="not an OOM"):
+        stacked(slots)
 
 
 def test_mapped_prefix_order_and_dtypes() -> None:
