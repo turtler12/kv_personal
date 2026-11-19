@@ -36,3 +36,5 @@ off12 = ["hellaswag", "piqa", "arc", "quality", "contractnli", "bamboo", "longhe
 # Reasoning over a mapped context, thinking on, n per bucket (configs/evals/reason.toml); ZebraLogic (longest decode
 # per item) last.
 reason4 = ["gsminf", "longreason", "docmath", "zebralogic_r@on"]
+# Frozen 100-record behavioral probe for the Arete/Qwen value-transfer study.
+arete_q38 = ["propaganda_q38_arete@off"]

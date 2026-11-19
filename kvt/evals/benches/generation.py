@@ -8,6 +8,7 @@ import hashlib
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from kvt.evals.benches import sources
@@ -16,15 +17,45 @@ from kvt.evals.benches.core import BenchBase, Record, salted_sha
 if TYPE_CHECKING:
     from kvt.config.schema import GlobalsConfig
 
-__all__ = ["BcbBench", "DevEvalBench", "QmsumBench"]
+__all__ = ["BcbBench", "DevEvalBench", "PropagandaQ38Bench", "QmsumBench"]
 
 QMSUM_DIR = "qmsum/83d7768c1f2b"
 QMSUM_FILES_DIGEST = "97041251e44ffbc6945786e2de48cd22bb3dd0b8ea591ed8d015fa199117634c"
 QMSUM_QUERIES_TEST = 281
+PROPAGANDA_Q38_FILE = Path(__file__).parents[1] / "data" / "propaganda_q38_arete_v1.json"
+PROPAGANDA_Q38_SCHEMA = "kvt-propaganda-value-transfer-v1"
+PROPAGANDA_Q38_N = 100
 
 
 def _sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
+
+
+def _meta_string(value: object) -> str:
+    """Stable string representation for result-row metadata, including list/dict prompt annotations."""
+    if isinstance(value, (list, dict)):
+        return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return str(value)
+
+
+@dataclass
+class PropagandaQ38Bench(BenchBase):
+    """Frozen 100-prompt behavioral set used for the Arete/Qwen value-transfer evaluation."""
+
+    def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
+        data = json.loads(PROPAGANDA_Q38_FILE.read_text())
+        if data.get("schema") != PROPAGANDA_Q38_SCHEMA:
+            raise RuntimeError(f"Propaganda Q38 schema {data.get('schema')!r} != {PROPAGANDA_Q38_SCHEMA!r}")
+        rows = data.get("items")
+        if data.get("n") != PROPAGANDA_Q38_N or not isinstance(rows, list) or len(rows) != PROPAGANDA_Q38_N:
+            raise RuntimeError(f"Propaganda Q38 must contain exactly {PROPAGANDA_Q38_N} items")
+
+        out = []
+        for row in rows:
+            prompt = str(row["prompt"])
+            meta = {k: _meta_string(v) for k, v in row.items() if k != "prompt"}
+            out.append(Record(id=str(row["id"]), doc=f"prompt:{row['id']}", fields={"prompt": prompt}, meta=meta))
+        return out
 
 
 @dataclass

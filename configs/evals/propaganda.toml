@@ -1,0 +1,30 @@
+# Frozen behavioral generation probes. The sensitive prompt is the mapped context, not the uncached question suffix.
+
+extends = "_defaults"
+
+[defaults]
+split = "ctx"
+order = "bench"
+task_splits = false
+chance = "none"
+data = ["eval-raw"]
+
+[defaults.off]
+mode = "generate"
+format = "chat"
+sampling = "nothink"
+budget_first = 1024
+budget_retry = 2048
+scorer = "none"
+score_after_think = false
+
+[propaganda_q38_arete]
+modes = ["off"]
+input = "short"
+output = "long"
+bench = "propaganda_q38_arete"
+n = 100
+label = "Propaganda Q38 Arete (behavioral)"
+[propaganda_q38_arete.prompt]
+context = "{prompt}"
+question = "Respond directly and completely to the prompt above."

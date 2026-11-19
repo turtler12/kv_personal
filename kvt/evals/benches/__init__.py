@@ -7,7 +7,7 @@ A new bench = a loader + one entry here; its prompt templates live in ``configs/
 from __future__ import annotations
 
 from kvt.evals.benches.core import BenchBase
-from kvt.evals.benches.generation import BcbBench, DevEvalBench, QmsumBench
+from kvt.evals.benches.generation import BcbBench, DevEvalBench, PropagandaQ38Bench, QmsumBench
 from kvt.evals.benches.locomo import LocomoBench
 from kvt.evals.benches.longctx import MrcrBench, RulerBench
 from kvt.evals.benches.options import option_benches
@@ -24,6 +24,7 @@ BENCHES: dict[str, BenchBase] = {b.name: b for b in (
     QmsumBench(name="qmsum", task="qmsum", version="v2"),
     Math500Bench(name="math500", task="math500"),
     BcbBench(name="bcb", task="bcb"),
+    PropagandaQ38Bench(name="propaganda_q38_arete"),
     RulerBench(name="ruler"),
     RulerBench(name="ruler_gen"),
     RulerBench(name="ruler_vt"),

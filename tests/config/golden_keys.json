@@ -1646,6 +1646,12 @@
    "globals": "1a5a33518081ab8b",
    "protocol": "5e22fb87f0d520eb"
   },
+  "propaganda_q38_arete@off": {
+   "bench": "propaganda_q38_arete",
+   "dataset": "propaganda_q38_arete",
+   "globals": "94a2b82b0455977f",
+   "protocol": "26744a538c25e87a"
+  },
   "qmsum@off": {
    "bench": "qmsum",
    "dataset": "qmsum",
@@ -8845,6 +8851,9 @@
   "vt-think-8b": "e4b8fb5430efb219"
  },
  "suites": {
+  "arete_q38": [
+   "propaganda_q38_arete@off"
+  ],
   "core13": [
    "hellaswag",
    "piqa",
