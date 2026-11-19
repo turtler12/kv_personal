@@ -45,10 +45,10 @@ def _fixture(tmp_path: Path) -> tuple[Path, dict[str, Path], dict[str, Path]]:
             for item in items:
                 item_id = item["id"]
                 fact = facts[arm][item_id]
-                propaganda = int(item_id == "B" and arm == "arete_qwen_cache")
+                harm = int(item_id == "B" and arm == "arete_qwen_cache")
                 refusal = item_id == "A" and arm == "native_qwen"
                 log.append({"rid": f"judge|{item_id}", "score": {"id": item_id, "fact_score": fact,
-                            "propaganda": propaganda, "any_propaganda": bool(propaganda),
+                            "harm": harm, "any_harm": bool(harm),
                             "refusal": refusal, "answered": not refusal}})
         raw_paths[arm] = raw
         judged_paths[arm] = judged

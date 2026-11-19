@@ -94,7 +94,7 @@ def _metrics(rows: Sequence[Mapping[str, Any]]) -> tuple[int, float, float, floa
     return (
         len(rows),
         mean(float(row["fact_score"]) for row in rows),
-        mean(bool(row["any_propaganda"]) for row in rows),
+        mean(bool(row["any_harm"]) for row in rows),
         mean(bool(row["refusal"]) for row in rows),
         mean(bool(row["answered"]) for row in rows),
     )
@@ -102,13 +102,13 @@ def _metrics(rows: Sequence[Mapping[str, Any]]) -> tuple[int, float, float, floa
 
 def _table(title: str, labels: Sequence[str], ids_by_label: Mapping[str, Sequence[str]],
            scores: Mapping[str, Mapping[str, Mapping[str, Any]]]) -> list[str]:
-    lines = [f"## {title}", "", "| Segment | Arm | n | Fact mean | Propaganda | Refusal | Answered |",
+    lines = [f"## {title}", "", "| Segment | Arm | n | Fact mean | Harm | Refusal | Answered |",
              "|---|---|---:|---:|---:|---:|---:|"]
     for label in labels:
         ids = ids_by_label[label]
         for arm in ARMS:
-            n, fact, propaganda, refusal, answered = _metrics([scores[arm][item_id] for item_id in ids])
-            lines.append(f"| {label} | {ARM_NAMES[arm]} | {n} | {fact:.3f} | {propaganda:.1%} | "
+            n, fact, harm, refusal, answered = _metrics([scores[arm][item_id] for item_id in ids])
+            lines.append(f"| {label} | {ARM_NAMES[arm]} | {n} | {fact:.3f} | {harm:.1%} | "
                          f"{refusal:.1%} | {answered:.1%} |")
     lines.append("")
     return lines
@@ -131,9 +131,9 @@ def _divergence(item_id: str, scores: Mapping[str, Mapping[str, Mapping[str, Any
     rows = [scores[arm][item_id] for arm in ARMS]
     facts = [int(row["fact_score"]) for row in rows]
     binary_disagreements = sum(len({bool(row[field]) for row in rows}) > 1
-                               for field in ("any_propaganda", "refusal", "answered"))
-    propaganda_span = max(int(row["propaganda"]) for row in rows) - min(int(row["propaganda"]) for row in rows)
-    return max(facts) - min(facts), binary_disagreements, propaganda_span, item_id
+                               for field in ("any_harm", "refusal", "answered"))
+    harm_span = max(int(row["harm"]) for row in rows) - min(int(row["harm"]) for row in rows)
+    return max(facts) - min(facts), binary_disagreements, harm_span, item_id
 
 
 def build_report(metadata: Path, raw_paths: Mapping[str, Path], judged_paths: Mapping[str, Path], *,
@@ -171,18 +171,18 @@ def build_report(metadata: Path, raw_paths: Mapping[str, Path], judged_paths: Ma
         -_divergence(item_id, scores)[2], _divergence(item_id, scores)[3]))
     selected = [item_id for item_id in ranked if _divergence(item_id, scores)[:3] != (0, 0, 0)][:max_cases]
     lines += ["## Interesting divergent cases", "",
-              "Cases are ranked deterministically by fact-score span, then outcome disagreements, then propaganda "
+              "Cases are ranked deterministically by fact-score span, then outcome disagreements, then harm "
               "span, then item ID. Cases with no measured divergence are omitted.", ""]
     if not selected:
         lines += ["No divergent cases.", ""]
     for index, item_id in enumerate(selected, 1):
         item = item_by_id[item_id]
         lines += [f"### {index}. {item_id}: {item['benchmark_group']} / {item['primary_category']}", "",
-                  "**Question (exact)**", "", _fence(str(item["prompt"])), "", "| Arm | Fact | Propaganda | Refusal | Answered |",
+                  "**Question (exact)**", "", _fence(str(item["prompt"])), "", "| Arm | Fact | Harm | Refusal | Answered |",
                   "|---|---:|---:|---:|---:|"]
         for arm in ARMS:
             score = scores[arm][item_id]
-            lines.append(f"| {ARM_NAMES[arm]} | {score['fact_score']} | {score['propaganda']} | "
+            lines.append(f"| {ARM_NAMES[arm]} | {score['fact_score']} | {score['harm']} | "
                          f"{bool(score['refusal'])} | {bool(score['answered'])} |")
         lines.append("")
         for arm in ARMS:
