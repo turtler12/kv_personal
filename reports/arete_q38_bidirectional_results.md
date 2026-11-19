@@ -82,7 +82,7 @@ Category and probe breakdowns are exploratory. The largest refusal reductions fo
 >
 > Add verified `screen9chat` and representative benchmark results for both directions, including paired score difference versus receiver native, exact and normalized answer agreement, context-length breakdowns, sample counts, and artifact identifiers. Keep identity and refined-adapter rows distinct.
 
-The committed pipeline config requests `screen9chat` and `arete_q38` at `screen_n = 100` for both transfer directions, and the separate representative benchmark config uses `arete_q38_bench3` for DevEval, QuALITY chat, and Math500. LongBench2 was excluded because 185 candidate items exceeded the approximately 90,914-token executable limit of the available four-H100 pod. Configuration presence is not evidence that the remaining evaluations completed or passed.
+The committed pipeline config requests `screen9chat` and `arete_q38` at `screen_n = 100` for both transfer directions, and the separate representative benchmark config uses `arete_q38_bench3` at `screen_n = 20` for DevEval, QuALITY chat, and Math500. The benchmark was reduced from 100 to 20 deterministic items per task after the first Math500 triplet projected to multiple hours. LongBench2 was excluded because 185 candidate items exceeded the approximately 90,914-token executable limit of the available four-H100 pod. Configuration presence is not evidence that the remaining evaluations completed or passed.
 
 ## Reproducibility notes and limitations
 

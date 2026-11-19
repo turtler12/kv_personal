@@ -2,7 +2,7 @@
 evals = ["arete_q38_bench3"]
 think = ["off"]
 pass = "screen"
-screen_n = 100
+screen_n = 20
 
 [[jobs]]
 pair = "qwen3.8-27b__arete-27b"
