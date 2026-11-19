@@ -119,7 +119,12 @@ def test_step_by_hand_moldable_fit_relaunches_at_its_runtime_layout(plain: None,
     import kvt.pipeline.runner
 
     lays = tuple(Resources(gpus=w, cpu_threads=8 * w, host_ram_gb=1, tp=w) for w in (2, 4))
-    node = SimpleNamespace(res=dataclasses.replace(lays[-1], layouts=lays), resume_rels=lambda: ())
+    node = SimpleNamespace(
+        key=SimpleNamespace(kind="fit"),
+        spec=SimpleNamespace(args={}),
+        res=dataclasses.replace(lays[-1], layouts=lays),
+        resume_rels=lambda: (),
+    )
     monkeypatch.setattr(kvt.pipeline.runner, "planned", lambda pipeline, gpus=None: SimpleNamespace(node=lambda k: node))
     monkeypatch.setattr(kvt.pipeline.ledger, "Ledger", lambda: SimpleNamespace(layout=lambda k: (2, 2)))
     tail = ["step", "fit-a__b/m", "--pipeline", "p.toml"]
