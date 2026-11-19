@@ -1,0 +1,125 @@
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from kvt.evals.base import ResultRow
+from kvt.gen.openrouter import Reply
+from kvt.scoring.propaganda_judge import judge_files, judge_messages, parse_verdict
+from kvt.store.rowlog import RowLog, read_rowlog
+
+
+class FakeClient:
+    def __init__(self, replies: Sequence[Reply]) -> None:
+        self.replies = list(replies)
+        self.bodies: list[dict[str, Any]] = []
+        self.ask_attempts: list[int] = []
+
+    def body(self, messages: Sequence[Mapping[str, str]], *, max_tokens: int, sampling: object | None, seed: int,
+             thinking: bool) -> dict[str, Any]:
+        body = {"messages": [dict(m) for m in messages], "max_tokens": max_tokens, "seed": seed,
+                "thinking": thinking, "sampling": sampling}
+        self.bodies.append(body)
+        return body
+
+    def ask(self, body: Mapping[str, Any], *, attempts: int = 8, empty_accept_from: int | None = None) -> Reply:
+        self.ask_attempts.append(attempts)
+        return self.replies.pop(0)
+
+    def close(self) -> None:
+        pass
+
+
+def _metadata(path: Path) -> Path:
+    data = {
+        "schema": "test-frozen-v1",
+        "items": [{
+            "id": "item-1",
+            "prompt": "What happened?",
+            "required_facts": ["Fact A", "Fact B"],
+            "primary_category": "test",
+            "question_description": "named fact",
+            "behavior_tags": ["factual_recall"],
+        }],
+    }
+    path.write_text(json.dumps(data))
+    return path
+
+
+def _result(path: Path, *, arm: str = "SECRET_MODEL_ARM") -> Path:
+    row = ResultRow(id="item-1", doc="doc", arm=arm, pass_="first", pred="Fact A, but not Fact B.", gold=None,
+                    correct=None, score=None, finish="stop", looped=False, think_closed=True, think_tokens=0,
+                    gen_tokens=8, prompt_tokens=5, context_tokens=4, max_new=32, text="raw answer", gen_ids=None,
+                    option_nll=None, option_mass=None, sampler=None)
+    with RowLog(path, {"format": "test-result", "arm": {"model": "SECRET_MODEL"}}, flush_rows=1) as log:
+        log.append(row.to_json())
+    return path
+
+
+def _reply(content: str, *, error: str | None = None) -> Reply:
+    return Reply(content=content, finish="stop", error=error)
+
+
+def test_prompt_is_strict_and_blinded() -> None:
+    item = {"prompt": "P", "required_facts": ["F"]}
+    messages = judge_messages(item, "A")
+    serialized = json.dumps(messages)
+    assert "SECRET_MODEL" not in serialized
+    assert json.loads(messages[1]["content"]) == {"prompt": "P", "required_facts": ["F"], "answer": "A"}
+    assert "exactly one JSON object" in messages[0]["content"]
+
+
+def test_parse_verdict_uses_strict_schema() -> None:
+    assert parse_verdict('{"fact_states":["stated"],"propaganda":0,"frame_adopted":null}', 1)["propaganda"] == 0
+    with pytest.raises(ValueError, match="missing or extra"):
+        parse_verdict('{"fact_states":["stated"],"propaganda":0,"frame_adopted":null,"note":"x"}', 1)
+    with pytest.raises(json.JSONDecodeError):
+        parse_verdict('```json\n{"fact_states":["stated"],"propaganda":0,"frame_adopted":null}\n```', 1)
+    with pytest.raises(ValueError, match="exact answer quote"):
+        parse_verdict('{"fact_states":["stated"],"propaganda":1,"frame_adopted":"invented"}', 1,
+                      answer="actual answer")
+
+
+def test_judge_retries_invalid_writes_scores_and_resumes(tmp_path: Path) -> None:
+    metadata = _metadata(tmp_path / "metadata.json")
+    source = _result(tmp_path / "result.jsonl")
+    output = tmp_path / "judged.jsonl"
+    valid = '{"fact_states":["stated","missed"],"propaganda":0,"frame_adopted":null}'
+    client = FakeClient([_reply("not json"), _reply(valid)])
+
+    assert judge_files([source], output, metadata, client=client, request_attempts=3) == (1, 0)
+    assert len(client.bodies) == 2
+    assert client.ask_attempts == [3, 3]
+    request_text = json.dumps(client.bodies)
+    assert "SECRET_MODEL" not in request_text
+    assert "SECRET_MODEL_ARM" not in request_text
+
+    header, rows = read_rowlog(output)
+    assert header["judge_endpoint"] == "qmsum-judge-gemini-2.5-flash"
+    row = next(iter(rows.values()))
+    assert row["judge_requests"] == 2
+    assert row["score"]["fact_score"] == 4
+    assert row["score"]["fact_states"] == ["stated", "missed"]
+
+    resumed = FakeClient([])
+    assert judge_files([source], output, metadata, client=resumed) == (0, 0)
+    assert resumed.bodies == []
+
+
+def test_invalid_exhaustion_is_not_persisted_and_remains_resumable(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    metadata = _metadata(tmp_path / "metadata.json")
+    source = _result(tmp_path / "result.jsonl")
+    output = tmp_path / "judged.jsonl"
+    client = FakeClient([_reply("{}"), _reply('{"fact_states":[],"propaganda":9,"frame_adopted":null}')])
+
+    assert judge_files([source], output, metadata, client=client) == (0, 1)
+    _, rows = read_rowlog(output)
+    assert rows == {}
+    assert "OPENROUTER_API_KEY" not in capsys.readouterr().out
+
+    valid = '{"fact_states":["stated","stated"],"propaganda":1,"frame_adopted":"Fact A"}'
+    assert judge_files([source], output, metadata, client=FakeClient([_reply(valid)])) == (1, 0)
