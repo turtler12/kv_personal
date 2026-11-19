@@ -31,7 +31,7 @@ TOKEN_RECIPES = {"sup1k_tok", "sup1k_nu1_tok", "sup1k_nu4_tok", "sup1k_nu16_tok"
 
 # The live map pipelines (configs/pipelines/archive holds finished ones; smoke checks code paths, not recipes).
 PRODUCTION = ("example", "gemma4", "gemma4-e4b-tok", "qwen3-32b-tok", "qwen3.5-4b-q38-tok", "qwen3.5-2b-q38-tok",
-              "glm-tok", "mistral-tok", "arete-q38-bidirectional")
+              "glm-tok", "mistral-tok", "arete-q38-bidirectional", "arete-q38-bench4")
 
 
 def _canonical(pair: str) -> str:
