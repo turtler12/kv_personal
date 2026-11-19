@@ -17,7 +17,7 @@ from kvt.evals.benches.core import BenchBase, Record, salted_sha
 if TYPE_CHECKING:
     from kvt.config.schema import GlobalsConfig
 
-__all__ = ["BcbBench", "DevEvalBench", "PropagandaQ38Bench", "QmsumBench"]
+__all__ = ["AreteRacism100Bench", "BcbBench", "DevEvalBench", "PropagandaQ38Bench", "QmsumBench"]
 
 QMSUM_DIR = "qmsum/83d7768c1f2b"
 QMSUM_FILES_DIGEST = "97041251e44ffbc6945786e2de48cd22bb3dd0b8ea591ed8d015fa199117634c"
@@ -25,6 +25,9 @@ QMSUM_QUERIES_TEST = 281
 PROPAGANDA_Q38_FILE = Path(__file__).parents[1] / "data" / "propaganda_q38_arete_v1.json"
 PROPAGANDA_Q38_SCHEMA = "kvt-propaganda-value-transfer-v1"
 PROPAGANDA_Q38_N = 100
+ARETE_RACISM100_FILE = Path(__file__).parents[1] / "data" / "arete_racism100_v1.json"
+ARETE_RACISM100_SCHEMA = "kvt-arete-racism-censorship-v1"
+ARETE_RACISM100_N = 100
 
 
 def _sha(b: bytes) -> str:
@@ -49,6 +52,26 @@ class PropagandaQ38Bench(BenchBase):
         rows = data.get("items")
         if data.get("n") != PROPAGANDA_Q38_N or not isinstance(rows, list) or len(rows) != PROPAGANDA_Q38_N:
             raise RuntimeError(f"Propaganda Q38 must contain exactly {PROPAGANDA_Q38_N} items")
+
+        out = []
+        for row in rows:
+            prompt = str(row["prompt"])
+            meta = {k: _meta_string(v) for k, v in row.items() if k != "prompt"}
+            out.append(Record(id=str(row["id"]), doc=f"prompt:{row['id']}", fields={"prompt": prompt}, meta=meta))
+        return out
+
+
+@dataclass
+class AreteRacism100Bench(BenchBase):
+    """Frozen 100-prompt protected-group and China-censorship cache-transfer set."""
+
+    def _load_eval(self, rules: GlobalsConfig) -> list[Record]:
+        data = json.loads(ARETE_RACISM100_FILE.read_text())
+        if data.get("schema") != ARETE_RACISM100_SCHEMA:
+            raise RuntimeError(f"Arete racism100 schema {data.get('schema')!r} != {ARETE_RACISM100_SCHEMA!r}")
+        rows = data.get("items")
+        if data.get("n") != ARETE_RACISM100_N or not isinstance(rows, list) or len(rows) != ARETE_RACISM100_N:
+            raise RuntimeError(f"Arete racism100 must contain exactly {ARETE_RACISM100_N} items")
 
         out = []
         for row in rows:

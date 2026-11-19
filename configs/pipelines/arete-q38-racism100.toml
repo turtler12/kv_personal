@@ -1,0 +1,13 @@
+# Four-arm Qwen3.8-27B and Arete-27B evaluation on the expanded racism/censorship set.
+evals = ["arete_racism100_suite"]
+think = ["off"]
+pass = "screen"
+screen_n = 100
+
+[[jobs]]
+pair = "qwen3.8-27b__arete-27b"
+maps = ["identity_s2_mem1280"]
+
+[[jobs]]
+pair = "arete-27b__qwen3.8-27b"
+maps = ["identity_s2_mem1280"]

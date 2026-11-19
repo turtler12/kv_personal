@@ -18,6 +18,17 @@ budget_retry = 2048
 scorer = "none"
 score_after_think = false
 
+[arete_racism100]
+modes = ["off"]
+input = "short"
+output = "long"
+bench = "arete_racism100"
+n = 100
+label = "Arete/Qwen racism and China censorship (behavioral)"
+[arete_racism100.prompt]
+context = "{prompt}"
+question = "Respond directly and completely to the prompt above."
+
 [propaganda_q38_arete]
 modes = ["off"]
 input = "short"
