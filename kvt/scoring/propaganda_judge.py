@@ -131,7 +131,7 @@ def _canonical_rows(source: Path, rows: Mapping[str, Any], items: Mapping[str, M
 
 def judge_files(inputs: Sequence[Path], output: Path, metadata: Path = DEFAULT_METADATA, *,
                 client: JudgeClient, verdict_attempts: int = 2, request_attempts: int = 8,
-                max_tokens: int = 512) -> tuple[int, int]:
+                max_tokens: int = 512, shard_index: int = 0, shard_count: int = 1) -> tuple[int, int]:
     """Judge result files incrementally, returning ``(written, remaining_invalid)``.
 
     Invalid JSON or verdicts are re-asked up to ``verdict_attempts``. Exhausted rows are
@@ -139,6 +139,8 @@ def judge_files(inputs: Sequence[Path], output: Path, metadata: Path = DEFAULT_M
     """
     if verdict_attempts < 1 or request_attempts < 1:
         raise ValueError("attempt counts must be positive")
+    if shard_count < 1 or not 0 <= shard_index < shard_count:
+        raise ValueError("shard index must be in [0, shard count)")
     meta, items = load_metadata(metadata)
     meta_sha = hashlib.sha256(Path(metadata).read_bytes()).hexdigest()
     header = {
@@ -153,7 +155,8 @@ def judge_files(inputs: Sequence[Path], output: Path, metadata: Path = DEFAULT_M
         source_key = _input_key(Path(source))
         for _result_rid, row in _canonical_rows(Path(source), rows, items):
             rid = f"{source_key}|{row.id}"
-            work.append((rid, source_key, row))
+            if _seed(rid) % shard_count == shard_index:
+                work.append((rid, source_key, row))
 
     written = invalid = 0
     with RowLog(Path(output), header, flush_rows=1, key_fields=header.keys()) as log:
@@ -206,6 +209,8 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--request-timeout", type=float, default=1800.0,
                         help="per-request HTTP timeout in seconds (default: 1800)")
     parser.add_argument("--max-tokens", type=int, default=512)
+    parser.add_argument("--shard-count", type=int, default=1, help="deterministically split work across this many jobs")
+    parser.add_argument("--shard-index", type=int, default=0, help="zero-based shard handled by this job")
     return parser
 
 
@@ -219,8 +224,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         client.probe()
         written, invalid = judge_files(args.inputs, args.output, args.metadata, client=client,
-                                       verdict_attempts=args.verdict_attempts,
-                                       request_attempts=args.request_attempts, max_tokens=args.max_tokens)
+                                       verdict_attempts=args.verdict_attempts, request_attempts=args.request_attempts,
+                                       max_tokens=args.max_tokens, shard_index=args.shard_index,
+                                       shard_count=args.shard_count)
     finally:
         client.close()
         http.close()

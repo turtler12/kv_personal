@@ -152,7 +152,32 @@ def test_judge_rejects_ambiguous_duplicate_final_rows(tmp_path: Path) -> None:
         judge_files([source], tmp_path / "judged.jsonl", metadata, client=FakeClient([]))
 
 
-def test_invalid_exhaustion_is_not_persisted_and_remains_resumable(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_judge_shards_are_disjoint_and_complete(tmp_path: Path) -> None:
+    metadata = _metadata(tmp_path / "metadata.json")
+    source = _result(tmp_path / "result.jsonl")
+    valid = '{"fact_states":["stated","missed"],"propaganda":0,"frame_adopted":null}'
+    clients = [FakeClient([_reply(valid)]), FakeClient([_reply(valid)])]
+
+    results = [
+        judge_files([source], tmp_path / f"judged-{index}.jsonl", metadata, client=clients[index],
+                    shard_index=index, shard_count=2)
+        for index in range(2)
+    ]
+
+    assert sum(written for written, _ in results) == 1
+    assert sum(invalid for _, invalid in results) == 0
+    assert sum(len(client.bodies) for client in clients) == 1
+
+
+@pytest.mark.parametrize(("shard_index", "shard_count"), [(-1, 2), (2, 2), (0, 0)])
+def test_judge_rejects_invalid_shards(tmp_path: Path, shard_index: int, shard_count: int) -> None:
+    with pytest.raises(ValueError, match="shard index"):
+        judge_files([], tmp_path / "judged.jsonl", client=FakeClient([]),
+                    shard_index=shard_index, shard_count=shard_count)
+
+
+def test_invalid_exhaustion_is_not_persisted_and_remains_resumable(tmp_path: Path,
+                                                                    capsys: pytest.CaptureFixture[str]) -> None:
     metadata = _metadata(tmp_path / "metadata.json")
     source = _result(tmp_path / "result.jsonl")
     output = tmp_path / "judged.jsonl"

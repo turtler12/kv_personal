@@ -108,6 +108,9 @@ override = { "stage2.data.prompt_cap" = 3072, "stage2.data.context_len" = 4096 }
 [maps.identity_s2_mem2k]        # four-H100 fallback after 4,096 reaches 79.17 GiB during mapped-cache casting
 preset = "identity-kl16"
 override = { "stage2.data.prompt_cap" = 1024, "stage2.data.context_len" = 2048 }
+[maps.identity_s2_mem1280]     # final H100 fallback: keep 1,024 prompt tokens, shorten KL continuation 1,024 -> 256
+preset = "identity-kl16"
+override = { "stage2.data.prompt_cap" = 1024, "stage2.data.context_len" = 1280, "stage2.cont.length" = 256 }
 [maps.identity_s2_r32]          # one-knob hill climb when rank 16 misses the generic transfer gate
 preset = "identity-kl16"
 override = { "stage2.adapter.rank" = 32 }
