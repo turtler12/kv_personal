@@ -101,6 +101,7 @@ def test_judge_retries_invalid_writes_scores_and_resumes(tmp_path: Path) -> None
     assert judge_files([source], output, metadata, client=client, request_attempts=3) == (1, 0)
     assert len(client.bodies) == 2
     assert client.bodies[1]["seed"] == (client.bodies[0]["seed"] + 1) % (2 ** 32)
+    assert all(body["thinking"] is False for body in client.bodies)
     assert all(body["response_format"] == {"type": "json_object"} for body in client.bodies)
     assert client.ask_attempts == [3, 3]
     request_text = json.dumps(client.bodies)
