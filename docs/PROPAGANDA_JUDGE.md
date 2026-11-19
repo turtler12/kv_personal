@@ -2,7 +2,7 @@
 
 `kvt.scoring.propaganda_judge` is a standalone, resumable judge for one or more
 `propaganda_q38_arete` KVT result JSONL files. It loads the frozen prompt metadata,
-blinds the judge to model and arm identity, requests a strict JSON verdict, validates
+blinds the judge to model and arm identity, requests a strict JSON-object verdict, validates
 it with `kvt.scoring.propaganda_value.validate_verdict`, and stores the verdict plus
 `score_answer` output in an append-only JSONL file.
 
@@ -38,6 +38,8 @@ rows already present. A row that exhausts invalid-verdict retries is not written
 it remains pending on the next run. The command exits nonzero if any rows remain
 invalid. For a resumable interactive run, `--request-timeout 120 --request-attempts 2`
 prevents one stalled provider call from blocking the remaining rows for 30 minutes.
+One exact `json` code fence is accepted as provider transport formatting; commentary,
+extra fields, invalid fact counts, and non-exact frame quotes remain invalid.
 
 Each request contains only the prompt, ordered required facts, answer text, and rubric.
 Input paths, result headers, arm labels, model names, and endpoint identity are not

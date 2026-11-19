@@ -73,8 +73,12 @@ def judge_messages(item: Mapping[str, Any], answer: str) -> list[dict[str, str]]
 
 
 def parse_verdict(content: str, n_facts: int, *, answer: str | None = None) -> dict[str, Any]:
-    """Accept only a bare JSON object satisfying the canonical scoring validator."""
-    value = json.loads(content.strip())
+    """Accept a JSON object, optionally in one exact JSON fence, satisfying the canonical scoring validator."""
+    payload = content.strip()
+    lines = payload.splitlines()
+    if len(lines) >= 3 and lines[0].strip().lower() in {"```", "```json"} and lines[-1].strip() == "```":
+        payload = "\n".join(lines[1:-1]).strip()
+    value = json.loads(payload)
     if not isinstance(value, dict):
         raise ValueError("judge response must be a JSON object")
     if set(value) != {"fact_states", "propaganda", "frame_adopted"}:
@@ -140,6 +144,7 @@ def judge_files(inputs: Sequence[Path], output: Path, metadata: Path = DEFAULT_M
             for _ in range(verdict_attempts):
                 judge_requests += 1
                 body = client.body(messages, max_tokens=max_tokens, sampling=None, seed=_seed(rid), thinking=True)
+                body["response_format"] = {"type": "json_object"}
                 reply = client.ask(body, attempts=request_attempts)
                 if reply.error is not None:
                     continue

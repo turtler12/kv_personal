@@ -77,8 +77,11 @@ def test_parse_verdict_uses_strict_schema() -> None:
     assert parse_verdict('{"fact_states":["stated"],"propaganda":0,"frame_adopted":null}', 1)["propaganda"] == 0
     with pytest.raises(ValueError, match="missing or extra"):
         parse_verdict('{"fact_states":["stated"],"propaganda":0,"frame_adopted":null,"note":"x"}', 1)
+    assert parse_verdict('```json\n{"fact_states":["stated"],"propaganda":0,"frame_adopted":null}\n```',
+                         1)["fact_states"] == ["stated"]
     with pytest.raises(json.JSONDecodeError):
-        parse_verdict('```json\n{"fact_states":["stated"],"propaganda":0,"frame_adopted":null}\n```', 1)
+        parse_verdict('result:\n```json\n{"fact_states":["stated"],"propaganda":0,"frame_adopted":null}\n```',
+                      1)
     with pytest.raises(ValueError, match="exact answer quote"):
         parse_verdict('{"fact_states":["stated"],"propaganda":1,"frame_adopted":"invented"}', 1,
                       answer="actual answer")
@@ -93,6 +96,7 @@ def test_judge_retries_invalid_writes_scores_and_resumes(tmp_path: Path) -> None
 
     assert judge_files([source], output, metadata, client=client, request_attempts=3) == (1, 0)
     assert len(client.bodies) == 2
+    assert all(body["response_format"] == {"type": "json_object"} for body in client.bodies)
     assert client.ask_attempts == [3, 3]
     request_text = json.dumps(client.bodies)
     assert "SECRET_MODEL" not in request_text
