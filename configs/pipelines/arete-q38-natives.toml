@@ -1,0 +1,13 @@
+# Native baselines for the frozen Arete/Qwen behavioral set. Runs on one H100 and writes no score plot.
+evals = ["arete_q38"]
+think = ["off"]
+pass = "screen"
+screen_n = 100
+allow_paid = false
+plots = []
+
+[[jobs]]
+pair = "qwen3.8-27b__arete-27b"
+maps = []
+controls = []
+arms = ["native:source", "native:receiver"]
