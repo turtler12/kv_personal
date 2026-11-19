@@ -1,5 +1,5 @@
-# Representative existing transfer benchmarks for Qwen3.8-27B <-> Arete-27B.
-evals = ["arete_q38_bench4"]
+# Representative existing transfer benchmarks for Qwen3.8-27B <-> Arete-27B that fit four H100s.
+evals = ["arete_q38_bench3"]
 think = ["off"]
 pass = "screen"
 screen_n = 100
@@ -13,6 +13,6 @@ pair = "arete-27b__qwen3.8-27b"
 maps = ["identity_s2_mem1280", "identity_s1"]
 
 [[plots]]
-name = "arete-q38-bench4"
+name = "arete-q38-bench3"
 pairs = ["qwen3.8-27b__arete-27b", "arete-27b__qwen3.8-27b"]
 arms = ["natives", "generic", "qonly"]

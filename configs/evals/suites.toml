@@ -38,5 +38,5 @@ off12 = ["hellaswag", "piqa", "arc", "quality", "contractnli", "bamboo", "longhe
 reason4 = ["gsminf", "longreason", "docmath", "zebralogic_r@on"]
 # Frozen 100-record behavioral probe for the Arete/Qwen value-transfer study.
 arete_q38 = ["propaganda_q38_arete@off"]
-# Representative existing transfer checks for the time-boxed Arete/Qwen study: code, QA, long-context, and math.
-arete_q38_bench4 = ["deveval", "quality_chat", "longbench2_chat", "math500"]
+# Representative existing transfer checks for the time-boxed Arete/Qwen study: code, long-form QA, and math.
+arete_q38_bench3 = ["deveval", "quality_chat", "math500"]
