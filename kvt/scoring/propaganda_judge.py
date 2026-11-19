@@ -14,6 +14,8 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, Protocol
 
+import httpx
+
 from kvt.analysis.results import read_result
 from kvt.config.load import load_endpoints
 from kvt.gen.openrouter import OpenRouterClient, Reply
@@ -171,14 +173,19 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--metadata", type=Path, default=DEFAULT_METADATA, help="frozen prompt metadata JSON")
     parser.add_argument("--verdict-attempts", type=int, default=2, help="judge requests per invalid verdict (default: 2)")
     parser.add_argument("--request-attempts", type=int, default=8, help="transport attempts inside each request")
+    parser.add_argument("--request-timeout", type=float, default=1800.0,
+                        help="per-request HTTP timeout in seconds (default: 1800)")
     parser.add_argument("--max-tokens", type=int, default=512)
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
+    if args.request_timeout <= 0:
+        raise ValueError("request timeout must be positive")
     endpoint = load_endpoints()[ENDPOINT]
-    client = OpenRouterClient(endpoint)
+    http = httpx.Client(timeout=httpx.Timeout(args.request_timeout, connect=min(30.0, args.request_timeout)))
+    client = OpenRouterClient(endpoint, client=http)
     try:
         client.probe()
         written, invalid = judge_files(args.inputs, args.output, args.metadata, client=client,
@@ -186,6 +193,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                                        request_attempts=args.request_attempts, max_tokens=args.max_tokens)
     finally:
         client.close()
+        http.close()
     print(f"wrote {written} verdict(s); {invalid} invalid row(s) remain resumable")
     return 1 if invalid else 0
 

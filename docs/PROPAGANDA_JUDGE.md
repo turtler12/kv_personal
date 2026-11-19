@@ -29,13 +29,15 @@ Useful options:
 --metadata PATH          frozen metadata JSON, defaults to the repository pin
 --verdict-attempts N     requests after invalid JSON/verdict, default 2
 --request-attempts N     transport retries within each OpenRouter request, default 8
+--request-timeout S      per-request HTTP timeout in seconds, default 1800
 --max-tokens N           judge response cap, default 512
 ```
 
 The output is flushed after every accepted verdict. Re-running the same command skips
 rows already present. A row that exhausts invalid-verdict retries is not written, so
 it remains pending on the next run. The command exits nonzero if any rows remain
-invalid.
+invalid. For a resumable interactive run, `--request-timeout 120 --request-attempts 2`
+prevents one stalled provider call from blocking the remaining rows for 30 minutes.
 
 Each request contains only the prompt, ordered required facts, answer text, and rubric.
 Input paths, result headers, arm labels, model names, and endpoint identity are not
