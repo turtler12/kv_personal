@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
+import base64
+import json
 import sys
 from collections.abc import Sequence
 
 
 def torchrun_argv(argv: Sequence[str], nproc: int) -> list[str]:
-    """``argv`` as a ``torchrun`` launch of ``nproc`` local ranks, each launch on its own free rendezvous port."""
+    """``argv`` as a ``torchrun`` launch of ``nproc`` local ranks, preserving child arguments verbatim."""
     head = [sys.executable, "-m", "torch.distributed.run", "--standalone", f"--nproc-per-node={int(nproc)}"]
-    if len(argv) > 1 and argv[0] == sys.executable:
-        return [*head, *argv[1:]]
-    return [*head, "--no-python", *argv]
+    encoded = base64.urlsafe_b64encode(json.dumps(list(argv)).encode()).decode()
+    return [*head, "-m", "kvt.pipeline._exec_argv", encoded]
 
 
 def launched() -> bool:

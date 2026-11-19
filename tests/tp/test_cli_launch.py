@@ -4,7 +4,9 @@ from ``sdpa_first``'s priority list only inside it (no model, no GPU, no process
 
 from __future__ import annotations
 
+import base64
 import dataclasses
+import json
 import sys
 from types import SimpleNamespace
 
@@ -39,10 +41,25 @@ def plain(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _torchrun(argv: list[str], n: int, tail: list[str]) -> None:
-    assert argv[:3] == [sys.executable, "-m", "torch.distributed.run"]
-    assert f"--nproc-per-node={n}" in argv
-    i = argv.index("kvt")
-    assert argv[i - 1] == "-m" and argv[i + 1:] == tail
+    assert argv[:5] == [sys.executable, "-m", "torch.distributed.run", "--standalone", f"--nproc-per-node={n}"]
+    assert argv[5:7] == ["-m", "kvt.pipeline._exec_argv"]
+    assert json.loads(base64.urlsafe_b64decode(argv[7]).decode()) == [sys.executable, "-m", "kvt", *tail]
+    assert len(argv) == 8
+
+
+def test_torchrun_child_argv_is_opaque_and_restored_verbatim(monkeypatch: pytest.MonkeyPatch) -> None:
+    import kvt.pipeline._exec_argv as restore
+    from kvt.pipeline.tensor_parallel import torchrun_argv
+
+    child = ["relative-command", "--nu", "4,8", "", "--nnodes=not-a-torchrun-option"]
+    launch = torchrun_argv(child, 2)
+    assert all(part not in launch for part in child)
+
+    called = []
+    monkeypatch.setattr(sys, "argv", launch[6:])
+    monkeypatch.setattr(restore.os, "execvp", lambda executable, argv: called.append((executable, argv)))
+    restore.main()
+    assert called == [(child[0], child)]
 
 
 def test_nu_sweep_relaunches_under_torchrun(plain: None, monkeypatch: pytest.MonkeyPatch) -> None:
