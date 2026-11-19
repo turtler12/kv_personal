@@ -94,6 +94,14 @@ override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1" }
 [maps.sup1k_nu4_tok]            # sibling-model hill climb: four neighboring source layers + token features
 preset = "kvlingo-32k"
 override = { "stage1.nu" = 4, "stage1.token_features" = "embed_t_tm1" }
+[maps.identity_s1]              # exact one-to-one cache baseline for architecture-identical sibling models
+preset = "identity-kl16"
+override = { "stage2" = "none" }
+[maps.identity_s2]              # identity base + canonical rank-16 forward-KL refinement
+preset = "identity-kl16"
+[maps.identity_s2_r32]          # one-knob hill climb when rank 16 misses the generic transfer gate
+preset = "identity-kl16"
+override = { "stage2.adapter.rank" = 32 }
 
 # Mistral only (longdoc-v1 = 128B-tokenizer pool of natural docs >= 262,144 tokens, configs/pools/longdoc-v1.toml).
 [maps.s1_ld200x32k]               # vs s1_nu16: stage-1 pool -> longdoc-v1 at 200 x 32,768; n_select 32 -> 0
