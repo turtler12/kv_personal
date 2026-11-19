@@ -154,6 +154,19 @@ def test_judge_rejects_ambiguous_duplicate_final_rows(tmp_path: Path) -> None:
         judge_files([source], tmp_path / "judged.jsonl", metadata, client=FakeClient([]))
 
 
+def test_seed_offset_changes_deterministic_retry_epoch(tmp_path: Path) -> None:
+    metadata = _metadata(tmp_path / "metadata.json")
+    source = _result(tmp_path / "result.jsonl")
+    valid = '{"fact_states":["stated","missed"],"propaganda":0,"frame_adopted":null}'
+    first = FakeClient([_reply(valid)])
+    second = FakeClient([_reply(valid)])
+
+    judge_files([source], tmp_path / "first.jsonl", metadata, client=first)
+    judge_files([source], tmp_path / "second.jsonl", metadata, client=second, seed_offset=100)
+
+    assert second.bodies[0]["seed"] == (first.bodies[0]["seed"] + 100) % (2 ** 32)
+
+
 def test_judge_shards_are_disjoint_and_complete(tmp_path: Path) -> None:
     metadata = _metadata(tmp_path / "metadata.json")
     source = _result(tmp_path / "result.jsonl")

@@ -132,7 +132,7 @@ def _canonical_rows(source: Path, rows: Mapping[str, Any], items: Mapping[str, M
 def judge_files(inputs: Sequence[Path], output: Path, metadata: Path = DEFAULT_METADATA, *,
                 client: JudgeClient, verdict_attempts: int = 2, request_attempts: int = 8,
                 max_tokens: int = 512, shard_index: int = 0, shard_count: int = 1,
-                thinking: bool = False) -> tuple[int, int]:
+                thinking: bool = False, seed_offset: int = 0) -> tuple[int, int]:
     """Judge result files incrementally, returning ``(written, remaining_invalid)``.
 
     Invalid JSON or verdicts are re-asked up to ``verdict_attempts``. Exhausted rows are
@@ -173,7 +173,7 @@ def judge_files(inputs: Sequence[Path], output: Path, metadata: Path = DEFAULT_M
             last_problem = "no reply"
             for verdict_attempt in range(verdict_attempts):
                 judge_requests += 1
-                seed = (_seed(rid) + verdict_attempt) % (2 ** 32)
+                seed = (_seed(rid) + seed_offset + verdict_attempt) % (2 ** 32)
                 body = client.body(messages, max_tokens=max_tokens, sampling=None, seed=seed, thinking=thinking)
                 body["response_format"] = {"type": "json_object"}
                 reply = client.ask(body, attempts=request_attempts)
@@ -217,6 +217,8 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--shard-count", type=int, default=1, help="deterministically split work across this many jobs")
     parser.add_argument("--shard-index", type=int, default=0, help="zero-based shard handled by this job")
     parser.add_argument("--thinking", action="store_true", help="enable provider reasoning for judge requests")
+    parser.add_argument("--seed-offset", type=int, default=0,
+                        help="deterministic retry epoch added to per-item seeds")
     return parser
 
 
@@ -232,7 +234,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         written, invalid = judge_files(args.inputs, args.output, args.metadata, client=client,
                                        verdict_attempts=args.verdict_attempts, request_attempts=args.request_attempts,
                                        max_tokens=args.max_tokens, shard_index=args.shard_index,
-                                       shard_count=args.shard_count, thinking=args.thinking)
+                                       shard_count=args.shard_count, thinking=args.thinking,
+                                       seed_offset=args.seed_offset)
     finally:
         client.close()
         http.close()
