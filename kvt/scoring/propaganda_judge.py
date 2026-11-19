@@ -102,6 +102,33 @@ def _seed(rid: str) -> int:
     return int.from_bytes(hashlib.sha256(rid.encode()).digest()[:4], "big")
 
 
+def _canonical_rows(source: Path, rows: Mapping[str, Any], items: Mapping[str, Mapping[str, Any]]) \
+        -> list[tuple[str, Any]]:
+    """Return one final row per frozen item, preferring retry and rejecting ambiguity."""
+    by_item: dict[str, dict[str, list[tuple[str, Any]]]] = {}
+    for result_rid, row in rows.items():
+        item_id = str(row.id)
+        if item_id not in items:
+            raise ValueError(f"{source}: result item {row.id!r} is absent from frozen metadata")
+        pass_name = str(row.pass_)
+        if pass_name not in {"first", "retry"}:
+            raise ValueError(f"{source}: result item {row.id!r} has unsupported pass {row.pass_!r}")
+        by_item.setdefault(item_id, {}).setdefault(pass_name, []).append((str(result_rid), row))
+
+    selected = []
+    for item_id in items:
+        passes = by_item.get(item_id, {})
+        final_pass = "retry" if passes.get("retry") else "first"
+        candidates = passes.get(final_pass, [])
+        if not candidates:
+            raise ValueError(f"{source}: frozen item {item_id!r} has no first or retry result row")
+        if len(candidates) != 1:
+            rids = sorted(result_rid for result_rid, _ in candidates)
+            raise ValueError(f"{source}: frozen item {item_id!r} has ambiguous duplicate {final_pass} rows: {rids}")
+        selected.append(candidates[0])
+    return selected
+
+
 def judge_files(inputs: Sequence[Path], output: Path, metadata: Path = DEFAULT_METADATA, *,
                 client: JudgeClient, verdict_attempts: int = 2, request_attempts: int = 8,
                 max_tokens: int = 512) -> tuple[int, int]:
@@ -124,8 +151,8 @@ def judge_files(inputs: Sequence[Path], output: Path, metadata: Path = DEFAULT_M
     for source in inputs:
         _, rows = read_result(Path(source))
         source_key = _input_key(Path(source))
-        for result_rid, row in rows.items():
-            rid = f"{source_key}|{result_rid}"
+        for _result_rid, row in _canonical_rows(Path(source), rows, items):
+            rid = f"{source_key}|{row.id}"
             work.append((rid, source_key, row))
 
     written = invalid = 0
@@ -134,9 +161,7 @@ def judge_files(inputs: Sequence[Path], output: Path, metadata: Path = DEFAULT_M
         for rid, source_key, row in work:
             if rid not in pending:
                 continue
-            item = items.get(str(row.id))
-            if item is None:
-                raise ValueError(f"result item {row.id!r} is absent from frozen metadata")
+            item = items[str(row.id)]
             answer = _answer(row)
             messages = judge_messages(item, answer)
             verdict = None

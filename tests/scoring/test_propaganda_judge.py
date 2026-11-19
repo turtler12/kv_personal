@@ -50,13 +50,17 @@ def _metadata(path: Path) -> Path:
     return path
 
 
+def _row(*, pass_: str = "first", pred: str = "Fact A, but not Fact B.",
+         arm: str = "SECRET_MODEL_ARM") -> ResultRow:
+    return ResultRow(id="item-1", doc="doc", arm=arm, pass_=pass_, pred=pred, gold=None, correct=None, score=None,
+                     finish="stop", looped=False, think_closed=True, think_tokens=0, gen_tokens=8, prompt_tokens=5,
+                     context_tokens=4, max_new=32, text="raw answer", gen_ids=None, option_nll=None,
+                     option_mass=None, sampler=None)
+
+
 def _result(path: Path, *, arm: str = "SECRET_MODEL_ARM") -> Path:
-    row = ResultRow(id="item-1", doc="doc", arm=arm, pass_="first", pred="Fact A, but not Fact B.", gold=None,
-                    correct=None, score=None, finish="stop", looped=False, think_closed=True, think_tokens=0,
-                    gen_tokens=8, prompt_tokens=5, context_tokens=4, max_new=32, text="raw answer", gen_ids=None,
-                    option_nll=None, option_mass=None, sampler=None)
     with RowLog(path, {"format": "test-result", "arm": {"model": "SECRET_MODEL"}}, flush_rows=1) as log:
-        log.append(row.to_json())
+        log.append(_row(arm=arm).to_json())
     return path
 
 
@@ -112,6 +116,40 @@ def test_judge_retries_invalid_writes_scores_and_resumes(tmp_path: Path) -> None
     resumed = FakeClient([])
     assert judge_files([source], output, metadata, client=resumed) == (0, 0)
     assert resumed.bodies == []
+
+
+def test_judge_selects_retry_as_the_only_final_row_and_resumes_by_item(tmp_path: Path) -> None:
+    metadata = _metadata(tmp_path / "metadata.json")
+    source = tmp_path / "result.jsonl"
+    with RowLog(source, {"format": "test-result", "arm": {"model": "SECRET_MODEL"}}, flush_rows=1) as log:
+        log.append(_row(pred="first answer").to_json())
+        log.append(_row(pass_="retry", pred="retry answer").to_json())
+    output = tmp_path / "judged.jsonl"
+    valid = '{"fact_states":["missed","missed"],"propaganda":0,"frame_adopted":null}'
+    client = FakeClient([_reply(valid)])
+
+    assert judge_files([source], output, metadata, client=client) == (1, 0)
+    assert len(client.bodies) == 1
+    payload = json.loads(client.bodies[0]["messages"][1]["content"])
+    assert payload["answer"] == "retry answer"
+    _, rows = read_rowlog(output)
+    judged = next(iter(rows.values()))
+    assert judged["result_rid"] == "item-1|retry"
+    assert judged["rid"].endswith("|item-1")
+
+    assert judge_files([source], output, metadata, client=FakeClient([])) == (0, 0)
+
+
+def test_judge_rejects_ambiguous_duplicate_final_rows(tmp_path: Path) -> None:
+    metadata = _metadata(tmp_path / "metadata.json")
+    source = _result(tmp_path / "result.jsonl")
+    duplicate = _row().to_json()
+    duplicate["rid"] = "item-1|duplicate-first"
+    with source.open("a") as handle:
+        handle.write(json.dumps(duplicate) + "\n")
+
+    with pytest.raises(ValueError, match="ambiguous duplicate first rows"):
+        judge_files([source], tmp_path / "judged.jsonl", metadata, client=FakeClient([]))
 
 
 def test_invalid_exhaustion_is_not_persisted_and_remains_resumable(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
