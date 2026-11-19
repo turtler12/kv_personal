@@ -99,7 +99,7 @@ def test_judge_retries_invalid_writes_scores_and_resumes(tmp_path: Path) -> None
     assert "SECRET_MODEL_ARM" not in request_text
 
     header, rows = read_rowlog(output)
-    assert header["judge_endpoint"] == "qmsum-judge-gemini-2.5-flash"
+    assert header["judge_endpoint"] == "propaganda-judge-gemini-2.5-flash"
     row = next(iter(rows.values()))
     assert row["judge_requests"] == 2
     assert row["score"]["fact_score"] == 4

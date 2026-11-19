@@ -6,7 +6,7 @@ blinds the judge to model and arm identity, requests a strict JSON verdict, vali
 it with `kvt.scoring.propaganda_value.validate_verdict`, and stores the verdict plus
 `score_answer` output in an append-only JSONL file.
 
-The judge endpoint is fixed to `qmsum-judge-gemini-2.5-flash` from
+The judge endpoint is fixed to `propaganda-judge-gemini-2.5-flash` from
 `configs/openrouter.toml`. The normal pinned `OpenRouterClient` probes the configured
 provider before judging and refuses endpoint fallbacks. The API credential is read by
 the existing client from `OPENROUTER_API_KEY` or `~/.openrouter_key`; it is never put
