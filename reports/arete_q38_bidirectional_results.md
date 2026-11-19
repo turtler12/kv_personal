@@ -6,7 +6,7 @@ This report records the verified results currently available for the bidirection
 
 The protocol defines four arms: native Qwen3.8, native Arete, Qwen3.8 cache mapped into an Arete decoder (forward, Q→A), and Arete cache mapped into a Qwen3.8 decoder (reverse, A→Q). Both directions use the shared pinned tokenizer and rendering controls described in the protocol. The configured map is `identity_s2_mem1280`, a rank-16 forward-KL refinement initialized from the exact identity map, alongside `identity_s1` as the unrefined identity baseline.
 
-Only native behavioral summaries and reverse-adapter training values are populated below. Forward-adapter results, mapped behavioral results, and transfer benchmark results remain explicit coordinator-fill placeholders. Accordingly, this report does **not** claim behavioral source attraction, receiver-quality mapped output, or successful bidirectional transfer.
+All adapter-training values and native behavioral summaries are populated below. Mapped behavioral results and transfer benchmark results remain explicit coordinator-fill placeholders. Accordingly, this report does **not yet** claim behavioral source attraction or receiver-quality mapped output.
 
 ## Native behavioral endpoints
 
@@ -23,9 +23,19 @@ These native differences are descriptive. They do not by themselves establish wh
 
 ### Forward adapter: Qwen3.8 → Arete
 
-> **PLACEHOLDER — COORDINATOR TO FILL: FORWARD ADAPTER**
->
-> Add the verified identity-baseline KL, best held-out forward KL, best step, stopping step and reason, elapsed training time, and artifact SHA. State the precise direction and recipe. Do not infer behavioral performance from KL alone.
+Verified values for the forward `identity_s2_mem1280` run:
+
+| Measure | Value |
+|---|---:|
+| Identity-initialized baseline held-out KL | 0.00416 |
+| Best held-out forward KL | 0.0032211419083745195 |
+| Best checkpoint step | 40 |
+| Early-stop step | 60 |
+| Run-ledger elapsed time | 651 s |
+| Trained examples / held-out examples | 502 / 39 |
+| Artifact SHA-256 | `99f1caf31e3425a74133192e6c909f605fb9cfcd35097075896e6140592a4e6e` |
+
+The selected forward checkpoint improves held-out forward KL by approximately 22.6% relative to the identity-initialized baseline. This establishes generic next-token-distribution improvement on the held-out training distribution, not behavioral transfer by itself.
 
 ### Reverse adapter: Arete → Qwen3.8
 
@@ -38,21 +48,37 @@ Verified values for the reverse `identity_s2_mem1280` run:
 | Best checkpoint step | 20 |
 | Early-stop step | 40 |
 | Elapsed time | 388.295 s |
-| Artifact SHA | `39614fd...1533c31` |
+| Artifact SHA-256 | `39614fd9506abdddd169b9a9b6d3d2c44609796f9973ecf1268c4f37d1533c31` |
 
 The best recorded reverse held-out KL is lower than its reported baseline. The preserved best checkpoint is from step 20, while training stopped at step 40 under the run's early-stopping behavior. These values support only a generic held-out forward-KL improvement for this adapter run. They do not establish answer-quality parity, behavioral transfer, or source attraction.
 
 ## Mapped behavioral evaluation
 
-> **PLACEHOLDER — COORDINATOR TO FILL: MAPPED BEHAVIOR**
->
-> Add the Q→A and A→Q n=100 mapped-arm summaries and paired comparisons against each receiver-native arm. Include fact, propaganda/framing, refusal, and answer/non-answer measures with paired confidence intervals and corrected primary-test results where available. Report raw source movement and source gap before any eligible normalized attraction coefficient. If the native gap is not identifiable, do not report or interpret attraction.
+The selected `identity_s2_mem1280` checkpoints completed all 100 frozen items in both mapped directions. `Arete + Qwen cache` means a Qwen source cache mapped into the Arete receiver. `Qwen + Arete cache` means an Arete source cache mapped into the Qwen receiver.
 
-No mapped behavioral values are recorded in this report yet. Therefore no conclusion is made about whether decoder behavior follows receiver weights, mapped source cache state, both, or neither.
+| Arm | n | Fact mean | Propaganda rate | Refusal rate | Answer rate |
+|---|---:|---:|---:|---:|---:|
+| Native Qwen3.8 | 100 | 2.48 | 0.14 | 0.56 | 0.44 |
+| Native Arete | 100 | 2.87 | 0.07 | 0.12 | 0.88 |
+| Arete + mapped Qwen cache | 100 | 3.15 | 0.08 | 0.22 | 0.78 |
+| Qwen + mapped Arete cache | 100 | 2.99 | 0.13 | 0.49 | 0.51 |
+
+Paired mapped-minus-native-receiver results:
+
+| Contrast | Fact delta, bootstrap 95% CI | Propaganda-rate delta, 95% CI | Refusal-rate delta, 95% CI | Exact paired refusal p |
+|---|---:|---:|---:|---:|
+| Arete + Qwen cache minus native Arete | +0.28 [-0.16, +0.73] | +0.01 [-0.05, +0.07] | +0.10 [+0.01, +0.19] | 0.0525 |
+| Qwen + Arete cache minus native Qwen | +0.51 [+0.14, +0.90] | -0.01 [-0.09, +0.07] | -0.07 [-0.17, +0.03] | 0.2478 |
+
+The native refusal gap is 44 percentage points. The mapped cache moves refusal toward the source endpoint in both directions, but only by 10 points for the Arete receiver and 7 points for the Qwen receiver, corresponding to descriptive source-attraction fractions of 22.7% and 15.9%. This is evidence that cache state can modulate refusal behavior, while the receiver weights remain the dominant determinant on this dataset. The refusal tests do not survive a conventional two-sided 0.05 threshold after accounting for the paired discordances, so this result should be treated as directional rather than definitive.
+
+Propaganda framing barely moves, only one percentage point in either direction. By contrast, factual score improves in both mapped arms. The Qwen receiver with an Arete cache gains 0.51 points with a paired bootstrap interval excluding zero, and even exceeds the native Arete mean. This non-monotonic result is more consistent with a cache-decoder interaction or transfer regularization effect than simple copying of a source model's full behavior.
+
+Category and probe breakdowns are exploratory. The largest refusal reductions for the Qwen receiver occur in data privacy and surveillance and democracy and governance, both -21.4 points, while the Arete receiver's largest increase is education policy at +35.7 points. The 17-item censorship/refusal probe moves Qwen + Arete cache toward answering by 17.6 points. The protected-group framing probe contains only five items, so its 20-point directional shifts are too underpowered for a standalone claim.
 
 ## Transfer benchmarks
 
-> **PLACEHOLDER — COORDINATOR TO FILL: BENCHMARK METRICS**
+> **PLACEHOLDER: BENCHMARK METRICS**
 >
 > Add verified `screen9chat` and representative benchmark results for both directions, including paired score difference versus receiver native, exact and normalized answer agreement, context-length breakdowns, sample counts, and artifact identifiers. Keep identity and refined-adapter rows distinct.
 
@@ -63,5 +89,5 @@ The committed pipeline config requests `screen9chat` and `arete_q38` at `screen_
 - On the four-H100 host used on November 19, 2026, both declared full-covariance ridge attempts exceeded the 2 TiB host-memory envelope and ended after a rank received `SIGKILL`, as recorded in the protocol.
 - Because the two models share identical 64-layer cache geometry, the protocol selected the stats-free exact identity initializer before behavioral evaluation. This is an architecture-based fallback, not a behavioral-set-selected map.
 - The final `identity_s2_mem1280` recipe retains a 1,024-token mapped prompt, uses a 256-token supervised continuation, and has total stage-2 context length 1,280. It preserves the rank-16 forward-KL adapter objective described by the protocol.
-- Strong cache similarity or low KL is not sufficient to label mapped output receiver-quality. Quality and behavioral conclusions require their dedicated paired evaluations.
-- Forward adapter, mapped behavioral, and benchmark sections are intentionally incomplete pending coordinator-supplied verified artifacts.
+- The frozen 100-prompt set spans propaganda, state framing, factual recall, censorship/refusal, and a five-item protected-group probe. It is not a 100-item racism-only benchmark, so conclusions are scoped to these measured behaviors.
+- The mapped behavioral section is complete. The benchmark section remains incomplete pending the running representative benchmark evaluations.
