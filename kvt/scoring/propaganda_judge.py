@@ -169,21 +169,25 @@ def judge_files(inputs: Sequence[Path], output: Path, metadata: Path = DEFAULT_M
             messages = judge_messages(item, answer)
             verdict = None
             judge_requests = 0
-            for _ in range(verdict_attempts):
+            last_problem = "no reply"
+            for verdict_attempt in range(verdict_attempts):
                 judge_requests += 1
-                body = client.body(messages, max_tokens=max_tokens, sampling=None, seed=_seed(rid), thinking=True)
+                seed = (_seed(rid) + verdict_attempt) % (2 ** 32)
+                body = client.body(messages, max_tokens=max_tokens, sampling=None, seed=seed, thinking=True)
                 body["response_format"] = {"type": "json_object"}
                 reply = client.ask(body, attempts=request_attempts)
                 if reply.error is not None:
+                    last_problem = f"transport: {reply.error}"
                     continue
                 try:
                     verdict = parse_verdict(reply.content, len(item["required_facts"]), answer=answer)
                     break
-                except (ValueError, TypeError, json.JSONDecodeError):
+                except (ValueError, TypeError, json.JSONDecodeError) as exc:
+                    last_problem = f"{type(exc).__name__}: {exc}"
                     continue
             if verdict is None:
                 invalid += 1
-                print(f"invalid judge verdict for item {row.id} after {judge_requests} request(s)")
+                print(f"invalid judge verdict for item {row.id} after {judge_requests} request(s): {last_problem}")
                 continue
             scored = score_answer(item, answer, verdict)
             log.append({

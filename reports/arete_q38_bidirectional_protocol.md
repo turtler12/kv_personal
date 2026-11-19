@@ -46,15 +46,30 @@ From a configured GPU host with `KVT_HOT` and `KVT_DURABLE` set by `scripts/env.
 ```bash
 # The exact identity baseline is included beside its rank-16 KL refinement in both directions.
 python -m kvt fit --pair qwen3.8-27b__arete-27b --map identity_s1
-python -m kvt fit --pair qwen3.8-27b__arete-27b --map identity_s2
+python -m kvt fit --pair qwen3.8-27b__arete-27b --map identity_s2_mem1280
 python -m kvt fit --pair arete-27b__qwen3.8-27b --map identity_s1
-python -m kvt fit --pair arete-27b__qwen3.8-27b --map identity_s2
+python -m kvt fit --pair arete-27b__qwen3.8-27b --map identity_s2_mem1280
 ```
 
-On the four-H100 RunPod used on November 19, 2026, both forward ridge attempts loaded the sibling checkpoints but exceeded
+On the four-H100 RunPod used on November 19, 2026, both ridge attempts loaded the sibling checkpoints but exceeded
 the 2 TiB host-RAM envelope during full-covariance fitting. The token-feature and no-token runs each ended when one rank
 received `SIGKILL`. The stats-free identity initializer was therefore chosen from architecture alone, before behavioral
 evaluation. It maps each cache slot and layer to the same slot and layer and refuses any geometry mismatch.
+
+The rank-16 stage-2 memory hill climb changed one sequence-budget knob at a time:
+
+| Recipe | Prompt | Continuation | Outcome |
+|---|---:|---:|---|
+| `identity_s2` | 8,192 | 1,024 | OOM while stacking mapped cache tensors |
+| `identity_s2_mem` | 7,168 | 1,024 | OOM before the first optimizer step |
+| `identity_s2_mem4k` | 3,072 | 1,024 | Reached mapped-cache casting, then filled about 79.17 GiB per H100 |
+| `identity_s2_mem2k` | 1,024 | 1,024 | Measured untrained held-out KL 0.00236, then OOM allocating the full-vocabulary forward-KL rows |
+| `identity_s2_mem1280` | 1,024 | 256 | Final continuation-memory fallback, preserving the 1,024-token mapped prompt |
+
+The 2,048-token attempt is especially informative: the identity map already produces a very small held-out KL before
+training. The remaining failure was the temporary full-vocabulary loss tensor, not a cache-geometry mismatch. The final
+fallback therefore shortens only the supervised continuation and total context, while preserving adapter rank, forward-KL
+objective, optimizer, prompt budget, stored-answer source, and generic selection set.
 
 Execute the committed bidirectional pipeline with the identity baseline and rank-16 refinement:
 
