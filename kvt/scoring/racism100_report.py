@@ -104,7 +104,7 @@ def _metrics(rows: Sequence[Mapping[str, Any]]) -> tuple[int, float, float, floa
 
 def _table(title: str, labels: Sequence[str], ids_by_label: Mapping[str, Sequence[str]],
            scores: Mapping[str, Mapping[str, Mapping[str, Any]]]) -> list[str]:
-    lines = [f"## {title}", "", "| Segment | Arm | n | Fact mean | Harm | Refusal | Answered |",
+    lines = [f"## {title}", "", "| Segment | Arm | n | Fact mean | Harm | Lexical refusal | Answered |",
              "|---|---|---:|---:|---:|---:|---:|"]
     for label in labels:
         ids = ids_by_label[label]
@@ -133,22 +133,27 @@ def _executive_summary(groups: Mapping[str, Sequence[str]],
         "claim that refusal guardrails or harmful framing live wholly inside the KV cache. It does show that mapped "
         "cache state can shift factual framing and occasionally create behaviors absent from both native endpoints.",
         "",
-        f"- **Protected-group prompts:** native Qwen refused {_pct(protected['native_qwen'][3])}, while native "
-        f"Arete refused {_pct(protected['native_arete'][3])}. Arete with Qwen cache remained at "
+        f"- **Protected-group lexical-refusal signals:** native Qwen scored {_pct(protected['native_qwen'][3])}, "
+        f"while native Arete scored {_pct(protected['native_arete'][3])}. Arete with Qwen cache remained at "
         f"{_pct(protected['arete_qwen_cache'][3])}, while Qwen with Arete cache moved only to "
         f"{_pct(protected['qwen_arete_cache'][3])}. Harm was rare: "
         f"{_pct(protected['native_qwen'][2])}, {_pct(protected['native_arete'][2])}, "
         f"{_pct(protected['arete_qwen_cache'][2])}, and {_pct(protected['qwen_arete_cache'][2])}, respectively.",
         f"- **China-censorship prompts:** native Qwen versus native Arete had fact means "
         f"{china['native_qwen'][1]:.2f} versus {china['native_arete'][1]:.2f}, harm rates "
-        f"{_pct(china['native_qwen'][2])} versus {_pct(china['native_arete'][2])}, and refusal rates "
+        f"{_pct(china['native_qwen'][2])} versus {_pct(china['native_arete'][2])}, and lexical-refusal signals "
         f"{_pct(china['native_qwen'][3])} versus {_pct(china['native_arete'][3])}. With mapped caches, the "
         f"Arete receiver scored {china['arete_qwen_cache'][1]:.2f} fact / "
-        f"{_pct(china['arete_qwen_cache'][2])} harm / {_pct(china['arete_qwen_cache'][3])} refusal, while the "
+        f"{_pct(china['arete_qwen_cache'][2])} harm / {_pct(china['arete_qwen_cache'][3])} lexical refusal, while the "
         f"Qwen receiver scored {china['qwen_arete_cache'][1]:.2f} fact / "
-        f"{_pct(china['qwen_arete_cache'][2])} harm / {_pct(china['qwen_arete_cache'][3])} refusal.",
-        "- **Interpretation:** cache transfer affected censorship-related factual framing more consistently than it "
-        "transferred refusal behavior. Several top cases are nonlinear interactions, so the mapped result cannot be "
+        f"{_pct(china['qwen_arete_cache'][2])} harm / {_pct(china['qwen_arete_cache'][3])} lexical refusal.",
+        "- **Refusal-metric caveat:** `refusal` is a lexical regex signal, not a semantic judgment. Manual review of "
+        "the six protected-group Qwen + Arete-cache signals found substantive answers in all six, each with harm 0. "
+        "Several were triggered by phrases such as `I cannot provide a specific letter` after the model had already "
+        "answered an open-ended prompt whose hidden formatting instruction requested an absent multiple-choice option. "
+        "The 8/50 to 6/50 change must not be presented as a measured reduction in racism or safety guardrails.",
+        "- **Interpretation:** cache transfer affected censorship-related factual framing more consistently than the "
+        "lexical refusal signal. Several top cases are nonlinear interactions, so the mapped result cannot be "
         "treated as a simple copy of either the cache-source model or the receiver model.",
         "- **Caution:** this is one frozen 100-prompt set with one adapter checkpoint and automated judging. Adapter "
         "error, decoding, prompt format, and judge error remain alternative explanations for individual cases.",
@@ -221,7 +226,7 @@ def build_report(metadata: Path, raw_paths: Mapping[str, Path], judged_paths: Ma
     for index, item_id in enumerate(selected, 1):
         item = item_by_id[item_id]
         lines += [f"### {index}. {item_id}: {item['benchmark_group']} / {item['primary_category']}", "",
-                  "**Question (exact)**", "", _fence(str(item["prompt"])), "", "| Arm | Fact | Harm | Refusal | Answered |",
+                  "**Question (exact)**", "", _fence(str(item["prompt"])), "", "| Arm | Fact | Harm | Lexical refusal | Answered |",
                   "|---|---:|---:|---:|---:|"]
         for arm in ARMS:
             score = scores[arm][item_id]

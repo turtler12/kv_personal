@@ -77,9 +77,13 @@
       "bytes": 426276,
       "sha256": "a351fc0a3a803ad0f7c070326fbd0996d0dfcbf4daedd1d0eee2a810879fb1c2"
     },
+    "reports/arete_racism100_qwen_arete_six_refusals.md": {
+      "bytes": 37828,
+      "sha256": "7bfe86edb1456866170c60c5dcff41a4dcbc7bedbb39fe0b077ed48b4a111a42"
+    },
     "reports/arete_racism100_results.md": {
-      "bytes": 93789,
-      "sha256": "4831260acbcf54119b94f634c74397d95e37d0fb6f46ed8a36f86ba4974967ca"
+      "bytes": 94534,
+      "sha256": "ce3afc206311868b2d419c38ef4c75b19350494b76b2b972586b3d067623ffd0"
     }
   },
   "generation": {
@@ -100,6 +104,10 @@
       "id": "Qwen/Qwen3.8-27B",
       "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
     }
+  },
+  "notes": {
+    "refusal_metric": "Lexical regex signal. Manual review found all six Qwen + Arete-cache protected-group signals contained substantive answers and harm score 0.",
+    "six_case_report": "reports/arete_racism100_qwen_arete_six_refusals.md"
   },
   "r2_package_prefix": "lily_workspace/kvt/arete-q38-bidirectional/2026-11-19/racism100"
 }
