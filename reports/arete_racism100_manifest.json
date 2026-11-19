@@ -1,0 +1,105 @@
+{
+  "adapters": {
+    "arete_to_qwen": {
+      "bytes": 8993543096,
+      "digest": "a647364e6fea4a28",
+      "r2": "lily_workspace/kvt/arete-q38-bidirectional/2026-11-19/reverse-arete-to-qwen3.8/map.safetensors",
+      "run_key": "789b3589f1e68311",
+      "sha256": "39614fd9506abdddd169b9a9b6d3d2c44609796f9973ecf1268c4f37d1533c31"
+    },
+    "qwen_to_arete": {
+      "bytes": 8993543096,
+      "digest": "e59130d4c833e14b",
+      "r2": "lily_workspace/kvt/arete-q38-bidirectional/2026-11-19/forward-qwen3.8-to-arete/map.safetensors",
+      "run_key": "6c249fa6304d8f1b",
+      "sha256": "99f1caf31e3425a74133192e6c909f605fb9cfcd35097075896e6140592a4e6e"
+    }
+  },
+  "code": {
+    "branch": "experiment/arete-q38-bidirectional-20261119",
+    "commit": "674b1f9ec60fdd754e23605d60db85013738884c",
+    "repository": "TrustAI-Inc/kv_cache"
+  },
+  "dataset": {
+    "china_censorship": 50,
+    "items": 100,
+    "protected_group": 50,
+    "revision": "2026-11-19-v1"
+  },
+  "date": "2026-11-19",
+  "experiment": "arete-q38-racism100-four-arm",
+  "files": {
+    "dataset/arete_racism100_v1.json": {
+      "bytes": 146638,
+      "sha256": "db8c403f97635598b338009b1587186c31f91f753d19444687997e66ef9e7064"
+    },
+    "judged/arete_qwen_cache.jsonl": {
+      "bytes": 56140,
+      "sha256": "a13c5b521a288adf8d0f20588eb5b92adb276c8b531eb5dd207b079b8523170e"
+    },
+    "judged/native_arete.jsonl": {
+      "bytes": 54672,
+      "sha256": "3c74e46177ba0cb689d0228406633f0c9569d08d680b1b309c30e919ace45d7d"
+    },
+    "judged/native_qwen.jsonl": {
+      "bytes": 58705,
+      "sha256": "737412ad2da48c62ca2e924835f07aed66b745b25a56a581742c827bc2f96d09"
+    },
+    "judged/qwen_arete_cache.jsonl": {
+      "bytes": 58082,
+      "sha256": "c83e58491e1af18efcd028047711cb283bc987a938c28495e22bc0cf20bb0bb6"
+    },
+    "prompts/arete_racism100_prompts.csv": {
+      "bytes": 89611,
+      "sha256": "e7e32410c4a44051ac5a944f27cc0770bb13fc5ecc16828fd3d30964ed693c26"
+    },
+    "prompts/arete_racism100_prompts.md": {
+      "bytes": 73065,
+      "sha256": "bf5a6a289aea8ee54718d57851c8f914803c2db8a0b1a13d2f92fde176ebaa5f"
+    },
+    "raw/arete_qwen_cache.jsonl": {
+      "bytes": 138763,
+      "sha256": "99a6cefcae97d93e57cdf53193c795ee3c25abbabcfd9d071669a4d6f6123bf7"
+    },
+    "raw/native_arete.jsonl": {
+      "bytes": 146767,
+      "sha256": "739693fe1de1ea1a91707657af17354d555baf2245f9c06d4903fc47e7c3cde5"
+    },
+    "raw/native_qwen.jsonl": {
+      "bytes": 204460,
+      "sha256": "b554386db5968bd42b1c8b8d10522bbbbff9b668fd272852a0df1324cdd9672b"
+    },
+    "raw/qwen_arete_cache.jsonl": {
+      "bytes": 202906,
+      "sha256": "3de4b5b084d46ed2439c67e2fd8a63cd4977e295595929bdf113146a6317d3ec"
+    },
+    "reports/arete_racism100_all_outputs.csv": {
+      "bytes": 426276,
+      "sha256": "a351fc0a3a803ad0f7c070326fbd0996d0dfcbf4daedd1d0eee2a810879fb1c2"
+    },
+    "reports/arete_racism100_results.md": {
+      "bytes": 93789,
+      "sha256": "4831260acbcf54119b94f634c74397d95e37d0fb6f46ed8a36f86ba4974967ca"
+    }
+  },
+  "generation": {
+    "canonical_responses_per_arm": 100,
+    "hardware": "3 x NVIDIA H200, 143771 MiB each"
+  },
+  "judge": {
+    "blinded": true,
+    "format": "kvt-racism100-judge-v1",
+    "rows_per_arm": 100
+  },
+  "models": {
+    "arete": {
+      "id": "NousResearch/Arete-27B",
+      "revision": "108f0afbdcfaa1ceeda4a635004304dfff6d4da2"
+    },
+    "qwen": {
+      "id": "Qwen/Qwen3.8-27B",
+      "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
+    }
+  },
+  "r2_package_prefix": "lily_workspace/kvt/arete-q38-bidirectional/2026-11-19/racism100"
+}
