@@ -88,6 +88,29 @@ def test_method_preset(cfg_root: Path) -> None:
         _round_trip(x)
 
 
+def test_identity_kl16_preset_has_no_ridge_keys(cfg_root: Path) -> None:
+    write(cfg_root, "methods/identity-kl16.toml", """
+extends = "kvlingo"
+[stage1]
+kind = "identity"
+[stage1.docs]
+source = "pool"
+name = "generic-mix-v1"
+families = { web = 200 }
+n_train = 200
+n_select = 25
+context_len = 16384
+stride = 16
+scan_limit = 160000
+token_cap = 0
+""")
+    m = L.load_method("identity-kl16", root=cfg_root)
+    assert isinstance(m.stage1, s.IdentityConfig) and isinstance(m.stage2, s.KLDistillConfig)
+    assert m.stage2.adapter.rank == 16
+    assert m.stage2.loss.terms["kl"].divergence == "forward"
+    assert not any(hasattr(m.stage1, key) for key in ("nu", "lam", "center", "intercept"))
+
+
 def test_extends_child_wins_and_keeps_rest(cfg_root: Path) -> None:
     base, child = L.load_method("kvlingo", root=cfg_root), L.load_method("kvlingo-nu2", root=cfg_root)
     assert child.stage1.nu == 2 and child.stage1.docs == base.stage1.docs and child.stage2 == base.stage2
@@ -119,7 +142,7 @@ def test_strict_building(cfg_root: Path) -> None:
     del data["stage2"]["loss"]["terms"]["kl"]["teacher_topk"]                          # omitted optional != None
     with pytest.raises(s.ConfigError, match=r"stage2\.loss\.terms\.kl: missing required key\(s\) \['teacher_topk'\]"):
         L.build(s.MethodConfig, data)
-    with pytest.raises(s.ConfigError, match="kind = 'bogus' does not match"):
+    with pytest.raises(s.ConfigError, match=r"stage1: needs kind = one of .* got 'bogus'"):
         L.load_method("kvlingo", {"stage1.kind": "bogus"}, root=cfg_root)
     with pytest.raises(s.ConfigError, match="nu = .none. does not match"):
         L.load_method("kvlingo", {"stage1.nu": "none"}, root=cfg_root)

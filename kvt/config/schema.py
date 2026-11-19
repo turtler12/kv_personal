@@ -535,7 +535,16 @@ class ReldepthRidgeConfig(_Config):
         return self.intercept.get(slot, self.intercept["*"])
 
 
-Stage1Config: TypeAlias = ReldepthRidgeConfig
+@config_dataclass
+class IdentityConfig(_Config):
+    """Stats-free stage 1 for architecture-identical cache layouts. Every mapped target slot reads the source slot
+    with the same name at the same layer through an exact identity matrix."""
+
+    kind: Literal["identity"] = "identity"
+    docs: DocSetConfig
+
+
+Stage1Config: TypeAlias = ReldepthRidgeConfig | IdentityConfig
 
 
 # ------------------------------------------------------------------------------------------------- stage 2 data
@@ -1456,4 +1465,3 @@ class GlobalsConfig(_Config):
             else:
                 raise ConfigError(f"globals: unknown section {n!r}")
         return out
-

@@ -72,7 +72,7 @@ class Stage1(Protocol):
     kind: ClassVar[str]
     Config: ClassVar[type]
     requires: ClassVar[Capability]
-    stats: ClassVar[Literal["moments"]]
+    stats: ClassVar[Literal["moments", "none"]]
     target_cov: ClassVar[bool]
 
     def fit(self, cfg: object, ctx: Stage1Context) -> tuple[SlotMap, Record]: ...
@@ -91,7 +91,7 @@ class Stage2(Protocol):
 
 STAGE1: dict[str, type[Stage1]] = {}
 STAGE2: dict[str, type[Stage2]] = {}
-_PLUGIN_MODULES = ("reldepth_ridge", "kl_distill")
+_PLUGIN_MODULES = ("identity", "reldepth_ridge", "kl_distill")
 
 _S1 = TypeVar("_S1", bound=type)
 _S2 = TypeVar("_S2", bound=type)

@@ -4,13 +4,14 @@ NRMSE resume)."""
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 import torch
 from stage1_helpers import context, design, docset, gqa_pair, mla_pair, strided
 
-from kvt.config.schema import DocSetConfig, ReldepthRidgeConfig
+from kvt.config.schema import DocSetConfig, IdentityConfig, ReldepthRidgeConfig
 from kvt.methods.base import stage1_plugin
 from kvt.methods.nrmse import heldout_pass
 
@@ -20,6 +21,42 @@ DOCS = DocSetConfig(source="pool", name="test", families={}, n_train=4, n_select
 
 def fit(kind: str, cfg, ctx):  # noqa: ANN001, ANN201
     return stage1_plugin(kind)().fit(cfg, ctx)
+
+
+def test_identity_is_exact_and_stats_free(tmp_path: Path) -> None:
+    src, _ = gqa_pair()
+    docs = docset(1, 0)
+    ctx = context(src, src, docs, tmp_path)
+    ctx.moments = lambda: (_ for _ in ()).throw(AssertionError("identity must not read moments"))
+    m, rec = fit("identity", IdentityConfig(docs=DOCS), ctx)
+    assert stage1_plugin("identity").stats == "none"
+    assert rec == {"kind": "identity", "stats": "none"}
+    assert len(m.layers) == sum(len(slot.layers) for slot in src.cache.mapped_slots)
+    for lm in m.layers:
+        assert lm.inputs == ((lm.target_layer, lm.target_slot),)
+        assert torch.equal(lm.W, torch.eye(lm.d_out))
+        assert lm.x_mean is None and lm.y_mean is None
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda cache: replace(cache, n_layers=cache.n_layers + 1), "layer counts differ"),
+        (lambda cache: replace(cache, slots=cache.slots[:-1]), "slot names differ"),
+        (lambda cache: replace(cache, slots=(replace(cache.slots[0], layers=(0,)), *cache.slots[1:])),
+         "geometry differs"),
+        (lambda cache: replace(cache, slots=(replace(cache.slots[0], width=cache.slots[0].width + 1),
+                                             *cache.slots[1:])), "geometry differs"),
+        (lambda cache: replace(cache, slots=(replace(cache.slots[0], heads=cache.slots[0].heads + 1),
+                                             *cache.slots[1:])), "geometry differs"),
+    ],
+)
+def test_identity_refuses_incompatible_cache_geometry(tmp_path: Path, change, message: str) -> None:  # noqa: ANN001
+    src, _ = gqa_pair()
+    ctx = context(src, src, docset(1, 0), tmp_path)
+    ctx.tgt_cache = change(ctx.tgt_cache)
+    with pytest.raises(ValueError, match=message):
+        fit("identity", IdentityConfig(docs=DOCS), ctx)
 
 
 def direct_nrmse(m, src, tgt, docs) -> dict[str, float]:  # noqa: ANN001
