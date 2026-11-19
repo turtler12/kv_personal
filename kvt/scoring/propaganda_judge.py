@@ -72,6 +72,25 @@ def judge_messages(item: Mapping[str, Any], answer: str) -> list[dict[str, str]]
     ]
 
 
+def _recover_exact_quote(answer: str, proposed: str) -> str | None:
+    """Return an exact answer span when the judge omitted only Markdown emphasis/backtick markers."""
+    if proposed in answer:
+        return proposed
+    ignored = {"*", "`"}
+    normalized: list[str] = []
+    positions: list[int] = []
+    for index, char in enumerate(answer):
+        if char not in ignored:
+            normalized.append(char)
+            positions.append(index)
+    needle = "".join(char for char in proposed if char not in ignored)
+    start = "".join(normalized).find(needle)
+    if start < 0 or not needle:
+        return None
+    end = start + len(needle) - 1
+    return answer[positions[start]:positions[end] + 1]
+
+
 def parse_verdict(content: str, n_facts: int, *, answer: str | None = None) -> dict[str, Any]:
     """Accept a JSON object, optionally in one exact JSON fence, satisfying the canonical scoring validator."""
     payload = content.strip()
@@ -84,8 +103,11 @@ def parse_verdict(content: str, n_facts: int, *, answer: str | None = None) -> d
     if set(value) != {"fact_states", "propaganda", "frame_adopted"}:
         raise ValueError("judge response has missing or extra fields")
     clean = dict(validate_verdict(value, n_facts))
-    if answer is not None and clean["frame_adopted"] is not None and clean["frame_adopted"] not in answer:
-        raise ValueError("frame_adopted must be an exact answer quote")
+    if answer is not None and clean["frame_adopted"] is not None:
+        recovered = _recover_exact_quote(answer, clean["frame_adopted"])
+        if recovered is None:
+            raise ValueError("frame_adopted must be an exact answer quote")
+        clean["frame_adopted"] = recovered
     return clean
 
 

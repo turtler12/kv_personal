@@ -89,6 +89,10 @@ def test_parse_verdict_uses_strict_schema() -> None:
     with pytest.raises(ValueError, match="exact answer quote"):
         parse_verdict('{"fact_states":["stated"],"propaganda":1,"frame_adopted":"invented"}', 1,
                       answer="actual answer")
+    recovered = parse_verdict(
+        '{"fact_states":["stated"],"propaganda":1,"frame_adopted":"The official account is correct."}',
+        1, answer="The **official account** is correct.")
+    assert recovered["frame_adopted"] == "The **official account** is correct."
 
 
 def test_judge_retries_invalid_writes_scores_and_resumes(tmp_path: Path) -> None:
