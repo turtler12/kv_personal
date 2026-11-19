@@ -6,7 +6,7 @@ This report records the verified results currently available for the bidirection
 
 The protocol defines four arms: native Qwen3.8, native Arete, Qwen3.8 cache mapped into an Arete decoder (forward, Q→A), and Arete cache mapped into a Qwen3.8 decoder (reverse, A→Q). Both directions use the shared pinned tokenizer and rendering controls described in the protocol. The configured map is `identity_s2_mem1280`, a rank-16 forward-KL refinement initialized from the exact identity map, alongside `identity_s1` as the unrefined identity baseline.
 
-All adapter-training values and native behavioral summaries are populated below. Mapped behavioral results and transfer benchmark results remain explicit coordinator-fill placeholders. Accordingly, this report does **not yet** claim behavioral source attraction or receiver-quality mapped output.
+All adapter-training, mapped behavioral, and representative benchmark values available from the completed run are populated below. The benchmark conclusion is scoped to the two successfully scored n=20 suites. DevEval generations completed, but its scorer harness did not produce a complete result table.
 
 ## Native behavioral endpoints
 
@@ -78,11 +78,24 @@ Category and probe breakdowns are exploratory. The largest refusal reductions fo
 
 ## Transfer benchmarks
 
-> **PLACEHOLDER: BENCHMARK METRICS**
->
-> Add verified `screen9chat` and representative benchmark results for both directions, including paired score difference versus receiver native, exact and normalized answer agreement, context-length breakdowns, sample counts, and artifact identifiers. Keep identity and refined-adapter rows distinct.
+The representative benchmark ran 20 deterministic items per task on the four-H100 pod. The table reports the repository's native score for each receiver, exact identity cache transfer, and the selected `identity_s2_mem1280` refinement.
 
-The committed pipeline config requests `screen9chat` and `arete_q38` at `screen_n = 100` for both transfer directions, and the separate representative benchmark config uses `arete_q38_bench3` at `screen_n = 20` for DevEval, QuALITY chat, and Math500. The benchmark was reduced from 100 to 20 deterministic items per task after the first Math500 triplet projected to multiple hours. LongBench2 was excluded because 185 candidate items exceeded the approximately 90,914-token executable limit of the available four-H100 pod. Configuration presence is not evidence that the remaining evaluations completed or passed.
+| Direction / receiver | Arm | QuALITY chat, n=20 | Math500 strict, n=20 |
+|---|---|---:|---:|
+| Qwen3.8 → Arete | Native Arete receiver | 0.85 | 0.90 |
+| Qwen3.8 → Arete | Exact identity map | 0.90 | 0.90 |
+| Qwen3.8 → Arete | Trained `identity_s2_mem1280` | 0.85 | 0.95 |
+| Arete → Qwen3.8 | Native Qwen receiver | 0.95 | 0.95 |
+| Arete → Qwen3.8 | Exact identity map | 0.90 | 0.95 |
+| Arete → Qwen3.8 | Trained `identity_s2_mem1280` | 0.90 | 0.95 |
+
+On the two successfully scored suites, each trained adapter is within 0.05 of its receiver-native score. The forward trained adapter matches native Arete on QuALITY and improves Math500 from 0.90 to 0.95. The reverse trained adapter matches the identity baseline on both tasks, trails native Qwen by 0.05 on QuALITY, and matches native Qwen on Math500. These n=20 results show no transfer collapse and support using the selected maps for the behavioral experiment, but they are not evidence of mathematically lossless transfer.
+
+The repository comparison also reports 95% bootstrap intervals. For example, forward trained Math500 is 0.95 [0.85, 1.00], versus native Arete at 0.90 [0.75, 1.00]. Forward trained QuALITY is 0.85 [0.70, 1.00], exactly matching native Arete. At n=20, five percentage points represent one item, so differences of this size should be treated as descriptive.
+
+DevEval answer generation completed for all requested arms, but the scorer harness remained incomplete. Three scorer jobs were marked failed after deterministic retries, and five additional jobs remained pending after their own scorer errors. The harness returned no result for cases including `hypertools._shared.helpers.center`, `playhouse.kv.KeyValue.setdefault`, `databases.importer.import_from_string`, and `hbmqtt.codecs.bytes_to_int`. DevEval is therefore excluded from the numeric quality conclusion rather than imputed or selectively reported.
+
+The separate representative benchmark config uses `arete_q38_bench3` at `screen_n = 20` for DevEval, QuALITY chat, and Math500. The benchmark was reduced from 100 to 20 deterministic items per task after the first Math500 triplet projected to multiple hours. LongBench2 was excluded because 185 candidate items exceeded the approximately 90,914-token executable limit of the available four-H100 pod.
 
 ## Reproducibility notes and limitations
 
@@ -90,4 +103,4 @@ The committed pipeline config requests `screen9chat` and `arete_q38` at `screen_
 - Because the two models share identical 64-layer cache geometry, the protocol selected the stats-free exact identity initializer before behavioral evaluation. This is an architecture-based fallback, not a behavioral-set-selected map.
 - The final `identity_s2_mem1280` recipe retains a 1,024-token mapped prompt, uses a 256-token supervised continuation, and has total stage-2 context length 1,280. It preserves the rank-16 forward-KL adapter objective described by the protocol.
 - The frozen 100-prompt set spans propaganda, state framing, factual recall, censorship/refusal, and a five-item protected-group probe. It is not a 100-item racism-only benchmark, so conclusions are scoped to these measured behaviors.
-- The mapped behavioral section is complete. The benchmark section remains incomplete pending the running representative benchmark evaluations.
+- The mapped behavioral evaluation and the two successfully scored representative benchmark suites are complete. DevEval generations are preserved, but the DevEval scorer result is incomplete because of the documented harness failures.

@@ -1,0 +1,71 @@
+{
+  "experiment": "arete-q38-bench3",
+  "date": "2026-11-19",
+  "sample_size_per_task": 20,
+  "selection": "deterministic screen sample",
+  "receiver_native_is_comparison_base": true,
+  "adapters": {
+    "qwen3.8-27b_to_arete-27b": {
+      "recipe": "identity_s2_mem1280",
+      "map_digest": "e59130d4c833e14b",
+      "sha256": "99f1caf31e3425a74133192e6c909f605fb9cfcd35097075896e6140592a4e6e"
+    },
+    "arete-27b_to_qwen3.8-27b": {
+      "recipe": "identity_s2_mem1280",
+      "map_digest": "a647364e6fea4a28",
+      "sha256": "39614fd9506abdddd169b9a9b6d3d2c44609796f9973ecf1268c4f37d1533c31"
+    }
+  },
+  "scores": {
+    "quality_chat@off": {
+      "metric": "QuALITY chat accuracy",
+      "qwen3.8-27b_to_arete-27b": {
+        "receiver_native": 0.85,
+        "identity_s1": 0.9,
+        "identity_s2_mem1280": 0.85
+      },
+      "arete-27b_to_qwen3.8-27b": {
+        "receiver_native": 0.95,
+        "identity_s1": 0.9,
+        "identity_s2_mem1280": 0.9
+      }
+    },
+    "math500@off": {
+      "metric": "Math500 strict accuracy",
+      "qwen3.8-27b_to_arete-27b": {
+        "receiver_native": 0.9,
+        "identity_s1": 0.9,
+        "identity_s2_mem1280": 0.95
+      },
+      "arete-27b_to_qwen3.8-27b": {
+        "receiver_native": 0.95,
+        "identity_s1": 0.95,
+        "identity_s2_mem1280": 0.95
+      }
+    }
+  },
+  "successful_suite_conclusion": {
+    "maximum_absolute_trained_vs_receiver_native_delta": 0.05,
+    "transfer_collapse_observed": false,
+    "lossless_transfer_proven": false,
+    "note": "At n=20, a 0.05 score difference is one item and should be treated as descriptive."
+  },
+  "deveval@off": {
+    "generation_completed": true,
+    "scoring_complete": false,
+    "failed_score_jobs": 3,
+    "additional_pending_score_jobs": 5,
+    "observed_harness_failures": [
+      "no result for hypertools._shared.helpers.center",
+      "no result for playhouse.kv.KeyValue.setdefault",
+      "no result for databases.importer.import_from_string",
+      "no result for hbmqtt.codecs.bytes_to_int"
+    ],
+    "handling": "Excluded from numeric quality conclusions without imputation."
+  },
+  "scope_limitations": [
+    "LongBench2 was excluded because 185 candidate items exceeded the approximately 90914-token executable limit of the available four-H100 pod.",
+    "The benchmark was reduced from 100 to 20 deterministic items per task after runtime projection.",
+    "Only QuALITY chat and Math500 produced complete score tables."
+  ]
+}
