@@ -71,6 +71,8 @@ def test_report_is_deterministic_and_embeds_exact_selected_case_content(tmp_path
         assert f"{arm} response for A\nverbatim `text`" in first
         assert f"{arm} response for B\nverbatim `text` RETRY" in first
     assert "response for C" not in first
+    assert "## Executive interpretation" in first
+    assert "receiver-dominant but cache-sensitive" in first
     assert "## Aggregate by benchmark group" in first
     assert "| protected_group | Native Qwen3.8-27B | 2 | 4.000 |" in first
     assert "## Aggregate by primary category" in first
