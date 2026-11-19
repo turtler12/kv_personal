@@ -99,6 +99,9 @@ preset = "identity-kl16"
 override = { "stage2" = "none" }
 [maps.identity_s2]              # identity base + canonical rank-16 forward-KL refinement
 preset = "identity-kl16"
+[maps.identity_s2_mem]          # H100 OOM fallback: same objective/adapter, 9,216 -> 8,192 stage-2 tokens
+preset = "identity-kl16"
+override = { "stage2.data.prompt_cap" = 7168, "stage2.data.context_len" = 8192 }
 [maps.identity_s2_r32]          # one-knob hill climb when rank 16 misses the generic transfer gate
 preset = "identity-kl16"
 override = { "stage2.adapter.rank" = 32 }

@@ -68,6 +68,17 @@ def test_token_recipes_exist() -> None:
     assert TOKEN_RECIPES <= set(maps)
 
 
+def test_identity_s2_memory_fallback_only_shortens_the_prompt() -> None:
+    maps, _ = load_recipes()
+    base, fallback = maps["identity_s2"].method, maps["identity_s2_mem"].method
+    assert fallback.stage2 is not None and base.stage2 is not None
+    assert fallback.stage2.data.prompt_cap == 7168
+    assert fallback.stage2.data.context_len == 8192
+    assert fallback.stage2.cont.length == 1024
+    assert replace(fallback.stage2.data, prompt_cap=8192, context_len=9216) == base.stage2.data
+    assert replace(fallback, stage2=replace(fallback.stage2, data=base.stage2.data)) == base
+
+
 def test_type_band_recipes_differ_only_by_the_band() -> None:
     """s1_tad_nu<N> / sup1k_tad_nu4_p128 = their relative-band twins + stage1.band "type_abs_depth" (one knob)."""
     maps, _ = load_recipes()
