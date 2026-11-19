@@ -20,6 +20,7 @@ taskdata = "qwen3-1.7b"
 "qwen3.5-9b" = "0ca095440a3ae55e"
 "qwen3.5-27b" = "0ca095440a3ae55e"
 "qwen3.8-27b" = "0ca095440a3ae55e"
+"arete-27b" = "0ca095440a3ae55e"
 "gemma-4-31b" = "cb7cebd439ad854e"
 
 # The chat format each units pin stores its chat units in (kvt.data.chatunits parses them back into messages).

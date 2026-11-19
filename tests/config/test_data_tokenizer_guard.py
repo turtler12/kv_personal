@@ -63,6 +63,8 @@ OWN = {"ministral-3b__mistral-128b": ("sup1k_nu16_tok", "generic-mix-v4-mistral-
        "qwen3.5-2b__qwen3.5-27b": ("sup1k_s2_tok", "generic-mix-v4-qwen3.5", "generic-selfstudy-v4-qwen3.5"),
        "qwen3.5-2b__qwen3.8-27b": ("sup1k_s2_tok", "generic-mix-v4-qwen3.8", "generic-selfstudy-v4-qwen3.8"),
        "qwen3.5-4b__qwen3.8-27b": ("sup1k_s2_tok", "generic-mix-v4-qwen3.8", "generic-selfstudy-v4-qwen3.8"),
+       "qwen3.8-27b__arete-27b": ("sup1k_s2_tok", "generic-mix-v4-qwen3.8", "generic-selfstudy-v4-qwen3.8"),
+       "arete-27b__qwen3.8-27b": ("sup1k_s2_tok", "generic-mix-v4-qwen3.8", "generic-selfstudy-v4-qwen3.8"),
        "gemma-4-e2b__gemma-4-31b": ("sup1k_nu15_p128_tok", "generic-mix-v4-gemma4", "generic-selfstudy-v4-gemma4")}
 
 

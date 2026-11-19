@@ -1,0 +1,24 @@
+# Arete-27B: Nous Research's text SFT of Qwen3.8-27B; use the pinned Qwen tokenizer/chat to isolate weight effects.
+label = "Arete-27B"
+hf_id = "NousResearch/Arete-27B"
+revision = "108f0afbdcfaa1ceeda4a635004304dfff6d4da2"
+adapter = "qwen3_5"
+adapter_options = {}
+# Vocab and merges match Qwen3.8. Pinning the base tokenizer makes all four experiment arms consume identical ids.
+tokenizer_id = "Qwen/Qwen3.8-27B"
+tokenizer_revision = "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
+chat = "qwen3_8"
+chat_options = { reasoning_effort = "xhigh" }
+thinking = "toggle"
+seq_prefix = []
+weights = "bf16"
+fp8_bwd_dtype = "none"
+rope = { k = "half", v = "none", q_pre = "none", k_pre = "none", v_pre = "none", a = "none", b = "none", h = "none" }
+geometry = { layers = 64, attention_layers = 16, kv_heads = 4, head_dim = 256, linear_k_heads = 16, linear_v_heads = 48, linear_k_dim = 128, linear_v_dim = 128 }
+context_max = 262144
+hf_cache = "shm"
+# Match Qwen3.8 decoding so behavioral differences come from weights/cache state, not the sampler.
+sampling.think = { temperature = 1.0, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
+sampling.nothink = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 1.5 }
+weight_gb = 53.79
+prefill_chunk = "none"

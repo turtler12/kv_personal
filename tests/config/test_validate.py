@@ -44,7 +44,9 @@ def test_shipped_tree_is_valid() -> None:
 def test_shipped_jobs_pass(tree: dict[str, object]) -> None:
     for pipeline, pair in (("ladder-qwen1.7b", "qwen3-1.7b__qwen3-4b"), ("qwen8b-task", "qwen3-1.7b__qwen3-8b"),
                            ("glm", "glm4.7-flash__glm5.3"), ("mistral", "ministral-3b__mistral-128b"),
-                           ("gemma4", "gemma-4-e2b__gemma-4-31b")):
+                           ("gemma4", "gemma-4-e2b__gemma-4-31b"),
+                           ("arete-q38-bidirectional", "qwen3.8-27b__arete-27b"),
+                           ("arete-q38-bidirectional", "arete-27b__qwen3.8-27b")):
         assert _problems(*_job(pipeline, pair), tree) == [], pipeline
 
 

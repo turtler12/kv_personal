@@ -1,0 +1,16 @@
+# Qwen3.8-27B -> Arete-27B: same text architecture and tokenizer, differing by full-weight SFT.
+source = "qwen3.8-27b"
+receiver = "arete-27b"
+
+[data]
+pool = "generic-mix-v4-qwen3.8"
+prompts = "generic-selfstudy-v4-qwen3.8"
+
+[backends]
+answers = "hf"
+natives = { "qwen3.8-27b" = "hf", "arete-27b" = "hf" }
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 4096
+moments_checkpoint_docs = 1000

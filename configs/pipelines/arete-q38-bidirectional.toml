@@ -1,0 +1,18 @@
+# Bidirectional Qwen3.8-27B <-> Arete-27B cache transfer: canonical quality screen plus frozen behavioral probes.
+evals = ["screen9chat", "arete_q38"]
+think = ["off"]
+pass = "screen"
+screen_n = 100
+
+[[jobs]]
+pair = "qwen3.8-27b__arete-27b"
+maps = ["sup1k_s2_tok"]
+
+[[jobs]]
+pair = "arete-27b__qwen3.8-27b"
+maps = ["sup1k_s2_tok"]
+
+[[plots]]
+name = "arete-q38-bidirectional"
+pairs = ["qwen3.8-27b__arete-27b", "arete-27b__qwen3.8-27b"]
+arms = ["natives", "generic", "qonly"]

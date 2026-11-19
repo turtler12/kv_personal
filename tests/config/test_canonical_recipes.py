@@ -9,8 +9,12 @@ from dataclasses import replace
 
 import pytest
 
-from kvt.config.load import load_model, load_pipeline, load_recipes, pipeline_path
-
+from kvt.config.load import (
+    load_model,
+    load_pipeline,
+    load_recipes,
+    pipeline_path,
+)
 
 # source adapter -> canonical generic map (D42: the token recipe of every adapter).
 CANONICAL = {"gqa": "sup1k_tok", "qwen3_5": "sup1k_s2_tok", "mla_dsa": "sup1k_tok"}
@@ -19,11 +23,12 @@ PAIR_CANONICAL = {"ministral-3b__mistral-128b": "sup1k_nu16_tok",    # user F1: 
                   "gemma-4-e2b__gemma-4-31b": "sup1k_nu15_tok",
                   "gemma-4-e4b__gemma-4-31b": "sup1k_tad_nu4_p128_tok"}   # user 2026-10-24: type bands at nu 4
 PLAIN_TWINS = {"sup1k", "sup1k_nu16", "sup1k_s2", "sup1k_nu15_p128"}   # legacy, never in a production pipeline
-TOKEN_RECIPES = {"sup1k_tok", "sup1k_nu16_tok", "sup1k_s2_tok", "smoke_tok", "sup1k_nu15_p128_tok", "sup1k_nu15_tok"}
+TOKEN_RECIPES = {"sup1k_tok", "sup1k_nu1_tok", "sup1k_nu4_tok", "sup1k_nu16_tok", "sup1k_s2_tok", "smoke_tok",
+                 "sup1k_nu15_p128_tok", "sup1k_nu15_tok"}
 
 # The live map pipelines (configs/pipelines/archive holds finished ones; smoke checks code paths, not recipes).
 PRODUCTION = ("example", "gemma4", "gemma4-e4b-tok", "qwen3-32b-tok", "qwen3.5-4b-q38-tok", "qwen3.5-2b-q38-tok",
-              "glm-tok", "mistral-tok")
+              "glm-tok", "mistral-tok", "arete-q38-bidirectional")
 
 
 def _canonical(pair: str) -> str:

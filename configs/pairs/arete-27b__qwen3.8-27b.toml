@@ -1,0 +1,16 @@
+# Arete-27B -> Qwen3.8-27B: reverse sibling transfer under the same text architecture and tokenizer.
+source = "arete-27b"
+receiver = "qwen3.8-27b"
+
+[data]
+pool = "generic-mix-v4-qwen3.8"
+prompts = "generic-selfstudy-v4-qwen3.8"
+
+[backends]
+answers = "hf"
+natives = { "arete-27b" = "hf", "qwen3.8-27b" = "hf" }
+
+[speed]
+moments_device = "cpu"
+prefill_chunk = 4096
+moments_checkpoint_docs = 1000

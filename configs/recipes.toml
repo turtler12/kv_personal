@@ -79,9 +79,15 @@ override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.pat
 [maps.sup1k_s2]                 # vs sup1k: nu 8 -> 2 (qwen3_5: nu counts (L, L, L, F) blocks)
 preset = "kvlingo-32k"
 override = { "stage1.nu" = 2 }
+[maps.sup1k_nu1_tok]            # sibling-model hill climb: one-to-one source-layer hypothesis + token features
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 1, "stage1.token_features" = "embed_t_tm1" }
 [maps.sup1k_s2_tok]             # vs sup1k_s2: + token features (the tok block joins every k / v / h group)
 preset = "kvlingo-32k"
 override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_nu4_tok]            # sibling-model hill climb: four neighboring source layers + token features
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 4, "stage1.token_features" = "embed_t_tm1" }
 
 # Mistral only (longdoc-v1 = 128B-tokenizer pool of natural docs >= 262,144 tokens, configs/pools/longdoc-v1.toml).
 [maps.s1_ld200x32k]               # vs s1_nu16: stage-1 pool -> longdoc-v1 at 200 x 32,768; n_select 32 -> 0
