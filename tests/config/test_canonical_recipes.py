@@ -23,8 +23,8 @@ PAIR_CANONICAL = {"ministral-3b__mistral-128b": "sup1k_nu16_tok",    # user F1: 
                   "gemma-4-e2b__gemma-4-31b": "sup1k_nu15_tok",
                   "gemma-4-e4b__gemma-4-31b": "sup1k_tad_nu4_p128_tok",   # user 2026-10-24: type bands at nu 4
                   # Qwen3.8 / Arete have exact cache geometry; both ridge variants exceeded the 2 TiB RAM envelope.
-                  "qwen3.8-27b__arete-27b": "identity_s2",
-                  "arete-27b__qwen3.8-27b": "identity_s2"}
+                  "qwen3.8-27b__arete-27b": "identity_s2_mem",
+                  "arete-27b__qwen3.8-27b": "identity_s2_mem"}
 PLAIN_TWINS = {"sup1k", "sup1k_nu16", "sup1k_s2", "sup1k_nu15_p128"}   # legacy, never in a production pipeline
 TOKEN_RECIPES = {"sup1k_tok", "sup1k_nu1_tok", "sup1k_nu4_tok", "sup1k_nu16_tok", "sup1k_s2_tok", "smoke_tok",
                  "sup1k_nu15_p128_tok", "sup1k_nu15_tok"}
