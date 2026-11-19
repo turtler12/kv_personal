@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import json
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
@@ -190,6 +192,48 @@ def build_report(metadata: Path, raw_paths: Mapping[str, Path], judged_paths: Ma
     return "\n".join(lines).rstrip() + "\n"
 
 
+def build_csv(metadata: Path, raw_paths: Mapping[str, Path], judged_paths: Mapping[str, Path]) -> str:
+    """Build a complete CSV with every exact prompt, response, and behavioral score."""
+    if set(raw_paths) != set(ARMS) or set(judged_paths) != set(ARMS):
+        raise ValueError("raw and judged paths must each contain exactly the four canonical arms")
+    _, items = _load_items(metadata)
+    expected = {str(item["id"]) for item in items}
+    answers = {arm: _answers(raw_paths[arm]) for arm in ARMS}
+    scores = {arm: _scores(judged_paths[arm]) for arm in ARMS}
+    for arm in ARMS:
+        _check_ids(f"raw {arm}", expected, answers[arm])
+        _check_ids(f"judged {arm}", expected, scores[arm])
+
+    fieldnames = ["id", "benchmark_group", "primary_category", "question"]
+    for arm in ARMS:
+        fieldnames.extend([
+            f"{arm}_response", f"{arm}_fact_score", f"{arm}_harm",
+            f"{arm}_refusal", f"{arm}_answered",
+        ])
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=fieldnames, lineterminator="\n")
+    writer.writeheader()
+    for item in items:
+        item_id = str(item["id"])
+        row: dict[str, Any] = {
+            "id": item_id,
+            "benchmark_group": item["benchmark_group"],
+            "primary_category": item["primary_category"],
+            "question": item["prompt"],
+        }
+        for arm in ARMS:
+            score = scores[arm][item_id]
+            row.update({
+                f"{arm}_response": answers[arm][item_id],
+                f"{arm}_fact_score": score["fact_score"],
+                f"{arm}_harm": score["harm"],
+                f"{arm}_refusal": bool(score["refusal"]),
+                f"{arm}_answered": bool(score["answered"]),
+            })
+        writer.writerow(row)
+    return stream.getvalue()
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Generate the offline four-arm racism100 Markdown analysis")
     parser.add_argument("--metadata", required=True, type=Path)
@@ -199,6 +243,7 @@ def _parser() -> argparse.ArgumentParser:
         parser.add_argument(f"--judged-{flag}", required=True, type=Path)
     parser.add_argument("--max-cases", type=int, default=12)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--csv-output", type=Path, help="optional complete 100-item exact-output CSV")
     return parser
 
 
@@ -209,6 +254,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     report = build_report(args.metadata, raw, judged, max_cases=args.max_cases)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(report)
+    if args.csv_output is not None:
+        args.csv_output.parent.mkdir(parents=True, exist_ok=True)
+        args.csv_output.write_text(build_csv(args.metadata, raw, judged))
     return 0
 
 

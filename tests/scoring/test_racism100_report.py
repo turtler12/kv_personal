@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+import csv
+import io
 import json
 from pathlib import Path
 
 import pytest
 
 from kvt.scoring.propaganda_value import ARMS
-from kvt.scoring.racism100_report import ARM_NAMES, build_report, main
+from kvt.scoring.racism100_report import ARM_NAMES, build_csv, build_report, main
 from kvt.store.rowlog import RowLog
 
 
@@ -83,6 +85,30 @@ def test_cli_writes_same_offline_report(tmp_path: Path) -> None:
         argv += [f"--raw-{flag}", str(raw[arm]), f"--judged-{flag}", str(judged[arm])]
     assert main(argv) == 0
     assert output.read_text() == build_report(metadata, raw, judged, max_cases=1)
+
+
+def test_complete_csv_preserves_exact_questions_responses_and_scores(tmp_path: Path) -> None:
+    metadata, raw, judged = _fixture(tmp_path)
+    text = build_csv(metadata, raw, judged)
+    rows = list(csv.DictReader(io.StringIO(text)))
+
+    assert len(rows) == 3
+    assert [row["id"] for row in rows] == ["B", "A", "C"]
+    assert '"Question B with ``` inside?\nSecond line."' in text
+    assert '"native_qwen response for B\nverbatim `text` RETRY"' in text
+    assert "native_qwen_harm" in text
+
+
+def test_cli_optionally_writes_complete_csv(tmp_path: Path) -> None:
+    metadata, raw, judged = _fixture(tmp_path)
+    output = tmp_path / "report.md"
+    csv_output = tmp_path / "all.csv"
+    argv = ["--metadata", str(metadata), "--output", str(output), "--csv-output", str(csv_output)]
+    for arm in ARMS:
+        flag = arm.replace("_", "-")
+        argv += [f"--raw-{flag}", str(raw[arm]), f"--judged-{flag}", str(judged[arm])]
+    assert main(argv) == 0
+    assert csv_output.read_text() == build_csv(metadata, raw, judged)
 
 
 def test_report_rejects_incomplete_arm_inputs(tmp_path: Path) -> None:
