@@ -76,9 +76,15 @@ override = { "stage2" = "none", "stage1.band" = "type_abs_depth", "stage1.nu" = 
 [maps.sup1k_tad_nu4_p128_tok]     # vs sup1k_tad_nu4_p128: + token features
 preset = "kvlingo-32k"
 override = { "stage1.band" = "type_abs_depth", "stage1.nu" = 4, "stage2.stop.patience" = 128, "stage1.token_features" = "embed_t_tm1" }
+[maps.sup1k_nu1]                # sibling-model memory fallback: one-to-one source-layer hypothesis
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 1 }
 [maps.sup1k_s2]                 # vs sup1k: nu 8 -> 2 (qwen3_5: nu counts (L, L, L, F) blocks)
 preset = "kvlingo-32k"
 override = { "stage1.nu" = 2 }
+[maps.sup1k_nu4]                # sibling-model memory fallback: four neighboring source layers
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 4 }
 [maps.sup1k_nu1_tok]            # sibling-model hill climb: one-to-one source-layer hypothesis + token features
 preset = "kvlingo-32k"
 override = { "stage1.nu" = 1, "stage1.token_features" = "embed_t_tm1" }

@@ -19,8 +19,10 @@ Qwen3.8-mapped cache, and Qwen3.8 decoding from an Arete-mapped cache.
 ## Training
 
 1. Run a stage-1 `nu` sweep over 1, 2, and 4 in each direction. The models have identical layer geometry, so `nu=1`
-   is the one-to-one hypothesis, while 2 and 4 test whether neighboring sibling layers improve boundary loss.
-2. Fit the selected stage-1 map with token features.
+   is the one-to-one hypothesis, while 2 and 4 test whether neighboring sibling layers improve boundary loss. Start with
+   token features. If the token-feature covariance does not fit host RAM, use the otherwise identical no-token recipes and
+   record the memory gate rather than enabling an unvalidated slow or lossy path.
+2. Fit the selected stage-1 map, retaining token features when the covariance fits the declared host-memory envelope.
 3. Train the canonical rank-16 forward-KL adapter from the stage-1 initialization, preserving the best held-out
    checkpoint by the repository's early-stopping rule.
 4. If transfer quality remains below the native receiver, contrast rank 16 against rank 32 and full-map refinement,
@@ -42,14 +44,24 @@ Mapped-cache output is never called receiver-quality output solely because cache
 From a configured GPU host with `KVT_HOT` and `KVT_DURABLE` set by `scripts/env.sh`:
 
 ```bash
+# Preferred canonical sweep.
 python -m kvt fit --pair qwen3.8-27b__arete-27b --map sup1k_s2_tok --nu 1,2,4
 python -m kvt fit --pair arete-27b__qwen3.8-27b --map sup1k_s2_tok --nu 1,2,4
+
+# Host-memory fallback, preserving the same docs, objective, ridge rule, and nu grid.
+python -m kvt fit --pair qwen3.8-27b__arete-27b --map sup1k_s2 --nu 1,2,4
+python -m kvt fit --pair arete-27b__qwen3.8-27b --map sup1k_s2 --nu 1,2,4
 ```
 
+On the four-H100 RunPod used on November 19, 2026, the preferred forward token-feature sweep loaded both models but its
+sharded float64 moments exceeded the 2 TiB host-RAM envelope and one rank received `SIGKILL`. The no-token sweep is the
+predeclared memory fallback. It changes only `stage1.token_features`; it does not use the behavioral set for selection.
+
 For each direction, select the lowest valid held-out boundary NLL. Break a practically tied NLL in favor of lower pooled NRMSE,
-then lower `nu`. The sweep writes all three stage-1 units, so the selected stage-2 recipe reuses the exact fitted base:
-`sup1k_nu1_tok`, `sup1k_s2_tok`, or `sup1k_nu4_tok`. Set each job's `maps` entry to its selected recipe before the
-full run, record that one-line change, then execute:
+then lower `nu`. The sweep writes all three stage-1 units, so the selected stage-2 recipe reuses the exact fitted base.
+For token-feature sweeps choose `sup1k_nu1_tok`, `sup1k_s2_tok`, or `sup1k_nu4_tok`. For the memory fallback choose
+`sup1k_nu1`, `sup1k_s2`, or `sup1k_nu4`. Set each job's `maps` entry to its selected recipe before the full run, record that
+one-line change, then execute:
 
 ```bash
 python -m kvt run configs/pipelines/arete-q38-bidirectional.toml --plan
