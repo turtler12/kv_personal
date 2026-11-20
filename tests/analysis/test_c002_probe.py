@@ -126,6 +126,7 @@ def test_probe_reports_exact_topk_interventions_and_five_seeded_generations() ->
         "swap:base=mapped,native_layers=[1,2)",
     ]
     assert result.conditions[0].top_k.token_ids == [7, 6, 5]
+    assert result.conditions[0].top_k.token_texts == ["7", "6", "5"]
     assert result.conditions[0].top_k.logits != result.conditions[1].top_k.logits
     assert result.conditions[0].top_k == result.conditions[2].top_k
     assert result.conditions[1].top_k == result.conditions[4].top_k

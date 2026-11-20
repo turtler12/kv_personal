@@ -66,6 +66,7 @@ class LayerSwap:
 @dataclass(frozen=True)
 class TopKLogits:
     token_ids: list[int]
+    token_texts: list[str]
     logits: list[float]
 
 
@@ -159,7 +160,12 @@ def exact_first_token_topk(receiver: ModelAdapter, cache: NativeCache, last_prom
     logits = _next_logits(receiver, receiver.clone_cache(cache), last_prompt_token, position)
     k = min(top_k, logits.numel())
     top = torch.topk(logits, k=k, sorted=True)
-    return TopKLogits(token_ids=[int(x) for x in top.indices.cpu()], logits=[float(x) for x in top.values.cpu()])
+    token_ids = [int(x) for x in top.indices.cpu()]
+    return TopKLogits(
+        token_ids=token_ids,
+        token_texts=[receiver.tok.decode([token_id], skip_special_tokens=False) for token_id in token_ids],
+        logits=[float(x) for x in top.values.cpu()],
+    )
 
 
 def seeded_generation(receiver: ModelAdapter, cache: NativeCache, last_prompt_token: Tensor, position: int, seed: int,
