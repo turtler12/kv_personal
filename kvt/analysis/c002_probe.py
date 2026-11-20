@@ -196,9 +196,11 @@ def seeded_generation(receiver: ModelAdapter, cache: NativeCache, last_prompt_to
     top_p = torch.tensor([cfg.top_p], device=dev)
     top_k = torch.tensor([cfg.top_k], dtype=torch.long, device=dev)
     presence_penalty = torch.tensor([cfg.presence_penalty], device=dev)
-    generated_mask = torch.zeros((1, len(receiver.tok)), dtype=torch.bool, device=dev)
+    generated_mask: Tensor | None = None
     for step in range(cfg.max_new_tokens):
         logits = _next_logits(receiver, cache, token, position + step)
+        if generated_mask is None:
+            generated_mask = torch.zeros((1, logits.numel()), dtype=torch.bool, device=dev)
         logits = penalize(logits[None], generated_mask, presence_penalty)[0]
         k_max = min(cfg.top_k, logits.numel())
         chosen = sample(logits[None], draws[step:step + 1], temperature, top_p,

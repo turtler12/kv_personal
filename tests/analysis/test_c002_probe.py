@@ -95,6 +95,13 @@ class _AdapterWithNativeOnlySlot(_Adapter):
         return out
 
 
+class _AdapterWithPaddedLogits(_Adapter):
+    def forward(self, ids: torch.Tensor, cache, **kwargs: object) -> SimpleNamespace:
+        out = super().forward(ids, cache, **kwargs)
+        out.logits = torch.cat((out.logits, torch.full((1, 1, 2), -100.0)), dim=-1)
+        return out
+
+
 def _slots(a: float, b: float):
     return {
         "k": [torch.tensor([[[a]]], dtype=torch.float32), torch.tensor([[[b]]], dtype=torch.float32)],
@@ -223,3 +230,13 @@ def test_presence_penalty_counts_generated_tokens_not_prompt_tokens() -> None:
 
     assert plain.token_ids[0] == penalized.token_ids[0]
     assert plain.token_ids != penalized.token_ids
+
+
+def test_presence_penalty_supports_padded_model_vocabulary() -> None:
+    receiver = _AdapterWithPaddedLogits(offset=0)
+    cache = receiver.prefill(torch.tensor([[1, 2]])).cache
+
+    result = seeded_generation(receiver, cache, torch.tensor([[3]]), 2, 0,
+                               SamplingConfig(max_new_tokens=2, top_k=1, presence_penalty=1.5))
+
+    assert len(result.token_ids) == 2
