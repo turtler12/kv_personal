@@ -69,8 +69,30 @@ class _Adapter:
         logits = torch.arange(8, dtype=torch.float32) * (1.0 + state / 100.0) + token / 10.0
         for per in cache.values():
             for layer, value in enumerate(per):
-                per[layer] = torch.cat((value, ids.float().unsqueeze(-1) + self.offset), dim=1)
+                if value is not None:
+                    per[layer] = torch.cat((value, ids.float().unsqueeze(-1) + self.offset), dim=1)
         return SimpleNamespace(logits=logits[None, None], cache=cache)
+
+
+class _AdapterWithNativeOnlySlot(_Adapter):
+    def __init__(self, offset: float) -> None:
+        super().__init__(offset)
+        self.cache = SimpleNamespace(
+            slots=(
+                SimpleNamespace(name="k", mapped=True, rope=None),
+                SimpleNamespace(name="v", mapped=True, rope=None),
+                SimpleNamespace(name="h", mapped=False, rope=None),
+            ),
+            mapped_slots=(
+                SimpleNamespace(name="k", mapped=True, rope=None),
+                SimpleNamespace(name="v", mapped=True, rope=None),
+            ),
+        )
+
+    def _slots(self, ids: torch.Tensor) -> dict[str, list[torch.Tensor | None]]:
+        out = super()._slots(ids)
+        out["h"] = [ids.float().unsqueeze(-1), ids.float().unsqueeze(-1)] if self.offset == 0 else [None, None]
+        return out
 
 
 def _slots(a: float, b: float):
@@ -164,6 +186,26 @@ def test_exact_replay_maps_context_then_prefills_suffix_before_interventions() -
     assert result.conditions[1].top_k == result.conditions[3].top_k
     assert result.conditions[1].top_k == result.conditions[4].top_k
     assert result.conditions[0].top_k == result.conditions[5].top_k
+
+
+def test_probe_ignores_native_only_slot_presence_mismatch() -> None:
+    source, receiver = _Adapter(offset=10), _AdapterWithNativeOnlySlot(offset=0)
+
+    result = run_probe(
+        source,
+        receiver,
+        lambda slots: {**slots, "h": [None, None]},
+        "1 2 3",
+        map_dtype=None,
+        alphas=(0.5,),
+        swaps=(LayerSwap(0, 1),),
+        sampling=SamplingConfig(max_new_tokens=1),
+    )
+
+    assert [condition.name for condition in result.conditions][-2:] == [
+        "interpolate:alpha=0.5",
+        "swap:base=native,mapped_layers=[0,1)",
+    ]
 
 
 def test_layer_swap_rejects_unknown_base() -> None:

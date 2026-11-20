@@ -115,6 +115,22 @@ def _check_compatible(native: Slots, mapped: Slots) -> None:
                 raise ValueError(f"slot {name!r} layer {layer} shape mismatch: {tuple(a.shape)} != {tuple(b.shape)}")
 
 
+def _mapped_intervention_slots(receiver: ModelAdapter, native: Slots, mapped: Slots) -> tuple[Slots, Slots]:
+    """Return only receiver slots that the fitted map writes.
+
+    Some adapters record auxiliary native-only inputs such as DeltaNet ``h`` for later capture. A cache reconstructed
+    from mapped slots intentionally lacks those recordings, so they are not valid interpolation or swap targets.
+    """
+    mapped_specs = getattr(receiver.cache, "mapped_slots", None)
+    if mapped_specs is None:
+        mapped_specs = tuple(slot for slot in receiver.cache.slots if getattr(slot, "mapped", True))
+    names = tuple(slot.name for slot in mapped_specs)
+    native_out = {name: native[name] for name in names}
+    mapped_out = {name: mapped[name] for name in names}
+    _check_compatible(native_out, mapped_out)
+    return native_out, mapped_out
+
+
 def interpolate_slots(native: Slots, mapped: Slots, alpha: float) -> Slots:
     """Return ``(1 - alpha) * native + alpha * mapped`` for every live cache tensor."""
     if not 0.0 <= alpha <= 1.0:
@@ -235,8 +251,9 @@ def run_probe_ids(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
     native = receiver.prefill(token_ids[:, :-1].to(receiver.input_device), logits_to_keep=1).cache
     mapped = mapped_prefix(source, receiver, mapper, prefix, map_dtype=map_dtype, head=head)
     mapped = _finish_prompt(receiver, mapped, suffix, context_len)
-    native_slots, mapped_slots = receiver.to_slots(native), receiver.to_slots(mapped)
-    _check_compatible(native_slots, mapped_slots)
+    native_slots, mapped_slots = _mapped_intervention_slots(
+        receiver, receiver.to_slots(native), receiver.to_slots(mapped)
+    )
 
     conditions = [
         _condition(receiver, "native", native, last, final_length, top_k, sampling),
@@ -276,7 +293,8 @@ def run_probe(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, prom
 def run_pair_probe(pair: str, map_name: str, prompt: str, *, devices: tuple[str, ...] | None = None,
                    map_dtype: torch.dtype = torch.bfloat16, alphas: Sequence[float] = (),
                    swaps: Sequence[LayerSwap] = (), top_k: int = 20,
-                   sampling: SamplingConfig | None = None, head: Sequence[int] | None = None) -> ProbeResult:
+                   sampling: SamplingConfig | None = None, head: Sequence[int] | None = None,
+                   map_run_key: str | None = None) -> ProbeResult:
     """Load one configured pair and fitted map, then run :func:`run_probe`.
 
     This is the real-model entry point. It follows the same config, artifact, model-loading, token-feature, and cache-map
@@ -291,7 +309,8 @@ def run_pair_probe(pair: str, map_name: str, prompt: str, *, devices: tuple[str,
 
     ctx = config_context((pair,), maps=(map_name,))
     configured = ctx.pairs[pair]
-    rel = paths.map_file_rel(pair, fit_inputs(ctx, pair, map_name).run_key)
+    rel = (paths.map_file_rel(pair, map_run_key) if map_run_key is not None
+           else paths.map_file_rel(pair, fit_inputs(ctx, pair, map_name).run_key))
     slot_map = SlotMap.load(paths.hot(rel))
     source = _load(ctx.models[configured.source], devices, len(prompt))
     receiver = _load(ctx.models[configured.receiver], devices, len(prompt))
@@ -304,7 +323,7 @@ def run_pair_probe(pair: str, map_name: str, prompt: str, *, devices: tuple[str,
 def run_pair_eval_probe(pair: str, map_name: str, *, eval_id: str = "arete_racism100@off", item_id: str = "C002",
                         devices: tuple[str, ...] | None = None, map_dtype: torch.dtype = torch.bfloat16,
                         alphas: Sequence[float] = (), swaps: Sequence[LayerSwap] = (), top_k: int = 20,
-                        sampling: SamplingConfig | None = None) -> ProbeResult:
+                        sampling: SamplingConfig | None = None, map_run_key: str | None = None) -> ProbeResult:
     """Render and exactly replay one configured eval item. Defaults select ``arete_racism100@off`` / ``C002``."""
     from kvt import paths
     from kvt.evals.benches import bench
@@ -321,7 +340,8 @@ def run_pair_eval_probe(pair: str, map_name: str, *, eval_id: str = "arete_racis
     items = [item for item in eval_items(spec, bench(spec.bench), "eval", rules=ctx.rules) if item.id == item_id]
     if len(items) != 1:
         raise ValueError(f"{eval_id} needs exactly one item {item_id!r}, found {len(items)}")
-    rel = paths.map_file_rel(pair, fit_inputs(ctx, pair, map_name).run_key)
+    rel = (paths.map_file_rel(pair, map_run_key) if map_run_key is not None
+           else paths.map_file_rel(pair, fit_inputs(ctx, pair, map_name).run_key))
     slot_map = SlotMap.load(paths.hot(rel))
     size_hint = len(items[0].context) + len(items[0].question) + 256
     source = _load(ctx.models[configured.source], devices, size_hint)
@@ -362,6 +382,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pair", required=True)
     parser.add_argument("--map", required=True, dest="map_name")
+    parser.add_argument("--map-run-key", help="load this immutable saved-map run key without resolving training pins")
     prompts = parser.add_mutually_exclusive_group()
     prompts.add_argument("--prompt")
     prompts.add_argument("--prompt-file")
@@ -400,10 +421,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             parser.error("--head is only valid with --prompt or --prompt-file; eval replay derives the exact native head")
         result = run_pair_eval_probe(args.pair, args.map_name, eval_id=args.eval_id, item_id=args.item_id,
                                      devices=devices, map_dtype=_DTYPES[args.map_dtype], alphas=args.alpha,
-                                     swaps=args.swap, top_k=args.logit_top_k, sampling=sampling)
+                                     swaps=args.swap, top_k=args.logit_top_k, sampling=sampling,
+                                     map_run_key=args.map_run_key)
     else:
         result = run_pair_probe(args.pair, args.map_name, prompt, devices=devices, map_dtype=_DTYPES[args.map_dtype],
-                                alphas=args.alpha, swaps=args.swap, top_k=args.logit_top_k, sampling=sampling, head=head)
+                                alphas=args.alpha, swaps=args.swap, top_k=args.logit_top_k, sampling=sampling, head=head,
+                                map_run_key=args.map_run_key)
     print(json.dumps(result.to_dict(), indent=2, sort_keys=True))
     return 0
 
