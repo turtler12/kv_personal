@@ -1,0 +1,134 @@
+from __future__ import annotations
+
+import copy
+from types import SimpleNamespace
+
+import pytest
+import torch
+
+from kvt.analysis.c002_probe import (
+    LayerSwap,
+    SamplingConfig,
+    interpolate_slots,
+    run_probe,
+    swap_layer_range,
+)
+
+
+class _Tokenizer:
+    eos_token_id = None
+
+    def __call__(self, text: str, **_kwargs: object) -> dict[str, torch.Tensor]:
+        return {"input_ids": torch.tensor([[int(x) for x in text.split()]])}
+
+    def decode(self, ids: list[int], **_kwargs: object) -> str:
+        return " ".join(map(str, ids))
+
+    def __len__(self) -> int:
+        return 8
+
+
+class _Adapter:
+    def __init__(self, offset: float) -> None:
+        self.offset = offset
+        self.dtype = torch.float32
+        self.input_device = torch.device("cpu")
+        self.tok = _Tokenizer()
+        self.cache = SimpleNamespace(slots=(
+            SimpleNamespace(name="k", mapped=True, rope=None),
+            SimpleNamespace(name="v", mapped=True, rope=None),
+        ))
+
+    def _slots(self, ids: torch.Tensor) -> dict[str, list[torch.Tensor]]:
+        base = ids.float().unsqueeze(-1) + self.offset
+        return {
+            "k": [base.clone(), base.clone() + 1],
+            "v": [base.clone() + 2, base.clone() + 3],
+        }
+
+    def prefill(self, ids: torch.Tensor, **_kwargs: object) -> SimpleNamespace:
+        return SimpleNamespace(cache=self._slots(ids))
+
+    def to_slots(self, cache: dict[str, list[torch.Tensor]], **_kwargs: object):
+        return cache
+
+    def from_slots(self, slots, **_kwargs: object):
+        return {name: [None if x is None else x.clone() for x in per] for name, per in slots.items()}
+
+    def clone_cache(self, cache, n: int = 1):
+        assert n == 1
+        return copy.deepcopy(cache)
+
+    def forward(self, ids: torch.Tensor, cache, **_kwargs: object) -> SimpleNamespace:
+        state = sum(float(x.sum()) for per in cache.values() for x in per if x is not None)
+        token = float(ids[0, -1])
+        logits = torch.arange(8, dtype=torch.float32) * (1.0 + state / 100.0) + token / 10.0
+        for per in cache.values():
+            for layer, value in enumerate(per):
+                per[layer] = torch.cat((value, ids.float().unsqueeze(-1) + self.offset), dim=1)
+        return SimpleNamespace(logits=logits[None, None], cache=cache)
+
+
+def _slots(a: float, b: float):
+    return {
+        "k": [torch.tensor([[[a]]], dtype=torch.float32), torch.tensor([[[b]]], dtype=torch.float32)],
+        "v": [torch.tensor([[[a + 2]]], dtype=torch.float32), torch.tensor([[[b + 2]]], dtype=torch.float32)],
+    }
+
+
+def test_interpolate_and_swap_slots_are_layer_exact() -> None:
+    native, mapped = _slots(0, 1), _slots(10, 20)
+
+    mixed = interpolate_slots(native, mapped, 0.25)
+    assert mixed["k"][0].item() == pytest.approx(2.5)
+    assert mixed["k"][1].item() == pytest.approx(5.75)
+
+    swapped = swap_layer_range(native, mapped, 1, 2)
+    assert swapped["k"][0].item() == 0
+    assert swapped["k"][1].item() == 20
+    assert swapped["v"][1].item() == 22
+
+
+@pytest.mark.parametrize("alpha", [-0.1, 1.1])
+def test_interpolation_rejects_invalid_alpha(alpha: float) -> None:
+    with pytest.raises(ValueError, match="alpha"):
+        interpolate_slots(_slots(0, 1), _slots(10, 20), alpha)
+
+
+def test_probe_reports_exact_topk_interventions_and_five_seeded_generations() -> None:
+    source, receiver = _Adapter(offset=10), _Adapter(offset=0)
+
+    result = run_probe(
+        source,
+        receiver,
+        lambda slots: slots,
+        "1 2 3",
+        map_dtype=None,
+        alphas=(0.0, 0.5, 1.0),
+        swaps=(LayerSwap(0, 1), LayerSwap(1, 2)),
+        top_k=3,
+        sampling=SamplingConfig(seeds=(11, 12, 13, 14, 15), max_new_tokens=3, top_k=4),
+    )
+
+    assert result.prompt_token_ids == [1, 2, 3]
+    assert [c.name for c in result.conditions] == [
+        "native",
+        "mapped",
+        "interpolate:alpha=0",
+        "interpolate:alpha=0.5",
+        "interpolate:alpha=1",
+        "swap:layers=[0,1)",
+        "swap:layers=[1,2)",
+    ]
+    assert result.conditions[0].top_k.token_ids == [7, 6, 5]
+    assert result.conditions[0].top_k.logits != result.conditions[1].top_k.logits
+    assert result.conditions[0].top_k == result.conditions[2].top_k
+    assert result.conditions[1].top_k == result.conditions[4].top_k
+    assert all([g.seed for g in c.generations] == [11, 12, 13, 14, 15] for c in result.conditions)
+    assert all(len(g.token_ids) == 3 for c in result.conditions for g in c.generations)
+    assert result.to_dict()["sampling"]["seeds"] == (11, 12, 13, 14, 15)
+
+
+def test_sampling_requires_exactly_five_seeds() -> None:
+    with pytest.raises(ValueError, match="exactly five"):
+        SamplingConfig(seeds=(1, 2))
