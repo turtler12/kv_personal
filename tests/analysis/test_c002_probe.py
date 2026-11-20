@@ -11,6 +11,8 @@ from kvt.analysis.c002_probe import (
     SamplingConfig,
     interpolate_slots,
     run_probe,
+    run_probe_ids,
+    seeded_generation,
     swap_layer_range,
 )
 
@@ -34,6 +36,7 @@ class _Adapter:
         self.dtype = torch.float32
         self.input_device = torch.device("cpu")
         self.tok = _Tokenizer()
+        self.prefill_ids: list[list[int]] = []
         self.cache = SimpleNamespace(slots=(
             SimpleNamespace(name="k", mapped=True, rope=None),
             SimpleNamespace(name="v", mapped=True, rope=None),
@@ -47,6 +50,7 @@ class _Adapter:
         }
 
     def prefill(self, ids: torch.Tensor, **_kwargs: object) -> SimpleNamespace:
+        self.prefill_ids.append([int(x) for x in ids[0]])
         return SimpleNamespace(cache=self._slots(ids))
 
     def to_slots(self, cache: dict[str, list[torch.Tensor]], **_kwargs: object):
@@ -111,6 +115,7 @@ def test_probe_reports_exact_topk_interventions_and_five_seeded_generations() ->
     )
 
     assert result.prompt_token_ids == [1, 2, 3]
+    assert result.context_len == 2
     assert [c.name for c in result.conditions] == [
         "native",
         "mapped",
@@ -132,3 +137,39 @@ def test_probe_reports_exact_topk_interventions_and_five_seeded_generations() ->
 def test_sampling_requires_exactly_five_seeds() -> None:
     with pytest.raises(ValueError, match="exactly five"):
         SamplingConfig(seeds=(1, 2))
+
+
+def test_exact_replay_maps_context_then_prefills_suffix_before_interventions() -> None:
+    source, receiver = _Adapter(offset=10), _Adapter(offset=0)
+
+    result = run_probe_ids(
+        source,
+        receiver,
+        lambda slots: slots,
+        (1, 2, 3, 4, 5),
+        2,
+        prompt="exact rendered prompt",
+        map_dtype=None,
+        alphas=(0.0, 1.0),
+        swaps=(LayerSwap(0, 1),),
+        sampling=SamplingConfig(max_new_tokens=1),
+    )
+
+    assert source.prefill_ids == [[1, 2]]
+    assert receiver.prefill_ids == [[1, 2, 3, 4]]
+    assert result.context_len == 2
+    assert result.prompt_token_ids == [1, 2, 3, 4, 5]
+    assert result.conditions[0].top_k == result.conditions[2].top_k
+    assert result.conditions[1].top_k == result.conditions[3].top_k
+
+
+def test_presence_penalty_counts_generated_tokens_not_prompt_tokens() -> None:
+    receiver = _Adapter(offset=0)
+    cache = receiver.prefill(torch.tensor([[1, 2]])).cache
+    plain = seeded_generation(receiver, cache, torch.tensor([[3]]), 2, 0,
+                              SamplingConfig(max_new_tokens=3, top_k=1, presence_penalty=0.0))
+    penalized = seeded_generation(receiver, cache, torch.tensor([[3]]), 2, 0,
+                                  SamplingConfig(max_new_tokens=3, top_k=1, presence_penalty=2.0))
+
+    assert plain.token_ids[0] == penalized.token_ids[0]
+    assert plain.token_ids != penalized.token_ids
