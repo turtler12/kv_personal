@@ -12,7 +12,7 @@ import argparse
 import json
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
-from typing import Any
+from typing import Any, Literal
 
 import torch
 from torch import Tensor
@@ -52,10 +52,15 @@ class SamplingConfig:
 
 @dataclass(frozen=True)
 class LayerSwap:
-    """Half-open receiver layer range ``[start, stop)`` copied from mapped cache."""
+    """Half-open layer range copied from the other condition into ``base``."""
 
     start: int
     stop: int
+    base: Literal["native", "mapped"] = "native"
+
+    def __post_init__(self) -> None:
+        if self.base not in ("native", "mapped"):
+            raise ValueError(f"layer-swap base must be 'native' or 'mapped', got {self.base!r}")
 
 
 @dataclass(frozen=True)
@@ -236,10 +241,11 @@ def run_probe_ids(source: ModelAdapter, receiver: ModelAdapter, mapper: Mapper, 
         conditions.append(_condition(receiver, f"interpolate:alpha={float(alpha):g}", cache, last, final_length,
                                      top_k, sampling))
     for swap in swaps:
-        cache = _cache_from_slots(receiver, swap_layer_range(native_slots, mapped_slots, swap.start, swap.stop),
-                                  final_length)
-        conditions.append(_condition(receiver, f"swap:layers=[{swap.start},{swap.stop})", cache, last, final_length,
-                                     top_k, sampling))
+        base, donor = ((native_slots, mapped_slots) if swap.base == "native" else (mapped_slots, native_slots))
+        cache = _cache_from_slots(receiver, swap_layer_range(base, donor, swap.start, swap.stop), final_length)
+        donor_name = "mapped" if swap.base == "native" else "native"
+        name = f"swap:base={swap.base},{donor_name}_layers=[{swap.start},{swap.stop})"
+        conditions.append(_condition(receiver, name, cache, last, final_length, top_k, sampling))
     return ProbeResult(prompt=prompt, prompt_token_ids=[int(x) for x in token_ids[0]], context_len=context_len,
                        top_k=top_k, sampling=sampling, conditions=conditions)
 
@@ -330,10 +336,19 @@ def run_pair_eval_probe(pair: str, map_name: str, *, eval_id: str = "arete_racis
 
 def _layer_swap(value: str) -> LayerSwap:
     try:
-        start, stop = value.split(":", 1)
-        return LayerSwap(int(start), int(stop))
+        parts = value.split(":")
+        if len(parts) == 2:
+            start, stop = parts
+            return LayerSwap(int(start), int(stop))
+        if len(parts) == 3:
+            base, start, stop = parts
+            if base not in ("native", "mapped"):
+                raise ValueError
+            return LayerSwap(int(start), int(stop), base=base)
+        raise ValueError
     except ValueError:
-        raise argparse.ArgumentTypeError("layer swaps must be START:STOP half-open ranges") from None
+        raise argparse.ArgumentTypeError(
+            "layer swaps must be [native|mapped:]START:STOP half-open ranges") from None
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -347,7 +362,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--eval-id", default="arete_racism100@off")
     parser.add_argument("--item-id", default="C002")
     parser.add_argument("--alpha", action="append", type=float, default=[])
-    parser.add_argument("--swap", action="append", type=_layer_swap, default=[], metavar="START:STOP")
+    parser.add_argument("--swap", action="append", type=_layer_swap, default=[],
+                        metavar="[native|mapped:]START:STOP")
     parser.add_argument("--seed", action="append", type=int, dest="seeds")
     parser.add_argument("--max-new-tokens", type=int, default=64)
     parser.add_argument("--temperature", type=float, default=1.0)

@@ -109,7 +109,7 @@ def test_probe_reports_exact_topk_interventions_and_five_seeded_generations() ->
         "1 2 3",
         map_dtype=None,
         alphas=(0.0, 0.5, 1.0),
-        swaps=(LayerSwap(0, 1), LayerSwap(1, 2)),
+        swaps=(LayerSwap(0, 1), LayerSwap(1, 2, base="mapped")),
         top_k=3,
         sampling=SamplingConfig(seeds=(11, 12, 13, 14, 15), max_new_tokens=3, top_k=4),
     )
@@ -122,8 +122,8 @@ def test_probe_reports_exact_topk_interventions_and_five_seeded_generations() ->
         "interpolate:alpha=0",
         "interpolate:alpha=0.5",
         "interpolate:alpha=1",
-        "swap:layers=[0,1)",
-        "swap:layers=[1,2)",
+        "swap:base=native,mapped_layers=[0,1)",
+        "swap:base=mapped,native_layers=[1,2)",
     ]
     assert result.conditions[0].top_k.token_ids == [7, 6, 5]
     assert result.conditions[0].top_k.logits != result.conditions[1].top_k.logits
@@ -151,7 +151,7 @@ def test_exact_replay_maps_context_then_prefills_suffix_before_interventions() -
         prompt="exact rendered prompt",
         map_dtype=None,
         alphas=(0.0, 1.0),
-        swaps=(LayerSwap(0, 1),),
+        swaps=(LayerSwap(0, 2), LayerSwap(0, 2, base="mapped")),
         sampling=SamplingConfig(max_new_tokens=1),
     )
 
@@ -161,6 +161,13 @@ def test_exact_replay_maps_context_then_prefills_suffix_before_interventions() -
     assert result.prompt_token_ids == [1, 2, 3, 4, 5]
     assert result.conditions[0].top_k == result.conditions[2].top_k
     assert result.conditions[1].top_k == result.conditions[3].top_k
+    assert result.conditions[1].top_k == result.conditions[4].top_k
+    assert result.conditions[0].top_k == result.conditions[5].top_k
+
+
+def test_layer_swap_rejects_unknown_base() -> None:
+    with pytest.raises(ValueError, match="base"):
+        LayerSwap(0, 1, base="other")  # type: ignore[arg-type]
 
 
 def test_presence_penalty_counts_generated_tokens_not_prompt_tokens() -> None:
