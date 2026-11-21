@@ -48,6 +48,15 @@ def _vector(condition: Mapping[str, Any], target_ids: Sequence[int]) -> np.ndarr
 
 
 def _group(patch: Mapping[str, Any]) -> str | None:
+    # Probe-generated names preserve the requested alias. Prefer that label so
+    # exact single-slot conditions such as ``slots=v_pre`` are not conflated
+    # with the semantically promoted ``slots=core_content`` alias, even though
+    # both patch the same underlying tensor set.
+    name = str(patch.get("name", ""))
+    marker = ":slots="
+    if marker in name:
+        label = name.split(marker, 1)[1].split(",", 1)[0]
+        return label if label in _GROUP_SLOTS else None
     slots = frozenset(str(value) for value in patch.get("slots", ()))
     return next((name for name, expected in _GROUP_SLOTS.items() if slots == expected), None)
 

@@ -85,6 +85,31 @@ def _role(slots: frozenset[str], family: Mapping[str, frozenset[str]]) -> str | 
     return None
 
 
+def _roles(patch: Mapping[str, Any], slots: frozenset[str]) -> list[tuple[str, str]]:
+    """Resolve factorial roles, preferring probe-emitted semantic aliases."""
+    name = str(patch.get("name", ""))
+    marker = ":slots="
+    if marker in name:
+        label = name.split(marker, 1)[1].split(",", 1)[0]
+        aliases = {
+            "content": [("content_dynamics", "content")],
+            "dynamics": [
+                ("content_dynamics", "dynamics"),
+                ("core_content_dynamics", "dynamics"),
+            ],
+            "delta": [("content_dynamics", "combined")],
+            "core_content": [("core_content_dynamics", "content")],
+            "core_content_plus_dynamics": [("core_content_dynamics", "combined")],
+        }
+        return aliases.get(label, [])
+    resolved = []
+    for family_name, family in _FAMILIES.items():
+        role = _role(slots, family)
+        if role is not None:
+            resolved.append((family_name, role))
+    return resolved
+
+
 def analyze_content_dynamics(scan: Mapping[str, Any]) -> dict[str, Any]:
     """Return per-item whole-cache, block, layer, and factorial interaction effects."""
     items = scan.get("items")
@@ -136,10 +161,7 @@ def analyze_content_dynamics(scan: Mapping[str, Any]) -> dict[str, Any]:
             else:
                 raise ValueError(f"condition {condition.get('name')!r} has invalid base {base!r}")
             direction = f"{base}_base"
-            for family_name, family in _FAMILIES.items():
-                role = _role(slots, family)
-                if role is None:
-                    continue
+            for family_name, role in _roles(patch, slots):
                 key = (family_name, direction, granularity, start, stop)
                 if (key + (role,)) in indexed:
                     raise ValueError(f"item {item_id!r} has duplicate {family_name}/{role} patch at {key[1:]}")

@@ -127,6 +127,20 @@ def test_rankings_are_deterministic_and_degenerate_endpoints_use_null() -> None:
     json.dumps(degenerate, allow_nan=False)
 
 
+def test_probe_alias_names_disambiguate_promoted_groups_from_raw_slots() -> None:
+    scan = _scan()
+    raw_v_pre = _patch("core_content")
+    raw_v_pre["name"] = "native<-mapped:slots=v_pre"
+    scan["items"][0]["conditions"].append(
+        _condition(raw_v_pre["name"], (0.0, 0.2), patch=raw_v_pre)
+    )
+
+    analysis = analyze_dynamics_interactions(scan)
+
+    assert len(analysis["conditions"]) == 12
+    assert all(row["condition"] != raw_v_pre["name"] for row in analysis["conditions"])
+
+
 def test_cli_writes_json_csvs_and_concise_markdown(tmp_path) -> None:
     source = tmp_path / "scan.json"
     output = tmp_path / "analysis"
