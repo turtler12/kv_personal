@@ -35,6 +35,39 @@ def _patch(name: str, *, slots=("k",), layers=(0, 2), positions=(0, 4), base="na
     }
 
 
+def _summary(mean: float | None, median: float | None):
+    return {
+        "count": 8,
+        "finite_fraction": 1.0,
+        "mean": mean,
+        "q05": mean,
+        "q50": median,
+        "q95": mean,
+        "minimum": mean,
+        "maximum": mean,
+    }
+
+
+def _metric(native: float, mapped: float, shift: float, *, median: float | None = None):
+    return {
+        "native": _summary(native, native if median is not None else None),
+        "mapped": _summary(mapped, mapped if median is not None else None),
+        "mapped_minus_native": _summary(shift, median),
+    }
+
+
+def _dynamics(layer: int, beta: float, retention: float, half_life: float, *, medians: bool = True):
+    median = (lambda value: value) if medians else (lambda _value: None)
+    return {
+        "layer": layer,
+        "tokens": 4,
+        "heads": 2,
+        "beta": _metric(0.2, 0.2 + beta, beta, median=median(beta)),
+        "retention": _metric(0.9, 0.9 + retention, retention, median=median(retention)),
+        "half_life_tokens": _metric(10.0, 10.0 + half_life, half_life, median=median(half_life)),
+    }
+
+
 def _scan():
     slot_patch = _patch("native<-mapped:slots=k")
     layer_patch = _patch("native<-mapped:slots=all,layer=0", slots=("k", "v"), layers=(0, 1))
@@ -122,6 +155,40 @@ def test_degenerate_endpoint_is_represented_without_nan() -> None:
     json.dumps(analysis, allow_nan=False)
 
 
+def test_deltanet_dynamics_are_flattened_and_ranked_by_robust_shift() -> None:
+    scan = _scan()
+    scan["items"][0]["deltanet_dynamics"] = [
+        _dynamics(0, beta=0.1, retention=-0.02, half_life=3.0),
+        _dynamics(1, beta=-0.4, retention=0.01, half_life=-1.0, medians=False),
+    ]
+
+    analysis = analyze_scan(scan)
+
+    assert len(analysis["deltanet_dynamics"]) == 6
+    rankings = analysis["deltanet_dynamics_rankings"]
+    beta = [row for row in rankings if row["ranking"] == "beta"]
+    assert [(row["layer"], row["ranking_statistic"]) for row in beta] == [(1, "mean"), (0, "median")]
+    assert beta[0]["native_value"] == pytest.approx(0.2)
+    assert beta[0]["mapped_value"] == pytest.approx(-0.2)
+    assert beta[0]["mapped_minus_native_value"] == pytest.approx(-0.4)
+    assert [row["layer"] for row in rankings if row["ranking"] == "half_life_tokens"] == [0, 1]
+
+    markdown = render_markdown(analysis, top_n=1)
+    assert "### Beta / write strength" in markdown
+    assert "write/update strength" in markdown
+    assert "preserved across one token" in markdown
+    assert "persistence timescale in tokens" in markdown
+    assert "layer 1: mean 0.2 native, -0.2 mapped, shift -0.4" in markdown
+
+
+def test_scan_without_dynamics_remains_supported() -> None:
+    analysis = analyze_scan(_scan())
+
+    assert analysis["deltanet_dynamics"] == []
+    assert analysis["deltanet_dynamics_rankings"] == []
+    assert "No DeltaNet dynamics were present" in render_markdown(analysis)
+
+
 def test_cli_writes_json_csv_and_concise_markdown(tmp_path) -> None:
     input_path = tmp_path / "scan.json"
     output_dir = tmp_path / "analysis"
@@ -131,7 +198,8 @@ def test_cli_writes_json_csv_and_concise_markdown(tmp_path) -> None:
 
     expected = {
         "analysis.json", "conditions.csv", "rankings.csv", "geometry_effect_correlations.csv",
-        "dose_response.csv", "dose_response_summaries.csv", "findings.md",
+        "dose_response.csv", "dose_response_summaries.csv", "deltanet_dynamics.csv",
+        "deltanet_dynamics_rankings.csv", "findings.md",
     }
     assert {path.name for path in output_dir.iterdir()} == expected
     parsed = json.loads((output_dir / "analysis.json").read_text(encoding="utf-8"))

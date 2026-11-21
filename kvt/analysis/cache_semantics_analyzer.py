@@ -22,6 +22,7 @@ import numpy as np
 
 _EPS = 1e-12
 _SCALE_RE = re.compile(r"^direction:scale=([-+0-9.eE]+)$")
+_DYNAMICS_METRICS = ("beta", "retention", "half_life_tokens")
 
 
 def _finite(value: float | np.floating[Any]) -> float | None:
@@ -112,6 +113,7 @@ def analyze_scan(scan: Mapping[str, Any]) -> dict[str, Any]:
     dose_rows: list[dict[str, Any]] = []
     geometry_effect_rows: list[dict[str, Any]] = []
     item_summaries: list[dict[str, Any]] = []
+    dynamics_rows: list[dict[str, Any]] = []
     seen_items: set[str] = set()
 
     for item in scan["items"]:
@@ -119,6 +121,26 @@ def analyze_scan(scan: Mapping[str, Any]) -> dict[str, Any]:
         if item_id in seen_items:
             raise ValueError(f"duplicate item_id {item_id!r}")
         seen_items.add(item_id)
+        for dynamics in item.get("deltanet_dynamics", []):
+            for metric_name in _DYNAMICS_METRICS:
+                metric = dynamics[metric_name]
+                native = metric["native"]
+                mapped = metric["mapped"]
+                delta = metric["mapped_minus_native"]
+                dynamics_rows.append({
+                    "item_id": item_id,
+                    "layer": int(dynamics["layer"]),
+                    "tokens": int(dynamics["tokens"]),
+                    "heads": int(dynamics["heads"]),
+                    "metric": metric_name,
+                    "native_mean": native.get("mean"),
+                    "native_median": native.get("q50"),
+                    "mapped_mean": mapped.get("mean"),
+                    "mapped_median": mapped.get("q50"),
+                    "mapped_minus_native_mean": delta.get("mean"),
+                    "mapped_minus_native_median": delta.get("q50"),
+                    "finite_fraction": delta.get("finite_fraction"),
+                })
         by_name = {str(row["name"]): row for row in item["conditions"]}
         if len(by_name) != len(item["conditions"]):
             raise ValueError(f"item {item_id!r} has duplicate condition names")
@@ -240,6 +262,30 @@ def analyze_scan(scan: Mapping[str, Any]) -> dict[str, Any]:
             ])),
         })
 
+    dynamics_rankings: list[dict[str, Any]] = []
+    for metric_name in _DYNAMICS_METRICS:
+        selected: list[dict[str, Any]] = []
+        for row in dynamics_rows:
+            if row["metric"] != metric_name:
+                continue
+            statistic = "median" if row["mapped_minus_native_median"] is not None else "mean"
+            shift = row[f"mapped_minus_native_{statistic}"]
+            if shift is None or _finite(shift) is None:
+                continue
+            selected.append({
+                **row,
+                "ranking_statistic": statistic,
+                "native_value": row[f"native_{statistic}"],
+                "mapped_value": row[f"mapped_{statistic}"],
+                "mapped_minus_native_value": float(shift),
+                "absolute_mapped_minus_native_value": abs(float(shift)),
+            })
+        selected.sort(key=lambda row: (
+            -row["absolute_mapped_minus_native_value"], row["item_id"], row["layer"]
+        ))
+        for rank, row in enumerate(selected, 1):
+            dynamics_rankings.append({"ranking": metric_name, "rank": rank, **row})
+
     metadata = {key: scan.get(key) for key in ("pair", "map_name", "map_run_key", "eval_id")}
     return {
         "schema_version": 1,
@@ -250,6 +296,8 @@ def analyze_scan(scan: Mapping[str, Any]) -> dict[str, Any]:
         "geometry_effect_correlations": correlations,
         "dose_response": dose_rows,
         "dose_response_summaries": dose_summary,
+        "deltanet_dynamics": dynamics_rows,
+        "deltanet_dynamics_rankings": dynamics_rankings,
     }
 
 
@@ -309,6 +357,29 @@ def render_markdown(analysis: Mapping[str, Any], top_n: int = 5) -> str:
             f"mean absolute projection error {_format(row['mean_absolute_projection_error'])}, "
             f"monotonic `{row['monotonic_non_decreasing']}`."
         )
+    lines.extend(["", "## DeltaNet dynamics", ""])
+    if not analysis.get("deltanet_dynamics_rankings"):
+        lines.append("No DeltaNet dynamics were present in this scan.")
+    descriptions = {
+        "beta": "Beta is the write/update strength applied to the recurrent state.",
+        "retention": "Retention is the fraction of state preserved across one token.",
+        "half_life_tokens": "Half-life is the implied persistence timescale in tokens.",
+    }
+    labels = {"beta": "Beta / write strength", "retention": "Retention", "half_life_tokens": "Half-life"}
+    for metric_name in _DYNAMICS_METRICS:
+        rows = [
+            row for row in analysis.get("deltanet_dynamics_rankings", [])
+            if row["ranking"] == metric_name
+        ][:top_n]
+        if not rows:
+            continue
+        lines.extend(["", f"### {labels[metric_name]}", "", descriptions[metric_name]])
+        lines.extend(
+            f"- `{row['item_id']}` layer {row['layer']}: {row['ranking_statistic']} "
+            f"{_format(row['native_value'])} native, {_format(row['mapped_value'])} mapped, "
+            f"shift {_format(row['mapped_minus_native_value'])}."
+            for row in rows
+        )
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -326,6 +397,10 @@ def write_analysis(analysis: Mapping[str, Any], output_dir: Path, top_n: int = 5
     _write_csv(output_dir / "geometry_effect_correlations.csv", analysis["geometry_effect_correlations"])
     _write_csv(output_dir / "dose_response.csv", analysis["dose_response"])
     _write_csv(output_dir / "dose_response_summaries.csv", analysis["dose_response_summaries"])
+    _write_csv(output_dir / "deltanet_dynamics.csv", analysis.get("deltanet_dynamics", []))
+    _write_csv(
+        output_dir / "deltanet_dynamics_rankings.csv", analysis.get("deltanet_dynamics_rankings", [])
+    )
     (output_dir / "findings.md").write_text(render_markdown(analysis, top_n=top_n), encoding="utf-8")
 
 
