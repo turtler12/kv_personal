@@ -23,7 +23,11 @@ def _slots(offset: float = 0.0):
     v_pre[62] = base.clone() + 62
     return {
         "k": [base.clone() for _ in range(63)],
+        "q_pre": [base.clone() + 10 for _ in range(63)],
+        "k_pre": [base.clone() + 20 for _ in range(63)],
         "v_pre": v_pre,
+        "a": [base.clone() + 30 for _ in range(63)],
+        "b": [base.clone() + 40 for _ in range(63)],
     }
 
 
@@ -40,12 +44,40 @@ def test_promoted_conditions_are_exact_and_do_not_mutate_inputs() -> None:
         "v_pre-layer-60",
         "v_pre-layer-62",
         "terminal-suffix",
+        "full-content",
+        "full-dynamics",
+        "full-delta",
+        "full-core-content",
+        "full-core-content-plus-dynamics",
     ]
     assert torch.equal(conditions["full-v_pre"][0]["v_pre"][60], mapped["v_pre"][60])
     assert torch.equal(conditions["v_pre-layer-60"][0]["v_pre"][60], mapped["v_pre"][60])
     assert torch.equal(conditions["v_pre-layer-60"][0]["v_pre"][62], native["v_pre"][62])
     assert torch.equal(conditions["terminal-suffix"][0]["k"][0][:, :1], native["k"][0][:, :1])
     assert torch.equal(conditions["terminal-suffix"][0]["k"][0][:, 1:], mapped["k"][0][:, 1:])
+
+    expected_slots = {
+        "full-content": ("q_pre", "k_pre", "v_pre"),
+        "full-dynamics": ("a", "b"),
+        "full-delta": ("q_pre", "k_pre", "v_pre", "a", "b"),
+        "full-core-content": ("v_pre",),
+        "full-core-content-plus-dynamics": ("v_pre", "a", "b"),
+    }
+    for name, slots in expected_slots.items():
+        patched, condition = conditions[name]
+        assert condition.patch is not None
+        assert condition.patch.name == name
+        assert condition.patch.slots == slots
+        assert (condition.patch.layer_start, condition.patch.layer_stop) == (0, 63)
+        assert (condition.patch.position_start, condition.patch.position_stop) == (0, 3)
+        for slot in slots:
+            assert torch.equal(patched[slot][60], mapped[slot][60])
+
+    assert torch.equal(conditions["full-content"][0]["a"][60], native["a"][60])
+    assert torch.equal(conditions["full-dynamics"][0]["q_pre"][60], native["q_pre"][60])
+    assert torch.equal(conditions["full-core-content"][0]["a"][60], native["a"][60])
+    assert torch.equal(conditions["full-core-content-plus-dynamics"][0]["q_pre"][60], native["q_pre"][60])
+    assert conditions["full-v_pre"][0] is not conditions["full-core-content"][0]
     assert torch.equal(native["v_pre"][60], original)
 
 

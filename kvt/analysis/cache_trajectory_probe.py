@@ -141,7 +141,12 @@ def promoted_condition_slots(
     cache_len: int,
     layers: Sequence[int] = (60, 62),
 ) -> dict[str, tuple[Slots, ConditionSpec]]:
-    """Build the six promoted C002 conditions using clone-before-patch semantics."""
+    """Build promoted C002 conditions using clone-before-patch semantics.
+
+    The original six condition names remain first and unchanged. Grouped full-cache
+    conditions are appended for content, dynamics, their union, and the promoted
+    ``core_content`` aliases used by the dynamics analyzers.
+    """
     if "v_pre" not in native:
         raise ValueError("promoted C002 conditions require receiver slot 'v_pre'")
     n_layers = len(next(iter(native.values())))
@@ -163,6 +168,27 @@ def promoted_condition_slots(
             0,
             n_layers,
             context_len,
+            cache_len,
+            base="native",
+        ),
+        PatchSpec("full-content", ("q_pre", "k_pre", "v_pre"), 0, n_layers, 0, cache_len, base="native"),
+        PatchSpec("full-dynamics", ("a", "b"), 0, n_layers, 0, cache_len, base="native"),
+        PatchSpec(
+            "full-delta",
+            ("q_pre", "k_pre", "v_pre", "a", "b"),
+            0,
+            n_layers,
+            0,
+            cache_len,
+            base="native",
+        ),
+        PatchSpec("full-core-content", ("v_pre",), 0, n_layers, 0, cache_len, base="native"),
+        PatchSpec(
+            "full-core-content-plus-dynamics",
+            ("v_pre", "a", "b"),
+            0,
+            n_layers,
+            0,
             cache_len,
             base="native",
         ),
