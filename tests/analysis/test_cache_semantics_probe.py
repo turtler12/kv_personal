@@ -16,6 +16,7 @@ from kvt.analysis.cache_semantics_probe import (
     main,
     patch_slot_slice,
     promoted_single_layer_specs,
+    resolve_causal_slot_groups,
     scaled_cache_direction,
 )
 
@@ -117,6 +118,71 @@ def test_deltanet_dynamics_returns_empty_for_generic_or_incomplete_adapters() ->
     assert deltanet_dynamics(SimpleNamespace(kind="generic"), slots, slots) == []
     assert deltanet_dynamics(SimpleNamespace(kind="qwen3_5"), slots, slots) == []
     assert deltanet_dynamics(SimpleNamespace(kind="qwen3_5", _layers=lambda: []), slots, slots) == []
+
+
+def _deltanet_slots():
+    base = torch.zeros(1, 3, 2)
+    return {
+        "k": [base.clone(), None, base.clone()],
+        "v": [base.clone(), None, base.clone()],
+        "q_pre": [None, base.clone(), None],
+        "k_pre": [None, base.clone(), None],
+        "v_pre": [None, base.clone(), None],
+        "a": [None, base[..., :1].clone(), None],
+        "b": [None, base[..., :1].clone(), None],
+    }
+
+
+def test_deltanet_causal_groups_resolve_to_exact_slots() -> None:
+    groups = dict(resolve_causal_slot_groups(
+        _deltanet_slots(),
+        ("content", "dynamics", "core_content", "core_content_plus_dynamics"),
+        kind="single-layer",
+    ))
+
+    assert groups == {
+        "content": ("q_pre", "k_pre", "v_pre"),
+        "dynamics": ("a", "b"),
+        "core_content": ("v_pre",),
+        "core_content_plus_dynamics": ("v_pre", "a", "b"),
+    }
+
+
+@pytest.mark.parametrize("kind", ["block", "single-layer"])
+def test_deltanet_causal_groups_reject_absent_constituent_slots(kind: str) -> None:
+    with pytest.raises(ValueError, match=rf"unknown or empty {kind} groups.*content"):
+        resolve_causal_slot_groups(_slots(), ("content",), kind=kind)
+
+
+def test_default_specs_generate_deltanet_whole_cache_and_interaction_blocks() -> None:
+    specs = default_patch_specs(
+        _deltanet_slots(), cache_len=3, context_len=2, block_size=2, position_bins=2,
+        block_groups=("content", "dynamics", "core_content", "core_content_plus_dynamics"),
+    )
+    by_name = {spec.name: spec for spec in specs}
+
+    expected = {
+        "content": ("q_pre", "k_pre", "v_pre"),
+        "dynamics": ("a", "b"),
+        "core_content": ("v_pre",),
+        "core_content_plus_dynamics": ("v_pre", "a", "b"),
+    }
+    for group, slots in expected.items():
+        assert by_name[f"native<-mapped:slots={group}"].slots == slots
+        block = by_name[f"mapped<-native:slots={group},layers=[0,2)"]
+        assert block.slots == slots
+        assert block.kind == "block"
+
+    single_layer = promoted_single_layer_specs(
+        _deltanet_slots(), list(resolve_causal_slot_groups(
+            _deltanet_slots(), tuple(expected), kind="single-layer",
+        )),
+    )
+    single_by_name = {spec.name: spec for spec in single_layer}
+    for group, slots in expected.items():
+        spec = single_by_name[f"native<-mapped:slots={group},layer=1"]
+        assert spec.slots == slots
+        assert spec.layer_start == 1 and spec.layer_stop == 2
 
 
 def test_default_specs_cover_slots_groups_blocks_positions_and_both_directions() -> None:

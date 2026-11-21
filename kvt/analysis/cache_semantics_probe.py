@@ -396,6 +396,43 @@ def _live_layers(slots: Slots, slot_names: Iterable[str]) -> list[int]:
     return [layer for layer in range(n_layers) if any(slots[name][layer] is not None for name in names)]
 
 
+_DELTANET_GROUPS: dict[str, tuple[str, ...]] = {
+    "content": ("q_pre", "k_pre", "v_pre"),
+    "dynamics": ("a", "b"),
+    "core_content": ("v_pre",),
+    "core_content_plus_dynamics": ("v_pre", "a", "b"),
+}
+
+
+def _causal_slot_groups(slots: Slots) -> list[tuple[str, tuple[str, ...]]]:
+    """Resolve available causal patch groups while preserving legacy group semantics."""
+    names = tuple(slots)
+    attention = tuple(name for name in ("k", "v") if name in slots)
+    delta = tuple(name for name in ("q_pre", "k_pre", "v_pre", "a", "b") if name in slots)
+    groups = [(name, (name,)) for name in names]
+    if len(attention) > 1:
+        groups.append(("attention", attention))
+    if len(delta) > 1:
+        groups.append(("delta", delta))
+    groups.extend(
+        (group, group_slots)
+        for group, group_slots in _DELTANET_GROUPS.items()
+        if all(name in slots for name in group_slots)
+    )
+    groups.append(("all", names))
+    return groups
+
+
+def resolve_causal_slot_groups(slots: Slots, group_names: Sequence[str], *, kind: str) \
+        -> list[tuple[str, tuple[str, ...]]]:
+    """Resolve requested causal groups to exact slot tuples or reject unavailable aliases."""
+    known_groups = dict(_causal_slot_groups(slots))
+    missing = sorted(set(group_names) - known_groups.keys())
+    if missing:
+        raise ValueError(f"unknown or empty {kind} groups: {missing}")
+    return [(group, known_groups[group]) for group in group_names]
+
+
 def default_patch_specs(slots: Slots, cache_len: int, context_len: int, *, block_size: int,
                         position_bins: int, suffix_position_bins: int = 1,
                         block_groups: Sequence[str] = ("all",)) -> list[PatchSpec]:
@@ -404,18 +441,8 @@ def default_patch_specs(slots: Slots, cache_len: int, context_len: int, *, block
         raise ValueError("block_size, position_bins, and suffix_position_bins must be positive")
     names = tuple(slots)
     n_layers = len(next(iter(slots.values())))
-    attention = tuple(name for name in ("k", "v") if name in slots)
-    delta = tuple(name for name in ("q_pre", "k_pre", "v_pre", "a", "b") if name in slots)
-    groups = [(name, (name,)) for name in names]
-    if len(attention) > 1:
-        groups.append(("attention", attention))
-    if len(delta) > 1:
-        groups.append(("delta", delta))
-    groups.append(("all", names))
-    groups_by_name = dict(groups)
-    unknown_block_groups = sorted(set(block_groups) - groups_by_name.keys())
-    if unknown_block_groups:
-        raise ValueError(f"unknown or empty block groups: {unknown_block_groups}")
+    groups = _causal_slot_groups(slots)
+    resolved_block_groups = resolve_causal_slot_groups(slots, block_groups, kind="block")
 
     specs: list[PatchSpec] = []
     for base in ("native", "mapped"):
@@ -425,8 +452,7 @@ def default_patch_specs(slots: Slots, cache_len: int, context_len: int, *, block
                 name=f"{base}<-{donor}:slots={group}", slots=group_slots,
                 layer_start=0, layer_stop=n_layers, position_start=0, position_stop=cache_len, base=base,
             ))
-        for block_group in block_groups:
-            block_slots = groups_by_name[block_group]
+        for block_group, block_slots in resolved_block_groups:
             for start in range(0, n_layers, block_size):
                 stop = min(n_layers, start + block_size)
                 label = "all_layers" if block_group == "all" else f"slots={block_group},layers"
@@ -558,17 +584,7 @@ def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendere
         native, cache_len, context_len, block_size=block_size, position_bins=position_bins,
         suffix_position_bins=suffix_position_bins, block_groups=block_groups,
     )
-    known_groups = {
-        "all": tuple(native),
-        "attention": tuple(name for name in ("k", "v") if name in native),
-        "delta": tuple(name for name in ("q_pre", "k_pre", "v_pre", "a", "b") if name in native),
-        **{name: (name,) for name in native},
-    }
-    groups: list[tuple[str, tuple[str, ...]]] = []
-    for group in single_layer_groups:
-        if group not in known_groups or not known_groups[group]:
-            raise ValueError(f"unknown or empty single-layer group {group!r}")
-        groups.append((group, known_groups[group]))
+    groups = resolve_causal_slot_groups(native, single_layer_groups, kind="single-layer")
     specs.extend(promoted_single_layer_specs(native, groups))
     if behavioral_mediation and "v_pre" in native and all(group != "v_pre" for group, _ in groups):
         specs.extend(promoted_single_layer_specs(native, [("v_pre", ("v_pre",))]))
@@ -696,12 +712,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--scale", action="append", type=float, default=[])
     parser.add_argument("--block-size", type=int, default=8)
     parser.add_argument("--block-group", action="append", default=[],
-                        help="repeatable layer-block slot group: all, attention, delta, or an exact slot name")
+                        help="repeatable layer-block slot group: all, attention, delta, content, dynamics, "
+                             "core_content, core_content_plus_dynamics, or an exact slot name")
     parser.add_argument("--position-bins", type=int, default=4)
     parser.add_argument("--suffix-position-bins", type=int, default=1,
                         help="number of causal-localization bins over the native suffix (default: one full-suffix patch)")
     parser.add_argument("--single-layer-group", action="append", default=[],
-                        help="repeatable: all, attention, delta, or an exact slot name")
+                        help="repeatable: all, attention, delta, content, dynamics, core_content, "
+                             "core_content_plus_dynamics, or an exact slot name")
     parser.add_argument("--behavioral-mediation", action="store_true",
                         help="generate C002 native, mapped, v_pre, layer-60 v_pre, and final suffix conditions")
     forced = parser.add_mutually_exclusive_group()
