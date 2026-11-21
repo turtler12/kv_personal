@@ -29,7 +29,26 @@ DISCLAIMER = (
     "Approximate logit-lens readout: each intermediate residual is projected through the receiver final norm and "
     "LM head. These are not actual intermediate decoder outputs."
 )
-DEFAULT_CONDITIONS = ("native", "mapped", "full-v_pre", "v_pre-layer60", "v_pre-layer62", "terminal-suffix")
+DEFAULT_CONDITIONS = (
+    "native",
+    "mapped",
+    "full-v_pre",
+    "full-content",
+    "full-dynamics",
+    "full-delta",
+    "full-core-content",
+    "full-core-content-plus-dynamics",
+    "v_pre-layer60",
+    "v_pre-layer62",
+    "terminal-suffix",
+)
+_FULL_SLOT_GROUPS = {
+    "full-content": ("q_pre", "k_pre", "v_pre"),
+    "full-dynamics": ("a", "b"),
+    "full-delta": ("q_pre", "k_pre", "v_pre", "a", "b"),
+    "full-core-content": ("v_pre",),
+    "full-core-content-plus-dynamics": ("v_pre", "a", "b"),
+}
 
 
 @dataclass(frozen=True)
@@ -219,6 +238,10 @@ def promoted_condition_slots(native: Slots, mapped: Slots, cache_len: int, conte
     n_layers = len(next(iter(native.values())))
     specs = {
         "full-v_pre": PatchSpec("full-v_pre", ("v_pre",), 0, n_layers, 0, cache_len, base="native"),
+        **{
+            name: PatchSpec(name, slots, 0, n_layers, 0, cache_len, base="native")
+            for name, slots in _FULL_SLOT_GROUPS.items()
+        },
         "v_pre-layer60": PatchSpec("v_pre-layer60", ("v_pre",), 60, 61, 0, cache_len, base="native"),
         "v_pre-layer62": PatchSpec("v_pre-layer62", ("v_pre",), 62, 63, 0, cache_len, base="native"),
         "terminal-suffix": PatchSpec(

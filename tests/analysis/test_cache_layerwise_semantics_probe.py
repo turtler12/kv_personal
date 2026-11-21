@@ -8,10 +8,12 @@ import torch
 from torch import nn
 
 from kvt.analysis.cache_layerwise_semantics_probe import (
+    DEFAULT_CONDITIONS,
     LayerReadout,
     capture_layer_residuals,
     main,
     project_logit_lens,
+    promoted_condition_slots,
     require_qwen35_receiver,
     summarize_mapped_minus_native,
 )
@@ -121,6 +123,71 @@ def test_generic_and_malformed_receivers_are_rejected_clearly() -> None:
         require_qwen35_receiver(SimpleNamespace(kind="generic"))
     with pytest.raises(ValueError, match="unsupported Qwen3.5 receiver layout"):
         require_qwen35_receiver(SimpleNamespace(kind="qwen3_5", model=SimpleNamespace()))
+
+
+def test_full_promoted_groups_patch_exact_slots_and_preserve_alias_names() -> None:
+    slot_names = ("q_pre", "k_pre", "v_pre", "a", "b", "other")
+    native = {
+        name: [torch.full((1, 3, 1), float(index)) for _ in range(2)]
+        for index, name in enumerate(slot_names)
+    }
+    mapped = {
+        name: [torch.full((1, 3, 1), float(index + 10)) for _ in range(2)]
+        for index, name in enumerate(slot_names)
+    }
+    original = deepcopy(native)
+    names = [
+        "full-content",
+        "full-dynamics",
+        "full-delta",
+        "full-core-content",
+        "full-core-content-plus-dynamics",
+    ]
+
+    conditions = promoted_condition_slots(native, mapped, cache_len=3, context_len=1, names=names)
+
+    expected = {
+        "full-content": {"q_pre", "k_pre", "v_pre"},
+        "full-dynamics": {"a", "b"},
+        "full-delta": {"q_pre", "k_pre", "v_pre", "a", "b"},
+        "full-core-content": {"v_pre"},
+        "full-core-content-plus-dynamics": {"v_pre", "a", "b"},
+    }
+    assert [name for name, _, _ in conditions] == names
+    for name, slots, patch in conditions:
+        assert patch is not None
+        assert patch.name == name
+        assert set(patch.slots) == expected[name]
+        assert (patch.layer_start, patch.layer_stop) == (0, 2)
+        assert (patch.position_start, patch.position_stop) == (0, 3)
+        for slot in slot_names:
+            source = mapped if slot in expected[name] else native
+            assert all(torch.equal(actual, wanted) for actual, wanted in zip(slots[slot], source[slot], strict=True))
+    for slot in slot_names:
+        assert all(torch.equal(actual, wanted) for actual, wanted in zip(native[slot], original[slot], strict=True))
+
+
+def test_default_conditions_are_the_complete_bounded_set(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured = {}
+
+    def fake_run_scan(*args, **kwargs):
+        del args
+        captured.update(kwargs)
+        return SimpleNamespace(to_dict=lambda: {"approximation_notice": "approximate"})
+
+    monkeypatch.setattr("kvt.analysis.cache_layerwise_semantics_probe.run_scan", fake_run_scan)
+
+    assert main([
+        "--pair", "pair", "--map", "map", "--item-id", "C002", "--target-token-id", "7",
+    ]) == 0
+    assert captured["condition_names"] == list(DEFAULT_CONDITIONS)
+    assert set(captured["condition_names"]) >= {
+        "full-content",
+        "full-dynamics",
+        "full-delta",
+        "full-core-content",
+        "full-core-content-plus-dynamics",
+    }
 
 
 def test_main_forwards_item_targets_top_k_and_promoted_conditions(monkeypatch: pytest.MonkeyPatch) -> None:
