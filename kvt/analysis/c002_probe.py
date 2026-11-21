@@ -185,8 +185,13 @@ def exact_first_token_topk(receiver: ModelAdapter, cache: NativeCache, last_prom
 
 
 def seeded_generation(receiver: ModelAdapter, cache: NativeCache, last_prompt_token: Tensor, position: int, seed: int,
-                      cfg: SamplingConfig) -> Generation:
-    """Generate one continuation using the repository's deterministic uniform stream and sampler."""
+                      cfg: SamplingConfig, *, forced_first_token_id: int | None = None) -> Generation:
+    """Generate one continuation using the deterministic sampler.
+
+    When ``forced_first_token_id`` is set, the first decode forward still runs against
+    this condition's cache, but its sampled token is replaced by the requested token.
+    Later tokens therefore continue from this condition's independently extended cache.
+    """
     cache = receiver.clone_cache(cache)
     token = last_prompt_token
     generated: list[int] = []
@@ -202,9 +207,16 @@ def seeded_generation(receiver: ModelAdapter, cache: NativeCache, last_prompt_to
         if generated_mask is None:
             generated_mask = torch.zeros((1, logits.numel()), dtype=torch.bool, device=dev)
         logits = penalize(logits[None], generated_mask, presence_penalty)[0]
-        k_max = min(cfg.top_k, logits.numel())
-        chosen = sample(logits[None], draws[step:step + 1], temperature, top_p,
-                        torch.minimum(top_k, torch.tensor([k_max], device=dev)), k_max)
+        if step == 0 and forced_first_token_id is not None:
+            if not 0 <= forced_first_token_id < logits.numel():
+                raise ValueError(
+                    f"forced first token id must lie in [0, {logits.numel()}), got {forced_first_token_id}"
+                )
+            chosen = torch.tensor([forced_first_token_id], dtype=torch.long, device=dev)
+        else:
+            k_max = min(cfg.top_k, logits.numel())
+            chosen = sample(logits[None], draws[step:step + 1], temperature, top_p,
+                            torch.minimum(top_k, torch.tensor([k_max], device=dev)), k_max)
         token_id = int(chosen[0])
         generated.append(token_id)
         generated_mask[0, token_id] = True

@@ -259,3 +259,29 @@ def test_main_defaults_to_backward_compatible_native_final(monkeypatch: pytest.M
     assert main(["--pair", "pair", "--map", "map", "--item-id", "item"]) == 0
     assert captured["endpoint_selection"] == "native-final"
     assert captured["block_groups"] == ["all"]
+    assert captured["forced_first_token_source"] is None
+    assert captured["forced_first_token_id"] is None
+
+
+def test_main_forwards_forced_first_token_source(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured = {}
+
+    def fake_run_scan(*args, **kwargs):
+        captured.update(kwargs)
+        return SimpleNamespace(to_dict=lambda: {})
+
+    monkeypatch.setattr("kvt.analysis.cache_semantics_probe.run_scan", fake_run_scan)
+
+    assert main([
+        "--pair", "pair", "--map", "map", "--item-id", "item", "--behavioral-mediation",
+        "--force-first-token-from", "native<-mapped:slots=v_pre",
+    ]) == 0
+    assert captured["forced_first_token_source"] == "native<-mapped:slots=v_pre"
+    assert captured["forced_first_token_id"] is None
+
+
+def test_main_requires_behavioral_mediation_for_forced_token() -> None:
+    with pytest.raises(SystemExit):
+        main([
+            "--pair", "pair", "--map", "map", "--item-id", "item", "--force-first-token-id", "7",
+        ])

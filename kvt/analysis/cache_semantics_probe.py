@@ -18,7 +18,7 @@ import argparse
 import json
 import math
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Any, Literal
 
 import torch
@@ -491,14 +491,17 @@ def behavioral_mediation_names(specs: Sequence[PatchSpec]) -> tuple[str, ...]:
 
 
 def _behavioral_row(receiver: ModelAdapter, name: str, slots: Slots, last: Tensor, position: int,
-                    sampling: SamplingConfig, *, base: str, patch: PatchSpec | None) -> BehavioralRow:
+                    sampling: SamplingConfig, *, base: str, patch: PatchSpec | None,
+                    forced_first_token_ids: dict[int, int] | None = None) -> BehavioralRow:
     cache = _cache(receiver, slots, position)
     return BehavioralRow(
         name=name,
         base=base,
         patch=patch,
-        generations=[seeded_generation(receiver, cache, last, position, seed, sampling)
-                     for seed in sampling.seeds],
+        generations=[seeded_generation(
+            receiver, cache, last, position, seed, sampling,
+            forced_first_token_id=None if forced_first_token_ids is None else forced_first_token_ids[seed],
+        ) for seed in sampling.seeds],
     )
 
 
@@ -508,7 +511,9 @@ def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendere
               scales: Sequence[float], block_size: int, position_bins: int, single_layer_groups: Sequence[str],
               block_groups: Sequence[str] = ("all",),
               endpoint_selection: str = "native-final", suffix_position_bins: int = 1,
-              behavioral_mediation: bool = False, sampling: SamplingConfig | None = None) -> ItemScan:
+              behavioral_mediation: bool = False, sampling: SamplingConfig | None = None,
+              forced_first_token_source: str | None = None,
+              forced_first_token_id: int | None = None) -> ItemScan:
     ids = torch.tensor([list(rendered.ids)], dtype=torch.long)
     context_len = int(rendered.context_len)
     prefix, suffix, last = ids[:, :context_len], ids[:, context_len:-1], ids[:, -1:]
@@ -581,9 +586,24 @@ def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendere
         missing = [name for name in wanted if name not in rollout_slots]
         if missing:
             raise ValueError(f"behavioral mediation conditions unavailable: {missing}")
+        if forced_first_token_source is not None and forced_first_token_id is not None:
+            raise ValueError("choose either a forced first token source or an explicit token id, not both")
+        forced_first_token_ids: dict[int, int] | None = None
+        if forced_first_token_id is not None:
+            forced_first_token_ids = {seed: forced_first_token_id for seed in sampling.seeds}
+        elif forced_first_token_source is not None:
+            if forced_first_token_source not in rollout_slots:
+                raise ValueError(f"forced first token source unavailable: {forced_first_token_source!r}")
+            source_cache = _cache(receiver, rollout_slots[forced_first_token_source][0], cache_len)
+            first_token_sampling = replace(sampling, max_new_tokens=1)
+            forced_first_token_ids = {
+                seed: seeded_generation(receiver, source_cache, last, cache_len, seed, first_token_sampling).token_ids[0]
+                for seed in sampling.seeds
+            }
         behavioral = [
             _behavioral_row(receiver, name, rollout_slots[name][0], last, cache_len, sampling,
-                            base=rollout_slots[name][1], patch=rollout_slots[name][2])
+                            base=rollout_slots[name][1], patch=rollout_slots[name][2],
+                            forced_first_token_ids=forced_first_token_ids)
             for name in wanted
         ]
     return ItemScan(
@@ -605,7 +625,9 @@ def run_scan(pair: str, map_name: str, item_ids: Sequence[str], *, eval_id: str,
              top_k: int, target_ids: Sequence[int], scales: Sequence[float], block_size: int,
              position_bins: int, single_layer_groups: Sequence[str], block_groups: Sequence[str] = ("all",),
              endpoint_selection: str = "native-final", suffix_position_bins: int = 1,
-             behavioral_mediation: bool = False, sampling: SamplingConfig | None = None) -> SemanticScanResult:
+             behavioral_mediation: bool = False, sampling: SamplingConfig | None = None,
+             forced_first_token_source: str | None = None,
+             forced_first_token_id: int | None = None) -> SemanticScanResult:
     """Load one configured pair/map once and scan exact evaluation items."""
     from kvt import paths
     from kvt.evals.benches import bench
@@ -648,6 +670,8 @@ def run_scan(pair: str, map_name: str, item_ids: Sequence[str], *, eval_id: str,
             single_layer_groups=single_layer_groups, block_groups=block_groups, endpoint_selection=endpoint_selection,
             suffix_position_bins=suffix_position_bins,
             behavioral_mediation=behavioral_mediation, sampling=sampling,
+            forced_first_token_source=forced_first_token_source,
+            forced_first_token_id=forced_first_token_id,
         ))
     native_endpoint, mapped_endpoint = endpoint_labels(endpoint_selection)
     return SemanticScanResult(
@@ -680,6 +704,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="repeatable: all, attention, delta, or an exact slot name")
     parser.add_argument("--behavioral-mediation", action="store_true",
                         help="generate C002 native, mapped, v_pre, layer-60 v_pre, and final suffix conditions")
+    forced = parser.add_mutually_exclusive_group()
+    forced.add_argument("--force-first-token-from", dest="forced_first_token_source", metavar="CONDITION",
+                        help="force all behavioral conditions to use each seed's first token from CONDITION")
+    forced.add_argument("--force-first-token-id", type=int,
+                        help="force all behavioral conditions to use this explicit first token id")
     parser.add_argument("--seed", action="append", type=int, dest="seeds")
     parser.add_argument("--max-new-tokens", type=int, default=64)
     parser.add_argument("--temperature", type=float, default=1.0)
@@ -689,6 +718,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.top_k < 1:
         parser.error("--top-k must be positive")
+    if (args.forced_first_token_source is not None or args.force_first_token_id is not None) \
+            and not args.behavioral_mediation:
+        parser.error("forced first-token control requires --behavioral-mediation")
+    if args.force_first_token_id is not None and args.force_first_token_id < 0:
+        parser.error("--force-first-token-id must be nonnegative")
     devices = None if args.devices is None else tuple(x.strip() for x in args.devices.split(",") if x.strip())
     scales = args.scale or [0.0, 0.25, 0.5, 0.75, 1.0, 1.25]
     groups = args.single_layer_group or ["all", "attention", "delta"]
@@ -708,6 +742,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         endpoint_selection=args.endpoint_selection,
         suffix_position_bins=args.suffix_position_bins,
         behavioral_mediation=args.behavioral_mediation, sampling=sampling,
+        forced_first_token_source=args.forced_first_token_source,
+        forced_first_token_id=args.force_first_token_id,
     )
     print(json.dumps(result.to_dict(), indent=2, sort_keys=True))
     return 0

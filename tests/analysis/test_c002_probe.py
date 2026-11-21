@@ -102,6 +102,18 @@ class _AdapterWithPaddedLogits(_Adapter):
         return out
 
 
+class _StatefulAdapter(_Adapter):
+    def forward(self, ids: torch.Tensor, cache, **_kwargs: object) -> SimpleNamespace:
+        state = int(sum(float(x.sum()) for per in cache.values() for x in per if x is not None))
+        logits = torch.full((8,), -100.0)
+        logits[state % 7] = 100.0
+        for per in cache.values():
+            for layer, value in enumerate(per):
+                if value is not None:
+                    per[layer] = torch.cat((value, ids.float().unsqueeze(-1) + self.offset), dim=1)
+        return SimpleNamespace(logits=logits[None, None], cache=cache)
+
+
 def _slots(a: float, b: float):
     return {
         "k": [torch.tensor([[[a]]], dtype=torch.float32), torch.tensor([[[b]]], dtype=torch.float32)],
@@ -240,3 +252,31 @@ def test_presence_penalty_supports_padded_model_vocabulary() -> None:
                                SamplingConfig(max_new_tokens=2, top_k=1, presence_penalty=1.5))
 
     assert len(result.token_ids) == 2
+
+
+def test_forced_first_token_then_continues_from_each_conditions_own_cache() -> None:
+    receiver = _StatefulAdapter(offset=0)
+    cfg = SamplingConfig(max_new_tokens=3, top_k=1)
+    native = receiver.prefill(torch.tensor([[1, 2]])).cache
+    mapped = receiver.prefill(torch.tensor([[4, 5]])).cache
+
+    native_result = seeded_generation(
+        receiver, native, torch.tensor([[3]]), 2, 0, cfg, forced_first_token_id=6,
+    )
+    mapped_result = seeded_generation(
+        receiver, mapped, torch.tensor([[3]]), 2, 0, cfg, forced_first_token_id=6,
+    )
+
+    assert native_result.token_ids[0] == mapped_result.token_ids[0] == 6
+    assert native_result.token_ids[1:] != mapped_result.token_ids[1:]
+
+
+def test_forced_first_token_rejects_out_of_vocabulary_id() -> None:
+    receiver = _Adapter(offset=0)
+    cache = receiver.prefill(torch.tensor([[1, 2]])).cache
+
+    with pytest.raises(ValueError, match="forced first token id"):
+        seeded_generation(
+            receiver, cache, torch.tensor([[3]]), 2, 0, SamplingConfig(max_new_tokens=1),
+            forced_first_token_id=8,
+        )
