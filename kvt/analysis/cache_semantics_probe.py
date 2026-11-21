@@ -22,6 +22,7 @@ from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
 import torch
+import torch.nn.functional as F
 from torch import Tensor
 
 from kvt.analysis.c002_probe import _finish_prompt, _mapped_intervention_slots, _next_logits
@@ -62,6 +63,37 @@ class GeometryRow:
 
 
 @dataclass(frozen=True)
+class DistributionSummary:
+    count: int
+    finite_fraction: float
+    mean: float | None
+    q05: float | None
+    q50: float | None
+    q95: float | None
+    minimum: float | None
+    maximum: float | None
+    fraction_le_0_01: float | None = None
+    fraction_ge_0_99: float | None = None
+
+
+@dataclass(frozen=True)
+class DynamicsMetric:
+    native: DistributionSummary
+    mapped: DistributionSummary
+    mapped_minus_native: DistributionSummary
+
+
+@dataclass(frozen=True)
+class DeltaNetDynamicsRow:
+    layer: int
+    tokens: int
+    heads: int
+    beta: DynamicsMetric
+    retention: DynamicsMetric
+    half_life_tokens: DynamicsMetric
+
+
+@dataclass(frozen=True)
 class LogitRow:
     name: str
     base: str
@@ -84,6 +116,7 @@ class ItemScan:
     cache_len: int
     slot_names: list[str]
     geometry: list[GeometryRow]
+    deltanet_dynamics: list[DeltaNetDynamicsRow]
     conditions: list[LogitRow]
 
 
@@ -184,6 +217,100 @@ def cache_geometry(native: Slots, mapped: Slots, eps: float = 1e-12) -> list[Geo
                 relative_delta=delta_rms / max(native_rms, eps),
                 cosine=cosine,
             ))
+    return rows
+
+
+def _distribution_summary(values: Tensor, *, saturation: bool = False) -> DistributionSummary:
+    flat = values.detach().double().reshape(-1).cpu()
+    finite = torch.isfinite(flat)
+    kept = flat[finite]
+    if kept.numel() == 0:
+        return DistributionSummary(
+            count=int(flat.numel()), finite_fraction=float(finite.double().mean()) if flat.numel() else 1.0,
+            mean=None, q05=None, q50=None, q95=None, minimum=None, maximum=None,
+        )
+    quantiles = torch.quantile(kept, torch.tensor([0.05, 0.5, 0.95], dtype=kept.dtype))
+    return DistributionSummary(
+        count=int(flat.numel()),
+        finite_fraction=float(finite.double().mean()),
+        mean=float(kept.mean()),
+        q05=float(quantiles[0]),
+        q50=float(quantiles[1]),
+        q95=float(quantiles[2]),
+        minimum=float(kept.min()),
+        maximum=float(kept.max()),
+        fraction_le_0_01=float((kept <= 0.01).double().mean()) if saturation else None,
+        fraction_ge_0_99=float((kept >= 0.99).double().mean()) if saturation else None,
+    )
+
+
+def _dynamics_metric(native: Tensor, mapped: Tensor, *, saturation: bool = False) -> DynamicsMetric:
+    return DynamicsMetric(
+        native=_distribution_summary(native, saturation=saturation),
+        mapped=_distribution_summary(mapped, saturation=saturation),
+        mapped_minus_native=_distribution_summary(mapped - native),
+    )
+
+
+def deltanet_dynamics(receiver: ModelAdapter, native: Slots, mapped: Slots) -> list[DeltaNetDynamicsRow]:
+    """Interpret raw Qwen3.5 ``a``/``b`` slots with the receiver's own DeltaNet parameters.
+
+    Generic adapters and incomplete slot dictionaries intentionally produce no rows. The
+    equations mirror :meth:`Qwen35Adapter._fold_range`: ``beta=sigmoid(b)`` and
+    ``g=-exp(A_log)*softplus(a+dt_bias)``.
+    """
+    if getattr(receiver, "kind", None) != "qwen3_5" or "a" not in native or "b" not in native:
+        return []
+    if "a" not in mapped or "b" not in mapped:
+        return []
+    lengths = {len(native["a"]), len(native["b"]), len(mapped["a"]), len(mapped["b"])}
+    if len(lengths) != 1:
+        return []
+    layers_fn = getattr(receiver, "_layers", None)
+    if not callable(layers_fn):
+        return []
+    try:
+        layers = layers_fn()
+    except (AttributeError, TypeError):
+        return []
+    rows: list[DeltaNetDynamicsRow] = []
+    log_half = math.log(0.5)
+    for layer, (native_a, native_b, mapped_a, mapped_b) in enumerate(zip(
+        native["a"], native["b"], mapped["a"], mapped["b"], strict=True,
+    )):
+        if all(value is None for value in (native_a, native_b, mapped_a, mapped_b)):
+            continue
+        if any(value is None for value in (native_a, native_b, mapped_a, mapped_b)):
+            return []
+        assert native_a is not None and native_b is not None and mapped_a is not None and mapped_b is not None
+        if native_a.shape != mapped_a.shape or native_b.shape != mapped_b.shape or native_a.shape != native_b.shape:
+            return []
+        try:
+            linear_attn = layers[layer].linear_attn
+            a_log = linear_attn.A_log.float().exp()
+            dt_bias = linear_attn.dt_bias
+        except (AttributeError, IndexError, TypeError):
+            return []
+
+        def interpret(
+            a: Tensor, b: Tensor, *, layer_a_log: Tensor = a_log, layer_dt_bias: Tensor = dt_bias,
+        ) -> tuple[Tensor, Tensor, Tensor]:
+            beta = b.sigmoid()
+            g = -layer_a_log.to(a.device) * F.softplus(a.float() + layer_dt_bias.to(a.device))
+            retention = g.exp()
+            half_life = log_half / g.double()
+            return beta, retention, half_life
+
+        native_beta, native_retention, native_half_life = interpret(native_a, native_b)
+        mapped_beta, mapped_retention, mapped_half_life = interpret(mapped_a, mapped_b)
+        rows.append(DeltaNetDynamicsRow(
+            layer=layer,
+            tokens=int(native_a.shape[1]),
+            heads=int(native_a.shape[2]),
+            beta=_dynamics_metric(native_beta, mapped_beta, saturation=True),
+            retention=_dynamics_metric(native_retention, mapped_retention, saturation=True),
+            half_life_tokens=_dynamics_metric(native_half_life, mapped_half_life),
+        ))
     return rows
 
 
@@ -337,6 +464,7 @@ def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendere
         cache_len=cache_len,
         slot_names=list(native),
         geometry=cache_geometry(native, mapped),
+        deltanet_dynamics=deltanet_dynamics(receiver, native, mapped),
         conditions=conditions,
     )
 

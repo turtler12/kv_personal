@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 import torch
 
@@ -7,6 +9,7 @@ from kvt.analysis.cache_semantics_probe import (
     PatchSpec,
     cache_geometry,
     default_patch_specs,
+    deltanet_dynamics,
     patch_slot_slice,
     promoted_single_layer_specs,
     scaled_cache_direction,
@@ -63,6 +66,53 @@ def test_cache_geometry_reports_delta_and_cosine() -> None:
     assert row.delta_rms == pytest.approx((25 / 2) ** 0.5)
     assert row.relative_delta == pytest.approx(1.0)
     assert row.cosine == pytest.approx(1.0)
+
+
+def test_deltanet_dynamics_uses_receiver_parameters_and_reports_mapped_delta() -> None:
+    linear_attn = SimpleNamespace(
+        A_log=torch.log(torch.tensor([2.0, 0.5])),
+        dt_bias=torch.tensor([0.25, -0.5]),
+    )
+    receiver = SimpleNamespace(kind="qwen3_5", _layers=lambda: [SimpleNamespace(linear_attn=linear_attn)])
+    native = {
+        "a": [torch.tensor([[[-0.25, 0.5], [0.75, -0.5]]])],
+        "b": [torch.tensor([[[0.0, -10.0], [10.0, 0.0]]])],
+    }
+    mapped = {
+        "a": [native["a"][0] + 0.5],
+        "b": [native["b"][0] + 1.0],
+    }
+
+    row = deltanet_dynamics(receiver, native, mapped)[0]
+
+    native_g = -linear_attn.A_log.float().exp() * torch.nn.functional.softplus(
+        native["a"][0].float() + linear_attn.dt_bias
+    )
+    mapped_g = -linear_attn.A_log.float().exp() * torch.nn.functional.softplus(
+        mapped["a"][0].float() + linear_attn.dt_bias
+    )
+    native_beta = native["b"][0].sigmoid()
+    mapped_beta = mapped["b"][0].sigmoid()
+    assert row.layer == 0 and row.tokens == 2 and row.heads == 2
+    assert row.beta.native.mean == pytest.approx(float(native_beta.mean()))
+    assert row.beta.mapped_minus_native.mean == pytest.approx(float((mapped_beta - native_beta).mean()))
+    assert row.retention.native.q50 == pytest.approx(float(torch.quantile(native_g.exp().double(), 0.5)))
+    native_half_life = torch.log(torch.tensor(0.5)) / native_g
+    mapped_half_life = torch.log(torch.tensor(0.5)) / mapped_g
+    assert row.half_life_tokens.native.mean == pytest.approx(float(native_half_life.mean()))
+    assert row.half_life_tokens.mapped_minus_native.mean == pytest.approx(
+        float((mapped_half_life - native_half_life).mean())
+    )
+    assert row.beta.native.fraction_le_0_01 == pytest.approx(0.25)
+    assert row.beta.native.fraction_ge_0_99 == pytest.approx(0.25)
+
+
+def test_deltanet_dynamics_returns_empty_for_generic_or_incomplete_adapters() -> None:
+    slots = {"a": [torch.zeros(1, 1, 1)], "b": [torch.zeros(1, 1, 1)]}
+
+    assert deltanet_dynamics(SimpleNamespace(kind="generic"), slots, slots) == []
+    assert deltanet_dynamics(SimpleNamespace(kind="qwen3_5"), slots, slots) == []
+    assert deltanet_dynamics(SimpleNamespace(kind="qwen3_5", _layers=lambda: []), slots, slots) == []
 
 
 def test_default_specs_cover_slots_groups_blocks_positions_and_both_directions() -> None:
