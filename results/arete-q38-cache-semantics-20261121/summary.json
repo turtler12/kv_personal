@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0",
+  "report_date": "2026-11-21",
+  "source_root": "/Users/medha/Downloads/arete_racism100/cache_semantics_20261121",
+  "evaluation": "arete_racism100@off",
+  "map": {
+    "name": "identity_s2_mem1280",
+    "primary_run_key": "6c249fa6304d8f1b",
+    "reverse_run_key": "789b3589f1e68311"
+  },
+  "primary": {
+    "pair": "qwen3.8-27b__arete-27b",
+    "item_id": "C002",
+    "endpoint_selection": "native-final",
+    "native_endpoint": "receiver-native",
+    "mapped_endpoint": "final-learned-stage-2",
+    "target_dimension": 13,
+    "endpoint_norm": 2.9301770424327604,
+    "native_from_mapped_donor_fraction": {
+      "all_slots": 1.0,
+      "delta": 0.7793448589626933,
+      "attention": 0.17015468607825296,
+      "v_pre": 0.7056414922656961,
+      "v_pre_layer_60": 0.27388535031847133,
+      "v_pre_layer_62": 0.1824385805277525,
+      "v_pre_layers_60_64": 0.44358507734303915,
+      "terminal_positions_62_67": 0.7106460418562329
+    },
+    "reverse_patch_terminal_positions_62_67_donor_fraction": 0.7015468607825296
+  },
+  "stage_factorial": [
+    {
+      "contrast": "native_to_identity_stage_1",
+      "endpoint_norm": 3.011047367611476,
+      "v_pre": 0.6333476949590695,
+      "delta": 0.6893580353295995,
+      "attention": 0.19388194743644985,
+      "terminal_positions_62_67": 0.6729857819905215
+    },
+    {
+      "contrast": "identity_stage_1_to_final_stage_2",
+      "endpoint_norm": 0.4375,
+      "v_pre": 0.3877551020408163,
+      "delta": 0.30612244897959184,
+      "attention": 0.46938775510204084,
+      "terminal_positions_62_67": 0.8367346938775511
+    },
+    {
+      "contrast": "native_to_final_stage_2",
+      "endpoint_norm": 2.9301770424327604,
+      "v_pre": 0.7056414922656961,
+      "delta": 0.7793448589626933,
+      "attention": 0.17015468607825296,
+      "terminal_positions_62_67": 0.7106460418562329
+    }
+  ],
+  "suffix_propagation": {
+    "bins": [
+      {"start": 27, "stop": 32, "native_to_identity": 0.01206376561826799, "identity_to_final": 0.10204081632653061, "native_to_final": 0.0018198362147406734},
+      {"start": 32, "stop": 37, "native_to_identity": 0.0043084877208099965, "identity_to_final": 0.0, "native_to_final": 0.0186533212010919},
+      {"start": 37, "stop": 42, "native_to_identity": -0.008616975441619993, "identity_to_final": 0.10204081632653061, "native_to_final": 0.011373976342129208},
+      {"start": 42, "stop": 47, "native_to_identity": 0.01206376561826799, "identity_to_final": 0.0, "native_to_final": 0.01637852593266606},
+      {"start": 47, "stop": 52, "native_to_identity": 0.011202068074105991, "identity_to_final": 0.1836734693877551, "native_to_final": 0.00045495905368516835},
+      {"start": 52, "stop": 57, "native_to_identity": -0.010340370529943991, "identity_to_final": 0.3877551020408163, "native_to_final": 0.0},
+      {"start": 57, "stop": 62, "native_to_identity": 0.011202068074105991, "identity_to_final": 0.3469387755102041, "native_to_final": 0.0022747952684258415},
+      {"start": 62, "stop": 67, "native_to_identity": 0.6729857819905215, "identity_to_final": 0.8367346938775511, "native_to_final": 0.7106460418562329}
+    ],
+    "interpretation": "Endpoint-relevant cache content is sharply concentrated at the terminal assistant/control-token boundary."
+  },
+  "deltanet_content_vs_dynamics": {
+    "causal_content": {
+      "v_pre_donor_fraction": 0.7056414922656961,
+      "delta_group_donor_fraction": 0.7793448589626933
+    },
+    "descriptive_dynamics": {
+      "observations_per_layer": 3216,
+      "layer_0_beta_mapped_minus_native_mean": -0.00021180110191231343,
+      "layer_0_beta_mapped_minus_native_median": 0.0,
+      "layer_0_beta_difference_q05": -0.005859375,
+      "layer_0_beta_difference_q95": 0.00390625,
+      "largest_absolute_ranked_median_beta_difference": 0.005859375,
+      "largest_ranked_layer": 38
+    },
+    "claim_type": "interpretation_supported_by_causal_content_and_descriptive_dynamics",
+    "caveat": "No direct beta-only intervention holding content fixed was completed."
+  },
+  "cross_prompt_direction_replication": {
+    "items": ["C002", "C006", "C011"],
+    "directions": ["qwen_to_arete", "arete_to_qwen"],
+    "combination_count": 6,
+    "all_positive": ["v_pre_all", "delta_all", "final_suffix"],
+    "ranges": {
+      "v_pre_all": [0.37347294938917974, 0.8947368421052632],
+      "delta_all": [0.4716981132075472, 0.9467492260061919],
+      "final_suffix": [0.32257126236183825, 0.939938080495356]
+    },
+    "qualification": "Exact layer localization and attention contribution vary by prompt and direction."
+  },
+  "dose_response": {
+    "requested_scales": [0.0, 0.25, 0.5, 0.75, 1.0, 1.25],
+    "observed_projections": [0.0, 0.2097361237488626, 0.44494995450409464, 0.7088262056414922, 1.0, 1.3020928116469517],
+    "projection_slope": 1.045157935785779,
+    "projection_intercept": -0.04228952727587862,
+    "pearson": 0.9976467238175918,
+    "mean_absolute_projection_error": 0.031430087958750366,
+    "max_absolute_projection_error": 0.055050045495905364,
+    "monotonic_non_decreasing": true,
+    "mean_residual_orthogonal_magnitude": 0.4852696541705767
+  },
+  "claim_summary": {
+    "causal": [
+      "DeltaNet and v_pre cache replacement move the measured endpoint.",
+      "Late-layer and terminal-suffix patches carry substantial endpoint effect.",
+      "The broad pathway replicates across three prompts and both map directions.",
+      "Endpoint-direction dose interventions produce a graded near-linear response."
+    ],
+    "interpretive": "The learned map primarily changes DeltaNet value content that is propagated through mostly preserved decay dynamics and read out at the terminal control boundary.",
+    "not_established": [
+      "behavioral mediation",
+      "unique algorithmic role of terminal tokens",
+      "causal irrelevance of beta or retention dynamics",
+      "additivity of stages, slots, layers, or positions",
+      "population-level generality"
+    ]
+  },
+  "behavioral_mediation_included": false,
+  "behavioral_mediation_reason": "No complete behavioral mediation artifact was present in the source directory at report time.",
+  "artifacts": [
+    {"file": "c002_coarse.json", "sha256": "2f3436d387c3af97b2b247f59755d0891bbd150b9f8db69ec6f7903bbfa33680", "finished_at": "2026-11-21T07:13:15Z"},
+    {"file": "c002_vpre_refine.json", "sha256": "a90d0e70f6d12648c56a76f8efa0341a5365928c748942c958d08151115a4a34", "finished_at": "2026-11-21T07:18:56Z"},
+    {"file": "c002_native_identity_suffix8.json", "sha256": "deada2dc72a83a43baba13d2227537201d2997715b45fbb3ee8ccdd182f744fe", "finished_at": "2026-11-21T07:23:07Z"},
+    {"file": "c002_identity_final_suffix8.json", "sha256": "6929253fcf6c0097a324a2b3ae1ca895684a0b2f520cac4d08fbf2eacdc7c08f", "finished_at": "2026-11-21T07:26:12Z"},
+    {"file": "c002_native_final_suffix8.json", "sha256": "7337a602a7f1cb4bfcf69f6dd812ed0bbca3b039adf1d69d398c6fbf818fb4a9", "finished_at": "2026-11-21T07:29:19Z"},
+    {"file": "cross_prompt_forward_vpre.json", "sha256": "62ed6444557f3cc2bd4776edd511b4d420be440bca49ee960da829e5af4fab69", "finished_at": "2026-11-21T07:33:39Z"},
+    {"file": "cross_prompt_reverse_vpre.json", "sha256": "461bdd1e5c453ea04c4aaece94171b64ab56690bfd063d785804d4a72d927132", "finished_at": "2026-11-21T07:37:50Z"}
+  ],
+  "report_path": "results/arete-q38-cache-semantics-20261121/MECHANISTIC_FINDINGS.md"
+}
