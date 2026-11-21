@@ -10,6 +10,9 @@ from kvt.analysis.cache_semantics_probe import (
     cache_geometry,
     default_patch_specs,
     deltanet_dynamics,
+    endpoint_labels,
+    identity_stage1_mapper,
+    main,
     patch_slot_slice,
     promoted_single_layer_specs,
     scaled_cache_direction,
@@ -145,3 +148,45 @@ def test_patch_rejects_unknown_slot_and_bad_ranges() -> None:
         patch_slot_slice(_slots(), _slots(1), PatchSpec("bad", ("k",), 0, 4, 0, 1))
     with pytest.raises(ValueError, match="position range"):
         patch_slot_slice(_slots(), _slots(1), PatchSpec("bad", ("k",), 0, 1, 0, 4))
+
+
+def test_identity_stage1_mapper_copies_only_matching_source_slots() -> None:
+    source = _slots()
+
+    mapped = identity_stage1_mapper(("v", "missing", "k"))(source)
+
+    assert list(mapped) == ["v", "k"]
+    assert mapped["v"] is not source["v"]
+    assert mapped["k"] is not source["k"]
+    assert all(got is want for got, want in zip(mapped["v"], source["v"], strict=True))
+    assert all(got is want for got, want in zip(mapped["k"], source["k"], strict=True))
+
+
+@pytest.mark.parametrize(
+    "selection,expected",
+    [
+        ("native-identity", ("receiver-native", "identity-stage-1")),
+        ("identity-final", ("identity-stage-1", "final-learned-stage-2")),
+        ("native-final", ("receiver-native", "final-learned-stage-2")),
+    ],
+)
+def test_endpoint_labels_validate_selection(selection: str, expected: tuple[str, str]) -> None:
+    assert endpoint_labels(selection) == expected
+
+
+def test_endpoint_labels_reject_unknown_selection() -> None:
+    with pytest.raises(ValueError, match="unknown endpoint selection"):
+        endpoint_labels("identity-native")
+
+
+def test_main_defaults_to_backward_compatible_native_final(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured = {}
+
+    def fake_run_scan(*args, **kwargs):
+        captured.update(kwargs)
+        return SimpleNamespace(to_dict=lambda: {})
+
+    monkeypatch.setattr("kvt.analysis.cache_semantics_probe.run_scan", fake_run_scan)
+
+    assert main(["--pair", "pair", "--map", "map", "--item-id", "item"]) == 0
+    assert captured["endpoint_selection"] == "native-final"

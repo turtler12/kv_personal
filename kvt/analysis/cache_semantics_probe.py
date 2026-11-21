@@ -17,7 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
@@ -30,6 +30,12 @@ from kvt.maps.bridge import mapped_prefix
 from kvt.models.base import ModelAdapter, Slots
 
 _DTYPES = {"float32": torch.float32, "bfloat16": torch.bfloat16, "float16": torch.float16}
+EndpointSelection = Literal["native-identity", "identity-final", "native-final"]
+_ENDPOINTS: dict[EndpointSelection, tuple[str, str]] = {
+    "native-identity": ("receiver-native", "identity-stage-1"),
+    "identity-final": ("identity-stage-1", "final-learned-stage-2"),
+    "native-final": ("receiver-native", "final-learned-stage-2"),
+}
 
 
 @dataclass(frozen=True)
@@ -127,6 +133,9 @@ class SemanticScanResult:
     map_run_key: str | None
     eval_id: str
     items: list[ItemScan]
+    endpoint_selection: str = "native-final"
+    native_endpoint: str = "receiver-native"
+    mapped_endpoint: str = "final-learned-stage-2"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -134,6 +143,24 @@ class SemanticScanResult:
 
 def _clone_slots(slots: Slots) -> Slots:
     return {name: [None if value is None else value.clone() for value in per] for name, per in slots.items()}
+
+
+def endpoint_labels(selection: str) -> tuple[str, str]:
+    """Return explicit endpoint labels for a supported factorial comparison."""
+    try:
+        return _ENDPOINTS[selection]  # type: ignore[index]
+    except KeyError:
+        raise ValueError(f"unknown endpoint selection {selection!r}; expected one of {sorted(_ENDPOINTS)}") from None
+
+
+def identity_stage1_mapper(target_slots: Iterable[str]) -> Callable[[Slots], Slots]:
+    """Build a callable stage-1 mapper that copies source slots matching receiver slot names."""
+    names = tuple(target_slots)
+
+    def mapper(source_slots: Slots) -> Slots:
+        return {name: list(source_slots[name]) for name in names if name in source_slots}
+
+    return mapper
 
 
 def patch_slot_slice(base: Slots, donor: Slots, spec: PatchSpec) -> Slots:
@@ -318,6 +345,10 @@ def _cache(receiver: ModelAdapter, slots: Slots, length: int):
     return receiver.from_slots(slots, positions=torch.arange(length), dtype=receiver.dtype, frozen=False)
 
 
+def _receiver_mapped_slot_names(receiver: ModelAdapter) -> tuple[str, ...]:
+    return tuple(slot.name for slot in receiver.cache.slots if getattr(slot, "mapped", True))
+
+
 def _logit_row(receiver: ModelAdapter, name: str, slots: Slots, last: Tensor, position: int,
                target_ids: Sequence[int], top_k: int, *, base: str, patch: PatchSpec | None) -> LogitRow:
     logits = _next_logits(receiver, _cache(receiver, slots, position), last, position)
@@ -411,14 +442,26 @@ def promoted_single_layer_specs(slots: Slots, slot_groups: Sequence[tuple[str, t
 @torch.inference_mode()
 def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendered: Any, item_id: str, prompt: str, *,
               map_dtype: torch.dtype, head: Sequence[int] | None, top_k: int, target_ids: Sequence[int],
-              scales: Sequence[float], block_size: int, position_bins: int, single_layer_groups: Sequence[str]) -> ItemScan:
+              scales: Sequence[float], block_size: int, position_bins: int, single_layer_groups: Sequence[str],
+              endpoint_selection: str = "native-final") -> ItemScan:
     ids = torch.tensor([list(rendered.ids)], dtype=torch.long)
     context_len = int(rendered.context_len)
     prefix, suffix, last = ids[:, :context_len], ids[:, context_len:-1], ids[:, -1:]
     cache_len = int(ids.shape[1] - 1)
-    native_cache = receiver.prefill(ids[:, :-1].to(receiver.input_device), logits_to_keep=1).cache
-    mapped_cache = mapped_prefix(source, receiver, mapper, prefix, map_dtype=map_dtype, head=head)
-    mapped_cache = _finish_prompt(receiver, mapped_cache, suffix, context_len)
+    native_endpoint, mapped_endpoint = endpoint_labels(endpoint_selection)
+
+    def build(endpoint: str):
+        if endpoint == "receiver-native":
+            return receiver.prefill(ids[:, :-1].to(receiver.input_device), logits_to_keep=1).cache
+        endpoint_mapper, endpoint_dtype = (
+            (identity_stage1_mapper(_receiver_mapped_slot_names(receiver)), None)
+            if endpoint == "identity-stage-1" else (mapper, map_dtype)
+        )
+        cache = mapped_prefix(source, receiver, endpoint_mapper, prefix, map_dtype=endpoint_dtype, head=head)
+        return _finish_prompt(receiver, cache, suffix, context_len)
+
+    native_cache = build(native_endpoint)
+    mapped_cache = build(mapped_endpoint)
     native, mapped = _mapped_intervention_slots(receiver, receiver.to_slots(native_cache), receiver.to_slots(mapped_cache))
 
     native_logits = _next_logits(receiver, receiver.clone_cache(native_cache), last, cache_len)[:len(receiver.tok)]
@@ -472,7 +515,8 @@ def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendere
 def run_scan(pair: str, map_name: str, item_ids: Sequence[str], *, eval_id: str,
              devices: tuple[str, ...] | None, map_dtype: torch.dtype, map_run_key: str | None,
              top_k: int, target_ids: Sequence[int], scales: Sequence[float], block_size: int,
-             position_bins: int, single_layer_groups: Sequence[str]) -> SemanticScanResult:
+             position_bins: int, single_layer_groups: Sequence[str],
+             endpoint_selection: str = "native-final") -> SemanticScanResult:
     """Load one configured pair/map once and scan exact evaluation items."""
     from kvt import paths
     from kvt.evals.benches import bench
@@ -512,9 +556,13 @@ def run_scan(pair: str, map_name: str, item_ids: Sequence[str], *, eval_id: str,
             source, receiver, mapper, rendered, item_id, prompt, map_dtype=map_dtype,
             head=head_ids(spec, receiver_spec, receiver.tok, rendered.thinking), top_k=top_k,
             target_ids=target_ids, scales=scales, block_size=block_size, position_bins=position_bins,
-            single_layer_groups=single_layer_groups,
+            single_layer_groups=single_layer_groups, endpoint_selection=endpoint_selection,
         ))
-    return SemanticScanResult(pair=pair, map_name=map_name, map_run_key=map_run_key, eval_id=eval_id, items=scans)
+    native_endpoint, mapped_endpoint = endpoint_labels(endpoint_selection)
+    return SemanticScanResult(
+        pair=pair, map_name=map_name, map_run_key=map_run_key, eval_id=eval_id, items=scans,
+        endpoint_selection=endpoint_selection, native_endpoint=native_endpoint, mapped_endpoint=mapped_endpoint,
+    )
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -526,6 +574,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--item-id", action="append", required=True, dest="item_ids")
     parser.add_argument("--devices", help="comma-separated devices, e.g. cuda:0,cuda:1,cuda:2")
     parser.add_argument("--map-dtype", choices=tuple(_DTYPES), default="bfloat16")
+    parser.add_argument("--endpoints", choices=tuple(_ENDPOINTS), default="native-final", dest="endpoint_selection",
+                        help="comparison endpoints: receiver native, identity stage-1, and/or final learned stage-2")
     parser.add_argument("--top-k", type=int, default=12)
     parser.add_argument("--target-token-id", action="append", type=int, default=[], dest="target_ids")
     parser.add_argument("--scale", action="append", type=float, default=[])
@@ -543,7 +593,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         args.pair, args.map_name, args.item_ids, eval_id=args.eval_id, devices=devices,
         map_dtype=_DTYPES[args.map_dtype], map_run_key=args.map_run_key, top_k=args.top_k,
         target_ids=args.target_ids, scales=scales, block_size=args.block_size,
-        position_bins=args.position_bins, single_layer_groups=groups,
+        position_bins=args.position_bins, single_layer_groups=groups, endpoint_selection=args.endpoint_selection,
     )
     print(json.dumps(result.to_dict(), indent=2, sort_keys=True))
     return 0
