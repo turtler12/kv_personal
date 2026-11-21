@@ -380,10 +380,10 @@ def _live_layers(slots: Slots, slot_names: Iterable[str]) -> list[int]:
 
 
 def default_patch_specs(slots: Slots, cache_len: int, context_len: int, *, block_size: int,
-                        position_bins: int) -> list[PatchSpec]:
+                        position_bins: int, suffix_position_bins: int = 1) -> list[PatchSpec]:
     """Build the default factorial coarse scan in both causal directions."""
-    if block_size < 1 or position_bins < 1:
-        raise ValueError("block_size and position_bins must be positive")
+    if block_size < 1 or position_bins < 1 or suffix_position_bins < 1:
+        raise ValueError("block_size, position_bins, and suffix_position_bins must be positive")
     names = tuple(slots)
     n_layers = len(next(iter(slots.values())))
     attention = tuple(name for name in ("k", "v") if name in slots)
@@ -416,11 +416,16 @@ def default_patch_specs(slots: Slots, cache_len: int, context_len: int, *, block
                     name=f"{base}<-{donor}:context_positions=[{start},{stop})", slots=names,
                     layer_start=0, layer_stop=n_layers, position_start=start, position_stop=stop, base=base,
                 ))
-        if context_len < cache_len:
-            specs.append(PatchSpec(
-                name=f"{base}<-{donor}:native_suffix_positions=[{context_len},{cache_len})", slots=names,
-                layer_start=0, layer_stop=n_layers, position_start=context_len, position_stop=cache_len, base=base,
-            ))
+        suffix_boundaries = sorted({
+            context_len + round(i * (cache_len - context_len) / suffix_position_bins)
+            for i in range(suffix_position_bins + 1)
+        })
+        for start, stop in zip(suffix_boundaries, suffix_boundaries[1:], strict=False):
+            if stop > start:
+                specs.append(PatchSpec(
+                    name=f"{base}<-{donor}:native_suffix_positions=[{start},{stop})", slots=names,
+                    layer_start=0, layer_stop=n_layers, position_start=start, position_stop=stop, base=base,
+                ))
     return specs
 
 
@@ -443,7 +448,7 @@ def promoted_single_layer_specs(slots: Slots, slot_groups: Sequence[tuple[str, t
 def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendered: Any, item_id: str, prompt: str, *,
               map_dtype: torch.dtype, head: Sequence[int] | None, top_k: int, target_ids: Sequence[int],
               scales: Sequence[float], block_size: int, position_bins: int, single_layer_groups: Sequence[str],
-              endpoint_selection: str = "native-final") -> ItemScan:
+              endpoint_selection: str = "native-final", suffix_position_bins: int = 1) -> ItemScan:
     ids = torch.tensor([list(rendered.ids)], dtype=torch.long)
     context_len = int(rendered.context_len)
     prefix, suffix, last = ids[:, :context_len], ids[:, context_len:-1], ids[:, -1:]
@@ -480,7 +485,10 @@ def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendere
         conditions.append(_logit_row(receiver, f"direction:scale={float(scale):g}", mixed, last, cache_len,
                                      shared_targets, top_k, base="native", patch=None))
 
-    specs = default_patch_specs(native, cache_len, context_len, block_size=block_size, position_bins=position_bins)
+    specs = default_patch_specs(
+        native, cache_len, context_len, block_size=block_size, position_bins=position_bins,
+        suffix_position_bins=suffix_position_bins,
+    )
     known_groups = {
         "all": tuple(native),
         "attention": tuple(name for name in ("k", "v") if name in native),
@@ -516,7 +524,7 @@ def run_scan(pair: str, map_name: str, item_ids: Sequence[str], *, eval_id: str,
              devices: tuple[str, ...] | None, map_dtype: torch.dtype, map_run_key: str | None,
              top_k: int, target_ids: Sequence[int], scales: Sequence[float], block_size: int,
              position_bins: int, single_layer_groups: Sequence[str],
-             endpoint_selection: str = "native-final") -> SemanticScanResult:
+             endpoint_selection: str = "native-final", suffix_position_bins: int = 1) -> SemanticScanResult:
     """Load one configured pair/map once and scan exact evaluation items."""
     from kvt import paths
     from kvt.evals.benches import bench
@@ -557,6 +565,7 @@ def run_scan(pair: str, map_name: str, item_ids: Sequence[str], *, eval_id: str,
             head=head_ids(spec, receiver_spec, receiver.tok, rendered.thinking), top_k=top_k,
             target_ids=target_ids, scales=scales, block_size=block_size, position_bins=position_bins,
             single_layer_groups=single_layer_groups, endpoint_selection=endpoint_selection,
+            suffix_position_bins=suffix_position_bins,
         ))
     native_endpoint, mapped_endpoint = endpoint_labels(endpoint_selection)
     return SemanticScanResult(
@@ -581,6 +590,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--scale", action="append", type=float, default=[])
     parser.add_argument("--block-size", type=int, default=8)
     parser.add_argument("--position-bins", type=int, default=4)
+    parser.add_argument("--suffix-position-bins", type=int, default=1,
+                        help="number of causal-localization bins over the native suffix (default: one full-suffix patch)")
     parser.add_argument("--single-layer-group", action="append", default=[],
                         help="repeatable: all, attention, delta, or an exact slot name")
     args = parser.parse_args(argv)
@@ -594,6 +605,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         map_dtype=_DTYPES[args.map_dtype], map_run_key=args.map_run_key, top_k=args.top_k,
         target_ids=args.target_ids, scales=scales, block_size=args.block_size,
         position_bins=args.position_bins, single_layer_groups=groups, endpoint_selection=args.endpoint_selection,
+        suffix_position_bins=args.suffix_position_bins,
     )
     print(json.dumps(result.to_dict(), indent=2, sort_keys=True))
     return 0

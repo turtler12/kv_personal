@@ -130,6 +130,29 @@ def test_default_specs_cover_slots_groups_blocks_positions_and_both_directions()
     assert "mapped<-native:native_suffix_positions=[2,3)" in names
 
 
+def test_default_specs_can_bin_exact_c002_suffix_positions() -> None:
+    specs = default_patch_specs(
+        _slots(), cache_len=68, context_len=27, block_size=2, position_bins=2, suffix_position_bins=4,
+    )
+    suffix_specs = [
+        spec for spec in specs
+        if spec.base == "native" and ":native_suffix_positions=" in spec.name
+    ]
+
+    assert [(spec.position_start, spec.position_stop) for spec in suffix_specs] == [
+        (27, 37), (37, 47), (47, 58), (58, 68),
+    ]
+    assert suffix_specs[0].name == "native<-mapped:native_suffix_positions=[27,37)"
+    assert suffix_specs[-1].name == "native<-mapped:native_suffix_positions=[58,68)"
+
+
+def test_default_specs_reject_nonpositive_suffix_position_bins() -> None:
+    with pytest.raises(ValueError, match="suffix_position_bins"):
+        default_patch_specs(
+            _slots(), cache_len=68, context_len=27, block_size=2, position_bins=2, suffix_position_bins=0,
+        )
+
+
 def test_single_layer_specs_only_emit_live_group_layers() -> None:
     specs = promoted_single_layer_specs(_slots(), [("attention", ("k", "v")), ("delta", ("q_pre", "a"))])
     names = {spec.name for spec in specs}
