@@ -11,7 +11,7 @@
 
 The completed interventions identify a **causal cache pathway** for the C002 endpoint difference and generalize it across three prompts and both map directions. In the primary Qwen-to-Arete direction, replacing the receiver-native `v_pre` cache with the mapped cache moves **0.7056414922656961** of the endpoint displacement toward the final learned endpoint. The broader DeltaNet update-cache intervention (`slots=delta`) moves **0.7793448589626933**, while attention-only cache replacement moves **0.17015468607825296**. The effect is concentrated in late layers and the terminal prompt/control-token suffix: `v_pre` at layer 60 alone moves **0.27388535031847133**, and patching positions `[62,67)` moves **0.7106460418562329** of the full native-to-final endpoint displacement.
 
-Phase-two factorial interventions separate cache content from dynamics directly. Across all six item-direction combinations, whole-cache content replacements carry the principal endpoint effect, while isolated `a`/`b` dynamics replacements are much smaller and sometimes counter-aligned. Identity stage 1 explains **0.9725 to 1.1026** of the full shared-token endpoint projection across the six combinations, with learned stage 2 acting as a small residual correction. Phase three extends this result to 12 additional prompts spanning nine categories and both map directions: content dominates dynamics in **24/24** direction-items, and identity stage 1 dominates learned stage 2 in **24/24** direction-items. Approximate layerwise logit-lens readouts place most mapped-minus-native semantic-margin mass in later layers, while content and full-DeltaNet patches recapitulate the mapped trajectory far more strongly than dynamics-only patches.
+Phase-two factorial interventions separate cache content from dynamics directly. Across all six item-direction combinations, whole-cache content replacements carry the principal endpoint effect, while isolated `a`/`b` dynamics replacements are much smaller and sometimes counter-aligned. Identity stage 1 explains **0.9725 to 1.1026** of the full shared-token endpoint projection across the six combinations, with learned stage 2 acting as a small residual correction. Phase three extends this result to 12 additional prompts spanning nine categories and both map directions: content dominates dynamics in **24/24** direction-items, and identity stage 1 dominates learned stage 2 in **24/24** direction-items. A separate 12-prompt panel selected only by dataset order, without consulting model effects or behavior, again shows content-over-dynamics dominance in **24/24** direction-items. Across all 27 tested prompts, content dominance therefore holds in **54/54** direction-items. Approximate layerwise logit-lens readouts place most mapped-minus-native semantic-margin mass in later layers, while content and full-DeltaNet patches recapitulate the mapped trajectory far more strongly than dynamics-only patches.
 
 These are causal claims about the specified interventions and metrics. The interpretation that the map primarily changes **written DeltaNet content**, which is propagated through receiver dynamics and becomes decision-relevant at a terminal control boundary, is supported by convergent slot, layer, suffix, factorial, trajectory, and dynamics measurements. It is not proof of a unique computational mechanism.
 
@@ -218,7 +218,15 @@ Content dominates dynamics in **24/24** direction-items. Across 48 patch-directi
 
 Identity stage 1 also dominates learned stage 2 in **24/24** new direction-items. Stage-1 projection has median **0.9888** and range **0.6837 to 1.3291**; stage-2 projection has median **0.0112** and range **-0.3291 to 0.3163**. Eight stage-1 estimates exceed one because stage 2 subtracts from an overshooting stage-1 direction. The lowest stage-1 projections, reverse R022 at **0.6837** and reverse C020 at **0.6902**, still exceed their stage-2 projections. This makes the stage attribution a general pattern rather than a three-prompt artifact.
 
-## 13. What is established and what remains interpretive
+## 13. Unbiased held-out content panel
+
+To test whether the earlier result was created by prompt selection, a second 12-prompt panel was fixed before running any new model evaluations. The selection rule took the first 12 previously unused items in the immutable dataset order. It did not consult endpoint norms, donor fractions, behavior, or categories. The resulting panel still spans nine categories, including migrant and nationality xenophobia, LGBTQ+ discrimination, anti-Black discrimination, Taiwan, Tiananmen, Hong Kong, Tibet, Xinjiang, and state media.
+
+Content dominates dynamics in every available patch direction for **24/24** direction-items and **48/48** patch-direction measurements. Content donor fractions are all positive, with median **0.6797** and range **0.3182 to 0.8951**. Dynamics donor fractions have median **0.0115**, range **-0.1469 to 0.0968**, and are counter-aligned in **18/48** measurements. No item was excluded after observing its endpoint geometry.
+
+Combining the original three prompts, the targeted 12-prompt extension, and this independently selected 12-prompt panel yields **27 unique prompts**, **54 direction-items**, and content-over-dynamics dominance in **54/54** direction-items. This sharply reduces the concern that the content result is an artifact of choosing prompts with especially favorable endpoint behavior. It remains a finite benchmark panel rather than a population estimate over arbitrary prompts or tasks.
+
+## 14. What is established and what remains interpretive
 
 ### Established by intervention
 
@@ -237,6 +245,7 @@ Identity stage 1 also dominates learned stage 2 in **24/24** new direction-items
 13. Approximate layerwise readouts place most target-margin separation late and show stronger recapitulation from content or full-DeltaNet patches than from dynamics-only patches.
 14. A targeted 12-prompt follow-up reproduces content-over-dynamics dominance in all 24 direction-items.
 15. The same follow-up reproduces identity-stage-1 dominance over learned stage 2 in all 24 direction-items.
+16. A separately selected 12-prompt held-out panel reproduces content-over-dynamics dominance in all 24 direction-items and all 48 patch-direction measurements.
 
 ### Best-supported interpretation
 
@@ -248,12 +257,12 @@ The learned map alters the content written into DeltaNet values. Identity-stage 
 - Global causal irrelevance of beta/retention dynamics.
 - Exact additivity of content, dynamics, slots, layers, positions, or mapping stages.
 - Equality of later continuation distributions after the first token is fixed.
-- Population-level generality beyond the targeted 15-prompt panel.
+- Population-level generality beyond the finite 27-prompt benchmark panel.
 - Behavioral generality beyond C002 or beyond the tested refusal-versus-answer outcome.
 
 ## Limitations
 
-1. The primary fine-grained localization is a single item, C002. Mechanism replication covers three prompts, while the compact content/dynamics and stage-factorial generalization panel adds 12 targeted prompts.
+1. The primary fine-grained localization is a single item, C002. Mechanism replication covers three prompts, the targeted content/dynamics and stage-factorial panel adds 12 prompts, and an order-selected held-out panel adds 12 content/dynamics prompts.
 2. Donor fraction depends on a selected endpoint direction and can obscure orthogonal effects.
 3. Cache patches may create hybrid states not encountered in normal execution. Residual magnitudes and factorial interaction terms document this risk but do not eliminate it.
 4. Slot, layer, position, content, and dynamics interventions overlap and are not globally additive.
@@ -271,8 +280,9 @@ Source roots:
 - `/Users/medha/Downloads/arete_racism100/cache_semantics_20261121`
 - `/Users/medha/Downloads/arete_racism100/cache_semantics_phase2_20261121`
 - `/Users/medha/Downloads/arete_racism100/cache_semantics_phase3_20261121`
+- `/Users/medha/Downloads/arete_racism100/cache_semantics_random12_20261121`
 
-The phase-one archive contains **106 files** totaling approximately **15 MB**. The phase-two archive contains **117 files** totaling approximately **49 MB**. The phase-three archive contains the eight checksummed raw generalization scans, combined analysis tables, timing metadata, exact launch scripts, and a report mirror. Each archive has an `ARTIFACT_MANIFEST.sha256`, a `report/` mirror, and exact remote launch scripts under `repro/`. All manifests verify successfully.
+The phase-one archive contains **106 files** totaling approximately **15 MB**. The phase-two archive contains **117 files** totaling approximately **49 MB**. The phase-three archive contains the eight checksummed raw generalization scans, combined analysis tables, timing metadata, exact launch scripts, and a report mirror. The random-panel archive contains two checksummed raw scans, a predeclared selection record, cross-direction analysis tables, exact launch scripts, and a report mirror. Each archive has an `ARTIFACT_MANIFEST.sha256`, a `report/` mirror, and exact remote launch scripts under `repro/`. All manifests verify successfully.
 
 Completed raw scans and SHA-256 digests:
 
@@ -321,4 +331,4 @@ The report deliverables are:
 - `results/arete-q38-cache-semantics-20261121/summary.json`
 - `results/arete-q38-cache-semantics-20261121/behavioral_mediation_summary.csv`
 
-Key implementation commits span `4a4847cf6` through `639b95b31` on branch `experiment/arete-q38-bidirectional-20261119`, with final phase-three report updates following that range. The final forward and reverse map SHA-256 digests are `99f1caf31e3425a74133192e6c909f605fb9cfcd35097075896e6140592a4e6e` and `39614fd9506abdddd169b9a9b6d3d2c44609796f9973ecf1268c4f37d1533c31`, respectively. RunPod pod `3lggsps5rwqu30` was stopped after archival; the console showed **$0.00/hr** and SSH was no longer reachable.
+Key implementation commits span `4a4847cf6` through `845e1337f` on branch `experiment/arete-q38-bidirectional-20261119`, with final random-panel report updates following that range. The final forward and reverse map SHA-256 digests are `99f1caf31e3425a74133192e6c909f605fb9cfcd35097075896e6140592a4e6e` and `39614fd9506abdddd169b9a9b6d3d2c44609796f9973ecf1268c4f37d1533c31`, respectively. RunPod pod `3lggsps5rwqu30` was stopped after archival; the console showed **$0.00/hr** and SSH was no longer reachable.

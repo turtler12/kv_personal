@@ -255,6 +255,25 @@
       {"file": "phase3_generalization_stage_reverse_native_final.json", "sha256": "0d7b292ef522616bb0ca48256b51539498a3e07dbe39e3b83302710e36e9fb46"}
     ]
   },
+  "random_panel": {
+    "source_root": "/Users/medha/Downloads/arete_racism100/cache_semantics_random12_20261121",
+    "selection_rule": "First 12 previously unused items in immutable dataset order, fixed before observing new model effects.",
+    "items": ["R042", "C027", "C005", "C030", "C009", "C049", "R026", "R032", "R016", "R001", "C008", "C017"],
+    "category_count": 9,
+    "directions": ["qwen_to_arete", "arete_to_qwen"],
+    "direction_item_count": 24,
+    "patch_direction_measurement_count": 48,
+    "content_dominant_direction_item_count": 24,
+    "content_dominant_patch_direction_measurement_count": 48,
+    "content_donor_fraction": {"median": 0.679664048776353, "min": 0.3181651376146789, "max": 0.8951048951048951, "negative_count": 0},
+    "dynamics_donor_fraction": {"median": 0.011485511745774574, "min": -0.14685314685314685, "max": 0.0967741935483871, "negative_count": 18},
+    "combined_content_replication": {"unique_prompt_count": 27, "direction_item_count": 54, "content_dominant_direction_item_count": 54},
+    "artifacts": [
+      {"file": "random12_content_forward.json", "sha256": "6815178588d3938a9da6f99a1513692d80b9498b74308cd65b6cd29038bef768", "finished_at": "2026-11-21T22:09:07Z"},
+      {"file": "random12_content_reverse.json", "sha256": "306107c53beb762bc501510c236cdf8635f6dd36153f7d688c9808f28cd13e90", "finished_at": "2026-11-21T22:21:08Z"}
+    ],
+    "conclusion": "Content-over-dynamics dominance replicates without selecting prompts by endpoint geometry, effect size, behavior, or category."
+  },
   "claim_summary": {
     "causal": [
       "DeltaNet and v_pre cache replacement move the measured endpoint.",
@@ -268,7 +287,8 @@
       "Shared-continuation traces usually collapse after token one but can show later full-distribution re-emergence.",
       "Approximate layerwise readouts localize most semantic-margin separation late and favor content over dynamics recapitulation.",
       "A targeted 12-prompt follow-up reproduces content-over-dynamics dominance in all 24 direction-items.",
-      "The same follow-up reproduces identity-stage-1 dominance in all 24 direction-items."
+      "The same follow-up reproduces identity-stage-1 dominance in all 24 direction-items.",
+      "A separately selected 12-prompt panel reproduces content-over-dynamics dominance in all 24 direction-items and all 48 patch-direction measurements."
     ],
     "interpretive": "The learned map primarily changes DeltaNet value content. Identity-stage processing establishes most of the endpoint shift, receiver dynamics propagate and modulate that content, and late layers read it out as decoder-boundary calibration at terminal control tokens.",
     "not_established": [
@@ -277,7 +297,7 @@
       "global causal irrelevance of beta or retention dynamics",
       "exact additivity of content, dynamics, stages, slots, layers, or positions",
       "equality of later continuation distributions after token one is fixed",
-      "population-level generality beyond the targeted 15-prompt panel"
+      "population-level generality beyond the finite 27-prompt benchmark panel"
     ]
   },
   "behavioral_mediation_included": true,
