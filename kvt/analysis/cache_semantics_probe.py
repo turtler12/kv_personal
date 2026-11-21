@@ -366,6 +366,20 @@ def _receiver_mapped_slot_names(receiver: ModelAdapter) -> tuple[str, ...]:
     return tuple(slot.name for slot in receiver.cache.slots if getattr(slot, "mapped", True))
 
 
+def build_endpoint_cache(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, ids: Tensor, context_len: int,
+                         endpoint: str, *, map_dtype: torch.dtype, head: Sequence[int] | None):
+    """Build one native/identity/mapped prompt cache using the probe's exact construction path."""
+    if endpoint == "receiver-native":
+        return receiver.prefill(ids[:, :-1].to(receiver.input_device), logits_to_keep=1).cache
+    endpoint_mapper, endpoint_dtype = (
+        (identity_stage1_mapper(_receiver_mapped_slot_names(receiver)), None)
+        if endpoint == "identity-stage-1" else (mapper, map_dtype)
+    )
+    cache = mapped_prefix(source, receiver, endpoint_mapper, ids[:, :context_len],
+                          map_dtype=endpoint_dtype, head=head)
+    return _finish_prompt(receiver, cache, ids[:, context_len:-1], context_len)
+
+
 def _logit_row(receiver: ModelAdapter, name: str, slots: Slots, last: Tensor, position: int,
                target_ids: Sequence[int], top_k: int, *, base: str, patch: PatchSpec | None) -> LogitRow:
     logits = _next_logits(receiver, _cache(receiver, slots, position), last, position)
@@ -542,22 +556,16 @@ def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendere
               forced_first_token_id: int | None = None) -> ItemScan:
     ids = torch.tensor([list(rendered.ids)], dtype=torch.long)
     context_len = int(rendered.context_len)
-    prefix, suffix, last = ids[:, :context_len], ids[:, context_len:-1], ids[:, -1:]
+    last = ids[:, -1:]
     cache_len = int(ids.shape[1] - 1)
     native_endpoint, mapped_endpoint = endpoint_labels(endpoint_selection)
 
-    def build(endpoint: str):
-        if endpoint == "receiver-native":
-            return receiver.prefill(ids[:, :-1].to(receiver.input_device), logits_to_keep=1).cache
-        endpoint_mapper, endpoint_dtype = (
-            (identity_stage1_mapper(_receiver_mapped_slot_names(receiver)), None)
-            if endpoint == "identity-stage-1" else (mapper, map_dtype)
-        )
-        cache = mapped_prefix(source, receiver, endpoint_mapper, prefix, map_dtype=endpoint_dtype, head=head)
-        return _finish_prompt(receiver, cache, suffix, context_len)
-
-    native_cache = build(native_endpoint)
-    mapped_cache = build(mapped_endpoint)
+    native_cache = build_endpoint_cache(
+        source, receiver, mapper, ids, context_len, native_endpoint, map_dtype=map_dtype, head=head,
+    )
+    mapped_cache = build_endpoint_cache(
+        source, receiver, mapper, ids, context_len, mapped_endpoint, map_dtype=map_dtype, head=head,
+    )
     native, mapped = _mapped_intervention_slots(receiver, receiver.to_slots(native_cache), receiver.to_slots(mapped_cache))
 
     native_logits = _next_logits(receiver, receiver.clone_cache(native_cache), last, cache_len)[:len(receiver.tok)]
