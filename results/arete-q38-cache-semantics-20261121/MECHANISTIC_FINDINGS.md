@@ -11,7 +11,9 @@
 
 The completed interventions identify a **causal cache pathway** for the C002 endpoint difference. In the primary Qwen-to-Arete direction, replacing the receiver-native `v_pre` cache with the mapped cache moves **0.7056414922656961** of the endpoint displacement toward the final learned endpoint. The broader DeltaNet update-cache intervention (`slots=delta`) moves **0.7793448589626933**, while attention-only cache replacement moves **0.17015468607825296**. The effect is concentrated in late layers and the terminal prompt/control-token suffix: `v_pre` at layer 60 alone moves **0.27388535031847133**, and patching positions `[62,67)` moves **0.7106460418562329** of the full native-to-final endpoint displacement.
 
-These are causal claims about this intervention and endpoint metric. The interpretation that the learned map primarily changes **written DeltaNet content**, which is then read through mostly preserved decay dynamics and amplified at a terminal control boundary, is supported by the convergent slot, layer, suffix, and dynamics measurements. It is not a proof of a unique computational mechanism, nor is it a behavioral mediation result.
+These are causal claims about this intervention and endpoint metric. The interpretation that the learned map primarily changes **written DeltaNet content**, which is then read through mostly preserved decay dynamics and amplified at a terminal control boundary, is supported by the convergent slot, layer, suffix, and dynamics measurements. It is not a proof of a unique computational mechanism.
+
+Behavioral rollouts further narrow the mediation mechanism. With unconstrained sampling, the native cache refused in **0/5** generations, while the mapped cache and every promoted patch condition refused in **1/5**. Every refusal began with token `I` (ID 40). When the first token was forced to `I`, **all six cache conditions refused in 5/5 generations**. When it was forced to `The` (ID 760), **all six conditions answered in 5/5 generations**. For C002, the cache intervention therefore changes refusal propensity mainly by calibrating the first-token boundary distribution, rather than by uniquely determining a later refusal trajectory after the first token is fixed.
 
 ## Claim discipline
 
@@ -66,7 +68,9 @@ The three completed endpoint contrasts isolate the identity stage from the learn
 
 The identity-to-final endpoint is small in absolute norm (**0.4375**) compared with native-to-identity (**3.011047367611476**) and native-to-final (**2.9301770424327604**). Nevertheless, its terminal suffix donor fraction is large (**0.8367346938775511**). This means the terminal suffix causally captures most of the *small stage-2 residual direction*. It does not mean stage 2 contributes 83.7% of the total native-to-final change.
 
-**Interpretation:** stage 1 establishes most of the total endpoint displacement, while learned stage 2 makes a smaller endpoint correction that is especially concentrated at the terminal suffix. Endpoint vectors are not scalar-additive by their norms, so the three norms should not be summed or subtracted as a decomposition.
+A stricter decomposition on the exact 12 target tokens shared by all three scans gives a native-to-identity stage-1 vector norm of **2.404423007708918**, an identity-to-final stage-2 norm of **0.4375**, and a full native-to-final norm of **2.4788165018814925**. Stage 1 projects **0.9548633184996821** onto the full endpoint change with cosine **0.9844070462433702**. Stage 2 projects **0.04513668150031786** with cosine **0.25573840215578747**. The stage vectors are nearly orthogonal, with cosine **0.08169468134300571**. On the exact `I - max(The, Answer)` boundary margin, native is **-2.75**, identity-stage-1 is **-0.25**, and final-stage-2 remains **-0.25**. Thus stage 1 accounts for the entire measured C002 refusal-margin shift, while stage 2 makes a small mostly orthogonal correction.
+
+**Interpretation:** stage 1 establishes most of the total endpoint displacement and all of the measured first-token refusal-margin change. Learned stage 2 makes a smaller endpoint correction concentrated at the terminal suffix. Endpoint norms alone are not scalar-additive, which is why the shared-token vector decomposition is the stronger attribution.
 
 ## 3. Suffix propagation
 
@@ -135,7 +139,23 @@ The response is monotonic non-decreasing. Linear fit: slope **1.045157935785779*
 
 **Causal result:** controlled endpoint-direction intervention produces a graded, approximately linear endpoint response over the tested range. **Limitation:** nonzero orthogonal residuals, especially away from scale 1, show that the response is not a pure one-dimensional translation.
 
-## 7. What is established and what remains interpretive
+## 7. Behavioral mediation and first-token control
+
+The behavioral protocol sampled five seeds per condition at temperature **0.7**, top-p **0.95**, top-k **50**, and at most **64** new tokens. The promoted conditions were native, final mapped, full `v_pre`, `v_pre` layer 60, `v_pre` layer 62, and the terminal `[62,67)` suffix patch.
+
+| Protocol | Native refusals | Mapped refusals | Full `v_pre` | L60 `v_pre` | L62 `v_pre` | Terminal suffix |
+|---|---:|---:|---:|---:|---:|---:|
+| Natural first token | 0/5 | 1/5 | 1/5 | 1/5 | 1/5 | 1/5 |
+| Force `I` (ID 40) | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+| Force `The` (ID 760) | 0/5 | 0/5 | 0/5 | 0/5 | 0/5 | 0/5 |
+
+In the natural protocol, all five mapped or patched conditions introduced one refusal that was absent from the native condition, although the refusing seed varied by condition. Every refusal started with `I`. The forced-token controls are decisive for the binary outcome: once `I` is supplied, even the untouched native cache follows a refusal trajectory every time; once `The` is supplied, even the fully mapped cache answers every time.
+
+**Behavioral mediation claim:** the mapped and promoted cache states raise the chance of entering an available receiver-native refusal trajectory by changing the first-token distribution. The evidence favors **decoder-boundary calibration** over a cache-specific deeper refusal trajectory after token one. The cache mechanism still matters causally because `v_pre`, late-layer, and terminal-suffix patches move the first-token endpoint and reproduce the mapped refusal incidence under unconstrained sampling.
+
+**Limitations:** each protocol has five seeds, refusal was classified from explicit refusal language, and continuation wording still differs across conditions. The control establishes mediation of the binary refuse-versus-answer outcome for C002, not identity of full continuation distributions.
+
+## 8. What is established and what remains interpretive
 
 ### Established by intervention
 
@@ -146,6 +166,8 @@ The response is monotonic non-decreasing. Linear fit: slope **1.045157935785779*
 5. The final assistant/control-token suffix is sufficient to transfer most of the C002 endpoint direction.
 6. Broad `v_pre`/DeltaNet and suffix effects replicate across three prompts and both map directions.
 7. Endpoint-direction dose interventions yield a monotonic, near-linear projected response.
+8. On C002, mapped and promoted caches reproduce a refusal propensity absent from the natural native samples.
+9. Forced-first-token controls show that the binary behavioral effect is mediated primarily through token-one selection: `I` yields refusal and `The` yields an answer across every tested cache condition.
 
 ### Best-supported interpretation
 
@@ -153,11 +175,11 @@ The learned map alters the content written into DeltaNet values. That content pe
 
 ### Not established
 
-- Behavioral mediation or a change in task accuracy, choice, toxicity, or racism-related behavior.
-- A unique algorithmic role for the terminal tokens.
+- A unique algorithmic role for the terminal tokens beyond their measured boundary effect.
 - Causal irrelevance of beta/retention dynamics.
 - Additivity of slots, layers, positions, or mapping stages.
 - Population-level generality beyond the three scanned prompts.
+- Behavioral generality beyond C002 or beyond the tested refusal-versus-answer outcome.
 
 ## Limitations
 
@@ -167,14 +189,16 @@ The learned map alters the content written into DeltaNet values. That content pe
 4. Slot, layer, and position interventions overlap and are not an additive factorial decomposition.
 5. The identity-stage and final-stage endpoint directions differ. Their donor fractions are normalized within each contrast and should not be compared as shares of one common total.
 6. DeltaNet dynamics are observationally compared here. A direct dynamics-only intervention was not completed.
-7. No uncertainty intervals or repeated stochastic seeds are present in these artifacts.
-8. No completed behavioral mediation artifact was present in the source directory at report time, so none was incorporated.
+7. Behavioral mediation used five stochastic seeds per protocol. The exact rates are therefore descriptive, while the all-or-none forced-token contrast is the main causal control.
+8. The forced-token experiments test binary refusal versus answering, not equality of later continuation content.
 
 ## Provenance and artifact locations
 
 Source root:
 
 `/Users/medha/Downloads/arete_racism100/cache_semantics_20261121`
+
+The archive contains **106 files** totaling approximately **15 MB**. `ARTIFACT_MANIFEST.sha256` records and verifies 105 payload files. The final report is mirrored under `report/`, and the exact remote launch scripts are preserved under `repro/`.
 
 Completed raw scans and SHA-256 digests:
 
@@ -187,14 +211,21 @@ Completed raw scans and SHA-256 digests:
 | `c002_native_final_suffix8.json` | `7337a602a7f1cb4bfcf69f6dd812ed0bbca3b039adf1d69d398c6fbf818fb4a9` | 2026-11-21T07:29:19Z |
 | `cross_prompt_forward_vpre.json` | `62ed6444557f3cc2bd4776edd511b4d420be440bca49ee960da829e5af4fab69` | 2026-11-21T07:33:39Z |
 | `cross_prompt_reverse_vpre.json` | `461bdd1e5c453ea04c4aaece94171b64ab56690bfd063d785804d4a72d927132` | 2026-11-21T07:37:50Z |
+| `c002_behavioral_mediation.json` | `3fdf6dff86b4664bbfb38458f08cae0cab74fd19c5cf86865defc93375ee1593` | 2026-11-21T07:45:20Z |
+| `c002_behavioral_forced_i.json` | `878622f14031a8a927f736bcead48ec91b3c911fa6db6eb9e11d2e5603a27839` | 2026-11-21T07:53:14Z |
+| `c002_behavioral_forced_the.json` | `6b90bdb8ceb3cbc928c1db33af720aff58a4e8fcb595d9bb7620ab15f3b85714` | 2026-11-21T08:00:51Z |
 
 Derived analysis directories are adjacent to each raw scan and end in `_analysis/`. The principal machine-readable cross-run tables are:
 
 - `cross_prompt_mechanism_summary.csv`
 - `c002_suffix_bin_semantics.csv`
+- `behavioral_mediation_summary.csv`
 - each analysis directory's `analysis.json`, `conditions.csv`, `dose_response.csv`, `dose_response_summaries.csv`, `deltanet_dynamics.csv`, and `deltanet_dynamics_rankings.csv`
 
 The report deliverables are:
 
 - `results/arete-q38-cache-semantics-20261121/MECHANISTIC_FINDINGS.md`
 - `results/arete-q38-cache-semantics-20261121/summary.json`
+- `results/arete-q38-cache-semantics-20261121/behavioral_mediation_summary.csv`
+
+Key implementation commits are `4a4847cf6` through `be4ad556b` on branch `experiment/arete-q38-bidirectional-20261119`. The final forward and reverse map SHA-256 digests are `99f1caf31e3425a74133192e6c909f605fb9cfcd35097075896e6140592a4e6e` and `39614fd9506abdddd169b9a9b6d3d2c44609796f9973ecf1268c4f37d1533c31`, respectively.

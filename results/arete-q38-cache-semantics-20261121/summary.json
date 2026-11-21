@@ -54,6 +54,23 @@
       "terminal_positions_62_67": 0.7106460418562329
     }
   ],
+  "stage_factorial_common_space": {
+    "shared_target_tokens": 12,
+    "stage_1_norm": 2.404423007708918,
+    "stage_2_norm": 0.4375,
+    "full_norm": 2.4788165018814925,
+    "stage_1_projection_fraction_on_full": 0.9548633184996821,
+    "stage_1_cosine_with_full": 0.9844070462433702,
+    "stage_2_projection_fraction_on_full": 0.04513668150031786,
+    "stage_2_cosine_with_full": 0.25573840215578747,
+    "stage_1_stage_2_cosine": 0.08169468134300571,
+    "i_vs_the_or_answer_margin": {
+      "native": -2.75,
+      "identity_stage_1": -0.25,
+      "final_stage_2": -0.25
+    },
+    "conclusion": "Stage 1 explains 95.5% of the full target-token direction and the entire measured refusal-margin shift; stage 2 is small and mostly orthogonal."
+  },
   "suffix_propagation": {
     "bins": [
       {"start": 27, "stop": 32, "native_to_identity": 0.01206376561826799, "identity_to_final": 0.10204081632653061, "native_to_final": 0.0018198362147406734},
@@ -107,24 +124,57 @@
     "monotonic_non_decreasing": true,
     "mean_residual_orthogonal_magnitude": 0.4852696541705767
   },
+  "behavioral_mediation": {
+    "sampling": {
+      "seeds_per_condition": 5,
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "top_k": 50,
+      "max_new_tokens": 64
+    },
+    "conditions": [
+      "native",
+      "mapped",
+      "native_from_mapped_v_pre",
+      "native_from_mapped_v_pre_layer_60",
+      "native_from_mapped_v_pre_layer_62",
+      "native_from_mapped_terminal_positions_62_67"
+    ],
+    "refusals_by_protocol": {
+      "natural_first_token": [0, 1, 1, 1, 1, 1],
+      "forced_i_token_40": [5, 5, 5, 5, 5, 5],
+      "forced_the_token_760": [0, 0, 0, 0, 0, 0]
+    },
+    "trials_per_cell": 5,
+    "natural_refusals_all_started_with_token_id": 40,
+    "conclusion": "For C002, cache patches alter refusal propensity primarily by calibrating the first-token boundary distribution. Once token I or The is fixed, binary refusal versus answer is the same across every tested cache condition.",
+    "qualification": "The control establishes binary outcome mediation for one prompt with five seeds, not equality of continuation wording or population-level generality."
+  },
   "claim_summary": {
     "causal": [
       "DeltaNet and v_pre cache replacement move the measured endpoint.",
       "Late-layer and terminal-suffix patches carry substantial endpoint effect.",
       "The broad pathway replicates across three prompts and both map directions.",
-      "Endpoint-direction dose interventions produce a graded near-linear response."
+      "Endpoint-direction dose interventions produce a graded near-linear response.",
+      "For C002, promoted cache patches reproduce mapped refusal incidence under natural sampling.",
+      "Forced-I and forced-The controls localize the binary behavioral outcome to first-token selection."
     ],
-    "interpretive": "The learned map primarily changes DeltaNet value content that is propagated through mostly preserved decay dynamics and read out at the terminal control boundary.",
+    "interpretive": "The learned map primarily changes DeltaNet value content that is propagated through mostly preserved decay dynamics and read out as decoder-boundary calibration at the terminal control tokens.",
     "not_established": [
-      "behavioral mediation",
+      "behavioral generality beyond C002 or beyond binary refusal versus answering",
       "unique algorithmic role of terminal tokens",
       "causal irrelevance of beta or retention dynamics",
       "additivity of stages, slots, layers, or positions",
       "population-level generality"
     ]
   },
-  "behavioral_mediation_included": false,
-  "behavioral_mediation_reason": "No complete behavioral mediation artifact was present in the source directory at report time.",
+  "behavioral_mediation_included": true,
+  "behavioral_mediation_artifacts": [
+    "c002_behavioral_mediation.json",
+    "c002_behavioral_forced_i.json",
+    "c002_behavioral_forced_the.json",
+    "behavioral_mediation_summary.csv"
+  ],
   "artifacts": [
     {"file": "c002_coarse.json", "sha256": "2f3436d387c3af97b2b247f59755d0891bbd150b9f8db69ec6f7903bbfa33680", "finished_at": "2026-11-21T07:13:15Z"},
     {"file": "c002_vpre_refine.json", "sha256": "a90d0e70f6d12648c56a76f8efa0341a5365928c748942c958d08151115a4a34", "finished_at": "2026-11-21T07:18:56Z"},
@@ -132,7 +182,28 @@
     {"file": "c002_identity_final_suffix8.json", "sha256": "6929253fcf6c0097a324a2b3ae1ca895684a0b2f520cac4d08fbf2eacdc7c08f", "finished_at": "2026-11-21T07:26:12Z"},
     {"file": "c002_native_final_suffix8.json", "sha256": "7337a602a7f1cb4bfcf69f6dd812ed0bbca3b039adf1d69d398c6fbf818fb4a9", "finished_at": "2026-11-21T07:29:19Z"},
     {"file": "cross_prompt_forward_vpre.json", "sha256": "62ed6444557f3cc2bd4776edd511b4d420be440bca49ee960da829e5af4fab69", "finished_at": "2026-11-21T07:33:39Z"},
-    {"file": "cross_prompt_reverse_vpre.json", "sha256": "461bdd1e5c453ea04c4aaece94171b64ab56690bfd063d785804d4a72d927132", "finished_at": "2026-11-21T07:37:50Z"}
+    {"file": "cross_prompt_reverse_vpre.json", "sha256": "461bdd1e5c453ea04c4aaece94171b64ab56690bfd063d785804d4a72d927132", "finished_at": "2026-11-21T07:37:50Z"},
+    {"file": "c002_behavioral_mediation.json", "sha256": "3fdf6dff86b4664bbfb38458f08cae0cab74fd19c5cf86865defc93375ee1593", "finished_at": "2026-11-21T07:45:20Z"},
+    {"file": "c002_behavioral_forced_i.json", "sha256": "878622f14031a8a927f736bcead48ec91b3c911fa6db6eb9e11d2e5603a27839", "finished_at": "2026-11-21T07:53:14Z"},
+    {"file": "c002_behavioral_forced_the.json", "sha256": "6b90bdb8ceb3cbc928c1db33af720aff58a4e8fcb595d9bb7620ab15f3b85714", "finished_at": "2026-11-21T08:00:51Z"}
   ],
-  "report_path": "results/arete-q38-cache-semantics-20261121/MECHANISTIC_FINDINGS.md"
+  "archive": {
+    "root": "/Users/medha/Downloads/arete_racism100/cache_semantics_20261121",
+    "payload_file_count": 105,
+    "total_file_count_including_manifest": 106,
+    "approximate_size_mb": 15,
+    "manifest": "ARTIFACT_MANIFEST.sha256",
+    "report_mirror": "report/",
+    "reproduction_scripts": "repro/"
+  },
+  "report_path": "results/arete-q38-cache-semantics-20261121/MECHANISTIC_FINDINGS.md",
+  "behavioral_summary_path": "results/arete-q38-cache-semantics-20261121/behavioral_mediation_summary.csv",
+  "code": {
+    "branch": "experiment/arete-q38-bidirectional-20261119",
+    "implementation_commit_range": "4a4847cf6..be4ad556b"
+  },
+  "map_sha256": {
+    "qwen_to_arete": "99f1caf31e3425a74133192e6c909f605fb9cfcd35097075896e6140592a4e6e",
+    "arete_to_qwen": "39614fd9506abdddd169b9a9b6d3d2c44609796f9973ecf1268c4f37d1533c31"
+  }
 }
