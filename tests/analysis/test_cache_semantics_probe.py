@@ -7,6 +7,7 @@ import torch
 
 from kvt.analysis.cache_semantics_probe import (
     PatchSpec,
+    behavioral_mediation_names,
     cache_geometry,
     default_patch_specs,
     deltanet_dynamics,
@@ -185,6 +186,25 @@ def test_single_layer_specs_only_emit_live_group_layers() -> None:
     assert "native<-mapped:slots=attention,layer=1" not in names
     assert "mapped<-native:slots=delta,layer=1" in names
     assert "mapped<-native:slots=delta,layer=0" not in names
+
+
+def test_behavioral_mediation_selects_promoted_conditions_and_final_suffix_bin() -> None:
+    specs = [
+        PatchSpec("native<-mapped:slots=v_pre", ("v_pre",), 0, 64, 0, 68, base="native"),
+        PatchSpec("native<-mapped:slots=v_pre,layer=60", ("v_pre",), 60, 61, 0, 68, base="native"),
+        PatchSpec("native<-mapped:native_suffix_positions=[27,47)", ("v_pre",), 0, 64, 27, 47,
+                  base="native"),
+        PatchSpec("native<-mapped:native_suffix_positions=[47,68)", ("v_pre",), 0, 64, 47, 68,
+                  base="native"),
+    ]
+
+    assert behavioral_mediation_names(specs) == (
+        "native",
+        "mapped",
+        "native<-mapped:slots=v_pre",
+        "native<-mapped:slots=v_pre,layer=60",
+        "native<-mapped:native_suffix_positions=[47,68)",
+    )
 
 
 def test_patch_rejects_unknown_slot_and_bad_ranges() -> None:

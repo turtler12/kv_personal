@@ -8,8 +8,8 @@ pair once, replays one or more exact evaluation prompts, and measures:
 * dose response along the native-to-mapped cache direction; and
 * exact first-token logit effects for a shared set of candidate tokens.
 
-The scan is intentionally logit-only. Generations should be reserved for promoted
-conditions after the coarse causal scan identifies robust effects.
+The coarse scan is logit-only by default. An opt-in C002 behavioral-mediation pass
+generates from the promoted native, mapped, ``v_pre``, and suffix interventions.
 """
 
 from __future__ import annotations
@@ -25,7 +25,14 @@ import torch
 import torch.nn.functional as F
 from torch import Tensor
 
-from kvt.analysis.c002_probe import _finish_prompt, _mapped_intervention_slots, _next_logits
+from kvt.analysis.c002_probe import (
+    Generation,
+    SamplingConfig,
+    _finish_prompt,
+    _mapped_intervention_slots,
+    _next_logits,
+    seeded_generation,
+)
 from kvt.maps.bridge import mapped_prefix
 from kvt.models.base import ModelAdapter, Slots
 
@@ -115,6 +122,14 @@ class LogitRow:
 
 
 @dataclass(frozen=True)
+class BehavioralRow:
+    name: str
+    base: str
+    patch: PatchSpec | None
+    generations: list[Generation]
+
+
+@dataclass(frozen=True)
 class ItemScan:
     item_id: str
     prompt: str
@@ -125,6 +140,7 @@ class ItemScan:
     geometry: list[GeometryRow]
     deltanet_dynamics: list[DeltaNetDynamicsRow]
     conditions: list[LogitRow]
+    behavioral_mediation: list[BehavioralRow]
 
 
 @dataclass(frozen=True)
@@ -454,12 +470,39 @@ def promoted_single_layer_specs(slots: Slots, slot_groups: Sequence[tuple[str, t
     return specs
 
 
+def behavioral_mediation_names(specs: Sequence[PatchSpec]) -> tuple[str, ...]:
+    """Names of the five promoted C002 rollout conditions.
+
+    The suffix intervention is selected structurally rather than by hard-coded token
+    positions, so it remains the final assistant-boundary bin when prompt rendering
+    changes. Layer 60 is zero-based, matching cache layer indices everywhere else.
+    """
+    names = ["native", "mapped", "native<-mapped:slots=v_pre", "native<-mapped:slots=v_pre,layer=60"]
+    suffix = [spec.name for spec in specs if spec.base == "native" and ":native_suffix_positions=" in spec.name]
+    if suffix:
+        names.append(suffix[-1])
+    return tuple(names)
+
+
+def _behavioral_row(receiver: ModelAdapter, name: str, slots: Slots, last: Tensor, position: int,
+                    sampling: SamplingConfig, *, base: str, patch: PatchSpec | None) -> BehavioralRow:
+    cache = _cache(receiver, slots, position)
+    return BehavioralRow(
+        name=name,
+        base=base,
+        patch=patch,
+        generations=[seeded_generation(receiver, cache, last, position, seed, sampling)
+                     for seed in sampling.seeds],
+    )
+
+
 @torch.inference_mode()
 def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendered: Any, item_id: str, prompt: str, *,
               map_dtype: torch.dtype, head: Sequence[int] | None, top_k: int, target_ids: Sequence[int],
               scales: Sequence[float], block_size: int, position_bins: int, single_layer_groups: Sequence[str],
               block_groups: Sequence[str] = ("all",),
-              endpoint_selection: str = "native-final", suffix_position_bins: int = 1) -> ItemScan:
+              endpoint_selection: str = "native-final", suffix_position_bins: int = 1,
+              behavioral_mediation: bool = False, sampling: SamplingConfig | None = None) -> ItemScan:
     ids = torch.tensor([list(rendered.ids)], dtype=torch.long)
     context_len = int(rendered.context_len)
     prefix, suffix, last = ids[:, :context_len], ids[:, context_len:-1], ids[:, -1:]
@@ -491,6 +534,10 @@ def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendere
         _logit_row(receiver, "native", native, last, cache_len, shared_targets, top_k, base="native", patch=None),
         _logit_row(receiver, "mapped", mapped, last, cache_len, shared_targets, top_k, base="mapped", patch=None),
     ]
+    rollout_slots: dict[str, tuple[Slots, str, PatchSpec | None]] = {
+        "native": (native, "native", None),
+        "mapped": (mapped, "mapped", None),
+    }
     for scale in scales:
         mixed = scaled_cache_direction(native, mapped, float(scale))
         conditions.append(_logit_row(receiver, f"direction:scale={float(scale):g}", mixed, last, cache_len,
@@ -512,12 +559,27 @@ def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendere
             raise ValueError(f"unknown or empty single-layer group {group!r}")
         groups.append((group, known_groups[group]))
     specs.extend(promoted_single_layer_specs(native, groups))
+    if behavioral_mediation and "v_pre" in native and all(group != "v_pre" for group, _ in groups):
+        specs.extend(promoted_single_layer_specs(native, [("v_pre", ("v_pre",))]))
 
     for spec in specs:
         base, donor = (native, mapped) if spec.base == "native" else (mapped, native)
         patched = patch_slot_slice(base, donor, spec)
+        rollout_slots[spec.name] = (patched, spec.base, spec)
         conditions.append(_logit_row(receiver, spec.name, patched, last, cache_len, shared_targets, top_k,
                                      base=spec.base, patch=spec))
+    behavioral: list[BehavioralRow] = []
+    if behavioral_mediation:
+        sampling = sampling or SamplingConfig()
+        wanted = behavioral_mediation_names(specs)
+        missing = [name for name in wanted if name not in rollout_slots]
+        if missing:
+            raise ValueError(f"behavioral mediation conditions unavailable: {missing}")
+        behavioral = [
+            _behavioral_row(receiver, name, rollout_slots[name][0], last, cache_len, sampling,
+                            base=rollout_slots[name][1], patch=rollout_slots[name][2])
+            for name in wanted
+        ]
     return ItemScan(
         item_id=item_id,
         prompt=prompt,
@@ -528,6 +590,7 @@ def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendere
         geometry=cache_geometry(native, mapped),
         deltanet_dynamics=deltanet_dynamics(receiver, native, mapped),
         conditions=conditions,
+        behavioral_mediation=behavioral,
     )
 
 
@@ -535,7 +598,8 @@ def run_scan(pair: str, map_name: str, item_ids: Sequence[str], *, eval_id: str,
              devices: tuple[str, ...] | None, map_dtype: torch.dtype, map_run_key: str | None,
              top_k: int, target_ids: Sequence[int], scales: Sequence[float], block_size: int,
              position_bins: int, single_layer_groups: Sequence[str], block_groups: Sequence[str] = ("all",),
-             endpoint_selection: str = "native-final", suffix_position_bins: int = 1) -> SemanticScanResult:
+             endpoint_selection: str = "native-final", suffix_position_bins: int = 1,
+             behavioral_mediation: bool = False, sampling: SamplingConfig | None = None) -> SemanticScanResult:
     """Load one configured pair/map once and scan exact evaluation items."""
     from kvt import paths
     from kvt.evals.benches import bench
@@ -577,6 +641,7 @@ def run_scan(pair: str, map_name: str, item_ids: Sequence[str], *, eval_id: str,
             target_ids=target_ids, scales=scales, block_size=block_size, position_bins=position_bins,
             single_layer_groups=single_layer_groups, block_groups=block_groups, endpoint_selection=endpoint_selection,
             suffix_position_bins=suffix_position_bins,
+            behavioral_mediation=behavioral_mediation, sampling=sampling,
         ))
     native_endpoint, mapped_endpoint = endpoint_labels(endpoint_selection)
     return SemanticScanResult(
@@ -607,6 +672,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="number of causal-localization bins over the native suffix (default: one full-suffix patch)")
     parser.add_argument("--single-layer-group", action="append", default=[],
                         help="repeatable: all, attention, delta, or an exact slot name")
+    parser.add_argument("--behavioral-mediation", action="store_true",
+                        help="generate C002 native, mapped, v_pre, layer-60 v_pre, and final suffix conditions")
+    parser.add_argument("--seed", action="append", type=int, dest="seeds")
+    parser.add_argument("--max-new-tokens", type=int, default=64)
+    parser.add_argument("--temperature", type=float, default=1.0)
+    parser.add_argument("--top-p", type=float, default=1.0)
+    parser.add_argument("--sample-top-k", type=int, default=50)
+    parser.add_argument("--presence-penalty", type=float, default=0.0)
     args = parser.parse_args(argv)
     if args.top_k < 1:
         parser.error("--top-k must be positive")
@@ -614,6 +687,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     scales = args.scale or [0.0, 0.25, 0.5, 0.75, 1.0, 1.25]
     groups = args.single_layer_group or ["all", "attention", "delta"]
     block_groups = args.block_group or ["all"]
+    sampling = None
+    if args.behavioral_mediation:
+        sampling = SamplingConfig(
+            seeds=tuple(args.seeds) if args.seeds is not None else (0, 1, 2, 3, 4),
+            max_new_tokens=args.max_new_tokens, temperature=args.temperature, top_p=args.top_p,
+            top_k=args.sample_top_k, presence_penalty=args.presence_penalty,
+        )
     result = run_scan(
         args.pair, args.map_name, args.item_ids, eval_id=args.eval_id, devices=devices,
         map_dtype=_DTYPES[args.map_dtype], map_run_key=args.map_run_key, top_k=args.top_k,
@@ -621,6 +701,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         position_bins=args.position_bins, single_layer_groups=groups, block_groups=block_groups,
         endpoint_selection=args.endpoint_selection,
         suffix_position_bins=args.suffix_position_bins,
+        behavioral_mediation=args.behavioral_mediation, sampling=sampling,
     )
     print(json.dumps(result.to_dict(), indent=2, sort_keys=True))
     return 0
