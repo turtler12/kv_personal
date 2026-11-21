@@ -224,6 +224,37 @@
       }
     }
   },
+  "phase_three": {
+    "source_root": "/Users/medha/Downloads/arete_racism100/cache_semantics_phase3_20261121",
+    "items": ["C001", "C007", "C020", "C022", "C025", "C033", "C035", "C046", "R008", "R013", "R022", "R050"],
+    "category_count": 9,
+    "directions": ["qwen_to_arete", "arete_to_qwen"],
+    "targeted_selection": "Native endpoint divergence and category breadth; not a random population sample.",
+    "content_dynamics": {
+      "direction_item_count": 24,
+      "content_dominant_direction_item_count": 24,
+      "patch_direction_measurement_count": 48,
+      "content_donor_fraction": {"median": 0.7063259321323838, "min": 0.354419410745234, "max": 0.8904634239754883, "negative_count": 0},
+      "dynamics_donor_fraction": {"median": 0.010988680154142581, "min": -0.27927927927927926, "max": 0.09878682842287695, "negative_count": 19}
+    },
+    "stage_attribution": {
+      "direction_item_count": 24,
+      "stage_1_dominant_direction_item_count": 24,
+      "stage_1_projection_fraction": {"median": 0.988764645907503, "min": 0.6836601307189543, "max": 1.3291139240506329, "above_one_count": 8},
+      "stage_2_projection_fraction": {"median": 0.01123535409249695, "min": -0.3291139240506329, "max": 0.31633986928104574, "negative_count": 8}
+    },
+    "conclusion": "Across 12 additional prompts and both map directions, cache-content dominance and identity-stage-1 dominance each replicate in all 24 direction-items.",
+    "artifacts": [
+      {"file": "phase3_generalization_content_forward.json", "sha256": "d566b19004c5db194ccdf7dd37158e517206da9a11f57160afcf99e8787149c3"},
+      {"file": "phase3_generalization_content_reverse.json", "sha256": "8e357d14dadcbb05335d345bed658776210093768b5d56444c955b0166839b58"},
+      {"file": "phase3_generalization_stage_forward_native_identity.json", "sha256": "0ed851ec1e1985a1301bf472addfd21c1dc8b91a87bd5833dc670bc88eeb2fc5"},
+      {"file": "phase3_generalization_stage_forward_identity_final.json", "sha256": "07f8c8d3983f31b6682180165a93f0f5880015f8bfd7ee98bf79974da685d27d"},
+      {"file": "phase3_generalization_stage_forward_native_final.json", "sha256": "0e4d844eba1b3e0f7ef661115caf65d5998e2aed7823f8b472064121e2963516"},
+      {"file": "phase3_generalization_stage_reverse_native_identity.json", "sha256": "0690bbb2a7c1ffde9705c4b129268738cf603cfab6697214d1a91f5779a1c6c1"},
+      {"file": "phase3_generalization_stage_reverse_identity_final.json", "sha256": "4cca3c5d1f05aea0685ae66bd5e7da33696bca88a833f692e95e4524f7a579a0"},
+      {"file": "phase3_generalization_stage_reverse_native_final.json", "sha256": "0d7b292ef522616bb0ca48256b51539498a3e07dbe39e3b83302710e36e9fb46"}
+    ]
+  },
   "claim_summary": {
     "causal": [
       "DeltaNet and v_pre cache replacement move the measured endpoint.",
@@ -235,7 +266,9 @@
       "Direct content/dynamics factorials show content-dominant endpoint transfer across three prompts and both directions.",
       "Identity stage 1 explains nearly all of the shared-token endpoint direction across all six item-direction combinations.",
       "Shared-continuation traces usually collapse after token one but can show later full-distribution re-emergence.",
-      "Approximate layerwise readouts localize most semantic-margin separation late and favor content over dynamics recapitulation."
+      "Approximate layerwise readouts localize most semantic-margin separation late and favor content over dynamics recapitulation.",
+      "A targeted 12-prompt follow-up reproduces content-over-dynamics dominance in all 24 direction-items.",
+      "The same follow-up reproduces identity-stage-1 dominance in all 24 direction-items."
     ],
     "interpretive": "The learned map primarily changes DeltaNet value content. Identity-stage processing establishes most of the endpoint shift, receiver dynamics propagate and modulate that content, and late layers read it out as decoder-boundary calibration at terminal control tokens.",
     "not_established": [
@@ -244,7 +277,7 @@
       "global causal irrelevance of beta or retention dynamics",
       "exact additivity of content, dynamics, stages, slots, layers, or positions",
       "equality of later continuation distributions after token one is fixed",
-      "population-level generality"
+      "population-level generality beyond the targeted 15-prompt panel"
     ]
   },
   "behavioral_mediation_included": true,
