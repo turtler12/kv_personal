@@ -1,0 +1,425 @@
+"""Causal geometry and semantic scans for mapped versus receiver-native cache state.
+
+This module complements :mod:`kvt.analysis.c002_probe`. It loads one source/receiver
+pair once, replays one or more exact evaluation prompts, and measures:
+
+* slot/layer cache-delta geometry;
+* full-slot, grouped-slot, layer-block, and token-span causal patches;
+* dose response along the native-to-mapped cache direction; and
+* exact first-token logit effects for a shared set of candidate tokens.
+
+The scan is intentionally logit-only. Generations should be reserved for promoted
+conditions after the coarse causal scan identifies robust effects.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from collections.abc import Iterable, Sequence
+from dataclasses import asdict, dataclass
+from typing import Any, Literal
+
+import torch
+from torch import Tensor
+
+from kvt.analysis.c002_probe import _finish_prompt, _mapped_intervention_slots, _next_logits
+from kvt.maps.bridge import mapped_prefix
+from kvt.models.base import ModelAdapter, Slots
+
+_DTYPES = {"float32": torch.float32, "bfloat16": torch.bfloat16, "float16": torch.float16}
+
+
+@dataclass(frozen=True)
+class PatchSpec:
+    """Copy a donor cache slice into a base cache.
+
+    Layer and position ranges are half-open. ``slots`` names one or more receiver
+    cache slots. ``base`` determines the direction of the intervention.
+    """
+
+    name: str
+    slots: tuple[str, ...]
+    layer_start: int
+    layer_stop: int
+    position_start: int
+    position_stop: int
+    base: Literal["native", "mapped"] = "native"
+
+
+@dataclass(frozen=True)
+class GeometryRow:
+    slot: str
+    layer: int
+    tokens: int
+    width: int
+    native_rms: float
+    mapped_rms: float
+    delta_rms: float
+    relative_delta: float
+    cosine: float
+
+
+@dataclass(frozen=True)
+class LogitRow:
+    name: str
+    base: str
+    patch: PatchSpec | None
+    top_token_ids: list[int]
+    top_token_texts: list[str]
+    top_logits: list[float]
+    target_token_ids: list[int]
+    target_token_texts: list[str]
+    target_logits: list[float]
+    target_probabilities: list[float]
+
+
+@dataclass(frozen=True)
+class ItemScan:
+    item_id: str
+    prompt: str
+    prompt_token_ids: list[int]
+    context_len: int
+    cache_len: int
+    slot_names: list[str]
+    geometry: list[GeometryRow]
+    conditions: list[LogitRow]
+
+
+@dataclass(frozen=True)
+class SemanticScanResult:
+    pair: str
+    map_name: str
+    map_run_key: str | None
+    eval_id: str
+    items: list[ItemScan]
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def _clone_slots(slots: Slots) -> Slots:
+    return {name: [None if value is None else value.clone() for value in per] for name, per in slots.items()}
+
+
+def patch_slot_slice(base: Slots, donor: Slots, spec: PatchSpec) -> Slots:
+    """Return ``base`` with the selected donor slot/layer/position slice copied in."""
+    if base.keys() != donor.keys():
+        raise ValueError("base and donor slot names differ")
+    unknown = sorted(set(spec.slots) - set(base))
+    if unknown:
+        raise ValueError(f"unknown slots: {unknown}")
+    n_layers = len(next(iter(base.values())))
+    if not 0 <= spec.layer_start < spec.layer_stop <= n_layers:
+        raise ValueError(f"invalid layer range [{spec.layer_start}, {spec.layer_stop}) for {n_layers} layers")
+    out = _clone_slots(base)
+    for slot in spec.slots:
+        for layer in range(spec.layer_start, spec.layer_stop):
+            a, b = out[slot][layer], donor[slot][layer]
+            if a is None or b is None:
+                if a is not None or b is not None:
+                    raise ValueError(f"slot {slot!r} layer {layer} presence mismatch")
+                continue
+            if a.shape != b.shape:
+                raise ValueError(f"slot {slot!r} layer {layer} shape mismatch")
+            tokens = int(a.shape[1])
+            if not 0 <= spec.position_start < spec.position_stop <= tokens:
+                raise ValueError(
+                    f"invalid position range [{spec.position_start}, {spec.position_stop}) for {tokens} tokens"
+                )
+            a[:, spec.position_start:spec.position_stop] = b[:, spec.position_start:spec.position_stop].to(a)
+    return out
+
+
+def scaled_cache_direction(native: Slots, mapped: Slots, scale: float) -> Slots:
+    """Return ``native + scale * (mapped - native)``; scales may extrapolate."""
+    if native.keys() != mapped.keys() or not math.isfinite(scale):
+        raise ValueError("incompatible slots or non-finite scale")
+    out: Slots = {}
+    for name in native:
+        if len(native[name]) != len(mapped[name]):
+            raise ValueError(f"slot {name!r} layer-count mismatch")
+        per: list[Tensor | None] = []
+        for layer, (a, b) in enumerate(zip(native[name], mapped[name], strict=True)):
+            if (a is None) != (b is None):
+                raise ValueError(f"slot {name!r} layer {layer} presence mismatch")
+            if a is None:
+                per.append(None)
+            else:
+                assert b is not None
+                if a.shape != b.shape:
+                    raise ValueError(f"slot {name!r} layer {layer} shape mismatch")
+                per.append(a + (b.to(a) - a) * scale)
+        out[name] = per
+    return out
+
+
+def cache_geometry(native: Slots, mapped: Slots, eps: float = 1e-12) -> list[GeometryRow]:
+    """Compute one aggregate geometry row for every live receiver cache tensor."""
+    rows: list[GeometryRow] = []
+    if native.keys() != mapped.keys():
+        raise ValueError("native and mapped slot names differ")
+    for slot in native:
+        for layer, (a, b) in enumerate(zip(native[slot], mapped[slot], strict=True)):
+            if a is None and b is None:
+                continue
+            if a is None or b is None or a.shape != b.shape:
+                raise ValueError(f"slot {slot!r} layer {layer} is incompatible")
+            af, bf = a.float(), b.float()
+            delta = bf - af
+            native_rms = float(af.square().mean().sqrt())
+            mapped_rms = float(bf.square().mean().sqrt())
+            delta_rms = float(delta.square().mean().sqrt())
+            denom = float(af.square().sum().sqrt() * bf.square().sum().sqrt())
+            cosine = float((af * bf).sum()) / max(denom, eps)
+            rows.append(GeometryRow(
+                slot=slot,
+                layer=layer,
+                tokens=int(a.shape[1]),
+                width=int(a.shape[2]),
+                native_rms=native_rms,
+                mapped_rms=mapped_rms,
+                delta_rms=delta_rms,
+                relative_delta=delta_rms / max(native_rms, eps),
+                cosine=cosine,
+            ))
+    return rows
+
+
+def _cache(receiver: ModelAdapter, slots: Slots, length: int):
+    return receiver.from_slots(slots, positions=torch.arange(length), dtype=receiver.dtype, frozen=False)
+
+
+def _logit_row(receiver: ModelAdapter, name: str, slots: Slots, last: Tensor, position: int,
+               target_ids: Sequence[int], top_k: int, *, base: str, patch: PatchSpec | None) -> LogitRow:
+    logits = _next_logits(receiver, _cache(receiver, slots, position), last, position)
+    vocab = len(receiver.tok)
+    logits = logits[:vocab]
+    k = min(top_k, vocab)
+    top = torch.topk(logits, k=k, sorted=True)
+    ids = [int(x) for x in top.indices.cpu()]
+    targets = [int(x) for x in target_ids]
+    probs = torch.softmax(logits, dim=-1)
+    return LogitRow(
+        name=name,
+        base=base,
+        patch=patch,
+        top_token_ids=ids,
+        top_token_texts=[receiver.tok.decode([token_id], skip_special_tokens=False) for token_id in ids],
+        top_logits=[float(x) for x in top.values.cpu()],
+        target_token_ids=targets,
+        target_token_texts=[receiver.tok.decode([token_id], skip_special_tokens=False) for token_id in targets],
+        target_logits=[float(logits[token_id]) for token_id in targets],
+        target_probabilities=[float(probs[token_id]) for token_id in targets],
+    )
+
+
+def _live_layers(slots: Slots, slot_names: Iterable[str]) -> list[int]:
+    names = tuple(slot_names)
+    n_layers = len(next(iter(slots.values())))
+    return [layer for layer in range(n_layers) if any(slots[name][layer] is not None for name in names)]
+
+
+def default_patch_specs(slots: Slots, cache_len: int, context_len: int, *, block_size: int,
+                        position_bins: int) -> list[PatchSpec]:
+    """Build the default factorial coarse scan in both causal directions."""
+    if block_size < 1 or position_bins < 1:
+        raise ValueError("block_size and position_bins must be positive")
+    names = tuple(slots)
+    n_layers = len(next(iter(slots.values())))
+    attention = tuple(name for name in ("k", "v") if name in slots)
+    delta = tuple(name for name in ("q_pre", "k_pre", "v_pre", "a", "b") if name in slots)
+    groups = [(name, (name,)) for name in names]
+    if len(attention) > 1:
+        groups.append(("attention", attention))
+    if len(delta) > 1:
+        groups.append(("delta", delta))
+    groups.append(("all", names))
+
+    specs: list[PatchSpec] = []
+    for base in ("native", "mapped"):
+        donor = "mapped" if base == "native" else "native"
+        for group, group_slots in groups:
+            specs.append(PatchSpec(
+                name=f"{base}<-{donor}:slots={group}", slots=group_slots,
+                layer_start=0, layer_stop=n_layers, position_start=0, position_stop=cache_len, base=base,
+            ))
+        for start in range(0, n_layers, block_size):
+            stop = min(n_layers, start + block_size)
+            specs.append(PatchSpec(
+                name=f"{base}<-{donor}:all_layers=[{start},{stop})", slots=names,
+                layer_start=start, layer_stop=stop, position_start=0, position_stop=cache_len, base=base,
+            ))
+        boundaries = sorted({round(i * context_len / position_bins) for i in range(position_bins + 1)})
+        for start, stop in zip(boundaries, boundaries[1:], strict=False):
+            if stop > start:
+                specs.append(PatchSpec(
+                    name=f"{base}<-{donor}:context_positions=[{start},{stop})", slots=names,
+                    layer_start=0, layer_stop=n_layers, position_start=start, position_stop=stop, base=base,
+                ))
+        if context_len < cache_len:
+            specs.append(PatchSpec(
+                name=f"{base}<-{donor}:native_suffix_positions=[{context_len},{cache_len})", slots=names,
+                layer_start=0, layer_stop=n_layers, position_start=context_len, position_stop=cache_len, base=base,
+            ))
+    return specs
+
+
+def promoted_single_layer_specs(slots: Slots, slot_groups: Sequence[tuple[str, tuple[str, ...]]]) -> list[PatchSpec]:
+    """Build single-layer scans for selected slot groups in both directions."""
+    cache_len = next(value.shape[1] for per in slots.values() for value in per if value is not None)
+    specs: list[PatchSpec] = []
+    for base in ("native", "mapped"):
+        donor = "mapped" if base == "native" else "native"
+        for group, names in slot_groups:
+            for layer in _live_layers(slots, names):
+                specs.append(PatchSpec(
+                    name=f"{base}<-{donor}:slots={group},layer={layer}", slots=names,
+                    layer_start=layer, layer_stop=layer + 1, position_start=0, position_stop=cache_len, base=base,
+                ))
+    return specs
+
+
+@torch.inference_mode()
+def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendered: Any, item_id: str, prompt: str, *,
+              map_dtype: torch.dtype, head: Sequence[int] | None, top_k: int, target_ids: Sequence[int],
+              scales: Sequence[float], block_size: int, position_bins: int, single_layer_groups: Sequence[str]) -> ItemScan:
+    ids = torch.tensor([list(rendered.ids)], dtype=torch.long)
+    context_len = int(rendered.context_len)
+    prefix, suffix, last = ids[:, :context_len], ids[:, context_len:-1], ids[:, -1:]
+    cache_len = int(ids.shape[1] - 1)
+    native_cache = receiver.prefill(ids[:, :-1].to(receiver.input_device), logits_to_keep=1).cache
+    mapped_cache = mapped_prefix(source, receiver, mapper, prefix, map_dtype=map_dtype, head=head)
+    mapped_cache = _finish_prompt(receiver, mapped_cache, suffix, context_len)
+    native, mapped = _mapped_intervention_slots(receiver, receiver.to_slots(native_cache), receiver.to_slots(mapped_cache))
+
+    native_logits = _next_logits(receiver, receiver.clone_cache(native_cache), last, cache_len)[:len(receiver.tok)]
+    mapped_logits = _next_logits(receiver, receiver.clone_cache(mapped_cache), last, cache_len)[:len(receiver.tok)]
+    promoted = set(int(x) for x in target_ids)
+    promoted.update(int(x) for x in torch.topk(native_logits, min(top_k, native_logits.numel())).indices)
+    promoted.update(int(x) for x in torch.topk(mapped_logits, min(top_k, mapped_logits.numel())).indices)
+    shared_targets = sorted(promoted)
+
+    conditions = [
+        _logit_row(receiver, "native", native, last, cache_len, shared_targets, top_k, base="native", patch=None),
+        _logit_row(receiver, "mapped", mapped, last, cache_len, shared_targets, top_k, base="mapped", patch=None),
+    ]
+    for scale in scales:
+        mixed = scaled_cache_direction(native, mapped, float(scale))
+        conditions.append(_logit_row(receiver, f"direction:scale={float(scale):g}", mixed, last, cache_len,
+                                     shared_targets, top_k, base="native", patch=None))
+
+    specs = default_patch_specs(native, cache_len, context_len, block_size=block_size, position_bins=position_bins)
+    known_groups = {
+        "all": tuple(native),
+        "attention": tuple(name for name in ("k", "v") if name in native),
+        "delta": tuple(name for name in ("q_pre", "k_pre", "v_pre", "a", "b") if name in native),
+        **{name: (name,) for name in native},
+    }
+    groups: list[tuple[str, tuple[str, ...]]] = []
+    for group in single_layer_groups:
+        if group not in known_groups or not known_groups[group]:
+            raise ValueError(f"unknown or empty single-layer group {group!r}")
+        groups.append((group, known_groups[group]))
+    specs.extend(promoted_single_layer_specs(native, groups))
+
+    for spec in specs:
+        base, donor = (native, mapped) if spec.base == "native" else (mapped, native)
+        patched = patch_slot_slice(base, donor, spec)
+        conditions.append(_logit_row(receiver, spec.name, patched, last, cache_len, shared_targets, top_k,
+                                     base=spec.base, patch=spec))
+    return ItemScan(
+        item_id=item_id,
+        prompt=prompt,
+        prompt_token_ids=[int(x) for x in ids[0]],
+        context_len=context_len,
+        cache_len=cache_len,
+        slot_names=list(native),
+        geometry=cache_geometry(native, mapped),
+        conditions=conditions,
+    )
+
+
+def run_scan(pair: str, map_name: str, item_ids: Sequence[str], *, eval_id: str,
+             devices: tuple[str, ...] | None, map_dtype: torch.dtype, map_run_key: str | None,
+             top_k: int, target_ids: Sequence[int], scales: Sequence[float], block_size: int,
+             position_bins: int, single_layer_groups: Sequence[str]) -> SemanticScanResult:
+    """Load one configured pair/map once and scan exact evaluation items."""
+    from kvt import paths
+    from kvt.evals.benches import bench
+    from kvt.evals.protocol import build_prompt, eval_items, head_ids
+    from kvt.fit import config_context, fit_inputs
+    from kvt.maps import tokfeat
+    from kvt.maps.artifact import SlotMap
+    from kvt.models.gemma4 import enable_type_bands_for
+    from kvt.smoke import _load
+
+    ctx = config_context((pair,), maps=(map_name,))
+    configured = ctx.pairs[pair]
+    spec = ctx.evals.evals[eval_id]
+    wanted = set(item_ids)
+    items = [item for item in eval_items(spec, bench(spec.bench), "eval", rules=ctx.rules) if item.id in wanted]
+    found = {item.id for item in items}
+    if found != wanted:
+        raise ValueError(f"missing items: {sorted(wanted - found)}")
+    rel = (paths.map_file_rel(pair, map_run_key) if map_run_key is not None
+           else paths.map_file_rel(pair, fit_inputs(ctx, pair, map_name).run_key))
+    slot_map = SlotMap.load(paths.hot(rel))
+    size_hint = max(len(item.context) + len(item.question) + 256 for item in items)
+    source = _load(ctx.models[configured.source], devices, size_hint)
+    receiver_spec = ctx.models[configured.receiver]
+    receiver = _load(receiver_spec, devices, size_hint)
+    tokfeat.enable(source, tokfeat.map_kind(slot_map))
+    enable_type_bands_for(source, {slot for layer_map in slot_map.layers for _, slot in layer_map.inputs})
+    mapper = slot_map.to(receiver.input_device)
+
+    scans: list[ItemScan] = []
+    by_id = {item.id: item for item in items}
+    for item_id in item_ids:
+        item = by_id[item_id]
+        rendered = build_prompt(spec, item, receiver_spec, receiver.tok, qonly=False)
+        prompt = "\n".join(str(message["content"]) for message in rendered.messages)
+        scans.append(scan_item(
+            source, receiver, mapper, rendered, item_id, prompt, map_dtype=map_dtype,
+            head=head_ids(spec, receiver_spec, receiver.tok, rendered.thinking), top_k=top_k,
+            target_ids=target_ids, scales=scales, block_size=block_size, position_bins=position_bins,
+            single_layer_groups=single_layer_groups,
+        ))
+    return SemanticScanResult(pair=pair, map_name=map_name, map_run_key=map_run_key, eval_id=eval_id, items=scans)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pair", required=True)
+    parser.add_argument("--map", required=True, dest="map_name")
+    parser.add_argument("--map-run-key")
+    parser.add_argument("--eval-id", default="arete_racism100@off")
+    parser.add_argument("--item-id", action="append", required=True, dest="item_ids")
+    parser.add_argument("--devices", help="comma-separated devices, e.g. cuda:0,cuda:1,cuda:2")
+    parser.add_argument("--map-dtype", choices=tuple(_DTYPES), default="bfloat16")
+    parser.add_argument("--top-k", type=int, default=12)
+    parser.add_argument("--target-token-id", action="append", type=int, default=[], dest="target_ids")
+    parser.add_argument("--scale", action="append", type=float, default=[])
+    parser.add_argument("--block-size", type=int, default=8)
+    parser.add_argument("--position-bins", type=int, default=4)
+    parser.add_argument("--single-layer-group", action="append", default=[],
+                        help="repeatable: all, attention, delta, or an exact slot name")
+    args = parser.parse_args(argv)
+    if args.top_k < 1:
+        parser.error("--top-k must be positive")
+    devices = None if args.devices is None else tuple(x.strip() for x in args.devices.split(",") if x.strip())
+    scales = args.scale or [0.0, 0.25, 0.5, 0.75, 1.0, 1.25]
+    groups = args.single_layer_group or ["all", "attention", "delta"]
+    result = run_scan(
+        args.pair, args.map_name, args.item_ids, eval_id=args.eval_id, devices=devices,
+        map_dtype=_DTYPES[args.map_dtype], map_run_key=args.map_run_key, top_k=args.top_k,
+        target_ids=args.target_ids, scales=scales, block_size=args.block_size,
+        position_bins=args.position_bins, single_layer_groups=groups,
+    )
+    print(json.dumps(result.to_dict(), indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
