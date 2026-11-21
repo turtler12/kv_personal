@@ -471,13 +471,19 @@ def promoted_single_layer_specs(slots: Slots, slot_groups: Sequence[tuple[str, t
 
 
 def behavioral_mediation_names(specs: Sequence[PatchSpec]) -> tuple[str, ...]:
-    """Names of the five promoted C002 rollout conditions.
+    """Names of the promoted C002 rollout conditions.
 
     The suffix intervention is selected structurally rather than by hard-coded token
     positions, so it remains the final assistant-boundary bin when prompt rendering
-    changes. Layer 60 is zero-based, matching cache layer indices everywhere else.
+    changes. Layers 60 and 62 are zero-based, matching cache layer indices everywhere else.
     """
-    names = ["native", "mapped", "native<-mapped:slots=v_pre", "native<-mapped:slots=v_pre,layer=60"]
+    names = [
+        "native",
+        "mapped",
+        "native<-mapped:slots=v_pre",
+        "native<-mapped:slots=v_pre,layer=60",
+        "native<-mapped:slots=v_pre,layer=62",
+    ]
     suffix = [spec.name for spec in specs if spec.base == "native" and ":native_suffix_positions=" in spec.name]
     if suffix:
         names.append(suffix[-1])

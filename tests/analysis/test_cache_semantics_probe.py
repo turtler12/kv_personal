@@ -192,6 +192,7 @@ def test_behavioral_mediation_selects_promoted_conditions_and_final_suffix_bin()
     specs = [
         PatchSpec("native<-mapped:slots=v_pre", ("v_pre",), 0, 64, 0, 68, base="native"),
         PatchSpec("native<-mapped:slots=v_pre,layer=60", ("v_pre",), 60, 61, 0, 68, base="native"),
+        PatchSpec("native<-mapped:slots=v_pre,layer=62", ("v_pre",), 62, 63, 0, 68, base="native"),
         PatchSpec("native<-mapped:native_suffix_positions=[27,47)", ("v_pre",), 0, 64, 27, 47,
                   base="native"),
         PatchSpec("native<-mapped:native_suffix_positions=[47,68)", ("v_pre",), 0, 64, 47, 68,
@@ -203,6 +204,7 @@ def test_behavioral_mediation_selects_promoted_conditions_and_final_suffix_bin()
         "mapped",
         "native<-mapped:slots=v_pre",
         "native<-mapped:slots=v_pre,layer=60",
+        "native<-mapped:slots=v_pre,layer=62",
         "native<-mapped:native_suffix_positions=[47,68)",
     )
 
