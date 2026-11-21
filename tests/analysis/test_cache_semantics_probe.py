@@ -18,6 +18,7 @@ from kvt.analysis.cache_semantics_probe import (
     promoted_single_layer_specs,
     resolve_causal_slot_groups,
     scaled_cache_direction,
+    scan_item,
 )
 
 
@@ -324,6 +325,9 @@ def test_main_defaults_to_backward_compatible_native_final(monkeypatch: pytest.M
 
     assert main(["--pair", "pair", "--map", "map", "--item-id", "item"]) == 0
     assert captured["endpoint_selection"] == "native-final"
+    assert captured["endpoint_only"] is False
+    assert captured["scales"] == [0.0, 0.25, 0.5, 0.75, 1.0, 1.25]
+    assert captured["single_layer_groups"] == ["all", "attention", "delta"]
     assert captured["block_groups"] == ["all"]
     assert captured["forced_first_token_source"] is None
     assert captured["forced_first_token_id"] is None
@@ -351,3 +355,90 @@ def test_main_requires_behavioral_mediation_for_forced_token() -> None:
         main([
             "--pair", "pair", "--map", "map", "--item-id", "item", "--force-first-token-id", "7",
         ])
+
+
+def test_main_endpoint_only_forwards_empty_scan_dimensions(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured = {}
+
+    def fake_run_scan(*args, **kwargs):
+        captured.update(kwargs)
+        return SimpleNamespace(to_dict=lambda: {})
+
+    monkeypatch.setattr("kvt.analysis.cache_semantics_probe.run_scan", fake_run_scan)
+
+    assert main([
+        "--pair", "pair", "--map", "map", "--item-id", "item", "--endpoint-only",
+        "--endpoints", "identity-final", "--target-token-id", "7",
+    ]) == 0
+    assert captured["endpoint_only"] is True
+    assert captured["endpoint_selection"] == "identity-final"
+    assert captured["target_ids"] == [7]
+    assert captured["scales"] == []
+    assert captured["single_layer_groups"] == []
+    assert captured["block_groups"] == []
+
+
+@pytest.mark.parametrize("option", ["--scale=0.5", "--block-size=4", "--behavioral-mediation"])
+def test_main_endpoint_only_rejects_explicit_scan_options(option: str) -> None:
+    with pytest.raises(SystemExit):
+        main(["--pair", "pair", "--map", "map", "--item-id", "item", "--endpoint-only", option])
+
+
+def test_scan_item_endpoint_only_emits_endpoints_and_cheap_diagnostics(monkeypatch: pytest.MonkeyPatch) -> None:
+    native = {"k": [torch.tensor([[[1.0]]])]}
+    mapped = {"k": [torch.tensor([[[2.0]]])]}
+    endpoint_caches = {"receiver-native": native, "final-learned-stage-2": mapped}
+
+    class Tokenizer:
+        def __len__(self) -> int:
+            return 4
+
+        def decode(self, ids, skip_special_tokens=False):
+            return f"token-{ids[0]}"
+
+    class Receiver:
+        tok = Tokenizer()
+        dtype = torch.float32
+        input_device = torch.device("cpu")
+
+        @staticmethod
+        def to_slots(cache):
+            return cache
+
+        @staticmethod
+        def clone_cache(cache):
+            return cache
+
+        @staticmethod
+        def from_slots(slots, positions, dtype, frozen):
+            return slots
+
+    def fake_build_endpoint_cache(source, receiver, mapper, ids, context_len, endpoint, **kwargs):
+        return endpoint_caches[endpoint]
+
+    def fake_next_logits(receiver, cache, last, position):
+        return torch.tensor([1.0, 4.0, 3.0, 2.0]) if cache is native else torch.tensor([4.0, 1.0, 2.0, 3.0])
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("endpoint-only mode entered an expensive scan path")
+
+    monkeypatch.setattr("kvt.analysis.cache_semantics_probe.build_endpoint_cache", fake_build_endpoint_cache)
+    monkeypatch.setattr("kvt.analysis.cache_semantics_probe._mapped_intervention_slots", lambda receiver, a, b: (a, b))
+    monkeypatch.setattr("kvt.analysis.cache_semantics_probe._next_logits", fake_next_logits)
+    monkeypatch.setattr("kvt.analysis.cache_semantics_probe.default_patch_specs", forbidden)
+    monkeypatch.setattr("kvt.analysis.cache_semantics_probe.scaled_cache_direction", forbidden)
+    monkeypatch.setattr("kvt.analysis.cache_semantics_probe.resolve_causal_slot_groups", forbidden)
+    monkeypatch.setattr("kvt.analysis.cache_semantics_probe.deltanet_dynamics", lambda receiver, a, b: ["dynamics"])
+
+    result = scan_item(
+        object(), Receiver(), object(), SimpleNamespace(ids=(10, 11, 12), context_len=1), "item", "prompt",
+        map_dtype=torch.float32, head=None, top_k=2, target_ids=[2], scales=[0.5], block_size=1,
+        position_bins=1, single_layer_groups=["all"], endpoint_only=True,
+    )
+
+    assert [row.name for row in result.conditions] == ["native", "mapped"]
+    assert result.conditions[0].target_token_ids == [0, 1, 2, 3]
+    assert result.conditions[1].target_token_ids == [0, 1, 2, 3]
+    assert result.geometry == cache_geometry(native, mapped)
+    assert result.deltanet_dynamics == ["dynamics"]
+    assert result.behavioral_mediation == []

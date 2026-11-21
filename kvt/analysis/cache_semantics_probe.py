@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass, replace
 from typing import Any, Literal
@@ -551,6 +552,7 @@ def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendere
               scales: Sequence[float], block_size: int, position_bins: int, single_layer_groups: Sequence[str],
               block_groups: Sequence[str] = ("all",),
               endpoint_selection: str = "native-final", suffix_position_bins: int = 1,
+              endpoint_only: bool = False,
               behavioral_mediation: bool = False, sampling: SamplingConfig | None = None,
               forced_first_token_source: str | None = None,
               forced_first_token_id: int | None = None) -> ItemScan:
@@ -579,32 +581,34 @@ def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendere
         _logit_row(receiver, "native", native, last, cache_len, shared_targets, top_k, base="native", patch=None),
         _logit_row(receiver, "mapped", mapped, last, cache_len, shared_targets, top_k, base="mapped", patch=None),
     ]
-    rollout_slots: dict[str, tuple[Slots, str, PatchSpec | None]] = {
-        "native": (native, "native", None),
-        "mapped": (mapped, "mapped", None),
-    }
-    for scale in scales:
-        mixed = scaled_cache_direction(native, mapped, float(scale))
-        conditions.append(_logit_row(receiver, f"direction:scale={float(scale):g}", mixed, last, cache_len,
-                                     shared_targets, top_k, base="native", patch=None))
-
-    specs = default_patch_specs(
-        native, cache_len, context_len, block_size=block_size, position_bins=position_bins,
-        suffix_position_bins=suffix_position_bins, block_groups=block_groups,
-    )
-    groups = resolve_causal_slot_groups(native, single_layer_groups, kind="single-layer")
-    specs.extend(promoted_single_layer_specs(native, groups))
-    if behavioral_mediation and "v_pre" in native and all(group != "v_pre" for group, _ in groups):
-        specs.extend(promoted_single_layer_specs(native, [("v_pre", ("v_pre",))]))
-
-    for spec in specs:
-        base, donor = (native, mapped) if spec.base == "native" else (mapped, native)
-        patched = patch_slot_slice(base, donor, spec)
-        rollout_slots[spec.name] = (patched, spec.base, spec)
-        conditions.append(_logit_row(receiver, spec.name, patched, last, cache_len, shared_targets, top_k,
-                                     base=spec.base, patch=spec))
     behavioral: list[BehavioralRow] = []
-    if behavioral_mediation:
+    if not endpoint_only:
+        rollout_slots: dict[str, tuple[Slots, str, PatchSpec | None]] = {
+            "native": (native, "native", None),
+            "mapped": (mapped, "mapped", None),
+        }
+        for scale in scales:
+            mixed = scaled_cache_direction(native, mapped, float(scale))
+            conditions.append(_logit_row(receiver, f"direction:scale={float(scale):g}", mixed, last, cache_len,
+                                         shared_targets, top_k, base="native", patch=None))
+
+        specs = default_patch_specs(
+            native, cache_len, context_len, block_size=block_size, position_bins=position_bins,
+            suffix_position_bins=suffix_position_bins, block_groups=block_groups,
+        )
+        groups = resolve_causal_slot_groups(native, single_layer_groups, kind="single-layer")
+        specs.extend(promoted_single_layer_specs(native, groups))
+        if behavioral_mediation and "v_pre" in native and all(group != "v_pre" for group, _ in groups):
+            specs.extend(promoted_single_layer_specs(native, [("v_pre", ("v_pre",))]))
+
+        for spec in specs:
+            base, donor = (native, mapped) if spec.base == "native" else (mapped, native)
+            patched = patch_slot_slice(base, donor, spec)
+            rollout_slots[spec.name] = (patched, spec.base, spec)
+            conditions.append(_logit_row(receiver, spec.name, patched, last, cache_len, shared_targets, top_k,
+                                         base=spec.base, patch=spec))
+
+    if behavioral_mediation and not endpoint_only:
         sampling = sampling or SamplingConfig()
         wanted = behavioral_mediation_names(specs)
         missing = [name for name in wanted if name not in rollout_slots]
@@ -649,6 +653,7 @@ def run_scan(pair: str, map_name: str, item_ids: Sequence[str], *, eval_id: str,
              top_k: int, target_ids: Sequence[int], scales: Sequence[float], block_size: int,
              position_bins: int, single_layer_groups: Sequence[str], block_groups: Sequence[str] = ("all",),
              endpoint_selection: str = "native-final", suffix_position_bins: int = 1,
+             endpoint_only: bool = False,
              behavioral_mediation: bool = False, sampling: SamplingConfig | None = None,
              forced_first_token_source: str | None = None,
              forced_first_token_id: int | None = None) -> SemanticScanResult:
@@ -693,6 +698,7 @@ def run_scan(pair: str, map_name: str, item_ids: Sequence[str], *, eval_id: str,
             target_ids=target_ids, scales=scales, block_size=block_size, position_bins=position_bins,
             single_layer_groups=single_layer_groups, block_groups=block_groups, endpoint_selection=endpoint_selection,
             suffix_position_bins=suffix_position_bins,
+            endpoint_only=endpoint_only,
             behavioral_mediation=behavioral_mediation, sampling=sampling,
             forced_first_token_source=forced_first_token_source,
             forced_first_token_id=forced_first_token_id,
@@ -715,6 +721,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--map-dtype", choices=tuple(_DTYPES), default="bfloat16")
     parser.add_argument("--endpoints", choices=tuple(_ENDPOINTS), default="native-final", dest="endpoint_selection",
                         help="comparison endpoints: receiver native, identity stage-1, and/or final learned stage-2")
+    parser.add_argument("--endpoint-only", action="store_true",
+                        help="emit only the exact selected endpoint logits and cheap endpoint diagnostics")
     parser.add_argument("--top-k", type=int, default=12)
     parser.add_argument("--target-token-id", action="append", type=int, default=[], dest="target_ids")
     parser.add_argument("--scale", action="append", type=float, default=[])
@@ -741,18 +749,30 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--top-p", type=float, default=1.0)
     parser.add_argument("--sample-top-k", type=int, default=50)
     parser.add_argument("--presence-penalty", type=float, default=0.0)
-    args = parser.parse_args(argv)
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    args = parser.parse_args(raw_argv)
     if args.top_k < 1:
         parser.error("--top-k must be positive")
+    if args.endpoint_only:
+        incompatible = (
+            "--scale", "--block-size", "--block-group", "--position-bins", "--suffix-position-bins",
+            "--single-layer-group", "--behavioral-mediation", "--force-first-token-from",
+            "--force-first-token-id", "--seed", "--max-new-tokens", "--temperature", "--top-p",
+            "--sample-top-k", "--presence-penalty",
+        )
+        supplied = [option for option in incompatible
+                    if any(token == option or token.startswith(f"{option}=") for token in raw_argv)]
+        if supplied:
+            parser.error(f"--endpoint-only is incompatible with explicitly supplied scan options: {', '.join(supplied)}")
     if (args.forced_first_token_source is not None or args.force_first_token_id is not None) \
             and not args.behavioral_mediation:
         parser.error("forced first-token control requires --behavioral-mediation")
     if args.force_first_token_id is not None and args.force_first_token_id < 0:
         parser.error("--force-first-token-id must be nonnegative")
     devices = None if args.devices is None else tuple(x.strip() for x in args.devices.split(",") if x.strip())
-    scales = args.scale or [0.0, 0.25, 0.5, 0.75, 1.0, 1.25]
-    groups = args.single_layer_group or ["all", "attention", "delta"]
-    block_groups = args.block_group or ["all"]
+    scales = [] if args.endpoint_only else (args.scale or [0.0, 0.25, 0.5, 0.75, 1.0, 1.25])
+    groups = [] if args.endpoint_only else (args.single_layer_group or ["all", "attention", "delta"])
+    block_groups = [] if args.endpoint_only else (args.block_group or ["all"])
     sampling = None
     if args.behavioral_mediation:
         sampling = SamplingConfig(
@@ -767,6 +787,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         position_bins=args.position_bins, single_layer_groups=groups, block_groups=block_groups,
         endpoint_selection=args.endpoint_selection,
         suffix_position_bins=args.suffix_position_bins,
+        endpoint_only=args.endpoint_only,
         behavioral_mediation=args.behavioral_mediation, sampling=sampling,
         forced_first_token_source=args.forced_first_token_source,
         forced_first_token_id=args.force_first_token_id,
