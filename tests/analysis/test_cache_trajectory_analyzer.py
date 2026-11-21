@@ -114,6 +114,23 @@ def test_rejects_bad_threshold_duplicate_items_and_mismatched_steps() -> None:
         analyze_trajectory(probe)
 
 
+def test_rejects_misaligned_forced_continuations() -> None:
+    probe = _probe()
+    probe["items"][0]["references"][0]["conditions"][1]["steps"][2]["forced_token_id"] = 999
+    with pytest.raises(ValueError, match="forced trajectory.*forced_token_id"):
+        analyze_trajectory(probe)
+
+    probe = _probe()
+    probe["items"][0]["references"][0]["conditions"][1]["steps"][2]["position_id"] = 999
+    with pytest.raises(ValueError, match="forced trajectory.*position_id"):
+        analyze_trajectory(probe)
+
+    probe = _probe()
+    probe["items"][0]["references"][0]["token_ids"][2] = 999
+    with pytest.raises(ValueError, match="token_ids do not match"):
+        analyze_trajectory(probe)
+
+
 def test_cli_writes_json_csvs_and_markdown(tmp_path) -> None:
     source = tmp_path / "trajectory.json"
     source.write_text(json.dumps(_probe()), encoding="utf-8")

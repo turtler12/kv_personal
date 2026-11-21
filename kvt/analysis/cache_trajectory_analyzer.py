@@ -132,10 +132,23 @@ def analyze_trajectory(
             reference_steps = by_name.get(reference_condition)
             if reference_steps is None:
                 raise ValueError(f"reference condition {reference_condition!r} has no trajectory")
+            reference_token_ids = reference.get("token_ids")
+            if not isinstance(reference_token_ids, list) or len(reference_token_ids) != len(reference_steps):
+                raise ValueError(f"reference {reference_key!r} token_ids must match its trajectory length")
+            forced_token_ids = [int(step["forced_token_id"]) for step in reference_steps]
+            if [int(token_id) for token_id in reference_token_ids] != forced_token_ids:
+                raise ValueError(f"reference {reference_key!r} token_ids do not match its forced trajectory")
             for name, steps in by_name.items():
                 metric_values: dict[str, list[float]] = {metric: [] for metric in _METRICS}
                 effect_values: dict[str, list[float]] = {metric: [] for metric in _METRICS}
                 for step, reference_step in zip(steps, reference_steps, strict=True):
+                    alignment = ("position_id", "forced_token_id", "tokens_forced_before", "is_continuation_boundary")
+                    mismatched = [field for field in alignment if step.get(field) != reference_step.get(field)]
+                    if mismatched:
+                        raise ValueError(
+                            f"condition {name!r} does not share reference {reference_key!r} forced trajectory "
+                            f"at step {step['step']}: mismatched {', '.join(mismatched)}"
+                        )
                     values = {
                         metric: _finite(step[metric], f"{item_id}/{reference_key}/{name}/{metric}")
                         for metric in _METRICS
