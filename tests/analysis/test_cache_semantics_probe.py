@@ -130,6 +130,29 @@ def test_default_specs_cover_slots_groups_blocks_positions_and_both_directions()
     assert "mapped<-native:native_suffix_positions=[2,3)" in names
 
 
+def test_default_specs_can_limit_layer_blocks_to_v_pre() -> None:
+    slots = {**_slots(), "v_pre": [torch.zeros(1, 3, 2), None, torch.ones(1, 3, 2)]}
+    specs = default_patch_specs(
+        slots, cache_len=3, context_len=2, block_size=2, position_bins=2, block_groups=("v_pre",),
+    )
+    blocks = [spec for spec in specs if spec.kind == "block"]
+
+    assert {spec.name for spec in blocks} == {
+        "native<-mapped:slots=v_pre,layers=[0,2)",
+        "native<-mapped:slots=v_pre,layers=[2,3)",
+        "mapped<-native:slots=v_pre,layers=[0,2)",
+        "mapped<-native:slots=v_pre,layers=[2,3)",
+    }
+    assert all(spec.slots == ("v_pre",) for spec in blocks)
+
+
+def test_default_specs_reject_unknown_block_group() -> None:
+    with pytest.raises(ValueError, match="unknown or empty block groups"):
+        default_patch_specs(
+            _slots(), cache_len=3, context_len=2, block_size=2, position_bins=2, block_groups=("v_pre",),
+        )
+
+
 def test_default_specs_can_bin_exact_c002_suffix_positions() -> None:
     specs = default_patch_specs(
         _slots(), cache_len=68, context_len=27, block_size=2, position_bins=2, suffix_position_bins=4,
@@ -213,3 +236,4 @@ def test_main_defaults_to_backward_compatible_native_final(monkeypatch: pytest.M
 
     assert main(["--pair", "pair", "--map", "map", "--item-id", "item"]) == 0
     assert captured["endpoint_selection"] == "native-final"
+    assert captured["block_groups"] == ["all"]

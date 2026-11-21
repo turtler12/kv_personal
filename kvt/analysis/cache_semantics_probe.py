@@ -53,6 +53,7 @@ class PatchSpec:
     position_start: int
     position_stop: int
     base: Literal["native", "mapped"] = "native"
+    kind: Literal["single_layer", "block", "slot", "position"] | None = None
 
 
 @dataclass(frozen=True)
@@ -380,7 +381,8 @@ def _live_layers(slots: Slots, slot_names: Iterable[str]) -> list[int]:
 
 
 def default_patch_specs(slots: Slots, cache_len: int, context_len: int, *, block_size: int,
-                        position_bins: int, suffix_position_bins: int = 1) -> list[PatchSpec]:
+                        position_bins: int, suffix_position_bins: int = 1,
+                        block_groups: Sequence[str] = ("all",)) -> list[PatchSpec]:
     """Build the default factorial coarse scan in both causal directions."""
     if block_size < 1 or position_bins < 1 or suffix_position_bins < 1:
         raise ValueError("block_size, position_bins, and suffix_position_bins must be positive")
@@ -394,6 +396,10 @@ def default_patch_specs(slots: Slots, cache_len: int, context_len: int, *, block
     if len(delta) > 1:
         groups.append(("delta", delta))
     groups.append(("all", names))
+    groups_by_name = dict(groups)
+    unknown_block_groups = sorted(set(block_groups) - groups_by_name.keys())
+    if unknown_block_groups:
+        raise ValueError(f"unknown or empty block groups: {unknown_block_groups}")
 
     specs: list[PatchSpec] = []
     for base in ("native", "mapped"):
@@ -403,12 +409,16 @@ def default_patch_specs(slots: Slots, cache_len: int, context_len: int, *, block
                 name=f"{base}<-{donor}:slots={group}", slots=group_slots,
                 layer_start=0, layer_stop=n_layers, position_start=0, position_stop=cache_len, base=base,
             ))
-        for start in range(0, n_layers, block_size):
-            stop = min(n_layers, start + block_size)
-            specs.append(PatchSpec(
-                name=f"{base}<-{donor}:all_layers=[{start},{stop})", slots=names,
-                layer_start=start, layer_stop=stop, position_start=0, position_stop=cache_len, base=base,
-            ))
+        for block_group in block_groups:
+            block_slots = groups_by_name[block_group]
+            for start in range(0, n_layers, block_size):
+                stop = min(n_layers, start + block_size)
+                label = "all_layers" if block_group == "all" else f"slots={block_group},layers"
+                specs.append(PatchSpec(
+                    name=f"{base}<-{donor}:{label}=[{start},{stop})", slots=block_slots,
+                    layer_start=start, layer_stop=stop, position_start=0, position_stop=cache_len, base=base,
+                    kind="block",
+                ))
         boundaries = sorted({round(i * context_len / position_bins) for i in range(position_bins + 1)})
         for start, stop in zip(boundaries, boundaries[1:], strict=False):
             if stop > start:
@@ -448,6 +458,7 @@ def promoted_single_layer_specs(slots: Slots, slot_groups: Sequence[tuple[str, t
 def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendered: Any, item_id: str, prompt: str, *,
               map_dtype: torch.dtype, head: Sequence[int] | None, top_k: int, target_ids: Sequence[int],
               scales: Sequence[float], block_size: int, position_bins: int, single_layer_groups: Sequence[str],
+              block_groups: Sequence[str] = ("all",),
               endpoint_selection: str = "native-final", suffix_position_bins: int = 1) -> ItemScan:
     ids = torch.tensor([list(rendered.ids)], dtype=torch.long)
     context_len = int(rendered.context_len)
@@ -487,7 +498,7 @@ def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendere
 
     specs = default_patch_specs(
         native, cache_len, context_len, block_size=block_size, position_bins=position_bins,
-        suffix_position_bins=suffix_position_bins,
+        suffix_position_bins=suffix_position_bins, block_groups=block_groups,
     )
     known_groups = {
         "all": tuple(native),
@@ -523,7 +534,7 @@ def scan_item(source: ModelAdapter, receiver: ModelAdapter, mapper: Any, rendere
 def run_scan(pair: str, map_name: str, item_ids: Sequence[str], *, eval_id: str,
              devices: tuple[str, ...] | None, map_dtype: torch.dtype, map_run_key: str | None,
              top_k: int, target_ids: Sequence[int], scales: Sequence[float], block_size: int,
-             position_bins: int, single_layer_groups: Sequence[str],
+             position_bins: int, single_layer_groups: Sequence[str], block_groups: Sequence[str] = ("all",),
              endpoint_selection: str = "native-final", suffix_position_bins: int = 1) -> SemanticScanResult:
     """Load one configured pair/map once and scan exact evaluation items."""
     from kvt import paths
@@ -564,7 +575,7 @@ def run_scan(pair: str, map_name: str, item_ids: Sequence[str], *, eval_id: str,
             source, receiver, mapper, rendered, item_id, prompt, map_dtype=map_dtype,
             head=head_ids(spec, receiver_spec, receiver.tok, rendered.thinking), top_k=top_k,
             target_ids=target_ids, scales=scales, block_size=block_size, position_bins=position_bins,
-            single_layer_groups=single_layer_groups, endpoint_selection=endpoint_selection,
+            single_layer_groups=single_layer_groups, block_groups=block_groups, endpoint_selection=endpoint_selection,
             suffix_position_bins=suffix_position_bins,
         ))
     native_endpoint, mapped_endpoint = endpoint_labels(endpoint_selection)
@@ -589,6 +600,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--target-token-id", action="append", type=int, default=[], dest="target_ids")
     parser.add_argument("--scale", action="append", type=float, default=[])
     parser.add_argument("--block-size", type=int, default=8)
+    parser.add_argument("--block-group", action="append", default=[],
+                        help="repeatable layer-block slot group: all, attention, delta, or an exact slot name")
     parser.add_argument("--position-bins", type=int, default=4)
     parser.add_argument("--suffix-position-bins", type=int, default=1,
                         help="number of causal-localization bins over the native suffix (default: one full-suffix patch)")
@@ -600,11 +613,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     devices = None if args.devices is None else tuple(x.strip() for x in args.devices.split(",") if x.strip())
     scales = args.scale or [0.0, 0.25, 0.5, 0.75, 1.0, 1.25]
     groups = args.single_layer_group or ["all", "attention", "delta"]
+    block_groups = args.block_group or ["all"]
     result = run_scan(
         args.pair, args.map_name, args.item_ids, eval_id=args.eval_id, devices=devices,
         map_dtype=_DTYPES[args.map_dtype], map_run_key=args.map_run_key, top_k=args.top_k,
         target_ids=args.target_ids, scales=scales, block_size=args.block_size,
-        position_bins=args.position_bins, single_layer_groups=groups, endpoint_selection=args.endpoint_selection,
+        position_bins=args.position_bins, single_layer_groups=groups, block_groups=block_groups,
+        endpoint_selection=args.endpoint_selection,
         suffix_position_bins=args.suffix_position_bins,
     )
     print(json.dumps(result.to_dict(), indent=2, sort_keys=True))

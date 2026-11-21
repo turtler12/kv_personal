@@ -48,6 +48,8 @@ def _vector(condition: Mapping[str, Any], target_ids: Sequence[int]) -> np.ndarr
 def _patch_kind(patch: Mapping[str, Any] | None, cache_len: int) -> str:
     if patch is None:
         return "endpoint_or_dose"
+    if patch.get("kind") is not None:
+        return str(patch["kind"])
     layers = int(patch["layer_stop"]) - int(patch["layer_start"])
     positions = int(patch["position_stop"]) - int(patch["position_start"])
     slots = len(patch["slots"])
