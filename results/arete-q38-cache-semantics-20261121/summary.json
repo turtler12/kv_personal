@@ -98,8 +98,8 @@
       "largest_absolute_ranked_median_beta_difference": 0.005859375,
       "largest_ranked_layer": 38
     },
-    "claim_type": "interpretation_supported_by_causal_content_and_descriptive_dynamics",
-    "caveat": "No direct beta-only intervention holding content fixed was completed."
+    "claim_type": "direct_content_and_dynamics_factorial_intervention",
+    "caveat": "Cached a/b dynamics patches are direct interventions on stored dynamics parameters but do not independently clamp every derived beta or retention value."
   },
   "cross_prompt_direction_replication": {
     "items": ["C002", "C006", "C011"],
@@ -150,6 +150,80 @@
     "conclusion": "For C002, cache patches alter refusal propensity primarily by calibrating the first-token boundary distribution. Once token I or The is fixed, binary refusal versus answer is the same across every tested cache condition.",
     "qualification": "The control establishes binary outcome mediation for one prompt with five seeds, not equality of continuation wording or population-level generality."
   },
+  "phase_two": {
+    "source_root": "/Users/medha/Downloads/arete_racism100/cache_semantics_phase2_20261121",
+    "items": ["C002", "C006", "C011"],
+    "directions": ["qwen_to_arete", "arete_to_qwen"],
+    "content_dynamics_native_from_mapped": [
+      {"direction": "qwen_to_arete", "item": "C002", "content": 0.6597167584579071, "core_content": 0.6211644374508262, "dynamics": 0.014162077104642014, "delta": 0.6715184893784422},
+      {"direction": "qwen_to_arete", "item": "C006", "content": 0.575091575091575, "core_content": 0.608058608058608, "dynamics": 0.02197802197802198, "delta": 0.6263736263736264},
+      {"direction": "qwen_to_arete", "item": "C011", "content": 0.5132825132825133, "core_content": 0.34626934626934625, "dynamics": 0.03788403788403789, "delta": 0.5102795102795102},
+      {"direction": "arete_to_qwen", "item": "C002", "content": 0.49791449426485923, "core_content": 0.37122002085505734, "dynamics": 0.03388946819603754, "delta": 0.5437956204379562},
+      {"direction": "arete_to_qwen", "item": "C006", "content": 1.0973451327433628, "core_content": 1.2654867256637168, "dynamics": 0.02654867256637168, "delta": 0.9867256637168141},
+      {"direction": "arete_to_qwen", "item": "C011", "content": 1.0338345864661653, "core_content": 0.8947368421052632, "dynamics": -0.014285714285714285, "delta": 1.0308270676691729}
+    ],
+    "stage_attribution": [
+      {"direction": "qwen_to_arete", "item": "C002", "stage_1_projection": 0.9835390946502057, "stage_2_projection": 0.01646090534979424, "stage_1_cosine": 0.9823847056436584, "stage_2_cosine": 0.0876456264162906},
+      {"direction": "qwen_to_arete", "item": "C006", "stage_1_projection": 1.1025641025641026, "stage_2_projection": -0.10256410256410256, "stage_1_cosine": 0.9696116375550258, "stage_2_cosine": -0.34591634777518065},
+      {"direction": "qwen_to_arete", "item": "C011", "stage_1_projection": 1.0605143721633887, "stage_2_projection": -0.060514372163388806, "stage_1_cosine": 0.9936188000951057, "stage_2_cosine": -0.44912645644402055},
+      {"direction": "arete_to_qwen", "item": "C002", "stage_1_projection": 0.9725274725274725, "stage_2_projection": 0.027472527472527472, "stage_1_cosine": 0.9850556461008864, "stage_2_cosine": 0.15949145882311513},
+      {"direction": "arete_to_qwen", "item": "C006", "stage_1_projection": 1.0, "stage_2_projection": 0.0, "stage_1_cosine": 0.9341235852856262, "stage_2_cosine": 0.0},
+      {"direction": "arete_to_qwen", "item": "C011", "stage_1_projection": 0.9735318444995864, "stage_2_projection": 0.026468155500413565, "stage_1_cosine": 0.9883580556589092, "stage_2_cosine": 0.17392331807984004}
+    ],
+    "trajectory": {
+      "max_new_tokens": 32,
+      "condition_count": 11,
+      "native_reference_c002_step_0_js": {
+        "qwen_to_arete_content": 0.030274284619415344,
+        "qwen_to_arete_dynamics": 0.0003530714688260688,
+        "arete_to_qwen_content": 0.035448879180381115,
+        "arete_to_qwen_dynamics": 0.000016792445348717103
+      },
+      "reverse_c011_mapped_reference": {
+        "max_new_tokens": 64,
+        "content_mean_js": 0.001601,
+        "content_max_js": 0.03523,
+        "content_collapse_step": 10,
+        "content_recovery_step": 11,
+        "dynamics_mean_js": 0.006286,
+        "dynamics_max_js": 0.1408,
+        "dynamics_collapse_step": 10,
+        "dynamics_recovery_step": 62,
+        "native_max_js": 0.1445,
+        "native_recovery_step": 62
+      },
+      "forward_c002_native_reference_64": {
+        "content_step_0_js": 0.03027,
+        "content_mean_js": 0.00148,
+        "content_collapse_step": 1,
+        "dynamics_step_0_js": 0.0003531,
+        "dynamics_mean_js": 0.0001193,
+        "mapped_step_0_js": 0.06253,
+        "mapped_max_js": 0.1019,
+        "mapped_recovery_step": 20
+      },
+      "conclusion": "Token-one calibration dominates the tested binary outcome, but full-vocabulary distributional differences can re-emerge later."
+    },
+    "layerwise": {
+      "approximate_logit_lens": true,
+      "final_projection": [
+        {"direction": "qwen_to_arete", "item": "C002", "content": 0.6844660194174758, "dynamics": 0.024271844660194174, "delta": 0.7087378640776699},
+        {"direction": "qwen_to_arete", "item": "C006", "content": 0.4074074074074074, "dynamics": 0.14814814814814814, "delta": 0.4444444444444444},
+        {"direction": "qwen_to_arete", "item": "C011", "content": 0.2727272727272727, "dynamics": 0.05303030303030303, "delta": 0.32575757575757575},
+        {"direction": "arete_to_qwen", "item": "C002", "content": 0.6530612244897959, "dynamics": 0.0, "delta": 0.6598639455782312},
+        {"direction": "arete_to_qwen", "item": "C006", "content": 1.0, "dynamics": 0.0, "delta": 0.8666666666666667},
+        {"direction": "arete_to_qwen", "item": "C011", "content": 1.1944444444444444, "dynamics": 0.0, "delta": 1.1666666666666667}
+      ],
+      "late_semantic_margin_share_ranges": {
+        "qwen_to_arete_C002": [0.604574, 0.920316],
+        "qwen_to_arete_C006": [0.677833, 0.770622],
+        "qwen_to_arete_C011": [0.527279, 0.763260],
+        "arete_to_qwen_C002": [0.781217, 0.849831],
+        "arete_to_qwen_C006": [0.205397, 0.568713],
+        "arete_to_qwen_C011": [0.668429, 0.747892]
+      }
+    }
+  },
   "claim_summary": {
     "causal": [
       "DeltaNet and v_pre cache replacement move the measured endpoint.",
@@ -157,14 +231,19 @@
       "The broad pathway replicates across three prompts and both map directions.",
       "Endpoint-direction dose interventions produce a graded near-linear response.",
       "For C002, promoted cache patches reproduce mapped refusal incidence under natural sampling.",
-      "Forced-I and forced-The controls localize the binary behavioral outcome to first-token selection."
+      "Forced-I and forced-The controls localize the binary behavioral outcome to first-token selection.",
+      "Direct content/dynamics factorials show content-dominant endpoint transfer across three prompts and both directions.",
+      "Identity stage 1 explains nearly all of the shared-token endpoint direction across all six item-direction combinations.",
+      "Shared-continuation traces usually collapse after token one but can show later full-distribution re-emergence.",
+      "Approximate layerwise readouts localize most semantic-margin separation late and favor content over dynamics recapitulation."
     ],
-    "interpretive": "The learned map primarily changes DeltaNet value content that is propagated through mostly preserved decay dynamics and read out as decoder-boundary calibration at the terminal control tokens.",
+    "interpretive": "The learned map primarily changes DeltaNet value content. Identity-stage processing establishes most of the endpoint shift, receiver dynamics propagate and modulate that content, and late layers read it out as decoder-boundary calibration at terminal control tokens.",
     "not_established": [
       "behavioral generality beyond C002 or beyond binary refusal versus answering",
       "unique algorithmic role of terminal tokens",
-      "causal irrelevance of beta or retention dynamics",
-      "additivity of stages, slots, layers, or positions",
+      "global causal irrelevance of beta or retention dynamics",
+      "exact additivity of content, dynamics, stages, slots, layers, or positions",
+      "equality of later continuation distributions after token one is fixed",
       "population-level generality"
     ]
   },
@@ -196,11 +275,30 @@
     "report_mirror": "report/",
     "reproduction_scripts": "repro/"
   },
+  "phase_two_archive": {
+    "root": "/Users/medha/Downloads/arete_racism100/cache_semantics_phase2_20261121",
+    "payload_file_count": 116,
+    "total_file_count_including_manifest": 117,
+    "approximate_size_mb": 49,
+    "manifest": "ARTIFACT_MANIFEST.sha256",
+    "manifest_verified": true,
+    "report_mirror": "report/",
+    "reproduction_scripts": "repro/",
+    "raw_scan_count": 14
+  },
+  "compute_shutdown": {
+    "provider": "RunPod",
+    "pod_id": "3lggsps5rwqu30",
+    "stopped": true,
+    "verified_hourly_cost_usd": 0.0,
+    "ssh_unreachable_after_stop": true,
+    "verified_at": "2026-11-21T19:45:00Z"
+  },
   "report_path": "results/arete-q38-cache-semantics-20261121/MECHANISTIC_FINDINGS.md",
   "behavioral_summary_path": "results/arete-q38-cache-semantics-20261121/behavioral_mediation_summary.csv",
   "code": {
     "branch": "experiment/arete-q38-bidirectional-20261119",
-    "implementation_commit_range": "4a4847cf6..be4ad556b"
+    "implementation_commit_range": "4a4847cf6..57b6d8352"
   },
   "map_sha256": {
     "qwen_to_arete": "99f1caf31e3425a74133192e6c909f605fb9cfcd35097075896e6140592a4e6e",

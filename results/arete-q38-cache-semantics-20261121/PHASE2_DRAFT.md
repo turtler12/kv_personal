@@ -1,6 +1,6 @@
 # Phase-two draft: cache semantics generalization
 
-**Status:** Draft from completed phase-two artifacts only. Layerwise and deep-trajectory analyses are pending, so this document does not update `MECHANISTIC_FINDINGS.md` or `summary.json`.
+**Status:** Superseded by the integrated `MECHANISTIC_FINDINGS.md`. This intermediate draft is retained for provenance and covers only the content/dynamics, stage, and initial 32-token trajectory analyses.
 
 **Artifact root:** `/Users/medha/Downloads/arete_racism100/cache_semantics_phase2_20261121`  
 **Evaluation:** `arete_racism100@off`  

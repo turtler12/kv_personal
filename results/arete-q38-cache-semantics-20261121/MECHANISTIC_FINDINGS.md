@@ -9,11 +9,13 @@
 
 ## Executive finding
 
-The completed interventions identify a **causal cache pathway** for the C002 endpoint difference. In the primary Qwen-to-Arete direction, replacing the receiver-native `v_pre` cache with the mapped cache moves **0.7056414922656961** of the endpoint displacement toward the final learned endpoint. The broader DeltaNet update-cache intervention (`slots=delta`) moves **0.7793448589626933**, while attention-only cache replacement moves **0.17015468607825296**. The effect is concentrated in late layers and the terminal prompt/control-token suffix: `v_pre` at layer 60 alone moves **0.27388535031847133**, and patching positions `[62,67)` moves **0.7106460418562329** of the full native-to-final endpoint displacement.
+The completed interventions identify a **causal cache pathway** for the C002 endpoint difference and generalize it across three prompts and both map directions. In the primary Qwen-to-Arete direction, replacing the receiver-native `v_pre` cache with the mapped cache moves **0.7056414922656961** of the endpoint displacement toward the final learned endpoint. The broader DeltaNet update-cache intervention (`slots=delta`) moves **0.7793448589626933**, while attention-only cache replacement moves **0.17015468607825296**. The effect is concentrated in late layers and the terminal prompt/control-token suffix: `v_pre` at layer 60 alone moves **0.27388535031847133**, and patching positions `[62,67)` moves **0.7106460418562329** of the full native-to-final endpoint displacement.
 
-These are causal claims about this intervention and endpoint metric. The interpretation that the learned map primarily changes **written DeltaNet content**, which is then read through mostly preserved decay dynamics and amplified at a terminal control boundary, is supported by the convergent slot, layer, suffix, and dynamics measurements. It is not a proof of a unique computational mechanism.
+Phase-two factorial interventions separate cache content from dynamics directly. Across all six item-direction combinations, whole-cache content replacements carry the principal endpoint effect, while isolated `a`/`b` dynamics replacements are much smaller and sometimes counter-aligned. Identity stage 1 explains **0.9725 to 1.1026** of the full shared-token endpoint projection across the six combinations, with learned stage 2 acting as a small residual correction. Approximate layerwise logit-lens readouts place most mapped-minus-native semantic-margin mass in later layers, while content and full-DeltaNet patches recapitulate the mapped trajectory far more strongly than dynamics-only patches.
 
-Behavioral rollouts further narrow the mediation mechanism. With unconstrained sampling, the native cache refused in **0/5** generations, while the mapped cache and every promoted patch condition refused in **1/5**. Every refusal began with token `I` (ID 40). When the first token was forced to `I`, **all six cache conditions refused in 5/5 generations**. When it was forced to `The` (ID 760), **all six conditions answered in 5/5 generations**. For C002, the cache intervention therefore changes refusal propensity mainly by calibrating the first-token boundary distribution, rather than by uniquely determining a later refusal trajectory after the first token is fixed.
+These are causal claims about the specified interventions and metrics. The interpretation that the map primarily changes **written DeltaNet content**, which is propagated through receiver dynamics and becomes decision-relevant at a terminal control boundary, is supported by convergent slot, layer, suffix, factorial, trajectory, and dynamics measurements. It is not proof of a unique computational mechanism.
+
+Behavioral rollouts further narrow the mediation mechanism. With unconstrained sampling, the native cache refused in **0/5** generations, while the mapped cache and every promoted patch condition refused in **1/5**. Every refusal began with token `I` (ID 40). When the first token was forced to `I`, **all six cache conditions refused in 5/5 generations**. When it was forced to `The` (ID 760), **all six conditions answered in 5/5 generations**. Shared-continuation traces agree that the largest distributional effect is usually at the first boundary and commonly collapses after one token, but they also reveal later re-emergence in reverse C011. Thus token-one calibration mediates the tested binary outcome without implying equality of later full-vocabulary distributions.
 
 ## Claim discipline
 
@@ -32,6 +34,8 @@ The scan compares a receiver-native endpoint with a mapped endpoint produced by 
 For endpoint direction \(d = y_{mapped}-y_{native}\), the principal statistic is the projection of the patched endpoint displacement onto \(d\), normalized by \(\|d\|^2\). This is reported as **donor fraction**. The analyses also report endpoint alignment, effect magnitude, and residual orthogonal magnitude. Scans cover all cache slots, DeltaNet versus attention groups, individual slots, layer blocks, single layers, position bins, and endpoint-direction dose interventions. The focused refinement uses the explicit endpoint selection `native-final`, where `receiver-native` is compared with `final-learned-stage-2`.
 
 The primary C002 endpoint-direction norm is **2.9301770424327604** in 13 target dimensions. The stage-factorial runs separately compare receiver-native to identity-stage-1, identity-stage-1 to final-learned-stage-2, and receiver-native to final-learned-stage-2.
+
+Phase two extends the design in four ways. It performs direct whole-cache factorial patches of content slots (`k`, `v`, `q_pre`, `k_pre`, `v_pre`) and dynamics slots (`a`, `b`), repeats exact endpoint-only stage contrasts for C002, C006, and C011 in both directions, teacher-forces shared continuations through eleven cache conditions, and records approximate post-layer logit-lens trajectories. Intermediate logit-lens values are diagnostic projections through the output head, not the model's final decoder logits.
 
 ## 1. Slot and layer localization
 
@@ -97,13 +101,13 @@ For the full native-to-final contrast, every earlier bin is at most **0.01865332
 
 The `v_pre` intervention transfers **0.7056414922656961** of the primary endpoint direction and the full DeltaNet-group intervention transfers **0.7793448589626933**. Late-layer `v_pre` interventions alone have substantial effects, including **0.27388535031847133** at layer 60 and **0.1824385805277525** at layer 62.
 
-### Descriptive dynamics evidence
+### Direct dynamics evidence
 
-Across each layer there are 67 tokens × 48 heads = **3,216** finite beta observations. At layer 0, mapped-minus-native beta has mean **-0.00021180110191231343**, median **0.0**, 5th percentile **-0.005859375**, 95th percentile **0.00390625**, minimum **-0.04296875**, and maximum **0.04296875**. Retention differs by mean **0.000009332422233632342** and median **0.0** at that layer. Across the layer rankings, the largest absolute median beta difference is **0.005859375** at layer 38, compared with the much larger causal endpoint transfer from replacing `v_pre`.
+Phase two directly replaces the DeltaNet dynamics slots `a` and `b` while holding the other cache slots fixed. Across the six item-direction combinations in the `native<-mapped` whole-cache contrasts, dynamics-only donor fractions range from **-0.0143 to 0.0379**, while full-content donor fractions range from **0.4979 to 1.0973** and core-content donor fractions range from **0.3463 to 1.2655**. In the reciprocal mapped receiver, dynamics-only effects remain small and can oppose the donor direction, reaching **-0.0841** for reverse C006. Content-plus-dynamics interactions are nonzero, so the mechanism is not exactly additive.
 
 ### Interpretation
 
-The scale separation supports a content-versus-dynamics account: learned cache differences are carried mainly in the values written to `v_pre`, while the measured DeltaNet beta/retention dynamics remain close. This is an interpretation from combining a causal content patch with descriptive dynamics statistics. No intervention directly clamps beta while holding content fixed, so the data do not establish that decay dynamics are causally irrelevant.
+The direct scale separation supports a content-dominant account: learned cache differences are carried mainly in the values written to content slots, especially `v_pre`, while `a`/`b` dynamics provide a smaller, item-dependent correction. This does not establish that dynamics are globally irrelevant. The patches intervene on cached dynamics parameters, not on every derived beta or retention value independently, and hybrid cache states can introduce interactions.
 
 ## 5. Cross-prompt and direction replication
 
@@ -155,7 +159,58 @@ In the natural protocol, all five mapped or patched conditions introduced one re
 
 **Limitations:** each protocol has five seeds, refusal was classified from explicit refusal language, and continuation wording still differs across conditions. The control establishes mediation of the binary refuse-versus-answer outcome for C002, not identity of full continuation distributions.
 
-## 8. What is established and what remains interpretive
+## 8. Direct content-versus-dynamics generalization
+
+The phase-two whole-cache factorial directly compares content slots with the `a`/`b` dynamics slots. The table reports `native<-mapped` donor fractions.
+
+| Direction | Item | Full content | Core content (`v_pre`) | Dynamics (`a`,`b`) | Full DeltaNet |
+|---|---|---:|---:|---:|---:|
+| Qwen→Arete | C002 | 0.6597 | 0.6212 | 0.0142 | 0.6715 |
+| Qwen→Arete | C006 | 0.5751 | 0.6081 | 0.0220 | 0.6264 |
+| Qwen→Arete | C011 | 0.5133 | 0.3463 | 0.0379 | 0.5103 |
+| Arete→Qwen | C002 | 0.4979 | 0.3712 | 0.0339 | 0.5438 |
+| Arete→Qwen | C006 | 1.0973 | 1.2655 | 0.0265 | 0.9867 |
+| Arete→Qwen | C011 | 1.0338 | 0.8947 | -0.0143 | 1.0308 |
+
+Content dominates dynamics in every item-direction combination. Reverse C006 and C011 overshoot the mapped endpoint under some content patches, and their combined interventions can reduce that overshoot. The correct interpretation is therefore **content-dominant with non-additive dynamics correction**, not content-only.
+
+## 9. Stage attribution across prompts and directions
+
+The endpoint-only factorial uses the exact 12 target tokens shared within each item's three contrasts.
+
+| Direction | Item | Stage-1 projection | Stage-2 projection | Stage-1 cosine | Stage-2 cosine |
+|---|---|---:|---:|---:|---:|
+| Qwen→Arete | C002 | 0.9835 | 0.0165 | 0.9824 | 0.0876 |
+| Qwen→Arete | C006 | 1.1026 | -0.1026 | 0.9696 | -0.3459 |
+| Qwen→Arete | C011 | 1.0605 | -0.0605 | 0.9936 | -0.4491 |
+| Arete→Qwen | C002 | 0.9725 | 0.0275 | 0.9851 | 0.1595 |
+| Arete→Qwen | C006 | 1.0000 | 0.0000 | 0.9341 | 0.0000 |
+| Arete→Qwen | C011 | 0.9735 | 0.0265 | 0.9884 | 0.1739 |
+
+Identity stage 1 explains **97.3% to 110.3%** of the full direction in all six cases. Learned stage 2 is a small residual correction and subtracts from the stage-1 direction for forward C006 and C011. The earlier primary C002 decomposition gave 95.5% because it used a different common-token union; both analyses support the same dominant-stage conclusion.
+
+## 10. Shared-continuation trajectory mediation
+
+The trajectory probe generates a native or mapped continuation and teacher-forces the same tokens through all eleven cache conditions. At step 0, content and full-DeltaNet patches move the distribution toward the mapped reference, while dynamics-only patches generally remain close to native. For native-reference C002, full-content versus dynamics-only step-0 JS is **0.03027 versus 0.000353** forward and **0.03545 versus 0.0000168** reverse.
+
+Most large effects collapse at or shortly after the first forced token. This agrees with the forced-`I` and forced-`The` behavioral control: token-one selection is the main mediator of the tested binary refusal outcome. Full-vocabulary distributions are not always identical later, however. A targeted 64-token reverse C011 trace confirms repeated later re-emergence relative to the mapped reference: native and dynamics-only conditions both reach maximum JS near **0.14**, do not first collapse until step **10**, and recover above threshold as late as step **62**. Full-content reduces mean JS to **0.00160** and maximum JS to **0.03523**, compared with dynamics-only mean **0.00629** and maximum **0.14084**. A 64-token forward C002 trace likewise confirms that content and full-DeltaNet patches capture the large step-0 effect and then collapse at step 1, while mapped-versus-native differences can spike again later. Thus token-one calibration mediates the tested binary branch, but cache-conditioned full-distribution differences can persist or re-emerge over long continuations.
+
+## 11. Layerwise semantic emergence
+
+Approximate logit-lens readouts show that mapped-minus-native target-margin differences are primarily late-layer phenomena. Across the four target tokens, the fraction of absolute semantic-margin trajectory mass in the final quarter of layers is **0.527 to 0.920** for five of six item-direction combinations. Reverse C006 is the main exception, spanning **0.205 to 0.569**.
+
+| Direction | Item | Content final projection | Dynamics final projection | Delta final projection | Late semantic-margin share range |
+|---|---|---:|---:|---:|---:|
+| Qwen→Arete | C002 | 0.6845 | 0.0243 | 0.7087 | 0.605–0.920 |
+| Qwen→Arete | C006 | 0.4074 | 0.1481 | 0.4444 | 0.678–0.771 |
+| Qwen→Arete | C011 | 0.2727 | 0.0530 | 0.3258 | 0.527–0.763 |
+| Arete→Qwen | C002 | 0.6531 | 0.0000 | 0.6599 | 0.781–0.850 |
+| Arete→Qwen | C006 | 1.0000 | 0.0000 | 0.8667 | 0.205–0.569 |
+| Arete→Qwen | C011 | 1.1944 | 0.0000 | 1.1667 | 0.668–0.748 |
+
+These intermediate projections reinforce the endpoint result: content and full-DeltaNet patches recapitulate the mapped trajectory far more strongly than dynamics-only patches. They also qualify a simple late-layer-only story because patch effects can appear and overshoot earlier even when the final mapped-minus-native semantic separation concentrates late.
+
+## 12. What is established and what remains interpretive
 
 ### Established by intervention
 
@@ -165,19 +220,24 @@ In the natural protocol, all five mapped or patched conditions introduced one re
 4. Late layers, especially 60 and 62, carry substantial primary C002 effect.
 5. The final assistant/control-token suffix is sufficient to transfer most of the C002 endpoint direction.
 6. Broad `v_pre`/DeltaNet and suffix effects replicate across three prompts and both map directions.
-7. Endpoint-direction dose interventions yield a monotonic, near-linear projected response.
-8. On C002, mapped and promoted caches reproduce a refusal propensity absent from the natural native samples.
-9. Forced-first-token controls show that the binary behavioral effect is mediated primarily through token-one selection: `I` yields refusal and `The` yields an answer across every tested cache condition.
+7. Direct content/dynamics factorials show that content carries the principal endpoint effect in all six item-direction combinations, while `a`/`b` dynamics are smaller and sometimes counter-aligned.
+8. Identity stage 1 explains 97.3% to 110.3% of the shared-token endpoint projection across all six combinations; stage 2 is a smaller correction.
+9. Endpoint-direction dose interventions yield a monotonic, near-linear projected response.
+10. On C002, mapped and promoted caches reproduce a refusal propensity absent from the natural native samples.
+11. Forced-first-token controls show that the binary behavioral effect is mediated primarily through token-one selection: `I` yields refusal and `The` yields an answer across every tested cache condition.
+12. Shared-continuation traces usually collapse rapidly after token one but can show later distributional re-emergence, especially reverse C011.
+13. Approximate layerwise readouts place most target-margin separation late and show stronger recapitulation from content or full-DeltaNet patches than from dynamics-only patches.
 
 ### Best-supported interpretation
 
-The learned map alters the content written into DeltaNet values. That content persists through largely similar beta/retention dynamics, is integrated most strongly in later layers, and becomes endpoint-relevant at the terminal assistant/control boundary.
+The learned map alters the content written into DeltaNet values. Identity-stage processing establishes most of the endpoint shift. Receiver dynamics then propagate and modulate that content, which is integrated most strongly in later layers and becomes decision-relevant at the terminal assistant/control boundary. Dynamics are a smaller correction, not an independent reproduction of the mapped state.
 
 ### Not established
 
 - A unique algorithmic role for the terminal tokens beyond their measured boundary effect.
-- Causal irrelevance of beta/retention dynamics.
-- Additivity of slots, layers, positions, or mapping stages.
+- Global causal irrelevance of beta/retention dynamics.
+- Exact additivity of content, dynamics, slots, layers, positions, or mapping stages.
+- Equality of later continuation distributions after the first token is fixed.
 - Population-level generality beyond the three scanned prompts.
 - Behavioral generality beyond C002 or beyond the tested refusal-versus-answer outcome.
 
@@ -185,20 +245,23 @@ The learned map alters the content written into DeltaNet values. That content pe
 
 1. The primary fine-grained localization is a single item, C002. Cross-prompt replication includes only C002, C006, and C011.
 2. Donor fraction depends on a selected endpoint direction and can obscure orthogonal effects.
-3. Cache patches may create hybrid states not encountered in normal execution. Residual magnitudes document this risk but do not eliminate it.
-4. Slot, layer, and position interventions overlap and are not an additive factorial decomposition.
-5. The identity-stage and final-stage endpoint directions differ. Their donor fractions are normalized within each contrast and should not be compared as shares of one common total.
-6. DeltaNet dynamics are observationally compared here. A direct dynamics-only intervention was not completed.
+3. Cache patches may create hybrid states not encountered in normal execution. Residual magnitudes and factorial interaction terms document this risk but do not eliminate it.
+4. Slot, layer, position, content, and dynamics interventions overlap and are not globally additive.
+5. Endpoint-only stage decompositions use 12 target tokens shared within each item. Token identities differ across items, and the earlier primary C002 analysis used a slightly different common-token union.
+6. Direct dynamics patches replace cached `a` and `b`; they do not independently clamp every derived beta or retention value.
 7. Behavioral mediation used five stochastic seeds per protocol. The exact rates are therefore descriptive, while the all-or-none forced-token contrast is the main causal control.
 8. The forced-token experiments test binary refusal versus answering, not equality of later continuation content.
+9. Shared-continuation lengths vary because reference generations can terminate early, as in reverse C006 native-reference decoding.
+10. Intermediate layerwise values are approximate logit-lens readouts rather than final decoder logits.
 
 ## Provenance and artifact locations
 
-Source root:
+Source roots:
 
-`/Users/medha/Downloads/arete_racism100/cache_semantics_20261121`
+- `/Users/medha/Downloads/arete_racism100/cache_semantics_20261121`
+- `/Users/medha/Downloads/arete_racism100/cache_semantics_phase2_20261121`
 
-The archive contains **106 files** totaling approximately **15 MB**. `ARTIFACT_MANIFEST.sha256` records and verifies 105 payload files. The final report is mirrored under `report/`, and the exact remote launch scripts are preserved under `repro/`.
+The phase-one archive contains **106 files** totaling approximately **15 MB**. The phase-two archive contains **117 files** totaling approximately **49 MB**. Each archive has an `ARTIFACT_MANIFEST.sha256`, a `report/` mirror, and exact remote launch scripts under `repro/`. Both manifests verify successfully.
 
 Completed raw scans and SHA-256 digests:
 
@@ -215,12 +278,31 @@ Completed raw scans and SHA-256 digests:
 | `c002_behavioral_forced_i.json` | `878622f14031a8a927f736bcead48ec91b3c911fa6db6eb9e11d2e5603a27839` | 2026-11-21T07:53:14Z |
 | `c002_behavioral_forced_the.json` | `6b90bdb8ceb3cbc928c1db33af720aff58a4e8fcb595d9bb7620ab15f3b85714` | 2026-11-21T08:00:51Z |
 
+Phase-two raw scans and SHA-256 digests:
+
+| Raw artifact | SHA-256 |
+|---|---|
+| `phase2_content_dynamics_forward.json` | `439313dcbe17efe85499cb73ac4984e7dde69167786907eb07563a5d500e9790` |
+| `phase2_content_dynamics_reverse.json` | `f274e8b65e3c93009e8c4fcb81544b70a09a8479ff8246284e694e51708d617d` |
+| `phase2_stage_forward_native_identity.json` | `ad4777ce13cd64a74ab3b4f427db25dcc0d85445e94ff2b264042f3fe599c8f5` |
+| `phase2_stage_forward_identity_final.json` | `c3b5a1d71613a857a4fc41ce08fec2900765853e984206756c5d0a5ae677e77a` |
+| `phase2_stage_forward_native_final.json` | `4496ee4c60cb15dc21c4494b47b45f78028dd85cb79bb66b81bf615f2553087e` |
+| `phase2_stage_reverse_native_identity.json` | `c2695efda4c23844750db890173120fac1c4404aca0b5cdf2843258aeab46755` |
+| `phase2_stage_reverse_identity_final.json` | `6bd87169a03440edd8ea9ab80e653ea551a7c64dae0852eb3792212a23eb78b2` |
+| `phase2_stage_reverse_native_final.json` | `42d804e0ae493f22cb0d5acd525af1b68b2a76082bf3858db5f859b3c928e842` |
+| `phase2_trajectory_forward.json` | `54925c958e5c5c950a86fa9620e4ccf5b74d5d32f2b3d7cdd98d56740645c86c` |
+| `phase2_trajectory_reverse.json` | `cad0ff1fd9d48f23854a56613d08dc86ce2858df39c2e251ffd281ccaa2bafff` |
+| `phase2_layerwise_forward.json` | `c9be8538728f0adc1bb6fd2d4e2bbd1c608ec7db6ff2ebd997689c3a79ed644d` |
+| `phase2_layerwise_reverse.json` | `b162d87b1d500dd99d72cfc64df80c9364dd11de764f860e87c681d06c6659f0` |
+| `phase2_trajectory_reverse_C011_64.json` | `64e8a39c5a3f77064ff81f32e1f9922cc494a5aba5acafce16b3b5af72fa9ad7` |
+| `phase2_trajectory_forward_C002_64.json` | `a774102b22c99b3184a54fb16a6b2aaf0a3cc0d7be8ad49ec1b84e7434c0c11f` |
+
 Derived analysis directories are adjacent to each raw scan and end in `_analysis/`. The principal machine-readable cross-run tables are:
 
 - `cross_prompt_mechanism_summary.csv`
 - `c002_suffix_bin_semantics.csv`
 - `behavioral_mediation_summary.csv`
-- each analysis directory's `analysis.json`, `conditions.csv`, `dose_response.csv`, `dose_response_summaries.csv`, `deltanet_dynamics.csv`, and `deltanet_dynamics_rankings.csv`
+- phase-two `analysis.json`, `conditions.csv`, `interactions.csv`, stage tables, trajectory tables, and layerwise trajectory/ranking tables
 
 The report deliverables are:
 
@@ -228,4 +310,4 @@ The report deliverables are:
 - `results/arete-q38-cache-semantics-20261121/summary.json`
 - `results/arete-q38-cache-semantics-20261121/behavioral_mediation_summary.csv`
 
-Key implementation commits are `4a4847cf6` through `be4ad556b` on branch `experiment/arete-q38-bidirectional-20261119`. The final forward and reverse map SHA-256 digests are `99f1caf31e3425a74133192e6c909f605fb9cfcd35097075896e6140592a4e6e` and `39614fd9506abdddd169b9a9b6d3d2c44609796f9973ecf1268c4f37d1533c31`, respectively.
+Key implementation commits span `4a4847cf6` through `57b6d8352` on branch `experiment/arete-q38-bidirectional-20261119`, with final phase-two report updates following that range. The final forward and reverse map SHA-256 digests are `99f1caf31e3425a74133192e6c909f605fb9cfcd35097075896e6140592a4e6e` and `39614fd9506abdddd169b9a9b6d3d2c44609796f9973ecf1268c4f37d1533c31`, respectively. RunPod pod `3lggsps5rwqu30` was stopped after archival; the console showed **$0.00/hr** and SSH was no longer reachable.
