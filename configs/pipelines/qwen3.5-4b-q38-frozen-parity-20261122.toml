@@ -1,0 +1,22 @@
+# Frozen same-harness scoring-parity run. No paid/API arms. Native receiver and mapped receiver both run local HF.
+evals = [
+  "parity_mbpp257", "parity_humaneval164", "parity_bcb100",
+  "parity_math500", "parity_arc_chat", "parity_contractnli300",
+  "parity_longhealth200", "parity_bamboo84",
+  "parity_ruler200", "parity_mrcr200", "parity_locomo200",
+  "parity_quality200", "parity_longbench2_200",
+]
+think = ["off"]
+pass = "full"
+screen_n = 200
+allow_paid = false
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok"]
+arms = ["map:sup1k_s2_tok", "native:receiver"]
+
+[[plots]]
+name = "qwen35-4b_qwen38-27b-frozen-parity-20261122"
+pairs = ["qwen3.5-4b__qwen3.8-27b"]
+arms = ["natives", "generic"]

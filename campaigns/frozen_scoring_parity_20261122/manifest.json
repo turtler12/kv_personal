@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "freeze_utc": "2026-11-22T05:30:00Z",
+  "campaign_base_commit": "5a8d0c1bbef102c8e2c0ef108eab26e7b3c6b366",
+  "ultra_commit": "5bd6f08f8bdbb9228b0d71508127ae7accbe2d4a",
+  "pair": {"source": "qwen3.5-4b", "receiver": "qwen3.8-27b", "map": "sup1k_s2_tok"},
+  "arms": {
+    "mapped": "map:sup1k_s2_tok, source prefills receiver-tokenized mapped span, receiver-native head replaces mapped head rows, receiver prefills native suffix and decodes",
+    "native": "native:receiver, identical rendered prompt and local HF receiver decode"
+  },
+  "native_suffix_policy": {
+    "ctx": "receiver-native question/instruction, user close, assistant opening, and thinking-off empty block",
+    "question": "ARC only: receiver-native chat head, answer instruction, user close, assistant opening, and thinking-off empty block",
+    "history": "MRCR/LoCoMo mapped history; final user turn and assistant opening receiver-native"
+  },
+  "decoding": {"thinking": "off", "profile": "qwen3.8-27b nothink", "temperature": 0.7, "top_p": 0.8, "top_k": 20, "presence_penalty": 1.5, "seed": "sha256 item_seed(0,item_id,salt)", "retry": "only out_of_budget"},
+  "datasets": {
+    "parity_humaneval164": {"id": "openai/openai_humaneval", "revision": "7dce6050a7d6d172f3cc5c32aa97f52fa1a2e544", "split": "test", "n": 164, "id_rule": "task_id, sha256('humaneval-v1\\0'+id) order"},
+    "parity_mbpp257": {"id": "google-research-datasets/mbpp", "config": "sanitized", "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c", "split": "test", "n": 257, "id_rule": "task_id, sha256('mbpp-sanitized-v1\\0'+id) order"},
+    "parity_bcb100": {"id": "eval-raw:bcb/bcb-eval-v1.json", "revision": "eval-raw pin manifest", "n": 100, "id_rule": "frozen file order"},
+    "parity_math200": {"id": "HuggingFaceH4/MATH-500", "revision": "eval-hf-datasets pin manifest", "n": 200, "id_rule": "canonical math500 prefix"},
+    "parity_math500": {"id": "HuggingFaceH4/MATH-500", "revision": "eval-hf-datasets pin manifest", "n": 500, "id_rule": "full canonical set"},
+    "parity_arc_chat": {"id": "allenai/ai2_arc", "config": "ARC-Challenge", "revision": "210d026faf9955653af8916fad021475a3f00453", "split": "test", "n": 300},
+    "parity_contractnli300": {"id": "kiddothe2b/contract-nli", "revision": "8fe14d1a5dc3f17a6dcf0d6320137965890a555f", "split": "contractnli_b/test", "n": 300},
+    "parity_longhealth200": {"id": "HaimingW/ptb-longhealth", "revision": "87527ac6372ddb8b83df4b6bd697bc3fee406ee8", "split": "test patients via longhealth-split-v1", "n": 200},
+    "parity_bamboo84": {"id": "THUDM/BAMBOO PaperQA", "revision": "f230f206148396c12774ef3a632df291d96dc6ab", "n": 84},
+    "parity_ruler200": {"id": "eval-longctx:ruler/24adceac8a0e", "revision": "eval-longctx pin manifest", "n": 200, "id_rule": "13 tasks x 4k/8k/16k cells, sha256('ruler-v1\\0'+id), round-robin prefix"},
+    "parity_mrcr200": {"id": "openai/mrcr via eval-longctx:mrcr/f4c69fae7cf8", "revision": "eval-longctx pin manifest", "n": 200, "id_rule": "needle x length cells, sha256('mrcr-v1\\0'+id), round-robin prefix"},
+    "parity_locomo200": {"id": "snap-research/locomo", "revision": "3eb6f2c585f5e1699204e3c3bdf7adc5c28cb376", "file_sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4", "n": 200},
+    "parity_quality200": {"id": "tasksource/QuALITY", "revision": "4892b065e6a40f44fa61bc406df4c35fe91e9290", "split": "validation", "n": 200},
+    "parity_longbench2_200": {"id": "THUDM/LongBench-v2 frozen raw", "revision": "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9", "n": 200}
+  },
+  "scorers": {"humaneval": "isolated pass@1", "mbpp": "isolated pass@1", "bcb": "BigCodeBench isolated pass@1", "math500": "boxed normalized exact answer", "letter": "parsed answer letter", "choice": "gold option by mean option-text NLL", "ruler": "task exact/contains scorer", "mrcr": "official match score", "locomo": "official normalized token F1"},
+  "output_schema": {"format": "JSONL per arm plus score JSONL", "required": ["item_id", "eval_id", "arm", "model", "prompt/context digest", "completion", "stop_reason", "seed", "score", "scorer", "result_key"], "aggregate": ["n", "mean", "paired bootstrap percentile95", "mapped/native", "per-length bucket"]},
+  "item_lock": "item-lock.json is produced only from restored immutable pins by materialize_lock.py and is mandatory before claim publication"
+}

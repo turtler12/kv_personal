@@ -1,0 +1,257 @@
+# Frozen scoring-parity bake-off, 2026-11-22.
+# Exact populations are aliases over the canonical benches. All are thinking-off chat generation.
+extends = "_defaults"
+
+[defaults]
+split = "ctx"
+order = "bench"
+task_splits = false
+chance = "none"
+data = ["eval-raw"]
+score_after_think = false
+[defaults.off]
+mode = "generate"
+format = "chat"
+sampling = "nothink"
+
+[parity_humaneval164]
+bench = "humaneval"
+modes = ["off"]
+input = "short"
+output = "long"
+n = 164
+scorer = "humaneval"
+label = "Parity HumanEval 164"
+[parity_humaneval164.prompt]
+context = "{prompt}"
+question = "Complete the Python function above. Return only the implementation, optionally in a Python code block."
+[parity_humaneval164.off]
+budget_first = 1024
+budget_retry = 2048
+
+[parity_mbpp257]
+bench = "mbpp"
+modes = ["off"]
+input = "short"
+output = "long"
+n = 257
+scorer = "mbpp"
+label = "Parity MBPP sanitized 257"
+[parity_mbpp257.prompt]
+context = "Problem:\n{prompt}\n\nPublic tests:\n{tests}"
+question = "Write a self-contained Python solution that satisfies the tests. Return only code, optionally in a Python code block."
+[parity_mbpp257.off]
+budget_first = 1024
+budget_retry = 2048
+
+[parity_bcb100]
+bench = "bcb"
+modes = ["off"]
+input = "short"
+output = "long"
+n = 100
+scorer = "bcb"
+label = "Parity BigCodeBench 100"
+[parity_bcb100.prompt]
+context = "```python\n{complete_prompt}\n```"
+question = "Please provide a self-contained Python script that solves the problem above in a markdown code block."
+[parity_bcb100.off]
+budget_first = 4096
+budget_retry = 16384
+
+[parity_math200]
+bench = "math500"
+modes = ["off"]
+input = "short"
+output = "long"
+n = 200
+scorer = "math500"
+label = "Parity MATH-500 prefix 200"
+[parity_math200.prompt]
+context = "{problem}"
+question = 'Solve the problem above. Put your final answer within \boxed{{}}.'
+[parity_math200.off]
+budget_first = 4096
+budget_retry = 16384
+
+[parity_math500]
+bench = "math500"
+modes = ["off"]
+input = "short"
+output = "long"
+n = 500
+scorer = "math500"
+label = "Parity MATH-500 full 500"
+[parity_math500.prompt]
+context = "{problem}"
+question = 'Solve the problem above. Put your final answer within \boxed{{}}.'
+[parity_math500.off]
+budget_first = 4096
+budget_retry = 16384
+
+[parity_arc_chat]
+bench = "arc_challenge"
+modes = ["off"]
+input = "short"
+output = "short"
+n = 300
+split = "question"
+mapped_options = true
+scorer = "letter"
+label = "Parity ARC-Challenge chat 300"
+[parity_arc_chat.prompt]
+question = "Question: {text}"
+chat_instruction = '\n\nAnswer with the letter of the correct option, in the form "Answer: X".'
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
+[parity_arc_chat.off]
+budget_first = 2048
+budget_retry = 4096
+
+# Long-document exact populations inherit the canonical option-text likelihood scorer.
+[parity_contractnli300]
+bench = "contractnli_d50q10"
+modes = ["off"]
+input = "long"
+output = "short"
+n = 300
+chance = 0.3333333333333333
+data = ["eval-hf-datasets", "eval-raw"]
+label = "Parity ContractNLI 300"
+[parity_contractnli300.prompt]
+context = "Contract:\n{premise}\n\n"
+question = "Hypothesis: {hypothesis}\nQuestion: According to the contract, is the hypothesis true?"
+[parity_contractnli300.off]
+mode = "choice"
+format = "letters"
+sampling = "none"
+scorer = "none"
+budget_first = "none"
+budget_retry = "none"
+
+[parity_longhealth200]
+bench = "longhealth_test"
+modes = ["off"]
+input = "long"
+output = "short"
+n = 200
+chance = 0.2
+data = ["eval-hf-datasets", "eval-raw"]
+label = "Parity LongHealth 200"
+[parity_longhealth200.prompt]
+context = "{record}"
+question = "Question: {question}"
+[parity_longhealth200.off]
+mode = "choice"
+format = "letters"
+sampling = "none"
+scorer = "none"
+budget_first = "none"
+budget_retry = "none"
+
+[parity_bamboo84]
+bench = "bamboo_paperqa_16k"
+modes = ["off"]
+input = "long"
+output = "short"
+n = 84
+chance = 0.25
+data = ["eval-raw"]
+label = "Parity BAMBOO PaperQA 84"
+[parity_bamboo84.prompt]
+context = "Paper:\n{paper}\n\n"
+question = "Question: {question}"
+[parity_bamboo84.off]
+mode = "choice"
+format = "letters"
+sampling = "none"
+scorer = "none"
+budget_first = "none"
+budget_retry = "none"
+
+# Coverage-gap arm, canonical 200-item prefixes. The materialized lock records exact IDs and prompt digests.
+[parity_ruler200]
+bench = "ruler"
+modes = ["off"]
+input = "long"
+output = "short"
+n = 200
+scorer = "ruler"
+data = ["eval-longctx"]
+label = "Parity RULER 4k-16k 200"
+[parity_ruler200.prompt]
+context = "{context}"
+question = "{question}\n\nAnswer in the form: {answer_prefix} ..."
+[parity_ruler200.off]
+budget_first = 2048
+budget_retry = "none"
+
+[parity_mrcr200]
+bench = "mrcr"
+modes = ["off"]
+input = "long"
+output = "long"
+n = 200
+scorer = "mrcr"
+data = ["eval-longctx"]
+label = "Parity MRCR 200"
+[parity_mrcr200.prompt]
+context = ""
+question = "{ask}"
+[parity_mrcr200.off]
+budget_first = 2048
+budget_retry = "none"
+
+[parity_locomo200]
+bench = "locomo"
+modes = ["off"]
+input = "long"
+output = "short"
+n = 200
+scorer = "locomo"
+data = ["eval-locomo-v1"]
+label = "Parity LoCoMo 200"
+[parity_locomo200.prompt]
+context = ""
+question = "Based on the above conversations, write a short answer for the following question in a few words. Do not write complete and lengthy sentences. Answer with exact words from the conversations whenever possible.\n\nQuestion: {question}"
+[parity_locomo200.off]
+budget_first = 2048
+budget_retry = "none"
+
+[parity_quality200]
+bench = "quality_d50q10"
+modes = ["off"]
+input = "long"
+output = "short"
+n = 200
+scorer = "letter"
+data = ["eval-hf-datasets", "eval-raw"]
+label = "Parity QuALITY chat 200"
+[parity_quality200.prompt]
+context = "{article}\n\n"
+question = "Question: {question}"
+chat_instruction = '\n\nAnswer with the letter of the correct option, in the form "Answer: X".'
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
+[parity_quality200.off]
+budget_first = 2048
+budget_retry = 4096
+
+[parity_longbench2_200]
+bench = "longbench2"
+modes = ["off"]
+input = "long"
+output = "short"
+n = 200
+scorer = "letter"
+data = ["eval-raw"]
+label = "Parity LongBench v2 chat 200"
+[parity_longbench2_200.prompt]
+context = "Document:\n{document}\n\n"
+question = "Question: {question}"
+chat_instruction = '\n\nAnswer with the letter of the correct option, in the form "Answer: X".'
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
+[parity_longbench2_200.off]
+budget_first = 2048
+budget_retry = 4096
