@@ -63,6 +63,15 @@ The candidate and canonical score files contain the same 20 item IDs. The paired
 
 The checksum-verified durable map is `c255549056e57918` with a 30,750,624,168-byte `map.safetensors`. After verification, the exact hot map, completed stage-1 resume scratch, and 277 GB tmpfs stats were removed. The DevEval-only candidate is now running with the same sequential storage-safe procedure.
 
+### DevEval long-document capture repairs
+
+The frozen DevEval task pin includes 209 stage-1 training documents totaling 471,331 Qwen3.8 tokens, with individual documents up to 21,356 tokens in the selected training set. Two independent transient-memory limits were exposed before the candidate could finish:
+
+1. The original moment-product block tried to allocate a 9.00 GiB temporary. Commit `832d3d7` added the speed-only, key-neutral `moments_chunk_rows` control and pins this pipeline to 256 rows.
+2. With moment products bounded, tensor-parallel full-document slot gathering later exhausted the remaining device memory while allocating a 90 MiB all-gather temporary. Commit `2f850db` adds the speed-only, key-neutral `slot_gather_chunk_rows` control. TP gathers now fill one preallocated exact output in 256-row pieces, preserving rank order and values while bounding collective temporaries.
+
+Both fixes have focused exactness and plumbing tests. The repaired pod-side tests and unchanged-key DAG plan pass, and the DevEval stats step was relaunched with the six receiver trace shards reused.
+
 ## Cross-task confirmation
 
 Pipeline: `configs/pipelines/qwen3.5-4b-q38-taskmaps-confirm100-20261122.toml`
@@ -93,6 +102,8 @@ uv run python -m kvt compare configs/pipelines/qwen3.5-4b-q38-taskmaps-confirm10
 
 - `1044af5`: mixed generic plus DevEval/BCB stage-2 data candidate with strict train/validation isolation.
 - `74dbd7e`: one-knob retrieval repair candidate and frozen dev39 RULER/MRCR/LoCoMo pipeline.
+- `832d3d7`: speed-only moment-product row chunking for long stage-1 documents.
+- `2f850db`: exact bounded tensor-parallel slot gathering for long stage-1 documents.
 - `d06d3cd`: streamed Qwen prefix position-tensor reuse optimization, not deployed during the active run.
 - Retained checkpoint selection was ruled out because durable storage and all 16 exact-pair R2 map objects contain no checkpoint-like artifacts.
 
@@ -105,4 +116,6 @@ uv run python -m kvt compare configs/pipelines/qwen3.5-4b-q38-taskmaps-confirm10
 - `1044af5` mixed coding stage-2 candidate
 - `f09e4ab` frozen BigCodeBench transitive versions
 - `d06d3cd` streamed Qwen position reuse
+- `832d3d7` bounded moment-product rows
+- `2f850db` bounded tensor-parallel slot gathers
 - `74dbd7e` retrieval repair contrast
