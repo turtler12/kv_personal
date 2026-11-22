@@ -94,19 +94,22 @@ def capture_chunk(adapters: Sequence[ModelAdapter], shape: tuple[int, int], stri
     return tokens if chunk >= tokens else max(stride, chunk - chunk % stride)
 
 
-def doc_slots(adapter: ModelAdapter, ids: Tensor, *, stride: int, chunk: int | None = None) -> Slots:
+def doc_slots(adapter: ModelAdapter, ids: Tensor, *, stride: int, chunk: int | None = None,
+              gather_chunk_rows: int | None = None) -> Slots:
     """RoPE-free slots of positions 0, stride, ... of unpadded ``ids`` [B, T]; a head-sharded receiver's gathered."""
     if chunk is None:
         chunk = capture_chunk([adapter], tuple(ids.shape), stride)
     with torch.no_grad():
-        return gather_slots(adapter, adapter.capture_slots(ids.to(adapter.input_device), stride=stride, chunk=chunk))
+        return gather_slots(adapter, adapter.capture_slots(ids.to(adapter.input_device), stride=stride, chunk=chunk),
+                            chunk_rows=gather_chunk_rows)
 
 
 class Lookup:
     """One model's slots of docs at one stride (prefilled; token features attached when switched on)."""
 
-    def __init__(self, adapter: ModelAdapter, stride: int) -> None:
+    def __init__(self, adapter: ModelAdapter, stride: int, gather_chunk_rows: int | None = None) -> None:
         self.adapter, self.stride = adapter, int(stride)
+        self.gather_chunk_rows = gather_chunk_rows
 
     def _tokens(self, slots: Slots, ids: Sequence[int], row0: int) -> Slots:
         """``slots`` with the source's token features attached when switched on."""
@@ -132,13 +135,14 @@ class Lookup:
     def _capture(self, ids: Sequence[int], chunk: int | None) -> Iterator[Slots]:
         t = torch.tensor([list(ids)], dtype=torch.long, device=self.adapter.input_device)
         for piece in self.adapter.capture_chunks(t, stride=self.stride, chunk=chunk or len(ids)):
-            box = [gather_slots(self.adapter, piece)]
+            box = [gather_slots(self.adapter, piece, chunk_rows=self.gather_chunk_rows)]
             del piece
             yield box.pop()
 
     def slots(self, docs: Sequence[Doc]) -> list[Slots]:
         """Whole-doc slots of ``docs`` (equal lengths) from one prefill; token features attached."""
-        fresh = doc_slots(self.adapter, torch.tensor([list(d.ids) for d in docs]), stride=self.stride)
+        fresh = doc_slots(self.adapter, torch.tensor([list(d.ids) for d in docs]), stride=self.stride,
+                          gather_chunk_rows=self.gather_chunk_rows)
         return [self._tokens(row(fresh, n), d.ids, 0) for n, d in enumerate(docs)]
 
     def slots_split(self, docs: Sequence[Doc]) -> list[Slots]:
@@ -146,8 +150,8 @@ class Lookup:
         ``n % world`` and broadcast (bitwise the same as every rank prefilling); token features attached."""
         chunks = [tp.agree_min(capture_chunk([self.adapter], (1, len(d.ids)), self.stride)) for d in docs]
         mine = {k: {s: [None if t is None else t.contiguous() for t in per]     # contiguous for the broadcast
-                    for s, per in doc_slots(self.adapter, torch.tensor([list(d.ids)]),
-                                            stride=self.stride, chunk=chunks[k]).items()}
+                    for s, per in doc_slots(self.adapter, torch.tensor([list(d.ids)]), stride=self.stride,
+                                            chunk=chunks[k], gather_chunk_rows=self.gather_chunk_rows).items()}
                 for k, d in enumerate(docs) if k % tp.world == tp.rank}
         dev = tp.device()
         got: list[Slots] = []
@@ -262,7 +266,8 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
     snap: dict[str, Tensor] | None = None
     pending: Future[Any] | None = None
     logged_batch = False
-    looks = (Lookup(src, stride), Lookup(tgt, stride))
+    looks = (Lookup(src, stride, speed.slot_gather_chunk_rows),
+             Lookup(tgt, stride, speed.slot_gather_chunk_rows))
     split = _split_source(src, tgt, train[start:], stride)
     group = max(per_forward, tp.world) if split else per_forward
     if split:

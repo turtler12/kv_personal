@@ -123,7 +123,7 @@ def whole_cache(cache: CacheSpec, plan: ShardPlan | None) -> CacheSpec:
     return replace(cache, slots=tuple(slots))
 
 
-def gather_slots(slots: Slots, plan: ShardPlan | None) -> Slots:
+def gather_slots(slots: Slots, plan: ShardPlan | None, *, chunk_rows: int | None = None) -> Slots:
     """The whole model's slots from a rank's local ``slots`` (all-gather on the width, collective on every rank);
     ``slots`` itself without a plan."""
     if plan is None or plan.world == 1:
@@ -133,7 +133,8 @@ def gather_slots(slots: Slots, plan: ShardPlan | None) -> Slots:
     out: Slots = {}
     for name, per in slots.items():
         sub = slot_plan(plan, name)
-        out[name] = list(per) if sub is None else [None if t is None else gather_heads(t, sub, -1, kv=True)
+        out[name] = list(per) if sub is None else [None if t is None else gather_heads(t, sub, -1, kv=True,
+                                                                                       chunk_rows=chunk_rows)
                                                   for t in per]
     return out
 
