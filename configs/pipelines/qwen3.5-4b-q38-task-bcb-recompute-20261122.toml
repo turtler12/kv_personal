@@ -1,0 +1,36 @@
+# Recovery-only second wave after the original RunPod volume was lost.
+# Recompute only the BigCodeBench task map, then score it against the canonical
+# map on both frozen n=20 coding benchmarks before the final n=100 confirmation.
+evals = ["deveval@off", "bcb@off"]
+think = ["off"]
+pass = "screen"
+screen_n = 20
+allow_paid = false
+retries = 2
+retry_backoff_s = [0, 30]
+
+[speed]
+# Keep long-document stage 1 layer-split, use TP2 only for the folded fit,
+# and disable exact heldout packing so every recomputed fold is a singleton.
+tensor_parallel = "off"
+fit_tensor_parallel = 2
+prefill_chunk = 1024
+recompute = true
+moments_chunk_rows = 256
+slot_gather_chunk_rows = 256
+allow_slow = ["kernel triton paged decode*", "eager decode"]
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok", "task_bcb_t1024_qwen38"]
+arms = ["map:sup1k_s2_tok", "map:task_bcb_t1024_qwen38"]
+natives = { "qwen3.8-27b" = "hf" }
+mapped = "hf"
+source_backend = "hf"
+n_all = 20
+
+[[plots]]
+name = "qwen35-4b_qwen38-27b-task-bcb-recompute-20261122"
+pairs = ["qwen3.5-4b__qwen3.8-27b"]
+arms = ["generic", "task"]
+common = true

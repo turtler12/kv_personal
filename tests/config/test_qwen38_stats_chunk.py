@@ -8,7 +8,8 @@ from kvt.config.load import load_pipeline
 from kvt.config.schema import ConfigError, SpeedConfig
 
 PIPELINE = Path("configs/pipelines/qwen3.5-4b-q38-taskmaps-dev20-20261122.toml")
-RECOVERY_PIPELINE = Path("configs/pipelines/qwen3.5-4b-q38-task-deveval-recompute-20261122.toml")
+DEVEVAL_RECOVERY_PIPELINE = Path("configs/pipelines/qwen3.5-4b-q38-task-deveval-recompute-20261122.toml")
+BCB_RECOVERY_PIPELINE = Path("configs/pipelines/qwen3.5-4b-q38-task-bcb-recompute-20261122.toml")
 
 
 def test_moments_chunk_rows_validation() -> None:
@@ -37,10 +38,22 @@ def test_qwen38_deveval_pipeline_bounds_exact_source_prefill() -> None:
     assert speed.slot_gather_chunk_rows == 256
 
 
-def test_qwen38_recovery_pipeline_runs_only_deveval_candidate() -> None:
-    pipe = load_pipeline(RECOVERY_PIPELINE)
+@pytest.mark.parametrize(
+    ("pipeline", "task_map"),
+    [
+        (DEVEVAL_RECOVERY_PIPELINE, "task_deveval_qwen38"),
+        (BCB_RECOVERY_PIPELINE, "task_bcb_t1024_qwen38"),
+    ],
+)
+def test_qwen38_recovery_pipeline_runs_only_one_task_candidate(pipeline: Path, task_map: str) -> None:
+    pipe = load_pipeline(pipeline)
     assert pipe.speed.tensor_parallel == "off"
     assert pipe.speed.fit_tensor_parallel == 2
+    assert pipe.speed.prefill_chunk == 1024
     assert pipe.speed.recompute is True
-    assert pipe.jobs[0].maps == ("sup1k_s2_tok", "task_deveval_qwen38")
-    assert pipe.jobs[0].arms == ("map:sup1k_s2_tok", "map:task_deveval_qwen38")
+    assert pipe.speed.moments_chunk_rows == 256
+    assert pipe.speed.slot_gather_chunk_rows == 256
+    assert pipe.jobs[0].maps == ("sup1k_s2_tok", task_map)
+    assert pipe.jobs[0].arms == ("map:sup1k_s2_tok", f"map:{task_map}")
+    assert pipe.jobs[0].mapped == "hf"
+    assert pipe.jobs[0].source_backend == "hf"
