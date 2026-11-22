@@ -1,7 +1,8 @@
 """``Qwen35Adapter.fold`` over position ranges (``prefill_chunk`` at a time, the DeltaNet state carried from range to
 range, each range's conv reading the previous kernel - 1 columns) equals the one-pass fold up to float noise: the
 DeltaNet states and conv states of ``from_slots`` and the next tokens' logits on the rebuilt caches, with several
-ranges and a partial last one; a fold carrying a gradient (stage 2) stays one pass. The chaining itself
+ranges and a partial last one; gradient-carrying folds (stage 2) use the same bounded ranges and preserve the
+state and input gradients up to float noise. The chaining itself
 (``gated_delta.final_state`` with ``initial_state``) is checked with slow decays, so early tokens still count. (The
 4B -> 27B mapped MRCR evals at ~258k tokens OOMed in the one-pass fold of the receiver, 2026-10-24.)"""
 
@@ -29,7 +30,8 @@ def ad(tmp_path_factory: pytest.TempPathFactory):  # noqa: ANN201
 
 
 def _rel(a: torch.Tensor, b: torch.Tensor) -> float:
-    return float((a.float() - b.float()).abs().max() / b.float().abs().max().clamp_min(1e-12))
+    return float((a.detach().float() - b.detach().float()).abs().max() /
+                 b.detach().float().abs().max().clamp_min(1e-12))
 
 
 def _slots(ad, seed: int):  # noqa: ANN001, ANN202
@@ -76,19 +78,32 @@ def test_chunked_from_slots_equals_one_pass(ad, monkeypatch: pytest.MonkeyPatch)
     assert _rel(lb, la) < 1e-4
 
 
-def test_grad_fold_stays_one_pass(ad, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: ANN001
-    """Stage 2: a grad-carrying fold is one pass (checkpointed per layer, unchanged) and its gradient flows."""
+@pytest.mark.parametrize("chunk", [1, CHUNK, T + 5])
+def test_grad_fold_is_chunked_and_matches_one_pass(ad, monkeypatch: pytest.MonkeyPatch, chunk: int) -> None:  # noqa: ANN001
+    """Stage 2 bounds each differentiable fold range and preserves the one-pass state and input gradients."""
     slots = _slots(ad, 3)
     i = ad.delta_layers[0]
-    kd = ad.cache.slot("k_pre").width
-    qkv = torch.cat([slots[s][i] for s in ("q_pre", "k_pre", "v_pre")], -1).detach().requires_grad_(True)
-    a, b = (slots[s][i].detach() for s in ("a", "b"))
+    values = [torch.cat([slots[s][i] for s in ("q_pre", "k_pre", "v_pre")], -1),
+              slots["a"][i], slots["b"][i]]
+
+    monkeypatch.setattr(ad, "prefill_chunk", None)
+    whole_inputs = [x.detach().clone().requires_grad_(True) for x in values]
+    whole = ad.fold(i, *whole_inputs)
+    whole.square().sum().backward()
+
     seen = _ranges(ad, monkeypatch)
-    monkeypatch.setattr(ad, "prefill_chunk", CHUNK)
-    with torch.enable_grad():
-        ad._fold_saving(i, qkv, a, b).sum().backward()
-    assert seen == [T, T]                            # forward + the checkpoint's recompute
-    assert qkv.grad is not None and bool(qkv.grad[..., kd:].abs().sum() > 0)
+    monkeypatch.setattr(ad, "prefill_chunk", chunk)
+    part_inputs = [x.detach().clone().requires_grad_(True) for x in values]
+    parts = ad._fold_saving(i, *part_inputs)
+    parts.square().sum().backward()
+
+    expected = [min(chunk, T - s) for s in range(0, T, chunk)]
+    assert seen == expected * 2                       # forward + the checkpoint's recompute
+    assert _rel(parts, whole) < 1e-4
+    for part, one in zip(part_inputs, whole_inputs, strict=True):
+        assert part.grad is not None and one.grad is not None
+        rtol = 1e-4 if part.is_cuda else 1e-5
+        assert torch.allclose(part.grad, one.grad, rtol=rtol, atol=1e-7), _rel(part.grad, one.grad)
 
 
 def test_final_state_chains(ad) -> None:  # noqa: ANN001

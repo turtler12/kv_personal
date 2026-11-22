@@ -421,10 +421,8 @@ class Qwen35Adapter(ModelAdapter):
 
     def fold(self, layer: int, qkv: Tensor, a: Tensor, b: Tensor) -> Tensor:
         """S [B, Hv, dk, dv] float32 of DeltaNet ``layer`` after the tokens with pre-conv inputs ``qkv`` and gates
-        ``a`` / ``b``: the layer's prefill from S = 0. Without grad, folded ``prefill_chunk`` positions at a time
-        (equal to one pass up to float noise); with grad, one pass."""
-        if torch.is_grad_enabled() and any(x.requires_grad for x in (qkv, a, b)):
-            return self._fold_range(layer, qkv, a, b, 0, None)
+        ``a`` / ``b``: the layer's prefill from S = 0, folded ``prefill_chunk`` positions at a time with the state
+        chained between ranges (equal to one pass up to float noise)."""
         return self._fold_ranges(layer, qkv, a, b, 0, None)
 
     def _fold_ranges(self, layer: int, qkv: Tensor, a: Tensor, b: Tensor, skip: int, state: Tensor | None) -> Tensor:
