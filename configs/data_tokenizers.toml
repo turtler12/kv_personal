@@ -1,7 +1,22 @@
 # Which tokenizer counted each data source; check_data_tokenizers refuses pairs whose receiver tokenizer differs.
 
-# taskdata/<bench>-v1.json: Qwen3-counted, so only Qwen3-tokenizer pairs run task maps (docs/TOKENIZER_ISSUES.md).
-taskdata = "qwen3-1.7b"
+# taskdata/<pin>-v1.json: exact tokenizer provenance. Legacy task pins are Qwen3-counted;
+# Qwen3.8 DevEval/BCB aliases are materialized by kvt.data.task_pin_build.
+[taskdata]
+quality = "qwen3-1.7b"
+quality_d50q10 = "qwen3-1.7b"
+contractnli = "qwen3-1.7b"
+contractnli_d50q10 = "qwen3-1.7b"
+bamboo = "qwen3-1.7b"
+bamboo_paperqa_16k = "qwen3-1.7b"
+longhealth = "qwen3-1.7b"
+longhealth_test = "qwen3-1.7b"
+deveval = "qwen3-1.7b"
+qmsum = "qwen3-1.7b"
+math500 = "qwen3-1.7b"
+bcb = "qwen3-1.7b"
+"deveval-qwen3.8" = "qwen3.8-27b"
+"bcb-qwen3.8" = "qwen3.8-27b"
 
 # kvt.models.registry.tokenizer_fingerprint at the pinned revision; recheck: tests/config/test_data_tokenizer_guard.py.
 [fingerprints]

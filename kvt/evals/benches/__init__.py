@@ -21,10 +21,12 @@ BENCHES: dict[str, BenchBase] = {b.name: b for b in (
     ZebraBench(name="zebralogic", version="v2"),
     ZebraBench(name="zebralogic_cot", version="v2"),
     DevEvalBench(name="deveval", task="deveval", version="v2"),  # eval-deveval-v2, no length rule
+    DevEvalBench(name="deveval_qwen38", task="deveval-qwen3.8", version="v2"),
     QmsumBench(name="qmsum", task="qmsum", version="v2"),
     CowTextBench(name="cowtext"),  # text proxy, not official generated-media CoW-Bench
     Math500Bench(name="math500", task="math500"),
     BcbBench(name="bcb", task="bcb"),
+    BcbBench(name="bcb_qwen38", task="bcb-qwen3.8"),
     CodeGenBench(name="humaneval"),
     CodeGenBench(name="mbpp"),
     RulerBench(name="ruler"),

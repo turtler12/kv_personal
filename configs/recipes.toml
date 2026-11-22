@@ -113,6 +113,19 @@ override = { "data.n_train" = 2, "data.n_heldout" = 2, "optim.steps" = 2, "optim
 preset = "kvlingo-task"
 tasks = ["quality", "contractnli", "bamboo", "longhealth", "deveval", "qmsum", "math500", "bcb"]
 
+# Qwen3.8-counted task pins. The logical task remains the public benchmark so own_task
+# still scopes these maps to deveval@* / bcb@*, while traces use alias benches backed by
+# the receiver-specific task split files.
+[maps.task_deveval_qwen38]
+preset = "kvlingo-task"
+tasks = ["deveval"]
+override = { "stage1.docs.name" = "deveval-qwen3.8", "stage2.data.traces_eval" = "deveval_qwen38@traces" }
+
+[maps.task_bcb_t1024_qwen38]
+preset = "kvlingo-task"
+tasks = ["bcb"]
+override = { "stage1.docs.name" = "bcb-qwen3.8", "stage2.data.traces_eval" = "bcb_qwen38@traces", "stage2.data.trace_tokens" = 1024, "stage2.cont.length" = 1024 }
+
 # ------------------------------------------------------------------------------------------------- controls
 [controls."lora_r3_task_{task}"]
 preset = "lora-r3"

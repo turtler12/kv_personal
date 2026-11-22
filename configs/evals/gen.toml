@@ -54,6 +54,23 @@ budget_retry = 8192
 budget_first = 1024
 n = 454
 
+[deveval_qwen38]
+modes = ["off"]
+input = "long"
+output = "long"
+bench = "deveval_qwen38"
+n = 454
+scorer = "deveval"
+label = "DevEval Qwen3.8 task traces"
+[deveval_qwen38.prompt]
+context = "{code_above}"
+question = "Please complete the {name} function based on the code above.\n\n{completion}"
+[deveval_qwen38.off]
+budget_first = 1024
+budget_retry = 4096
+[deveval_qwen38.traces]
+budget_first = 1024
+
 [qmsum]
 modes = ["off", "on"]
 input = "long"
@@ -130,6 +147,23 @@ budget_retry = 8192
 [bcb.traces]
 budget_first = 4096
 n = 564
+
+[bcb_qwen38]
+modes = ["off"]
+input = "short"
+output = "long"
+bench = "bcb_qwen38"
+n = 564
+scorer = "bcb"
+label = "BigCodeBench Qwen3.8 task traces"
+[bcb_qwen38.prompt]
+context = "```python\n{complete_prompt}\n```"
+question = "Please provide a self-contained Python script that solves the problem above in a markdown code block."
+[bcb_qwen38.off]
+budget_first = 4096
+budget_retry = 16384
+[bcb_qwen38.traces]
+budget_first = 4096
 
 [humaneval]
 modes = ["off", "on"]

@@ -124,6 +124,15 @@ def test_qwen3_pairs_pass() -> None:
     assert check("qwen3-0.6b__qwen3-1.7b", maps=["smoke", "smoke_tok"]) == []
 
 
+def test_qwen38_task_maps_use_receiver_counted_pins() -> None:
+    pair = "qwen3.5-4b__qwen3.8-27b"
+    assert check(pair, maps=["task_deveval_qwen38", "task_bcb_t1024_qwen38"],
+                 evals=["deveval@off", "bcb@off"]) == []
+    errs = check(pair, maps=["task_deveval", "task_bcb_t1024"], evals=["deveval@off", "bcb@off"])
+    assert any("deveval" in e and "qwen3-1.7b" in e for e in errs)
+    assert any("bcb" in e and "qwen3-1.7b" in e for e in errs)
+
+
 def _on_prompts(pair: str, m: str, prompts: str) -> list[str]:
     """check() of ``pair``'s map ``m`` with its stage-2 prompt set replaced by ``prompts``."""
     from dataclasses import replace

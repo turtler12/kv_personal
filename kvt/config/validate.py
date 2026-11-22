@@ -419,6 +419,14 @@ def check_data_tokenizers(pair: PairConfig, *, eval_ids: Iterable[str], models: 
             out.append(f"{what} was counted with {model}'s tokenizer, not the receiver {rcv.name}'s (decision 4: "
                        "build the pair's own pin and name it in the pair's [data] / the recipe)")
 
+    def taskdata(pin: str, what: str) -> None:
+        table = dt.get("taskdata", "")
+        model = table.get(pin, "") if isinstance(table, Mapping) else table
+        if not model:
+            out.append(f"{what}: task pin {pin!r} has no generating model in configs/data_tokenizers.toml")
+        else:
+            counted_by(str(model), what)
+
     def pool(name: str, what: str) -> None:
         if name not in builds:
             out.append(f"{what}: pool pin {name!r} is built by no configs/pools/*.toml [builds] rule")
@@ -480,16 +488,17 @@ def check_data_tokenizers(pair: PairConfig, *, eval_ids: Iterable[str], models: 
             if docs.source == "pool":
                 pool(docs.name, f"{what} stage 1")
             elif docs.source == "task":
-                counted_by(str(dt.get("taskdata", "")), f"{what} stage 1: task data {docs.name}")
+                taskdata(docs.name, f"{what} stage 1: task data {docs.name}")
         data = getattr(m.stage2, "data", None)
         if isinstance(data, SelfStudyData) and data.prompts != "{prompts}":
             prompt_set(data.prompts, f"{what} stage 2")
         elif isinstance(data, TraceData):
-            counted_by(str(dt.get("taskdata", "")), f"{what} stage 2: task {data.task} traces")
+            taskdata(m.stage1.docs.name, f"{what} stage 2: task {data.task} traces")
         elif isinstance(data, CorpusData) and data.source == "pool":
             pool(data.name, f"{what} stage 2 corpus")
     for name, entry in pair.controls.items():
-        counted_by(str(dt.get("taskdata", "")), f"control {name}: task {getattr(entry.control, 'task', '?')}")
+        data = entry.control.data
+        taskdata(data.task, f"control {name}: task {getattr(entry.control, 'task', '?')}")
     gen = dt.get("benches", {})
     for e in dict.fromkeys(eval_ids):
         spec = evals.evals.get(e)

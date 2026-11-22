@@ -16,8 +16,9 @@ allow_slow = ["kernel triton paged decode*", "eager decode"]
 
 [[jobs]]
 pair = "qwen3.5-4b__qwen3.8-27b"
-maps = ["sup1k_s2_tok", "task_deveval", "task_bcb_t1024"]
-arms = ["map:sup1k_s2_tok", "map:task_deveval", "map:task_bcb_t1024"]
+maps = ["sup1k_s2_tok", "task_deveval_qwen38", "task_bcb_t1024_qwen38"]
+arms = ["map:sup1k_s2_tok", "map:task_deveval_qwen38", "map:task_bcb_t1024_qwen38"]
+natives = { "qwen3.8-27b" = "hf" }
 mapped = "hf"
 source_backend = "hf"
 n_all = 20

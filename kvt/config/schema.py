@@ -846,8 +846,7 @@ class MethodConfig(_Config):
     def _check(self) -> None:
         if self.stage2 is not None and isinstance(self.stage2.data, TraceData):
             d = self.stage1.docs
-            self._require(d.source == "task" and d.name == self.stage2.data.task,
-                          "trace stage 2 needs stage1.docs = task:<same bench>")
+            self._require(d.source == "task", "trace stage 2 needs stage1.docs from a task pin")
 
     def task(self) -> str | None:
         """The bench this recipe is specific to (trace stage 2 or task stage-1 docs), else None."""
