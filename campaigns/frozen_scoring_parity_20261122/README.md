@@ -4,7 +4,7 @@ This campaign converts the 2026-11-22 scoreboard acceptance gate into one execut
 
 ## Contract
 
-- Arms: `map:sup1k_s2_tok` and local-HF `native:receiver` only. No API, paid, source-native, or q-only arm.
+- Required parity arms: `map:sup1k_s2_tok` and local-HF `native:receiver`. The flagship hill-climb publication also retains the fit-identical `task_deveval_qwen38_frozen` and `task_bcb_t1024_qwen38_frozen` map aliases. No API, paid, source-native, or q-only arm.
 - Receiver chat rendering is shared byte-for-byte. Thinking is off.
 - Mapped span and native suffix follow `BENCHMARKS.md` section 1. ARC maps question plus options. MRCR and LoCoMo map prior chat history. Other tasks map context and leave question/instruction plus assistant opening receiver-native.
 - Canonical populations: MBPP 257, HumanEval 164, BigCodeBench 100, MATH 500 with a preregistered 200-prefix view, ARC-chat 300, ContractNLI 300, LongHealth 200, BAMBOO 84. Coverage prefixes are 200 each for RULER, MRCR, LoCoMo, QuALITY, and LongBench v2.
@@ -32,7 +32,7 @@ CUDA_VISIBLE_DEVICES='' uv run python campaigns/frozen_scoring_parity_20261122/e
   --output-dir "$KVT_DURABLE/frozen-parity-evidence-20261122"
 ```
 
-The extractor discovers result files by validated RowLog headers, not guessed result keys. It requires exactly one result for every locked eval and each arm in `qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml`: the generic map, both frozen task maps, and `native:receiver`. Base files and shards are unioned using KVT's reader, first-pass/out-of-budget retries use KVT's merge rule, and external score rows are joined by `(item_id, pass, text_sha)`. Missing, duplicate, score/result-key-mismatched, or lock-drifted inputs fail closed.
+The extractor discovers result files by validated RowLog headers, not guessed result keys. It requires exactly one executable result for every population and each arm in `qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml`: the generic map, both frozen task maps, and `native:receiver`. The preregistered MATH200 population is derived as the locked prefix view of the single MATH500 result rather than regenerated. Base files and shards are unioned using KVT's reader, first-pass/out-of-budget retries use KVT's merge rule, and external score rows are joined by `(item_id, pass, text_sha)`. Missing, duplicate, score/result-key-mismatched, or lock-drifted inputs fail closed.
 
 Outputs are deterministic for identical artifacts:
 

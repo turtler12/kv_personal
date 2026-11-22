@@ -7,7 +7,9 @@ import pytest
 
 from campaigns.frozen_scoring_parity_20261122.extract_evidence import (
     ARMS,
+    EVAL_VIEWS,
     _bucket,
+    artifact_eval_id,
     discover,
     paired_bootstrap,
 )
@@ -70,6 +72,14 @@ def test_paired_bootstrap_is_deterministic_clustered_and_ignores_unpaired() -> N
     custom = paired_bootstrap(task_rows, mapped_key="task_score", replicates=500)
     assert custom == paired_bootstrap(task_rows, mapped_key="task_score", replicates=500)
     assert custom["n"] == first["n"] and custom["mean_delta"] == first["mean_delta"]
+
+
+def test_math200_uses_the_executable_math500_population() -> None:
+    assert EVAL_VIEWS == {"parity_math200@off": "parity_math500@off"}
+    assert artifact_eval_id("parity_math200@off") == "parity_math500@off"
+    assert artifact_eval_id("parity_math500@off") == "parity_math500@off"
+    physical = sorted({artifact_eval_id(name) for name in {*EVAL_VIEWS, "parity_math500@off"}})
+    assert physical == ["parity_math500@off"]
 
 
 def test_ruler_and_mrcr_length_buckets_are_stable() -> None:

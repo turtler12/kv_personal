@@ -32,6 +32,7 @@ MAP_ARMS = (
 )
 NATIVE_ARM = "native:receiver"
 ARMS = (*MAP_ARMS, NATIVE_ARM)
+EVAL_VIEWS = {"parity_math200@off": "parity_math500@off"}
 
 
 def _sha256(path: Path) -> str:
@@ -46,8 +47,16 @@ def _artifact_files(base: Path) -> list[Path]:
     return [base, *sorted(base.parent.glob(f"{base.stem}.shard*.jsonl"))]
 
 
-def _artifact_inventory(base: Path, root: Path) -> list[dict[str, str]]:
-    return [{"path": str(path.relative_to(root)), "sha256": _sha256(path)} for path in _artifact_files(base)]
+def _artifact_inventory(base: Path, root: Path) -> list[dict[str, str | int]]:
+    return [
+        {"path": str(path.relative_to(root)), "bytes": path.stat().st_size, "sha256": _sha256(path)}
+        for path in _artifact_files(base)
+    ]
+
+
+def artifact_eval_id(eval_id: str) -> str:
+    """Return the executable result population that backs a locked evaluation view."""
+    return EVAL_VIEWS.get(eval_id, eval_id)
 
 
 def discover(root: Path, eval_ids: Sequence[str]) -> dict[tuple[str, str], Path]:
@@ -144,7 +153,8 @@ def extract(root: Path, item_lock: Path, *, eval_ids: Sequence[str] | None = Non
     unknown = sorted(set(selected) - set(locked))
     if unknown:
         raise KeyError(f"evals absent from item lock: {unknown}")
-    artifacts = discover(root, selected)
+    physical_eval_ids = sorted({artifact_eval_id(eval_id) for eval_id in selected})
+    artifacts = discover(root, physical_eval_ids)
     eval_config = load_evals()
     specs = eval_config.evals
     rules = load_globals()
@@ -152,6 +162,7 @@ def extract(root: Path, item_lock: Path, *, eval_ids: Sequence[str] | None = Non
     sources: list[dict[str, Any]] = []
 
     for eval_id in selected:
+        source_eval_id = artifact_eval_id(eval_id)
         spec = specs[eval_id]
         resolved_items = eval_items(spec, bench(spec.bench), "eval", rules=rules)
         items = {item.id: item for item in resolved_items}
@@ -161,7 +172,7 @@ def extract(root: Path, item_lock: Path, *, eval_ids: Sequence[str] | None = Non
             raise ValueError(f"{eval_id}: item lock order/content differs from current resolved eval")
         arm_rows: dict[str, dict[str, dict[str, Any]]] = {}
         for arm in ARMS:
-            base = artifacts[(eval_id, arm)]
+            base = artifacts[(source_eval_id, arm)]
             header, raw = read_result(base)
             if header.get("result_key") != base.stem:
                 raise ValueError(f"{base}: header result_key does not match filename")
@@ -183,9 +194,14 @@ def extract(root: Path, item_lock: Path, *, eval_ids: Sequence[str] | None = Non
                 }
             arm_rows[arm] = per_item
             arm_fields = header.get("arm") if isinstance(header.get("arm"), Mapping) else {}
-            sources.append({"eval_id": eval_id, "arm": arm, "model": arm_fields.get("model"),
-                            "result_key": header["result_key"], "result_files": _artifact_inventory(base, root),
+            sources.append({"eval_id": eval_id, "source_eval_id": source_eval_id, "arm": arm,
+                            "model": arm_fields.get("model"), "result_key": header["result_key"],
+                            "code_commit": header.get("code_commit"), "created": header.get("created"),
+                            "bench": header.get("bench"), "bench_version": header.get("bench_version"),
+                            "items": header.get("items"), "protocol": header.get("protocol"),
+                            "result_files": _artifact_inventory(base, root),
                             "score_path": str(score_path.relative_to(root)) if score_path else None,
+                            "score_bytes": score_path.stat().st_size if score_path else None,
                             "score_sha256": _sha256(score_path) if score_path else None,
                             "scorer": score_header.get("scorer") if score_header else "inline",
                             "harness_lock": score_header.get("harness_lock") if score_header else None,
@@ -231,7 +247,7 @@ def extract(root: Path, item_lock: Path, *, eval_ids: Sequence[str] | None = Non
                                                      if native_mean not in (None, 0) and mapped_mean is not None else None),
                                 "paired": paired, "length_buckets": buckets})
     report = {"format": FORMAT, "item_lock": {"path": str(item_lock), "sha256": _sha256(item_lock)},
-              "arms": list(ARMS), "sources": sources, "comparisons": comparisons}
+              "arms": list(ARMS), "eval_views": EVAL_VIEWS, "sources": sources, "comparisons": comparisons}
     return report, inventory
 
 
