@@ -12,7 +12,9 @@ retries = 2
 retry_backoff_s = [0, 30]
 
 [speed]
-tensor_parallel = 2
+# Long DevEval documents can leave less than one gathered slot tensor of headroom
+# under TP=2. Layer splitting removes TP slot gathers while keeping this speed-only.
+tensor_parallel = "off"
 moments_chunk_rows = 256
 slot_gather_chunk_rows = 256
 allow_slow = ["kernel triton paged decode*", "eager decode"]
