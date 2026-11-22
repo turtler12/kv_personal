@@ -20,7 +20,7 @@ tensor_parallel = "off"
 # Stats stay layer-split to avoid gathering Qwen3.8 slots. Fits use TP2 so the
 # folded map is distributed instead of requiring another 360 MiB on GPU 0.
 fit_tensor_parallel = 2
-prefill_chunk = 2048
+prefill_chunk = 1024
 moments_chunk_rows = 256
 slot_gather_chunk_rows = 256
 allow_slow = ["kernel triton paged decode*", "eager decode"]
