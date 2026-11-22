@@ -100,6 +100,22 @@ def test_trace_references(tree: dict[str, object]) -> None:
     _fails(R(pair, controls={**pair.controls, "lora_r3_task_quality": bad}), job, tree, "must be a traces eval")
 
 
+def test_qwen38_trace_aliases_keep_base_benchmark_identity(tree: dict[str, object]) -> None:
+    evals = tree["evals"]
+    expected = {
+        "deveval_qwen38@traces": ("deveval_qwen38", "deveval"),
+        "bcb_qwen38@traces": ("bcb_qwen38", "bcb"),
+    }
+    for eval_id, (dataset, bench) in expected.items():
+        spec = evals.evals[eval_id]  # type: ignore[union-attr]
+        assert spec.dataset == dataset
+        assert spec.bench == bench
+        assert spec.mode == "traces"
+
+    pair, job = _job("qwen3.5-4b-q38-taskmaps-dev20-20261122", "qwen3.5-4b__qwen3.8-27b")
+    assert _problems(pair, job, tree) == []
+
+
 def test_thinking_rules(tree: dict[str, object]) -> None:
     glm, gjob = _job("glm", "glm4.7-flash__glm5.3")
     _fails(glm, R(gjob, evals=(*gjob.evals, "quality@off", "deveval@off")), tree, "thinking off requested")  # always on
