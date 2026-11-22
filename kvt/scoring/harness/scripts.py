@@ -86,6 +86,11 @@ $P --reinstall -r bigcodebench/Requirements/requirements-eval.txt
 $P datasets==2.17.0
 [ -s "$PIN/bcb_venv_freeze.txt" ] || {{ echo "data pin bcb-env lacks bcb_venv_freeze.txt"; exit 1; }}
 $P -c "$PIN/bcb_venv_freeze.txt" certifi httpcore2 httpx2 smart-open
+# Reapply the complete plotted freeze without dependency resolution. Otherwise a later package-index snapshot can
+# silently change transitive versions, the dist-info set, and therefore the frozen harness lock. bigcodebench itself
+# is already installed from this checkout, so omit its historical absolute file URL from the portable runtime list.
+grep -v '^bigcodebench @ ' "$PIN/bcb_venv_freeze.txt" > "$R/bcb_venv_runtime.txt"
+$P --no-deps -r "$R/bcb_venv_runtime.txt"
 $R/venv/bin/python -c "import bigcodebench.eval, bigcodebench.sanitize, numpy, pandas, sklearn; print('bcb venv ok')"
 mkdir -p /nonexistent_path
 rm -rf "$UV_CACHE_DIR"

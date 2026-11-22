@@ -20,6 +20,7 @@ from kvt.scoring import bcb, cowtext_judge, deveval, letter, math500, qmsum_judg
 from kvt.scoring.base import SCORERS, register_scorer, score_file_name, scorer_fn
 from kvt.scoring.common import Reply, text_sha
 from kvt.scoring.harness import WORKERS_DIR, HarnessMismatch, deveval_extra, env_hash, lock
+from kvt.scoring.harness import scripts as harness_scripts
 from tests.analysis.i_score_tree import link_venv, row
 
 SETTINGS = load_globals().scorer
@@ -93,6 +94,15 @@ def test_env_hash_matches_old_keys(tmp_path: Path) -> None:
     assert env_hash(py, WORKERS_DIR / "math_verify_worker.py") == GOLDEN["env_hash"]["math500"]
     assert env_hash(py, WORKERS_DIR / "bcb_worker.py") == GOLDEN["env_hash"]["bcb"]
     assert lock("bcb", tmp_path) == GOLDEN["env_hash"]["bcb"]
+
+
+def test_bcb_builder_reapplies_complete_frozen_pin(tmp_path: Path) -> None:
+    script = harness_scripts.bcb_script(tmp_path / "bcb", tmp_path / "pin")
+    requirements = '$P --reinstall -r bigcodebench/Requirements/requirements-eval.txt'
+    portable = "grep -v '^bigcodebench @ ' \"$PIN/bcb_venv_freeze.txt\" > \"$R/bcb_venv_runtime.txt\""
+    frozen = '$P --no-deps -r "$R/bcb_venv_runtime.txt"'
+    assert requirements in script and portable in script and frozen in script
+    assert script.index(requirements) < script.index(portable) < script.index(frozen)
 
 
 def test_deveval_lock_covers_pin_list_and_python(tmp_path: Path) -> None:
