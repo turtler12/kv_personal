@@ -12,9 +12,12 @@ retries = 2
 retry_backoff_s = [0, 30]
 
 [speed]
-# Long DevEval documents can leave less than one gathered slot tensor of headroom
-# under TP=2. Layer splitting removes TP slot gathers while keeping this speed-only.
+# Stage 2 source-slot extraction calls ModelAdapter.prefill, whose prefill_chunk path
+# carries the native cache across query chunks and is exact. Bound the Qwen3.5 source's
+# transient attention/MLP activations on 23k-token DevEval rows without truncating data
+# or changing stage-1/stage-2 identity. The completed full-length stage-1 stats remain reusable.
 tensor_parallel = "off"
+prefill_chunk = 2048
 moments_chunk_rows = 256
 slot_gather_chunk_rows = 256
 allow_slow = ["kernel triton paged decode*", "eager decode"]

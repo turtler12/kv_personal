@@ -21,7 +21,9 @@ def test_moments_chunk_rows_validation() -> None:
         SpeedConfig(slot_gather_chunk_rows=0)
 
 
-def test_qwen38_deveval_pipeline_uses_small_moment_chunks() -> None:
+def test_qwen38_deveval_pipeline_bounds_exact_source_prefill() -> None:
     speed = load_pipeline(PIPELINE).speed
+    assert speed.tensor_parallel == "off"
+    assert speed.prefill_chunk == 2048
     assert speed.moments_chunk_rows == 256
     assert speed.slot_gather_chunk_rows == 256
