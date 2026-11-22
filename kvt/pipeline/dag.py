@@ -31,6 +31,7 @@ from kvt.config.schema import (
     KLDistillConfig,
     MapEntry,
     MethodConfig,
+    MixedData,
     ModelSpec,
     OpenRouterEndpoint,
     PairConfig,
@@ -672,8 +673,13 @@ class _Builder:
         s2 = m.stage2
         if isinstance(s2, KLDistillConfig) and isinstance(s2.data, SelfStudyData) and s2.cont.source == "stored":
             deps.append(self.answers(pair, s2.data, where))
+        if isinstance(s2, KLDistillConfig) and isinstance(s2.data, MixedData):
+            deps.append(self.answers(pair, s2.data.generic, where))
         if s2 is not None and isinstance(s2.data, TraceData):
             deps += self.traces(pair, s2.data.traces_eval, s2.data.n_train, s2.data.n_heldout, where)
+        if s2 is not None and isinstance(s2.data, MixedData):
+            for trace in s2.data.traces:
+                deps += self.traces(pair, trace.traces_eval, trace.n_train, trace.n_heldout, where)
         return self.add("fit", (pair.name, name), None, out=self.fit_out(pair, entry),
                         args={"pair": pair.name, "map": name},
                         res=_gpu_res(self.pair_gpus(pair, m, train=True, step="fit",

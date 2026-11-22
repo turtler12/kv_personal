@@ -22,6 +22,7 @@ from kvt.config.schema import (
     GlobalsConfig,
     JobConfig,
     MapEntry,
+    MixedData,
     ModelSpec,
     OpenRouterEndpoint,
     PairConfig,
@@ -214,18 +215,24 @@ def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpe
         if st2 is None:
             continue
         d, cont = st2.data, st2.cont
-        if d.context_len > window:
-            out.append(f"{where}: stage-2 context_len {d.context_len} > context_max {window}")
+        context_len = d.generic.context_len if isinstance(d, MixedData) else d.context_len
+        if context_len > window:
+            out.append(f"{where}: stage-2 context_len {context_len} > context_max {window}")
         if isinstance(d, TraceData):
             _check_trace_consumer(where, d, evals, rules.traces.think_margin, out)
-        if isinstance(d, SelfStudyData) and d.prompts not in prompts:
-            out.append(f"{where}: unknown prompt set {d.prompts!r}")
-        if isinstance(d, SelfStudyData) and d.mapped != "context_only":
-            out.append(f"{where}: stage2.data.mapped {d.mapped!r} trains a mapped chat head, but every mapped eval "
+        if isinstance(d, MixedData):
+            for trace in d.traces:
+                _check_trace_consumer(f"{where}.traces[{trace.task}]", trace, evals,
+                                      rules.traces.think_margin, out)
+        generic = d.generic if isinstance(d, MixedData) else d if isinstance(d, SelfStudyData) else None
+        if generic is not None and generic.prompts not in prompts:
+            out.append(f"{where}: unknown prompt set {generic.prompts!r}")
+        if generic is not None and generic.mapped != "context_only":
+            out.append(f"{where}: stage2.data.mapped {generic.mapped!r} trains a mapped chat head, but every mapped eval "
                        "serves the receiver's native head: use 'context_only' (other values load only for archived "
                        "recipes)")
         if d.kind != "corpus":
-            backend = answers_backend if isinstance(d, SelfStudyData) and cont.source == "stored" else local
+            backend = answers_backend if generic is not None and cont.source == "stored" else local
             msg = _thinking_problem(check_supervise, cont.supervise, rcv, backend, None)
             if msg:
                 out.append(f"{where}: {msg} (#23)")
@@ -276,7 +283,7 @@ def check_pipeline(pipe: PipelineConfig, *, pairs: Mapping[str, PairConfig], mod
                 f"per model and pair)" for m, b in natives.items() if b != merged[m]]
         if not pipe.allow_paid:
             paid = []
-            stored = any(isinstance(getattr(pair.maps[m].method.stage2, "data", None), SelfStudyData)
+            stored = any(isinstance(getattr(pair.maps[m].method.stage2, "data", None), SelfStudyData | MixedData)
                          and pair.maps[m].method.stage2.cont.source == "stored"   # type: ignore[union-attr]
                          for m in job.maps if m in pair.maps)
             if stored and pair.backends.answers != "hf":
@@ -494,6 +501,12 @@ def check_data_tokenizers(pair: PairConfig, *, eval_ids: Iterable[str], models: 
             prompt_set(data.prompts, f"{what} stage 2")
         elif isinstance(data, TraceData):
             taskdata(m.stage1.docs.name, f"{what} stage 2: task {data.task} traces")
+        elif isinstance(data, MixedData):
+            if data.generic.prompts != "{prompts}":
+                prompt_set(data.generic.prompts, f"{what} stage 2 generic")
+            for trace in data.traces:
+                assert trace.task_pin is not None
+                taskdata(trace.task_pin, f"{what} stage 2: task {trace.task} traces")
         elif isinstance(data, CorpusData) and data.source == "pool":
             pool(data.name, f"{what} stage 2 corpus")
     for name, entry in pair.controls.items():

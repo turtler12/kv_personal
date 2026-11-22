@@ -116,6 +116,33 @@ def test_qwen38_trace_aliases_keep_base_benchmark_identity(tree: dict[str, objec
     assert _problems(pair, job, tree) == []
 
 
+def test_qwen38_mixed_code_candidate_changes_only_stage2_data(tree: dict[str, object]) -> None:
+    pair, job = _job("qwen3.5-4b-q38-code-mix-dev20-20261122", "qwen3.5-4b__qwen3.8-27b")
+    assert _problems(pair, job, tree) == []
+    base = pair.maps["sup1k_s2_tok"].method
+    mixed = pair.maps["sup1k_s2_tok_code_mix_1of3"].method
+    assert dataclasses.replace(mixed, stage2=dataclasses.replace(mixed.stage2, data=base.stage2.data)) == base
+    assert isinstance(mixed.stage2.data, s.MixedData)
+    data = mixed.stage2.data
+    assert (data.generic.n_train, data.generic.n_heldout) == (1024, 80)
+    assert [(t.task, t.task_pin, t.n_train, t.n_heldout) for t in data.traces] == [
+        ("deveval", "deveval-qwen3.8", 256, 20),
+        ("bcb", "bcb-qwen3.8", 256, 20),
+    ]
+
+
+def test_mixed_code_candidate_refuses_eval_or_unpinned_trace_source(tree: dict[str, object]) -> None:
+    pair, job = _job("qwen3.5-4b-q38-code-mix-dev20-20261122", "qwen3.5-4b__qwen3.8-27b")
+    entry = pair.maps["sup1k_s2_tok_code_mix_1of3"]
+    data = entry.method.stage2.data
+    bad_trace = R(data.traces[0], traces_eval="deveval@off")
+    bad = R(entry.method.stage2, data=R(data, traces=(bad_trace, *data.traces[1:])))
+    _fails(R(pair, maps={**pair.maps, "sup1k_s2_tok_code_mix_1of3": R(entry, method=R(entry.method, stage2=bad))}),
+           job, tree, "must be a traces eval")
+    with pytest.raises(s.ConfigError, match="task_pin"):
+        R(data, traces=(R(data.traces[0], task_pin=None), *data.traces[1:]))
+
+
 def test_thinking_rules(tree: dict[str, object]) -> None:
     glm, gjob = _job("glm", "glm4.7-flash__glm5.3")
     _fails(glm, R(gjob, evals=(*gjob.evals, "quality@off", "deveval@off")), tree, "thinking off requested")  # always on

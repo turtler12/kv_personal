@@ -1,0 +1,29 @@
+# CPU-plannable dev screen for the first ranked mixed coding stage-2 candidate.
+# Only the stage-2 data mixture differs from sup1k_s2_tok. The public DevEval/BCB eval rows are never training rows:
+# training uses the frozen task_train splits, validation uses task_val, and scoring uses the eval datasets below.
+evals = ["deveval@off", "bcb@off"]
+think = ["off"]
+pass = "screen"
+screen_n = 20
+allow_paid = false
+retries = 2
+retry_backoff_s = [0, 30]
+
+[speed]
+tensor_parallel = 2
+allow_slow = ["kernel triton paged decode*", "eager decode"]
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok", "sup1k_s2_tok_code_mix_1of3"]
+arms = ["map:sup1k_s2_tok", "map:sup1k_s2_tok_code_mix_1of3"]
+natives = { "qwen3.8-27b" = "hf" }
+mapped = "hf"
+source_backend = "hf"
+n_all = 20
+
+[[plots]]
+name = "qwen35-4b_qwen38-27b-code-mix-dev20-20261122"
+pairs = ["qwen3.5-4b__qwen3.8-27b"]
+arms = ["generic"]
+common = true

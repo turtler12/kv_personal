@@ -31,7 +31,7 @@ if TYPE_CHECKING:
     from kvt.gen.base import AnswerRow, AnswerSetHeader
 
 __all__ = ["continue_example", "corpus_examples", "selfstudy_examples", "selfstudy_prompts", "stage2_data",
-           "trace_examples", "turn_mask"]
+           "mixed_data", "trace_examples", "turn_mask"]
 
 
 def stage2_data(kind: str, train: Sequence[Example], heldout: Sequence[Example], inputs: Mapping[str, str | None],
@@ -42,6 +42,28 @@ def stage2_data(kind: str, train: Sequence[Example], heldout: Sequence[Example],
     sha = h16({"heldout": [plain(e) for e in heldout], "train": [plain(e) for e in train]})
     return Stage2Data(kind=kind, train=tuple(train), heldout=tuple(heldout), inputs_key=canonical_json(inputs), sha=sha,
                       notes=dict(notes))
+
+
+def mixed_data(components: Sequence[tuple[str, Stage2Data]]) -> Stage2Data:
+    """Combine already-split components without crossing train/held-out boundaries.
+
+    IDs are namespaced so public benchmarks may safely reuse identifiers.  The component input keys, content hashes,
+    sizes, and builder notes make the exact mixture and its decontaminated split auditable.
+    """
+    train: list[Example] = []
+    heldout: list[Example] = []
+    inputs: dict[str, str] = {}
+    notes: dict[str, object] = {"split_rule": "component train -> train; component heldout -> heldout",
+                                "components": {}}
+    for name, data in components:
+        if name in inputs:
+            raise ValueError(f"mixed stage-2 duplicate component {name!r}")
+        inputs[name] = data.inputs_key
+        train.extend(replace(e, id=f"{name}:{e.id}") for e in data.train)
+        heldout.extend(replace(e, id=f"{name}:{e.id}") for e in data.heldout)
+        notes["components"][name] = {"sha": data.sha, "train": len(data.train),  # type: ignore[index]
+                                     "heldout": len(data.heldout), "notes": data.notes}
+    return stage2_data("mixed", train, heldout, inputs, notes)
 
 
 # ------------------------------------------------------------------------------------------------- the mask

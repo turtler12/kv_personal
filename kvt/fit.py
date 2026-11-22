@@ -21,6 +21,7 @@ from kvt.config.schema import (
     DocRules,
     DocSetConfig,
     MethodConfig,
+    MixedData,
     ModelSpec,
     PairConfig,
     PromptSetConfig,
@@ -303,6 +304,13 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
             inputs = {"answers": None if answers is None else answers.answers_key, "prompts": pset.sha}
         elif isinstance(data, TraceData):
             inputs = _traces_keys(ctx, data, tgt)
+        elif isinstance(data, MixedData):
+            check_prompt_tokenizer(ctx.prompts[data.generic.prompts], tok, f"{pair_name}:{map_name}")
+            pset = ctx.prompt_set(data.generic.prompts)
+            answers = answer_set(ctx, pair, data.generic.answers_cap, tok, pset)
+            inputs = {"generic.answers": answers.answers_key, "generic.prompts": pset.sha}
+            for trace in data.traces:
+                inputs.update({f"trace.{trace.task}.{k}": v for k, v in _traces_keys(ctx, trace, tgt).items()})
         elif isinstance(data, CorpusData):
             train, held = corpus_docs(data, src, tgt, tok, docs, ctx.rules.docs)
             extra["corpus"] = (train, held)
@@ -599,6 +607,25 @@ def _build_stage2_data(fi: FitInputs) -> Stage2Data:
             load_traces(spec, recv, "task_train", n=data.n_train, rules=rules),
             load_traces(spec, recv, "task_val", n=data.n_heldout, rules=rules), recv, fi.tok,
             train_key=str(fi.stage2_inputs["train"]), val_key=str(fi.stage2_inputs["val"]))
+    if isinstance(data, MixedData):
+        from kvt.evals.protocol import build_prompt
+        from kvt.evals.traces import load_traces, task_items
+
+        assert fi.pset is not None and fi.answers is not None and fi.stage2_inputs is not None
+        parts = [("generic", examples.selfstudy_examples(data.generic, s2.cont, fi.pset, fi.answers,
+                                                          read_answers(fi.answers), recv, fi.tok))]
+        for trace in data.traces:
+            spec, rules = fi.ctx.evals.evals[trace.traces_eval], fi.ctx.rules
+            prefix = f"trace.{trace.task}."
+            parts.append((trace.task, examples.trace_examples(
+                trace, s2.cont, rules.traces, lambda it, spec=spec: build_prompt(spec, it, recv, fi.tok, qonly=False),
+                task_items(spec, "task_train", trace.n_train, rules=rules),
+                task_items(spec, "task_val", trace.n_heldout, rules=rules),
+                load_traces(spec, recv, "task_train", n=trace.n_train, rules=rules),
+                load_traces(spec, recv, "task_val", n=trace.n_heldout, rules=rules), recv, fi.tok,
+                train_key=str(fi.stage2_inputs[prefix + "train"]),
+                val_key=str(fi.stage2_inputs[prefix + "val"]))))
+        return examples.mixed_data(parts)
     train, held = fi.extra["corpus"]     # type: ignore[misc]
     return examples.corpus_examples(data, s2.cont, train, held, recv, fi.tok)
 

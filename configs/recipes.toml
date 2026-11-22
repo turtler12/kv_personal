@@ -83,6 +83,14 @@ override = { "stage1.nu" = 2 }
 preset = "kvlingo-32k"
 override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1" }
 
+# Ranked coding-mixture candidate 1: preserve sup1k_s2_tok verbatim except stage-2 data.
+# The 1536/120 totals stay canonical: 1024/80 generic + 256/20 DevEval + 256/20 BCB (2:1 generic:code).
+# Task components name receiver-counted immutable pins explicitly. Their task_train rows train; task_val rows are
+# held out only, and kvt.data.examples.mixed_data records each component key/hash and the no-crossing split rule.
+[maps.sup1k_s2_tok_code_mix_1of3]
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage2.data" = { kind = "mixed", generic = { kind = "selfstudy", prompts = "generic-selfstudy-v4-qwen3.8", mapped = "context_only", n_train = 1024, n_heldout = 80, prompt_cap = 31744, context_len = 32768, answers_cap = 1024 }, traces = [{ kind = "traces", task = "deveval", traces_eval = "deveval_qwen38@traces", n_train = 256, n_heldout = 20, context_len = 32768, trace_tokens = 1024, task_pin = "deveval-qwen3.8" }, { kind = "traces", task = "bcb", traces_eval = "bcb_qwen38@traces", n_train = 256, n_heldout = 20, context_len = 32768, trace_tokens = 1024, task_pin = "bcb-qwen3.8" }] } }
+
 # Mistral only (longdoc-v1 = 128B-tokenizer pool of natural docs >= 262,144 tokens, configs/pools/longdoc-v1.toml).
 [maps.s1_ld200x32k]               # vs s1_nu16: stage-1 pool -> longdoc-v1 at 200 x 32,768; n_select 32 -> 0
 preset = "kvlingo"

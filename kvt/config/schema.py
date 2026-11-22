@@ -571,9 +571,30 @@ class TraceData(_Config):
     n_heldout: int
     context_len: int
     trace_tokens: int
+    task_pin: str | None = field(default=None, metadata=KEY_NEUTRAL)
 
     def _check(self) -> None:
         self._require(self.n_train >= 1 and self.n_heldout >= 1 and self.trace_tokens >= 1, "bad sizes")
+
+
+@config_dataclass
+class MixedData(_Config):
+    """One generic self-study split mixed with one or more task-trace splits.
+
+    Every component keeps its native train/held-out split.  In particular, trace training rows come only from
+    ``task_train`` and held-out rows only from ``task_val``; the mixture builder never samples evaluation rows into
+    training.  Component content keys and split notes are retained in the combined ``Stage2Data`` provenance.
+    """
+
+    kind: Literal["mixed"] = "mixed"
+    generic: SelfStudyData
+    traces: tuple[TraceData, ...]
+
+    def _check(self) -> None:
+        self._require(bool(self.traces), "needs at least one trace component")
+        self._require(len({d.task for d in self.traces}) == len(self.traces), "trace tasks must be unique")
+        self._require(all(d.task_pin is not None for d in self.traces),
+                      "every mixed trace needs an explicit receiver-tokenized task_pin")
 
 
 @config_dataclass
@@ -598,7 +619,7 @@ class CorpusData(_Config):
         self._require(self.scan_limit >= 0, "scan_limit >= 0")
 
 
-DataConfig: TypeAlias = SelfStudyData | TraceData | CorpusData
+DataConfig: TypeAlias = SelfStudyData | TraceData | MixedData | CorpusData
 
 
 # ------------------------------------------------------------------------------------------------- stage 2 parts
@@ -823,6 +844,13 @@ def _check_data_cont(owner: _Config, d: DataConfig, c: ContinuationConfig) -> No
     if isinstance(d, TraceData):
         owner._require(c.source == "stored" and c.mode == "natural" and c.length == d.trace_tokens,
                        "traces: cont = stored, natural, length == trace_tokens")
+    if isinstance(d, MixedData):
+        owner._require(c.source == "stored" and c.mode == "natural",
+                       "mixed data: cont = stored, natural")
+        owner._require(c.length == d.generic.answers_cap,
+                       "mixed data: cont.length must equal generic.answers_cap")
+        owner._require(all(c.length == t.trace_tokens and t.context_len == d.generic.context_len for t in d.traces),
+                       "mixed data: every trace must match the generic continuation and context lengths")
     if isinstance(d, SelfStudyData):
         owner._require(c.length <= d.answers_cap, f"cont.length {c.length} > answers_cap {d.answers_cap}")
         owner._require(d.prompt_cap + c.length == d.context_len,
@@ -1455,4 +1483,3 @@ class GlobalsConfig(_Config):
             else:
                 raise ConfigError(f"globals: unknown section {n!r}")
         return out
-

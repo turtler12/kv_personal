@@ -128,6 +128,7 @@ def test_qwen38_task_maps_use_receiver_counted_pins() -> None:
     pair = "qwen3.5-4b__qwen3.8-27b"
     assert check(pair, maps=["task_deveval_qwen38", "task_bcb_t1024_qwen38"],
                  evals=["deveval@off", "bcb@off"]) == []
+    assert check(pair, maps=["sup1k_s2_tok_code_mix_1of3"], evals=["deveval@off", "bcb@off"]) == []
     errs = check(pair, maps=["task_deveval", "task_bcb_t1024"], evals=["deveval@off", "bcb@off"])
     assert any("deveval" in e and "qwen3-1.7b" in e for e in errs)
     assert any("bcb" in e and "qwen3-1.7b" in e for e in errs)
