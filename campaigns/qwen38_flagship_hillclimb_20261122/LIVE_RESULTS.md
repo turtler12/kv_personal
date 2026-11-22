@@ -1,0 +1,68 @@
+# Qwen3.5-4B to Qwen3.8-27B flagship hill-climb
+
+Campaign date: 2026-11-22
+
+## Frozen development baseline
+
+Pipeline: `configs/pipelines/qwen3.5-4b-q38-hill-smoke-20261122.toml`
+
+All arms used the same 20 items per benchmark, local Hugging Face backends, thinking off, and the frozen execution scorers.
+
+| Benchmark | Source native | `sup1k_s2_tok` | Receiver native | Mapped vs source | Mapped vs receiver |
+|---|---:|---:|---:|---:|---:|
+| BigCodeBench | 0.350 | 0.450 | 0.550 | +0.100 | -0.100 |
+| DevEval | 0.350 | 0.400 | 0.500 | +0.050 | -0.100 |
+
+Paired receiver-native comparisons reported by `kvt compare --phase screen`:
+
+- BigCodeBench mapped difference: `-0.100 [-0.300, +0.095]`, n=20.
+- DevEval mapped difference: `-0.100 [-0.143, +0.000]`, n=20.
+
+The smoke completed 20/20 steps on the 3xH100 pod.
+
+## Scoring parity repair
+
+The first BigCodeBench scorer build resolved newer transitive packages and produced environment lock `759ff963cd45`, which did not match the frozen plotted lock. Commit `f09e4ab` makes the builder reapply the complete `bcb_venv_freeze.txt` package set without dependency resolution. The live environment was repinned and verified:
+
+```text
+BCB_LOCK have=31ee2bc7f098 want=31ee2bc7f098
+```
+
+The repaired environment then scored all three cached BigCodeBench arms successfully.
+
+## Data and alias pins
+
+- Frozen item lock: 14 evals, 3,105 rows, SHA256 `6f58684fef039019a3d0d0cc086c36b23d439d4f21b101e14e54dad8ecc3b986`.
+- DevEval Qwen3.8 task pin: 520 docs, train 454, val 66, SHA256 `f0c98c8b0f538a85c51f4f0dff470f663867a93136d28f17f43d76363795ce9b`.
+- BigCodeBench Qwen3.8 task pin: 626 docs, train 564, val 62, SHA256 `f85ac299394a782c33f62b41f7d30acd2ca5580b2ec4d01d19a76314a7f632eb`.
+- Trace aliases retain their Qwen3.8 datasets while validating under the base `deveval` and `bcb` benchmark identities.
+
+## Active first hill-climb
+
+Pipeline: `configs/pipelines/qwen3.5-4b-q38-taskmaps-dev20-20261122.toml`
+
+Candidate arms:
+
+- `task_deveval_qwen38`
+- `task_bcb_t1024_qwen38`
+- canonical `sup1k_s2_tok`
+
+The 32-step plan has no paid calls. It generates receiver task traces, builds task-specific stats, fits the two specialized maps, and scores each only on its own frozen n=20 development benchmark. Promotion requires at least +3 percentage points on the map's own benchmark, no more than -2 points on the other hard coding benchmark, and later regression guards.
+
+## Prepared follow-ups
+
+- `1044af5`: mixed generic plus DevEval/BCB stage-2 data candidate with strict train/validation isolation.
+- `74dbd7e`: one-knob retrieval repair candidate and frozen dev39 RULER/MRCR/LoCoMo pipeline.
+- `d06d3cd`: streamed Qwen prefix position-tensor reuse optimization, not deployed during the active run.
+- Retained checkpoint selection was ruled out because durable storage and all 16 exact-pair R2 map objects contain no checkpoint-like artifacts.
+
+## Relevant commits
+
+- `1335925` frozen scoring parity manifest and pipelines
+- `7561b9e` Qwen3.8 task pin provenance
+- `0690703` frozen parity item lock
+- `a886704` task trace alias benchmark identity
+- `1044af5` mixed coding stage-2 candidate
+- `f09e4ab` frozen BigCodeBench transitive versions
+- `d06d3cd` streamed Qwen position reuse
+- `74dbd7e` retrieval repair contrast
