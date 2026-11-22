@@ -47,7 +47,7 @@ Candidate arms:
 - `task_bcb_t1024_qwen38`
 - canonical `sup1k_s2_tok`
 
-The plan has no paid calls. It generates receiver task traces, builds task-specific stats, fits the two specialized maps, and scores each only on its own frozen n=20 development benchmark. Promotion requires at least +3 percentage points on the map's own benchmark, positive paired direction, no more than -2 points on the other hard coding benchmark, and later regression guards.
+The plan has no paid calls. It generates receiver task traces, builds task-specific stats, fits the two specialized maps, and scores all three maps on both frozen n=20 development benchmarks. Promotion requires at least +3 percentage points on the map's own benchmark, positive paired direction, no more than -2 points on the other hard coding benchmark, and later regression guards.
 
 ### BigCodeBench task map
 
@@ -62,6 +62,32 @@ The plan has no paid calls. It generates receiver task traces, builds task-speci
 The candidate and canonical score files contain the same 20 item IDs. The paired direction is 2 wins, 1 loss, and 17 ties. A seeded paired bootstrap gives a 95% interval of `[-0.100, +0.200]`, so this is a screen promotion rather than final confirmation.
 
 The checksum-verified durable map is `c255549056e57918` with a 30,750,624,168-byte `map.safetensors`. After verification, the exact hot map, completed stage-1 resume scratch, and 277 GB tmpfs stats were removed. The DevEval-only candidate is now running with the same sequential storage-safe procedure.
+
+## Cross-task confirmation
+
+Pipeline: `configs/pipelines/qwen3.5-4b-q38-taskmaps-confirm100-20261122.toml`
+
+This is a frozen-prefix n=100 confirmation of the canonical `sup1k_s2_tok`, `task_deveval_qwen38`, and `task_bcb_t1024_qwen38` maps on both `deveval@off` and `bcb@off`. The task recipes use explicit evaluation scopes rather than `own_task`; that scope is metadata outside `MethodConfig`, so the canonical stats and fit identities are unchanged. All generation backends are local Hugging Face and `allow_paid = false`.
+
+CPU-only planning and focused validation, safe on a workstation and not the live pod:
+
+```bash
+CUDA_VISIBLE_DEVICES='' uv run python -m pytest tests/config/test_validate.py -q
+CUDA_VISIBLE_DEVICES='' uv run python -m kvt run configs/pipelines/qwen3.5-4b-q38-taskmaps-confirm100-20261122.toml --plan --gpus 4x80 --no-restore
+```
+
+After the three canonical map artifacts have been restored on the intended GPU worker, launch the resumable confirmation. The planner must report the existing fit steps as done; do not launch if it proposes a new fit:
+
+```bash
+uv run python -m kvt run configs/pipelines/qwen3.5-4b-q38-taskmaps-confirm100-20261122.toml --plan --gpus 4x80
+uv run python -m kvt up configs/pipelines/qwen3.5-4b-q38-taskmaps-confirm100-20261122.toml
+```
+
+Compare every map against the canonical generic map on both frozen evaluations:
+
+```bash
+uv run python -m kvt compare configs/pipelines/qwen3.5-4b-q38-taskmaps-confirm100-20261122.toml --phase screen --evals 'deveval@off' 'bcb@off' --arms 'map:*' --base 'map:sup1k_s2_tok'
+```
 
 ## Prepared follow-ups
 

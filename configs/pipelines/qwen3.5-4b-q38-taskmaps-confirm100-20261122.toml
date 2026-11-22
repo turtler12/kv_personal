@@ -1,0 +1,30 @@
+# No-refit confirmation of the three already-fitted Qwen3.5-4B -> Qwen3.8-27B maps.
+# The explicit recipe scopes make every map run on the same frozen DevEval and
+# BigCodeBench prefixes. n=100 is covered by the immutable 2026-11-22 item lock.
+evals = ["deveval@off", "bcb@off"]
+think = ["off"]
+pass = "screen"
+screen_n = 100
+allow_paid = false
+retries = 2
+retry_backoff_s = [0, 30]
+
+[speed]
+tensor_parallel = 2
+moments_chunk_rows = 256
+allow_slow = ["kernel triton paged decode*", "eager decode"]
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok", "task_deveval_qwen38", "task_bcb_t1024_qwen38"]
+arms = ["map:sup1k_s2_tok", "map:task_deveval_qwen38", "map:task_bcb_t1024_qwen38"]
+natives = { "qwen3.8-27b" = "hf" }
+mapped = "hf"
+source_backend = "hf"
+n_all = 100
+
+[[plots]]
+name = "qwen35-4b_qwen38-27b-taskmaps-confirm100-20261122"
+pairs = ["qwen3.5-4b__qwen3.8-27b"]
+arms = ["generic", "task"]
+common = true

@@ -131,11 +131,13 @@ tasks = ["quality", "contractnli", "bamboo", "longhealth", "deveval", "qmsum", "
 [maps.task_deveval_qwen38]
 preset = "kvlingo-task"
 tasks = ["deveval"]
+evals = ["deveval@off", "bcb@off"]
 override = { "stage1.docs.name" = "deveval-qwen3.8", "stage2.data.traces_eval" = "deveval_qwen38@traces" }
 
 [maps.task_bcb_t1024_qwen38]
 preset = "kvlingo-task"
 tasks = ["bcb"]
+evals = ["deveval@off", "bcb@off"]
 override = { "stage1.docs.name" = "bcb-qwen3.8", "stage2.data.traces_eval" = "bcb_qwen38@traces", "stage2.data.trace_tokens" = 1024, "stage2.cont.length" = 1024 }
 
 # ------------------------------------------------------------------------------------------------- controls

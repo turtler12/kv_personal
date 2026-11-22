@@ -116,6 +116,31 @@ def test_qwen38_trace_aliases_keep_base_benchmark_identity(tree: dict[str, objec
     assert _problems(pair, job, tree) == []
 
 
+def test_qwen38_confirmation_scores_every_map_on_both_frozen_evals(tree: dict[str, object]) -> None:
+    pair, job = _job("qwen3.5-4b-q38-taskmaps-confirm100-20261122", "qwen3.5-4b__qwen3.8-27b")
+    evals = tree["evals"]
+    ids = job.eval_ids(evals)  # type: ignore[arg-type]
+
+    assert ids == ("deveval@off", "bcb@off")
+    assert job.n_all == 100
+    assert job.mapped == "hf"
+    assert job.source_backend == "hf"
+    pipeline = L.load_pipeline(L.pipeline_path("qwen3.5-4b-q38-taskmaps-confirm100-20261122"))
+    assert pipeline.allow_paid is False
+    for name in ("sup1k_s2_tok", "task_deveval_qwen38", "task_bcb_t1024_qwen38"):
+        assert scope_evals(pair.maps[name], ids, evals) == ids  # type: ignore[arg-type]
+
+
+def test_qwen38_confirmation_scope_does_not_change_fit_identity(tree: dict[str, object]) -> None:
+    pair, _ = _job("qwen3.5-4b-q38-taskmaps-confirm100-20261122", "qwen3.5-4b__qwen3.8-27b")
+    recipes, _ = L.load_recipes()
+    for name in ("task_deveval_qwen38", "task_bcb_t1024_qwen38"):
+        # Evaluation scope is MapEntry metadata. The resolved MethodConfig used
+        # for stats/fit keys remains exactly the canonical recipe method.
+        assert pair.maps[name].method == recipes[name].method
+        assert pair.maps[name].evals == ("deveval@off", "bcb@off")
+
+
 def test_qwen38_mixed_code_candidate_changes_only_stage2_data(tree: dict[str, object]) -> None:
     pair, job = _job("qwen3.5-4b-q38-code-mix-dev20-20261122", "qwen3.5-4b__qwen3.8-27b")
     assert _problems(pair, job, tree) == []

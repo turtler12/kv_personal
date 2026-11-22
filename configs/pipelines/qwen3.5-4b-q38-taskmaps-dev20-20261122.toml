@@ -1,5 +1,6 @@
 # First specialized hill-climb wave for Qwen3.5-4B -> Qwen3.8-27B.
-# Each task map is evaluated only on its own benchmark by the own_task scope.
+# The Qwen3.8 task-map recipes now explicitly evaluate both coding benchmarks,
+# so this development pipeline also exposes cross-task regressions at n=20.
 # BigCodeBench starts with the supported 1,024-token trace variant to get a
 # cheaper early signal before considering the full 4,096-token task_bcb fit.
 evals = ["deveval@off", "bcb@off"]
