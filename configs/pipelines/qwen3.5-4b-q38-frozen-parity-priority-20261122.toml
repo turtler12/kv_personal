@@ -12,6 +12,9 @@ allow_paid = false
 pair = "qwen3.5-4b__qwen3.8-27b"
 maps = ["sup1k_s2_tok"]
 arms = ["map:sup1k_s2_tok", "native:receiver"]
+natives = { "qwen3.8-27b" = "hf" }
+mapped = "hf"
+source_backend = "hf"
 
 [[plots]]
 name = "qwen35-4b_qwen38-27b-frozen-parity-priority-20261122"

@@ -13,6 +13,9 @@ retry_backoff_s = [0, 30]
 pair = "qwen3.5-4b__qwen3.8-27b"
 maps = ["sup1k_s2_tok", "sup1k_s2_tok_retr"]
 arms = ["map:sup1k_s2_tok", "map:sup1k_s2_tok_retr"]
+natives = { "qwen3.8-27b" = "hf" }
+mapped = "hf"
+source_backend = "hf"
 n_all = 39
 
 [[plots]]
