@@ -25,7 +25,13 @@ from kvt.scoring.base import score_file_name
 from kvt.scoring.common import text_sha
 
 FORMAT = "qwen38-frozen-parity-evidence-v1"
-ARMS = ("map:sup1k_s2_tok", "native:receiver")
+MAP_ARMS = (
+    "map:sup1k_s2_tok",
+    "map:task_deveval_qwen38_frozen",
+    "map:task_bcb_t1024_qwen38_frozen",
+)
+NATIVE_ARM = "native:receiver"
+ARMS = (*MAP_ARMS, NATIVE_ARM)
 
 
 def _sha256(path: Path) -> str:
@@ -104,17 +110,19 @@ def _mean(values: Sequence[float]) -> float | None:
     return sum(values) / len(values) if values else None
 
 
-def paired_bootstrap(rows: Sequence[Mapping[str, Any]], *, replicates: int = 10_000) -> dict[str, Any]:
+def paired_bootstrap(rows: Sequence[Mapping[str, Any]], *, mapped_key: str = "mapped_score",
+                     replicates: int = 10_000) -> dict[str, Any]:
     """Cluster-paired percentile CI, seeded from the canonical paired observations."""
-    paired = [r for r in rows if r.get("mapped_score") is not None and r.get("native_score") is not None]
-    deltas = [float(r["mapped_score"]) - float(r["native_score"]) for r in paired]
+    paired = [r for r in rows if r.get(mapped_key) is not None and r.get("native_score") is not None]
+    deltas = [float(r[mapped_key]) - float(r["native_score"]) for r in paired]
     clusters: dict[str, list[float]] = defaultdict(list)
     for row, delta in zip(paired, deltas, strict=True):
         clusters[str(row["doc"])].append(delta)
     if not deltas:
         return {"n": 0, "mean_delta": None, "percentile95": [None, None], "replicates": replicates}
     names = sorted(clusters)
-    seed_payload = json.dumps([(r["item_id"], r["mapped_score"], r["native_score"]) for r in paired], separators=(",", ":"))
+    seed_payload = json.dumps([(r["item_id"], mapped_key, r[mapped_key], r["native_score"]) for r in paired],
+                              separators=(",", ":"))
     rng = random.Random(int(hashlib.sha256(seed_payload.encode()).hexdigest()[:16], 16))
     draws = []
     for _ in range(replicates):
@@ -185,31 +193,43 @@ def extract(root: Path, item_lock: Path, *, eval_ids: Sequence[str] | None = Non
                                 row["scored"] for row in per_item.values())})
         for item_id, locked_item in lock_by_id.items():
             item = items[item_id]
-            mapped = arm_rows[ARMS[0]].get(item_id)
-            native = arm_rows[ARMS[1]].get(item_id)
+            per_arm = {arm: arm_rows[arm].get(item_id) for arm in ARMS}
+            scores_by_arm = {arm: None if per_arm[arm] is None else per_arm[arm]["score"] for arm in ARMS}
             inventory.append({"eval_id": eval_id, "item_id": item_id, "doc": item.doc,
                               "prompt_sha256": locked_item["prompt_sha256"], "meta": dict(item.meta),
-                              "length_bucket": _bucket(eval_id, item.meta), "mapped": mapped, "native": native,
-                              "mapped_score": None if mapped is None else mapped["score"],
-                              "native_score": None if native is None else native["score"]})
+                              "length_bucket": _bucket(eval_id, item.meta), "arms": per_arm,
+                              "scores": scores_by_arm,
+                              # Stable aliases for the original generic-map publication view.
+                              "mapped": per_arm[MAP_ARMS[0]], "native": per_arm[NATIVE_ARM],
+                              "mapped_score": scores_by_arm[MAP_ARMS[0]],
+                              "native_score": scores_by_arm[NATIVE_ARM]})
 
     comparisons = []
     for eval_id in selected:
         rows = [row for row in inventory if row["eval_id"] == eval_id]
-        paired = paired_bootstrap(rows, replicates=replicates)
-        mapped = [float(r["mapped_score"]) for r in rows if r["mapped_score"] is not None]
-        native = [float(r["native_score"]) for r in rows if r["native_score"] is not None]
-        native_mean, mapped_mean = _mean(native), _mean(mapped)
-        buckets = []
-        for name in sorted({r["length_bucket"] for r in rows if r["length_bucket"] is not None}):
-            bucket_rows = [r for r in rows if r["length_bucket"] == name]
-            buckets.append({"bucket": name, **paired_bootstrap(bucket_rows, replicates=replicates),
-                            "mapped_mean": _mean([float(r["mapped_score"]) for r in bucket_rows if r["mapped_score"] is not None]),
-                            "native_mean": _mean([float(r["native_score"]) for r in bucket_rows if r["native_score"] is not None])})
-        comparisons.append({"eval_id": eval_id, "locked_n": len(rows), "mapped_scored_n": len(mapped),
-                            "native_scored_n": len(native), "mapped_mean": mapped_mean, "native_mean": native_mean,
-                            "native_retention": (mapped_mean / native_mean if native_mean not in (None, 0) and mapped_mean is not None else None),
-                            "paired": paired, "length_buckets": buckets})
+        for map_arm in MAP_ARMS:
+            mapped_key = f"score:{map_arm}"
+            comparison_rows = [{**row, mapped_key: row["scores"][map_arm]} for row in rows]
+            paired = paired_bootstrap(comparison_rows, mapped_key=mapped_key, replicates=replicates)
+            mapped = [float(r[mapped_key]) for r in comparison_rows if r[mapped_key] is not None]
+            native = [float(r["native_score"]) for r in comparison_rows if r["native_score"] is not None]
+            native_mean, mapped_mean = _mean(native), _mean(mapped)
+            buckets = []
+            for name in sorted({r["length_bucket"] for r in comparison_rows if r["length_bucket"] is not None}):
+                bucket_rows = [r for r in comparison_rows if r["length_bucket"] == name]
+                buckets.append({"bucket": name,
+                                **paired_bootstrap(bucket_rows, mapped_key=mapped_key, replicates=replicates),
+                                "mapped_mean": _mean([float(r[mapped_key]) for r in bucket_rows
+                                                      if r[mapped_key] is not None]),
+                                "native_mean": _mean([float(r["native_score"]) for r in bucket_rows
+                                                      if r["native_score"] is not None])})
+            comparisons.append({"eval_id": eval_id, "map_arm": map_arm, "base_arm": NATIVE_ARM,
+                                "locked_n": len(rows), "mapped_scored_n": len(mapped),
+                                "native_scored_n": len(native), "mapped_mean": mapped_mean,
+                                "native_mean": native_mean,
+                                "native_retention": (mapped_mean / native_mean
+                                                     if native_mean not in (None, 0) and mapped_mean is not None else None),
+                                "paired": paired, "length_buckets": buckets})
     report = {"format": FORMAT, "item_lock": {"path": str(item_lock), "sha256": _sha256(item_lock)},
               "arms": list(ARMS), "sources": sources, "comparisons": comparisons}
     return report, inventory

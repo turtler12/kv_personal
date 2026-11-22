@@ -23,23 +23,24 @@ CUDA_VISIBLE_DEVICES='' uv run python -m kvt run configs/pipelines/qwen3.5-4b-q3
 
 ## Deterministic evidence extraction
 
-After both frozen arms and their score steps are complete, extract publication evidence without changing run state:
+After the all-map run has produced and scored every locked item, extract a read-only publication bundle from the KVT hot root:
 
 ```bash
-CUDA_VISIBLE_DEVICES='' .venv/bin/python campaigns/frozen_scoring_parity_20261122/extract_evidence.py \
+source scripts/env.sh
+CUDA_VISIBLE_DEVICES='' uv run python campaigns/frozen_scoring_parity_20261122/extract_evidence.py \
   --root "$KVT_HOT" \
-  --output-dir campaigns/frozen_scoring_parity_20261122/evidence
+  --output-dir "$KVT_DURABLE/frozen-parity-evidence-20261122"
 ```
 
-The extractor discovers result files by validated RowLog headers, not by a guessed result key. It requires exactly one result for every locked eval and each of `map:sup1k_s2_tok` and `native:receiver`; ambiguous, missing, score/result-key-mismatched, or lock-drifted inputs fail closed. Base files and shards are unioned using KVT's reader, first-pass/out-of-budget retries use KVT's merge rule, and external score rows are joined by `(item_id, pass, text_sha)`.
+The extractor discovers result files by validated RowLog headers, not guessed result keys. It requires exactly one result for every locked eval and each arm in `qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml`: the generic map, both frozen task maps, and `native:receiver`. Base files and shards are unioned using KVT's reader, first-pass/out-of-budget retries use KVT's merge rule, and external score rows are joined by `(item_id, pass, text_sha)`. Missing, duplicate, score/result-key-mismatched, or lock-drifted inputs fail closed.
 
 Outputs are deterministic for identical artifacts:
 
-- `items.jsonl` is the item-lock order inventory. Each row retains the prompt digest, item metadata, both completions and stop reasons, both scores, score availability, and retry state.
-- `evidence.json` inventories every result/shard and score file with SHA-256, reports arm coverage and means, mapped-minus-native paired cluster-bootstrap percentile-95 intervals, native retention (`mapped_mean / native_mean`), and RULER/MRCR length buckets.
-- Bootstrap sampling is clustered by KVT `BenchItem.doc` and seeded from the ordered paired observations. The default is 10,000 replicates. Missing scores remain visible and are excluded only from paired estimates, never silently converted to zero.
+- `items.jsonl` follows item-lock order and retains the prompt digest, metadata, length bucket, completion, stop reason, score availability, retry state, and score for every arm.
+- `evidence.json` inventories every result/shard and score file with SHA-256 and reports one comparison per eval and map versus receiver-native: scored counts, means, native retention, document-clustered paired bootstrap percentile-95 CI, and RULER/MRCR bucket comparisons.
+- Bootstrap sampling is clustered by KVT `BenchItem.doc` and deterministically seeded from the ordered paired observations. The default is 10,000 replicates. Missing scores remain visible and are excluded only from paired estimates, never converted to zero.
 
-Use repeated `--eval parity_ruler200@off` arguments for a deterministic subset during inspection. Publication extraction should omit `--eval` so every eval in `item-lock.json` is required.
+Use repeated `--eval <resolved-id>` arguments for a partial diagnostic export. Publication extraction should omit `--eval` so every item-lock population is required. Keep `--bootstrap-replicates` fixed across compared publications.
 
 ## First GPU commands
 

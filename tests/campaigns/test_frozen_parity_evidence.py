@@ -43,7 +43,7 @@ def test_discovery_is_header_validated_and_rejects_ambiguity(tmp_path: Path) -> 
         key = f"{index:016x}"
         _result(tmp_path / "results" / str(index) / f"{key}.jsonl", eval_id=eval_id, arm=arm, key=key)
     found = discover(tmp_path, [eval_id])
-    assert list(found) == [(eval_id, ARMS[0]), (eval_id, ARMS[1])]
+    assert list(found) == [(eval_id, arm) for arm in ARMS]
 
     duplicate = "f" * 16
     _result(tmp_path / "results" / "duplicate" / f"{duplicate}.jsonl",
@@ -66,6 +66,10 @@ def test_paired_bootstrap_is_deterministic_clustered_and_ignores_unpaired() -> N
     assert first["clusters"] == 2
     assert first["mean_delta"] == 0.0
     assert first["percentile95"][0] <= 0.0 <= first["percentile95"][1]
+    task_rows = [{**row, "task_score": row["mapped_score"]} for row in rows]
+    custom = paired_bootstrap(task_rows, mapped_key="task_score", replicates=500)
+    assert custom == paired_bootstrap(task_rows, mapped_key="task_score", replicates=500)
+    assert custom["n"] == first["n"] and custom["mean_delta"] == first["mean_delta"]
 
 
 def test_ruler_and_mrcr_length_buckets_are_stable() -> None:
