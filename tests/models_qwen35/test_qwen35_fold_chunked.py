@@ -8,8 +8,6 @@ state and input gradients up to float noise. The chaining itself
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 import torch
 import torch.nn.functional as F
@@ -17,7 +15,6 @@ import torch.nn.functional as F
 pytest.importorskip("transformers")
 
 from kvt.models import gated_delta  # noqa: E402
-
 from tests.models_qwen35.q35_tiny import tiny_adapter  # noqa: E402
 
 T = 37
