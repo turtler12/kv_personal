@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Build a deterministic benchmark specification from completed run artifacts.
+"""Build the final benchmark specification from validated frozen-parity evidence.
 
-Each immediate child of ``--runs-root`` is a run directory. A run is consumed only
-when it contains ``metadata.json`` whose ``status`` is ``completed``. Completed
-runs must declare one or more relative ``result_files`` containing JSONL result
-objects. Incomplete runs are inventoried, but contribute no guessed results.
+The builder consumes ``evidence.json`` and ``items.jsonl`` produced by the real
+KVT RowLog extractor. It verifies every referenced result, score, map, task-pin,
+pipeline, manifest, and item-lock artifact before emitting deterministic YAML.
 """
 from __future__ import annotations
 
@@ -12,30 +11,27 @@ import argparse
 import hashlib
 import json
 import math
+from collections import defaultdict
 from collections.abc import Mapping, Sequence
-from pathlib import Path
+from datetime import datetime
+from pathlib import Path, PurePosixPath
 from typing import Any
+from urllib.parse import urlsplit
 
 SCHEMA_VERSION = 1
-METADATA_REQUIRED = ("run_id", "benchmark", "arm", "model", "status", "result_files")
-RESULT_REQUIRED = (
-    "item_id",
-    "eval_id",
-    "arm",
-    "model",
-    "prompt_digest",
-    "completion",
-    "stop_reason",
-    "seed",
-    "score",
-    "scorer",
-    "result_key",
+EVIDENCE_FORMAT = "qwen38-frozen-parity-evidence-v1"
+MAP_ARMS = (
+    "map:sup1k_s2_tok",
+    "map:task_deveval_qwen38_frozen",
+    "map:task_bcb_t1024_qwen38_frozen",
 )
+NATIVE_ARM = "native:receiver"
+ARMS = (*MAP_ARMS, NATIVE_ARM)
 PENDING_TEXT = {"", "pending", "unknown", "tbd", "todo", "n/a", "null", "none"}
 
 
 class ValidationError(ValueError):
-    """Raised when completed artifacts cannot support a benchmark claim."""
+    """Raised when campaign artifacts cannot support the final benchmark claim."""
 
 
 def sha256(path: Path) -> str:
@@ -46,8 +42,18 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _relative(path: Path, root: Path) -> str:
-    return path.relative_to(root).as_posix()
+def _artifact(path: Path, *, display: str | None = None) -> dict[str, Any]:
+    return {"path": display or path.as_posix(), "bytes": path.stat().st_size, "sha256": sha256(path)}
+
+
+def _load_object(path: Path) -> dict[str, Any]:
+    try:
+        value = json.loads(path.read_text())
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValidationError(f"{path}: invalid JSON: {exc}") from exc
+    if not isinstance(value, dict):
+        raise ValidationError(f"{path}: expected a JSON object")
+    return value
 
 
 def _required(mapping: Mapping[str, Any], fields: Sequence[str], where: str) -> None:
@@ -64,22 +70,47 @@ def _required(mapping: Mapping[str, Any], fields: Sequence[str], where: str) -> 
         raise ValidationError(f"{where}: unresolved required fields: {', '.join(unresolved)}")
 
 
-def _load_object(path: Path) -> dict[str, Any]:
-    try:
-        value = json.loads(path.read_text())
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise ValidationError(f"{path}: invalid JSON: {exc}") from exc
-    if not isinstance(value, dict):
-        raise ValidationError(f"{path}: expected a JSON object")
-    return value
+def _finite(value: Any, where: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
+        raise ValidationError(f"{where}: expected a finite numeric score")
+    return float(value)
 
 
-def _load_results(path: Path) -> list[dict[str, Any]]:
+def _safe_path(root: Path, relative: Any, where: str) -> Path:
+    if not isinstance(relative, str):
+        raise ValidationError(f"{where}: path must be a string")
+    pure = PurePosixPath(relative)
+    if not relative or relative.startswith("/") or pure.is_absolute() or any(part in {"", ".", ".."} for part in pure.parts):
+        raise ValidationError(f"{where}: unsafe relative path: {relative!r}")
+    path = root.joinpath(*pure.parts)
+    if not path.is_file():
+        raise ValidationError(f"{where}: missing artifact: {path}")
+    return path
+
+
+def _verify_declared_artifact(root: Path, item: Mapping[str, Any], where: str) -> dict[str, Any]:
+    _required(item, ("path", "bytes", "sha256"), where)
+    path = _safe_path(root, item["path"], where)
+    size = item["bytes"]
+    digest = item["sha256"]
+    if isinstance(size, bool) or not isinstance(size, int) or size < 0:
+        raise ValidationError(f"{where}: bytes must be a non-negative integer")
+    if not isinstance(digest, str) or len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+        raise ValidationError(f"{where}: invalid SHA-256")
+    actual_size, actual_digest = path.stat().st_size, sha256(path)
+    if actual_size != size:
+        raise ValidationError(f"{where}: byte-size mismatch for {item['path']}: expected {size}, got {actual_size}")
+    if actual_digest != digest:
+        raise ValidationError(f"{where}: SHA-256 mismatch for {item['path']}")
+    return {"path": item["path"], "bytes": size, "sha256": digest}
+
+
+def _read_items(path: Path) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     try:
         lines = path.read_text().splitlines()
     except (OSError, UnicodeDecodeError) as exc:
-        raise ValidationError(f"{path}: cannot read results: {exc}") from exc
+        raise ValidationError(f"{path}: cannot read item evidence: {exc}") from exc
     for line_number, line in enumerate(lines, 1):
         if not line.strip():
             continue
@@ -88,109 +119,280 @@ def _load_results(path: Path) -> list[dict[str, Any]]:
         except json.JSONDecodeError as exc:
             raise ValidationError(f"{path}:{line_number}: invalid JSON: {exc}") from exc
         if not isinstance(row, dict):
-            raise ValidationError(f"{path}:{line_number}: expected a JSON object")
-        _required(row, RESULT_REQUIRED, f"{path}:{line_number}")
-        score = row["score"]
-        if isinstance(score, bool) or not isinstance(score, (int, float)) or not math.isfinite(float(score)):
-            raise ValidationError(f"{path}:{line_number}: score must be a finite number")
+            raise ValidationError(f"{path}:{line_number}: expected an object")
         rows.append(row)
     if not rows:
-        raise ValidationError(f"{path}: completed result file has no result rows")
+        raise ValidationError(f"{path}: no item evidence")
     return rows
 
 
-def _artifact(path: Path, root: Path) -> dict[str, Any]:
-    return {"path": _relative(path, root), "bytes": path.stat().st_size, "sha256": sha256(path)}
+def _validate_items(rows: Sequence[Mapping[str, Any]], item_lock: Mapping[str, Any]) -> None:
+    locked = item_lock.get("evals")
+    if not isinstance(locked, Mapping) or not locked:
+        raise ValidationError("item lock: evals must be a non-empty object")
+    expected = [
+        (eval_id, item["id"], item["prompt_sha256"])
+        for eval_id in sorted(locked)
+        for item in locked[eval_id]["items"]
+    ]
+    if len(rows) != len(expected):
+        raise ValidationError(f"items.jsonl: expected {len(expected)} locked rows, got {len(rows)}")
+    for index, (row, (eval_id, item_id, prompt_digest)) in enumerate(zip(rows, expected, strict=True), 1):
+        where = f"items.jsonl:{index}"
+        _required(row, ("eval_id", "item_id", "prompt_sha256", "arms", "scores"), where)
+        if (row["eval_id"], row["item_id"], row["prompt_sha256"]) != (eval_id, item_id, prompt_digest):
+            raise ValidationError(f"{where}: row order or item-lock digest differs")
+        if not isinstance(prompt_digest, str) or len(prompt_digest) != 64:
+            raise ValidationError(f"{where}: invalid prompt SHA-256")
+        arms, scores = row["arms"], row["scores"]
+        if not isinstance(arms, Mapping) or set(arms) != set(ARMS):
+            raise ValidationError(f"{where}: arms must be exactly {', '.join(ARMS)}")
+        if not isinstance(scores, Mapping) or set(scores) != set(ARMS):
+            raise ValidationError(f"{where}: scores must be exactly {', '.join(ARMS)}")
+        for arm in ARMS:
+            arm_row = arms[arm]
+            if not isinstance(arm_row, Mapping):
+                raise ValidationError(f"{where}: missing completed row for {arm}")
+            _required(arm_row, ("score", "scored", "retry_pending"), f"{where} {arm}")
+            if arm_row["scored"] is not True:
+                raise ValidationError(f"{where}: unscored row for {arm}")
+            if arm_row["retry_pending"] is not False:
+                raise ValidationError(f"{where}: retry remains pending for {arm}")
+            score = _finite(arm_row["score"], f"{where} {arm}")
+            if _finite(scores[arm], f"{where} score {arm}") != score:
+                raise ValidationError(f"{where}: score aliases disagree for {arm}")
 
 
-def inventory_runs(runs_root: Path) -> list[dict[str, Any]]:
-    """Inventory run directories without interpreting absent artifacts as results."""
-    if not runs_root.is_dir():
-        raise ValidationError(f"runs root does not exist or is not a directory: {runs_root}")
-    inventory: list[dict[str, Any]] = []
-    for run_dir in sorted((path for path in runs_root.iterdir() if path.is_dir()), key=lambda p: p.name):
-        files = sorted((path for path in run_dir.rglob("*") if path.is_file()), key=lambda p: p.relative_to(runs_root).as_posix())
-        metadata_path = run_dir / "metadata.json"
-        entry: dict[str, Any] = {
-            "directory": _relative(run_dir, runs_root),
-            "artifacts": [_artifact(path, runs_root) for path in files],
+def _validate_evidence(evidence_dir: Path, item_lock_path: Path, kvt_root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    evidence_path, items_path = evidence_dir / "evidence.json", evidence_dir / "items.jsonl"
+    evidence, item_lock = _load_object(evidence_path), _load_object(item_lock_path)
+    if evidence.get("format") != EVIDENCE_FORMAT:
+        raise ValidationError(f"{evidence_path}: expected format {EVIDENCE_FORMAT}")
+    if evidence.get("arms") != list(ARMS):
+        raise ValidationError(f"{evidence_path}: unexpected arm order or membership")
+    lock_digest = sha256(item_lock_path)
+    if not isinstance(evidence.get("item_lock"), Mapping) or evidence["item_lock"].get("sha256") != lock_digest:
+        raise ValidationError(f"{evidence_path}: item-lock SHA-256 mismatch")
+    rows = _read_items(items_path)
+    _validate_items(rows, item_lock)
+
+    locked = item_lock["evals"]
+    expected_sources = {(eval_id, arm) for eval_id in locked for arm in ARMS}
+    sources = evidence.get("sources")
+    if not isinstance(sources, list):
+        raise ValidationError(f"{evidence_path}: sources must be a list")
+    seen_sources: set[tuple[str, str]] = set()
+    verified_source_artifacts: dict[tuple[str, int], dict[str, Any]] = {}
+    for index, source in enumerate(sources):
+        where = f"{evidence_path}:sources[{index}]"
+        if not isinstance(source, Mapping):
+            raise ValidationError(f"{where}: expected an object")
+        _required(source, ("eval_id", "source_eval_id", "arm", "result_key", "result_files", "scored_items"), where)
+        key = (source["eval_id"], source["arm"])
+        if key in seen_sources:
+            raise ValidationError(f"{where}: duplicate source {key}")
+        seen_sources.add(key)
+        if key not in expected_sources:
+            raise ValidationError(f"{where}: source is outside the frozen contract: {key}")
+        locked_n = len(locked[source["eval_id"]]["items"])
+        if source["scored_items"] != locked_n:
+            raise ValidationError(f"{where}: expected {locked_n} scored items, got {source['scored_items']}")
+        result_files = source["result_files"]
+        if not isinstance(result_files, list) or not result_files:
+            raise ValidationError(f"{where}: result_files must be a non-empty list")
+        for artifact_index, artifact in enumerate(result_files):
+            if not isinstance(artifact, Mapping):
+                raise ValidationError(f"{where}: invalid result artifact")
+            verified = _verify_declared_artifact(kvt_root, artifact, f"{where}.result_files[{artifact_index}]")
+            verified_source_artifacts[(str(verified["path"]), verified["bytes"])] = verified
+        score_path = source.get("score_path")
+        if score_path is not None:
+            score_artifact = {"path": score_path, "bytes": source.get("score_bytes"), "sha256": source.get("score_sha256")}
+            verified = _verify_declared_artifact(kvt_root, score_artifact, f"{where}.score")
+            verified_source_artifacts[(str(verified["path"]), verified["bytes"])] = verified
+    if seen_sources != expected_sources:
+        missing = sorted(expected_sources - seen_sources)
+        raise ValidationError(f"{evidence_path}: missing source coverage: {missing}")
+
+    comparisons = evidence.get("comparisons")
+    expected_comparisons = {(eval_id, arm) for eval_id in locked for arm in MAP_ARMS}
+    if not isinstance(comparisons, list):
+        raise ValidationError(f"{evidence_path}: comparisons must be a list")
+    seen_comparisons: set[tuple[str, str]] = set()
+    for index, comparison in enumerate(comparisons):
+        where = f"{evidence_path}:comparisons[{index}]"
+        if not isinstance(comparison, Mapping):
+            raise ValidationError(f"{where}: expected an object")
+        _required(comparison, ("eval_id", "map_arm", "base_arm", "locked_n", "mapped_scored_n", "native_scored_n", "mapped_mean", "native_mean", "paired"), where)
+        key = (comparison["eval_id"], comparison["map_arm"])
+        if key in seen_comparisons or key not in expected_comparisons:
+            raise ValidationError(f"{where}: duplicate or unexpected comparison {key}")
+        seen_comparisons.add(key)
+        locked_n = len(locked[comparison["eval_id"]]["items"])
+        if comparison["base_arm"] != NATIVE_ARM or any(comparison[field] != locked_n for field in ("locked_n", "mapped_scored_n", "native_scored_n")):
+            raise ValidationError(f"{where}: incomplete paired coverage")
+        _finite(comparison["mapped_mean"], f"{where}.mapped_mean")
+        _finite(comparison["native_mean"], f"{where}.native_mean")
+        paired = comparison["paired"]
+        if not isinstance(paired, Mapping) or paired.get("n") != locked_n:
+            raise ValidationError(f"{where}: incomplete paired estimate")
+        _finite(paired.get("mean_delta"), f"{where}.paired.mean_delta")
+        interval = paired.get("percentile95")
+        if not isinstance(interval, list) or len(interval) != 2:
+            raise ValidationError(f"{where}: invalid percentile95 interval")
+        _finite(interval[0], f"{where}.paired.percentile95[0]")
+        _finite(interval[1], f"{where}.paired.percentile95[1]")
+    if seen_comparisons != expected_comparisons:
+        raise ValidationError(f"{evidence_path}: missing comparison coverage")
+
+    artifacts = {
+        "evidence": _artifact(evidence_path, display="evidence/evidence.json"),
+        "items": _artifact(items_path, display="evidence/items.jsonl"),
+        "item_lock": _artifact(item_lock_path, display="frozen/item-lock.json"),
+        "source_artifacts": sorted(verified_source_artifacts.values(), key=lambda item: item["path"]),
+    }
+    return evidence, artifacts
+
+
+def _parse_time(value: Any, where: str) -> datetime:
+    if not isinstance(value, str):
+        raise ValidationError(f"{where}: expected an RFC3339 timestamp")
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValidationError(f"{where}: invalid timestamp") from exc
+    if parsed.tzinfo is None:
+        raise ValidationError(f"{where}: timestamp must include a timezone")
+    return parsed
+
+
+def _validate_metadata(metadata: Mapping[str, Any], *, repo_root: Path, kvt_root: Path) -> dict[str, Any]:
+    _required(metadata, ("campaign", "status", "started_utc", "completed_utc", "public_base", "commits", "hardware", "pipeline", "maps", "task_pins"), "campaign metadata")
+    if metadata["status"] != "completed":
+        raise ValidationError("campaign metadata: status must be completed")
+    started = _parse_time(metadata["started_utc"], "campaign metadata.started_utc")
+    completed = _parse_time(metadata["completed_utc"], "campaign metadata.completed_utc")
+    if completed < started:
+        raise ValidationError("campaign metadata: completed_utc precedes started_utc")
+    public = urlsplit(str(metadata["public_base"]))
+    if public.scheme != "https" or not public.netloc or public.username or public.password or public.query or public.fragment:
+        raise ValidationError("campaign metadata.public_base must be a credential-free HTTPS prefix")
+
+    commits = metadata["commits"]
+    if not isinstance(commits, Mapping):
+        raise ValidationError("campaign metadata.commits must be an object")
+    _required(commits, ("campaign", "base", "ultra"), "campaign metadata.commits")
+
+    hardware = metadata["hardware"]
+    if not isinstance(hardware, Mapping):
+        raise ValidationError("campaign metadata.hardware must be an object")
+    _required(hardware, ("provider", "pod_id", "gpus", "gpu_model", "gpu_memory_gib"), "campaign metadata.hardware")
+    if isinstance(hardware["gpus"], bool) or not isinstance(hardware["gpus"], int) or hardware["gpus"] < 1:
+        raise ValidationError("campaign metadata.hardware.gpus must be positive")
+
+    pipeline = metadata["pipeline"]
+    if not isinstance(pipeline, Mapping):
+        raise ValidationError("campaign metadata.pipeline must be an object")
+    verified_pipeline = _verify_declared_artifact(repo_root, pipeline, "campaign metadata.pipeline")
+    verified_pipeline["name"] = pipeline.get("name") or Path(str(pipeline["path"])).stem
+
+    maps = metadata["maps"]
+    if not isinstance(maps, Mapping) or set(maps) != set(MAP_ARMS):
+        raise ValidationError(f"campaign metadata.maps must be exactly {', '.join(MAP_ARMS)}")
+    verified_maps: dict[str, Any] = {}
+    for arm in MAP_ARMS:
+        entry = maps[arm]
+        if not isinstance(entry, Mapping):
+            raise ValidationError(f"campaign metadata.maps.{arm}: expected an object")
+        _required(entry, ("map_id", "artifact", "record"), f"campaign metadata.maps.{arm}")
+        artifact = entry["artifact"]
+        record = entry["record"]
+        if not isinstance(artifact, Mapping) or not isinstance(record, Mapping):
+            raise ValidationError(f"campaign metadata.maps.{arm}: artifact and record must be objects")
+        verified_maps[arm] = {
+            "map_id": entry["map_id"],
+            "artifact": _verify_declared_artifact(kvt_root, artifact, f"campaign metadata.maps.{arm}.artifact"),
+            "record": _verify_declared_artifact(kvt_root, record, f"campaign metadata.maps.{arm}.record"),
         }
-        if metadata_path.is_file():
-            metadata = _load_object(metadata_path)
-            entry["status"] = metadata.get("status")
-            if metadata.get("run_id") is not None:
-                entry["run_id"] = metadata["run_id"]
-        else:
-            entry["status"] = "unreported"
-        inventory.append(entry)
-    return inventory
 
+    task_pins = metadata["task_pins"]
+    if not isinstance(task_pins, Mapping) or not task_pins:
+        raise ValidationError("campaign metadata.task_pins must be a non-empty object")
+    verified_pins = {}
+    for name, entry in sorted(task_pins.items()):
+        if not isinstance(entry, Mapping):
+            raise ValidationError(f"campaign metadata.task_pins.{name}: expected an object")
+        verified_pins[name] = _verify_declared_artifact(kvt_root, entry, f"campaign metadata.task_pins.{name}")
 
-def _validated_run(run_dir: Path, runs_root: Path) -> dict[str, Any] | None:
-    metadata_path = run_dir / "metadata.json"
-    if not metadata_path.is_file():
-        return None
-    metadata = _load_object(metadata_path)
-    if metadata.get("status") != "completed":
-        return None
-    _required(metadata, METADATA_REQUIRED, str(metadata_path))
-    result_files = metadata["result_files"]
-    if not isinstance(result_files, list) or not result_files or not all(isinstance(item, str) and item for item in result_files):
-        raise ValidationError(f"{metadata_path}: result_files must be a non-empty list of relative paths")
-
-    artifacts: list[dict[str, Any]] = []
-    rows: list[dict[str, Any]] = []
-    seen_keys: set[str] = set()
-    for relative_name in sorted(result_files):
-        relative_path = Path(relative_name)
-        if relative_path.is_absolute() or ".." in relative_path.parts:
-            raise ValidationError(f"{metadata_path}: result file must stay inside its run directory: {relative_name}")
-        result_path = run_dir / relative_path
-        if not result_path.is_file():
-            raise ValidationError(f"{metadata_path}: missing declared result file: {relative_name}")
-        file_rows = _load_results(result_path)
-        for row in file_rows:
-            if row["arm"] != metadata["arm"] or row["model"] != metadata["model"]:
-                raise ValidationError(f"{result_path}: result arm/model does not match metadata")
-            key = str(row["result_key"])
-            if key in seen_keys:
-                raise ValidationError(f"{result_path}: duplicate result_key: {key}")
-            seen_keys.add(key)
-        rows.extend(file_rows)
-        artifacts.append(_artifact(result_path, runs_root))
-
-    scores = [float(row["score"]) for row in rows]
     return {
-        "run_id": metadata["run_id"],
-        "benchmark": metadata["benchmark"],
-        "arm": metadata["arm"],
-        "model": metadata["model"],
-        "n": len(scores),
-        "mean_score": sum(scores) / len(scores),
-        "result_artifacts": artifacts,
-        **({"metadata": metadata["benchmark_metadata"]} if "benchmark_metadata" in metadata else {}),
+        **metadata,
+        "pipeline": verified_pipeline,
+        "maps": verified_maps,
+        "task_pins": verified_pins,
     }
 
 
-def build_spec(runs_root: Path, campaign: str) -> dict[str, Any]:
-    if not runs_root.is_dir():
-        raise ValidationError(f"runs root does not exist or is not a directory: {runs_root}")
-    runs: list[dict[str, Any]] = []
-    run_ids: set[str] = set()
-    for run_dir in sorted((path for path in runs_root.iterdir() if path.is_dir()), key=lambda p: p.name):
-        run = _validated_run(run_dir, runs_root)
-        if run is None:
-            continue
-        run_id = str(run["run_id"])
-        if run_id in run_ids:
-            raise ValidationError(f"duplicate completed run_id: {run_id}")
-        run_ids.add(run_id)
-        runs.append(run)
+def _per_eval(evidence: Mapping[str, Any]) -> list[dict[str, Any]]:
+    grouped: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+    for comparison in evidence["comparisons"]:
+        grouped[str(comparison["eval_id"])].append(comparison)
+    output = []
+    for eval_id in sorted(grouped):
+        comparisons = sorted(grouped[eval_id], key=lambda row: MAP_ARMS.index(str(row["map_arm"])))
+        first = comparisons[0]
+        arms: dict[str, Any] = {
+            NATIVE_ARM: {"n": first["native_scored_n"], "mean": first["native_mean"]},
+        }
+        for comparison in comparisons:
+            arms[str(comparison["map_arm"])] = {
+                "n": comparison["mapped_scored_n"],
+                "mean": comparison["mapped_mean"],
+                "native_retention": comparison.get("native_retention"),
+                "paired_vs_native": comparison["paired"],
+                "length_buckets": comparison.get("length_buckets", []),
+            }
+        output.append({"eval_id": eval_id, "locked_n": first["locked_n"], "arms": arms})
+    return output
+
+
+def build_spec(*, evidence_dir: Path, metadata_path: Path, manifest_path: Path, item_lock_path: Path,
+               repo_root: Path, kvt_root: Path) -> dict[str, Any]:
+    metadata = _validate_metadata(_load_object(metadata_path), repo_root=repo_root, kvt_root=kvt_root)
+    manifest = _load_object(manifest_path)
+    evidence, artifacts = _validate_evidence(evidence_dir, item_lock_path, kvt_root)
+    if manifest.get("campaign_base_commit") != metadata["commits"]["base"]:
+        raise ValidationError("manifest campaign_base_commit differs from campaign metadata")
+    if manifest.get("ultra_commit") != metadata["commits"]["ultra"]:
+        raise ValidationError("manifest ultra_commit differs from campaign metadata")
     return {
         "schema_version": SCHEMA_VERSION,
-        "campaign": campaign,
-        "completed_runs": runs,
-        "inventory": inventory_runs(runs_root),
+        "campaign": metadata["campaign"],
+        "status": metadata["status"],
+        "run": {
+            "started_utc": metadata["started_utc"],
+            "completed_utc": metadata["completed_utc"],
+            "hardware": metadata["hardware"],
+        },
+        "code": metadata["commits"],
+        "pipeline": metadata["pipeline"],
+        "pair": manifest.get("pair"),
+        "maps": metadata["maps"],
+        "task_pins": metadata["task_pins"],
+        "frozen_contract": {
+            "manifest": manifest,
+            "manifest_artifact": _artifact(manifest_path, display="frozen/manifest.json"),
+            "item_lock": artifacts["item_lock"],
+            "arms": evidence["arms"],
+            "eval_views": evidence.get("eval_views", {}),
+        },
+        "results": {
+            "per_eval": _per_eval(evidence),
+            "sources": evidence["sources"],
+            "evidence_artifact": artifacts["evidence"],
+            "items_artifact": artifacts["items"],
+            "source_artifacts": artifacts["source_artifacts"],
+        },
+        "publication": {"public_base": metadata["public_base"]},
     }
 
 
@@ -207,7 +409,7 @@ def _yaml_scalar(value: Any) -> str:
 
 
 def yaml_dump(value: Any, indent: int = 0) -> str:
-    """Serialize the JSON-compatible spec to a stable, conservative YAML subset."""
+    """Serialize JSON-compatible data to a deterministic conservative YAML subset."""
     prefix = " " * indent
     if isinstance(value, Mapping):
         if not value:
@@ -226,17 +428,17 @@ def yaml_dump(value: Any, indent: int = 0) -> str:
         output = ""
         for item in value:
             if isinstance(item, Mapping):
-                items = list(item.items())
-                if not items:
+                entries = list(item.items())
+                if not entries:
                     output += prefix + "- {}\n"
                     continue
-                first_key, first_value = items[0]
+                first_key, first_value = entries[0]
                 rendered_key = str(first_key) if str(first_key).replace("_", "a").isalnum() else json.dumps(str(first_key))
                 if isinstance(first_value, (Mapping, list)):
                     output += f"{prefix}- {rendered_key}:\n{yaml_dump(first_value, indent + 4)}"
                 else:
                     output += f"{prefix}- {rendered_key}: {_yaml_scalar(first_value)}\n"
-                for key, child in items[1:]:
+                for key, child in entries[1:]:
                     rendered_key = str(key) if str(key).replace("_", "a").isalnum() else json.dumps(str(key))
                     if isinstance(child, (Mapping, list)):
                         output += f"{' ' * (indent + 2)}{rendered_key}:\n{yaml_dump(child, indent + 4)}"
@@ -255,19 +457,25 @@ def write_spec(spec: Mapping[str, Any], output: Path) -> str:
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(payload)
     digest = hashlib.sha256(payload).hexdigest()
-    checksum_path = output.with_name(output.name + ".sha256")
-    checksum_path.write_text(f"{digest}  {output.name}\n")
+    output.with_name(output.name + ".sha256").write_text(f"{digest}  {output.name}\n")
     return digest
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--runs-root", type=Path, required=True)
-    parser.add_argument("--campaign", default="qwen38_flagship_hillclimb_20261122")
-    parser.add_argument("--output", type=Path, default=Path(__file__).with_name("benchmark_spec.yaml"))
+    campaign_dir = Path(__file__).resolve().parent
+    frozen_dir = campaign_dir.parent / "frozen_scoring_parity_20261122"
+    parser.add_argument("--evidence-dir", type=Path, required=True)
+    parser.add_argument("--metadata", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path, default=frozen_dir / "manifest.json")
+    parser.add_argument("--item-lock", type=Path, default=frozen_dir / "item-lock.json")
+    parser.add_argument("--repo-root", type=Path, required=True)
+    parser.add_argument("--kvt-root", type=Path, required=True)
+    parser.add_argument("--output", type=Path, default=campaign_dir / "benchmark_spec.yaml")
     args = parser.parse_args(argv)
     try:
-        spec = build_spec(args.runs_root, args.campaign)
+        spec = build_spec(evidence_dir=args.evidence_dir, metadata_path=args.metadata, manifest_path=args.manifest,
+                          item_lock_path=args.item_lock, repo_root=args.repo_root, kvt_root=args.kvt_root)
         write_spec(spec, args.output)
     except ValidationError as exc:
         parser.error(str(exc))
