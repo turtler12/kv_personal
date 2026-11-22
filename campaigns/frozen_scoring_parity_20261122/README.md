@@ -37,8 +37,8 @@ The extractor discovers result files by validated RowLog headers, not guessed re
 Outputs are deterministic for identical artifacts:
 
 - `items.jsonl` follows item-lock order and retains the prompt digest, metadata, length bucket, completion, stop reason, score availability, retry state, and score for every arm.
-- `evidence.json` inventories every result/shard and score file with SHA-256 and reports one comparison per eval and map versus receiver-native: scored counts, means, native retention, document-clustered paired bootstrap percentile-95 CI, and RULER/MRCR bucket comparisons.
-- Bootstrap sampling is clustered by KVT `BenchItem.doc` and deterministically seeded from the ordered paired observations. The default is 10,000 replicates. Missing scores remain visible and are excluded only from paired estimates, never converted to zero.
+- `evidence.json` inventories every result/shard and score file with SHA-256 and reports one comparison per eval and map versus receiver-native: scored counts, means, native retention, KVT-paired bootstrap percentile-95 CI, and RULER/MRCR bucket comparisons.
+- Bootstrap sampling follows KVT pairing: full-split choice rows are independent item clusters, while other evaluations cluster by `BenchItem.doc`. Sampling is deterministically seeded from the ordered paired observations. The default is 10,000 replicates. Missing scores remain visible and are excluded only from paired estimates, never converted to zero.
 
 Use repeated `--eval <resolved-id>` arguments for a partial diagnostic export. Publication extraction should omit `--eval` so every item-lock population is required. Keep `--bootstrap-replicates` fixed across compared publications.
 

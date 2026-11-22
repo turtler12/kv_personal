@@ -126,7 +126,7 @@ def paired_bootstrap(rows: Sequence[Mapping[str, Any]], *, mapped_key: str = "ma
     deltas = [float(r[mapped_key]) - float(r["native_score"]) for r in paired]
     clusters: dict[str, list[float]] = defaultdict(list)
     for row, delta in zip(paired, deltas, strict=True):
-        clusters[str(row["doc"])].append(delta)
+        clusters[str(row.get("cluster", row["doc"]))].append(delta)
     if not deltas:
         return {"n": 0, "mean_delta": None, "percentile95": [None, None], "replicates": replicates}
     names = sorted(clusters)
@@ -211,7 +211,8 @@ def extract(root: Path, item_lock: Path, *, eval_ids: Sequence[str] | None = Non
             item = items[item_id]
             per_arm = {arm: arm_rows[arm].get(item_id) for arm in ARMS}
             scores_by_arm = {arm: None if per_arm[arm] is None else per_arm[arm]["score"] for arm in ARMS}
-            inventory.append({"eval_id": eval_id, "item_id": item_id, "doc": item.doc,
+            cluster = item.id if spec.mode == "choice" and spec.split == "full" else item.doc
+            inventory.append({"eval_id": eval_id, "item_id": item_id, "doc": item.doc, "cluster": cluster,
                               "prompt_sha256": locked_item["prompt_sha256"], "meta": dict(item.meta),
                               "length_bucket": _bucket(eval_id, item.meta), "arms": per_arm,
                               "scores": scores_by_arm,

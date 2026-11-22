@@ -72,6 +72,8 @@ def test_paired_bootstrap_is_deterministic_clustered_and_ignores_unpaired() -> N
     custom = paired_bootstrap(task_rows, mapped_key="task_score", replicates=500)
     assert custom == paired_bootstrap(task_rows, mapped_key="task_score", replicates=500)
     assert custom["n"] == first["n"] and custom["mean_delta"] == first["mean_delta"]
+    choice_rows = [{**row, "cluster": row["item_id"]} for row in rows]
+    assert paired_bootstrap(choice_rows, replicates=500)["clusters"] == 3
 
 
 def test_math200_uses_the_executable_math500_population() -> None:
