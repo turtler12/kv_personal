@@ -161,6 +161,25 @@ def test_qwen38_frozen_task_aliases_reuse_fits_and_cover_selection(tree: dict[st
         assert scope_evals(pair.maps[alias], ids, evals) == ids  # type: ignore[arg-type]
 
 
+def test_qwen38_frozen_parity_splits_partition_only_the_canonical_evals() -> None:
+    stem = "qwen3.5-4b-q38-taskmaps-frozen-parity"
+    canonical = L.load_pipeline(L.pipeline_path(f"{stem}-20261122"))
+    splits = tuple(L.load_pipeline(L.pipeline_path(f"{stem}-split-{part}-20261122")) for part in ("a", "b"))
+
+    assert set(splits[0].evals).isdisjoint(splits[1].evals)
+    assert set(splits[0].evals) | set(splits[1].evals) == set(canonical.evals)
+    assert tuple(len(split.evals) for split in splits) == (7, 6)
+    for split in splits:
+        assert split.evals == tuple(eval_id for eval_id in canonical.evals if eval_id in split.evals)
+
+    runtime_fields = ("gpus", "retries", "retry_backoff_s", "allow_paid", "screen_n", "speed", "think", "pass_")
+    for split in splits:
+        assert all(getattr(split, field) == getattr(canonical, field) for field in runtime_fields)
+        assert len(split.jobs) == len(canonical.jobs) == 1
+        assert R(split.jobs[0], evals=canonical.jobs[0].evals) == canonical.jobs[0]
+        assert R(split.plots[0], name=canonical.plots[0].name) == canonical.plots[0]
+
+
 def test_qwen38_mixed_code_candidate_changes_only_stage2_data(tree: dict[str, object]) -> None:
     pair, job = _job("qwen3.5-4b-q38-code-mix-dev20-20261122", "qwen3.5-4b__qwen3.8-27b")
     assert _problems(pair, job, tree) == []
