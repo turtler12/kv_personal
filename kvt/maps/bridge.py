@@ -24,8 +24,25 @@ if TYPE_CHECKING:
 
 Mapper: TypeAlias = "SlotMap | Callable[[Slots], Slots]"
 
+_STACK_CHUNK_BYTES = 256 * 1024 * 1024
+
 __all__ = ["HeadRows", "Mapper", "head_path", "head_rows", "load_head_slots", "map_chunked", "map_slots", "mapped_cache",
            "mapped_prefix", "native_head_slots", "packed_source_slots", "save_head_slots", "source_slots", "stacked"]
+
+
+def _stack_chunk(chunk: list[Tensor], indices: list[int], result: list[Tensor | None],
+                 mutable: list[Tensor | None] | None) -> None:
+    if len(chunk) == 1:
+        # A layer larger than the cap cannot be split while preserving its returned shape. Clone it without calling
+        # torch.stack, then expose the same layer-view contract as every other chunk.
+        backing = chunk[0].clone().unsqueeze(2)
+    else:
+        backing = torch.stack(chunk, dim=2)
+    for index, view in zip(indices, backing.unbind(2), strict=True):
+        result[index] = view
+    if mutable is not None:
+        for index in indices:
+            mutable[index] = None
 
 
 def source_slots(source: ModelAdapter, ids: Tensor, *, stride: int = 1) -> Slots:
@@ -35,7 +52,7 @@ def source_slots(source: ModelAdapter, ids: Tensor, *, stride: int = 1) -> Slots
     out = source.prefill(ids.to(source.input_device), logits_to_keep=1)
     slots = source.to_slots(out.cache, stride=stride)
     del out
-    return tokfeat.attach(stacked(slots), source, ids, stride=stride)
+    return tokfeat.attach(stacked(slots, destructive=True), source, ids, stride=stride)
 
 
 def packed_source_slots(source: ModelAdapter, ids: Sequence[Sequence[int]]) -> Slots:
@@ -49,19 +66,59 @@ def packed_source_slots(source: ModelAdapter, ids: Sequence[Sequence[int]]) -> S
         out = source.forward(flat, source.new_cache(1), position_ids=pos, logits_to_keep=1)
     slots = source.to_slots(out.cache, positions=pos)
     del out
-    return tokfeat.attach(stacked(slots), source, flat, positions=pos)
+    return tokfeat.attach(stacked(slots, destructive=True), source, flat, positions=pos)
 
 
-def stacked(slots: Slots) -> Slots:
-    """``slots`` with each slot's same-shape layers as views of one ``[B, T, n_layers, w]`` buffer; values unchanged."""
+def stacked(slots: Slots, *, destructive: bool = False, max_stack_bytes: int = _STACK_CHUNK_BYTES) -> Slots:
+    """Return same-shape layers as views of bounded ``[B, T, chunk_layers, w]`` buffers, values/order unchanged.
+
+    ``torch.stack`` temporaries are bounded by ``max_stack_bytes``.  With ``destructive=True``, consolidated input lists
+    are cleared layer by layer as their values enter the backing buffer.  This lets production source-slot capture
+    release the original per-layer allocations early; the default remains non-mutating for general callers.
+    """
+    if max_stack_bytes <= 0:
+        raise ValueError(f"max_stack_bytes must be positive, got {max_stack_bytes}")
     out: Slots = {}
     for name, per in slots.items():
-        live = [t for t in per if t is not None]
-        if len(live) < 2 or len({(t.shape, t.dtype, t.device) for t in live}) > 1:
+        count = 0
+        signature = None
+        tensor = None
+        for tensor in per:
+            if tensor is None:
+                continue
+            current = (tensor.shape, tensor.dtype, tensor.device)
+            signature = current if signature is None else signature
+            if current != signature:
+                count = -1
+                break
+            count += 1
+        del tensor
+        if count < 2:
             out[name] = list(per)
             continue
-        views = iter(torch.stack(live, dim=2).unbind(2))
-        out[name] = [None if t is None else next(views) for t in per]
+
+        first = next(tensor for tensor in per if tensor is not None)
+        layer_bytes = first.numel() * first.element_size()
+        del first
+        layers_per_chunk = max(1, max_stack_bytes // layer_bytes)
+        mutable = per if destructive and isinstance(per, list) else None
+        result: list[Tensor | None] = [None] * len(per)
+        chunk: list[Tensor] = []
+        chunk_indices: list[int] = []
+
+        for index, tensor in enumerate(per):
+            if tensor is None:
+                continue
+            chunk.append(tensor)
+            chunk_indices.append(index)
+            del tensor
+            if len(chunk) == layers_per_chunk:
+                _stack_chunk(chunk, chunk_indices, result, mutable)
+                chunk.clear()
+                chunk_indices.clear()
+        if chunk:
+            _stack_chunk(chunk, chunk_indices, result, mutable)
+        out[name] = result
     return out
 
 

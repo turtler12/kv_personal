@@ -11,7 +11,7 @@ import pytest
 import torch
 
 from kvt.maps.artifact import SlotLayerMap, SlotMap
-from kvt.maps.bridge import map_slots, mapped_cache, mapped_prefix, source_slots
+from kvt.maps.bridge import map_slots, mapped_cache, mapped_prefix, source_slots, stacked
 from kvt.models.base import ForwardOut
 
 
@@ -85,6 +85,59 @@ def test_map_dtype_rules() -> None:
     assert map_slots(slots, _double_map(), map_dtype=torch.bfloat16)["k"][0].dtype == torch.bfloat16
     with pytest.raises(ValueError, match="B, T"):
         source_slots(_Src(), torch.tensor([1, 2]))
+
+
+def test_stacked_is_exact_preserves_none_and_returns_chunk_views() -> None:
+    layers = [torch.full((1, 3, 4), float(i)) for i in range(5)]
+    slots = {"k": [layers[0], None, layers[1], layers[2], layers[3], layers[4]]}
+    got = stacked(slots, max_stack_bytes=2 * layers[0].numel() * layers[0].element_size())["k"]
+    assert got[1] is None
+    for actual, expected in zip((x for x in got if x is not None), layers, strict=True):
+        assert torch.equal(actual, expected)
+        assert actual._base is not None
+    assert got[0].untyped_storage().data_ptr() == got[2].untyped_storage().data_ptr()
+    assert got[3].untyped_storage().data_ptr() == got[4].untyped_storage().data_ptr()
+    assert got[0].untyped_storage().data_ptr() != got[3].untyped_storage().data_ptr()
+
+
+def test_stacked_mixed_shapes_and_single_live_layer_are_unchanged() -> None:
+    a = torch.ones(1, 2, 3)
+    b = torch.ones(1, 4, 3)
+    slots = {"mixed": [a, None, b], "single": [None, a]}
+    got = stacked(slots, destructive=True)
+    assert got["mixed"][0] is a and got["mixed"][1] is None and got["mixed"][2] is b
+    assert got["single"][0] is None and got["single"][1] is a
+    assert slots["mixed"][0] is a and slots["mixed"][1] is None and slots["mixed"][2] is b
+    assert slots["single"][0] is None and slots["single"][1] is a
+
+
+def test_stacked_mutates_inputs_only_when_explicitly_requested() -> None:
+    keep = [torch.full((1, 2, 3), float(i)) for i in range(3)]
+    original = list(keep)
+    stacked({"k": keep}, max_stack_bytes=keep[0].nbytes * 2)
+    assert all(actual is expected for actual, expected in zip(keep, original, strict=True))
+
+    release = [x.clone() for x in original]
+    got = stacked({"k": release}, destructive=True, max_stack_bytes=release[0].nbytes * 2)["k"]
+    assert release == [None, None, None]
+    assert all(torch.equal(actual, expected) for actual, expected in zip(got, original, strict=True))
+
+
+def test_stacked_bounds_each_torch_stack_allocation(monkeypatch: pytest.MonkeyPatch) -> None:
+    real_stack = torch.stack
+    allocations: list[int] = []
+
+    def recording_stack(tensors, *args, **kwargs):  # noqa: ANN001, ANN202
+        result = real_stack(tensors, *args, **kwargs)
+        allocations.append(result.nbytes)
+        return result
+
+    monkeypatch.setattr(torch, "stack", recording_stack)
+    layers = [torch.full((1, 4, 8), float(i)) for i in range(7)]
+    cap = layers[0].nbytes * 2
+    got = stacked({"k": layers}, destructive=True, max_stack_bytes=cap)["k"]
+    assert allocations and max(allocations) <= cap
+    assert all(torch.equal(layer, torch.full_like(layer, float(i))) for i, layer in enumerate(got))
 
 
 def test_identity_map_reproduces_native_logits(tmp_path_factory: pytest.TempPathFactory,
