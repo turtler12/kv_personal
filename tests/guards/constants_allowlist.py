@@ -187,7 +187,6 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/scoring/workers/bcb_worker.py::OUTER_TIMEOUT_S": (
         "definition", "BCB outer timeout, pinned by the harness lock (S11)"),
     # ---- stats
-    "kvt/stats/moments.py::CHUNK_ROWS": ("numerics", "rows per accumulation GEMM (hidden_constants R3)"),
     "kvt/stats/capture.py::CAPTURE_SHARE": ("numerics", "free-memory share a capture prefill chunk may use"),
     "kvt/stats/capture.py::SPLIT_SHARE": ("numerics", "free-memory share of a split source group (memory)"),
     "kvt/methods/ridge.py::SOLVE_GPU_SHARE": ("numerics", "GPU memory share a host-moment solve may take there"),

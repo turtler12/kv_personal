@@ -12,6 +12,7 @@ retry_backoff_s = [0, 30]
 
 [speed]
 tensor_parallel = 2
+moments_chunk_rows = 256
 allow_slow = ["kernel triton paged decode*", "eager decode"]
 
 [[jobs]]

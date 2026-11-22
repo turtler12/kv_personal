@@ -11,7 +11,7 @@ import torch
 from kvt.methods.ridge import Fallbacks, ridge_from_moments, solve_spd
 from kvt.models.base import CacheSpec, Slot, feature_groups, input_order, routing
 from kvt.stats import moments as mom
-from kvt.stats.moments import MomentAccumulator, load_moments, save_moments
+from kvt.stats.moments import MomentAccumulator, load_moments, moment_tensors, save_moments
 
 SRC = CacheSpec(n_layers=3, slots=(Slot("k", 6, 2, None, (0, 1, 2)), Slot("v", 6, 2, None, (0, 1, 2))))
 TGT = CacheSpec(n_layers=2, slots=(Slot("k", 6, 2, None, (0, 1)), Slot("v", 6, 2, None, (0, 1))))
@@ -98,14 +98,18 @@ def test_moment_sums_equal_full_tensor_sums() -> None:
     assert gm.n == 150
 
 
-def test_row_chunking_does_not_change_sums(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_row_chunking_does_not_change_sums() -> None:
     data = docs()
     a = accumulate(data).result(docs_sha="x", stride=1, n_docs=3)
-    monkeypatch.setattr(mom, "CHUNK_ROWS", 7)
-    b = accumulate(data).result(docs_sha="x", stride=1, n_docs=3)
-    for g in ("k", "v"):
-        assert rel(b.groups[g].G, a.groups[g].G) < 1e-6           # other fp32 partial sums, same float64 total
-        assert rel(b.groups[g].C[g], a.groups[g].C[g]) < 1e-6
+    acc = MomentAccumulator(GROUPS, ROUTE, TGT, target_cov=True, device=torch.device("cpu"), chunk_rows=7)
+    for src, tgt in data:
+        acc.add(src, tgt)
+    b = acc.result(docs_sha="x", stride=1, n_docs=3)
+    expected_tensors = moment_tensors(a.groups)
+    actual_tensors = moment_tensors(b.groups)
+    for name, expected in expected_tensors.items():
+        # Row chunking changes fp32 GEMM reduction boundaries, then the partials are summed in fp64.
+        torch.testing.assert_close(actual_tensors[name], expected, rtol=1e-5, atol=2e-5)
 
 
 def test_column_blocked_products_equal_whole_products() -> None:

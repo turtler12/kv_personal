@@ -240,7 +240,8 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
         dev = torch.device(plan.pieces[0].device)
         cols = product_columns(dev, need, product_bytes(groups, route, tgt_cache), max(g.n_features for g in groups))
     acc = MomentAccumulator(groups, route, tgt_cache, target_cov=target_cov, plan=plan, cols=cols,
-                            batch_docs=speed.moments_batch_docs, max_rows=-(-longest // stride))
+                            batch_docs=speed.moments_batch_docs, max_rows=-(-longest // stride),
+                            chunk_rows=speed.moments_chunk_rows)
     log(f"stage-1 capture: moment sums {plan.describe()}")
     if cols is not None:
         log(f"stage-1 capture: moment products in blocks of {cols} columns (the whole ones do not fit beside the sums)")

@@ -1,7 +1,7 @@
 """MomentAccumulator: float64 raw (uncentered) sufficient statistics of paired (source, receiver) slot features
 per feature group (G, xs, C, ys, yy_diag, optional yy_block), checkpointable mid-pass; the stats safetensors format.
 
-Features are rounded to bf16 and multiplied as bf16 GEMMs with fp32 accumulation per CHUNK_ROWS chunk, summed in
+Features are rounded to bf16 and multiplied as bf16 GEMMs with fp32 accumulation per row chunk, summed in
 float64, so sums agree across layouts/devices to float tolerance (bitwise only in the cases of :func:`product_columns`).
 """
 
@@ -28,7 +28,6 @@ from kvt.stats.base import MOMENTS_SCHEME, FeatureGroup, GroupMoments, Moments
 from kvt.store.atomic import parse_safetensors, read_bytes, save_safetensors_atomic
 
 STATS_FORMAT = "kvt-stats-v2"
-CHUNK_ROWS = 4096  # bounds the fp32 rounding of one partial sum
 PRODUCT_BLOCK_BYTES = 2 << 30
 
 
@@ -330,7 +329,7 @@ class MomentAccumulator:
 
     def __init__(self, groups: tuple[FeatureGroup, ...], route: Routing, tgt: CacheSpec, *, target_cov: bool,
                  device: torch.device | str | None = None, cols: int | None = None, plan: MomentPlan | None = None,
-                 batch_docs: int | str = 1, max_rows: int | None = None) -> None:
+                 batch_docs: int | str = 1, max_rows: int | None = None, chunk_rows: int = 4096) -> None:
         from kvt.dist import tp
 
         self.groups = tuple(groups)
@@ -357,6 +356,9 @@ class MomentAccumulator:
         self.cols = cols
         self.batch_docs = batch_docs
         self.max_rows = max_rows
+        if chunk_rows < 1:
+            raise ValueError(f"MomentAccumulator: chunk_rows must be >= 1, got {chunk_rows}")
+        self.chunk_rows = chunk_rows
         self._stage_all = False  # tests: stage host pieces even when the features are on the host
         f64 = {"dtype": torch.float64, "device": self.device}
         self.n = {g.name: 0 for g in self.groups}
@@ -456,8 +458,8 @@ class MomentAccumulator:
             self._k = self._resolve_batch(work, rows)
         acc = self.device
         f64 = torch.float64
-        for start in range(0, rows, CHUNK_ROWS):
-            sel = slice(start, min(rows, start + CHUNK_ROWS))
+        for start in range(0, rows, self.chunk_rows):
+            sel = slice(start, min(rows, start + self.chunk_rows))
             xg: dict[str, Tensor] = {}
             yd: dict[str, Tensor] = {}
             for g in self.groups:

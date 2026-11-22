@@ -13,7 +13,6 @@ from kvt.maps.artifact import SlotLayerMap, SlotMap
 from kvt.methods import nrmse
 from kvt.methods.ridge import ridge_from_moments
 from kvt.models.base import CacheSpec, Slot, feature_groups, input_order, routing
-from kvt.stats import moments as mom
 from kvt.stats.moments import MomentAccumulator
 
 W_SLOT, HEADS = 16, 4
@@ -43,13 +42,13 @@ def rel(a: torch.Tensor, b: torch.Tensor) -> float:
 
 
 @pytest.fixture
-def small_chunks(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(mom, "CHUNK_ROWS", 128)          # several partial products per doc, and a ragged last one
+def small_chunks() -> int:
+    return 128  # several partial products per doc, and a ragged last one
 
 
-def test_moments_equal_float64_accumulation(small_chunks: None) -> None:
+def test_moments_equal_float64_accumulation(small_chunks: int) -> None:
     data = bf16_docs()
-    acc = MomentAccumulator(GROUPS, ROUTE, TGT, target_cov=True, device=torch.device("cpu"))
+    acc = MomentAccumulator(GROUPS, ROUTE, TGT, target_cov=True, device=torch.device("cpu"), chunk_rows=small_chunks)
     for s, t in data:
         acc.add(s, t)
     for g in GROUPS:
@@ -67,9 +66,9 @@ def test_moments_equal_float64_accumulation(small_chunks: None) -> None:
 
 
 @pytest.mark.parametrize("mode", ["centered", "uncentered", "intercept"])
-def test_solves_from_tensor_core_moments(small_chunks: None, mode: str) -> None:
+def test_solves_from_tensor_core_moments(small_chunks: int, mode: str) -> None:
     data = bf16_docs()
-    acc = MomentAccumulator(GROUPS, ROUTE, TGT, target_cov=False, device=torch.device("cpu"))
+    acc = MomentAccumulator(GROUPS, ROUTE, TGT, target_cov=False, device=torch.device("cpu"), chunk_rows=small_chunks)
     for s, t in data:
         acc.add(s, t)
     m = acc.result(docs_sha="x", stride=1, n_docs=len(data))

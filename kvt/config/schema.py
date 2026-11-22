@@ -1078,6 +1078,7 @@ class SpeedConfig(_Config):
     moments_shard: bool | Auto = "auto"            # TP only: shard moment sums over the ranks' hosts; False = replicate
     moments_gpu_shard: bool = False                # opt-in, not GPU-validated: sharded sums on GPU first, then host
     moments_batch_docs: int | Auto = "auto"        # docs summed on GPU per host add (auto: from free GPU memory, <= 16)
+    moments_chunk_rows: int = 4096                 # rows per accumulation GEMM; smaller bounds per-product temporaries
     capture_docs_per_forward: int | Auto = "auto"  # equal-length docs per stage-1 capture forward
     calib_host_gb: float | Auto = "auto"           # unused (archived attn_calib); kept: pipeline digests hash it
     ckpt_every_s: int | Auto = "auto"              # min seconds between stage-2 resume saves (auto: per held-out check)
@@ -1102,6 +1103,8 @@ class SpeedConfig(_Config):
         k = self.moments_batch_docs
         self._require(k == "auto" or (isinstance(k, int) and k >= 1),
                       f"moments_batch_docs must be >= 1 or 'auto', got {k}")
+        self._require(self.moments_chunk_rows >= 1,
+                      f"moments_chunk_rows must be >= 1, got {self.moments_chunk_rows}")
         md = self.moments_device
         self._require(md == "auto" or (isinstance(md, str) and re.fullmatch(r"cpu|cuda(:\d+)?", md) is not None),
                       f"moments_device must be 'auto', 'cpu', 'cuda' or 'cuda:<n>', got {md!r}")
