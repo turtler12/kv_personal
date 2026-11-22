@@ -37,7 +37,7 @@ The repaired environment then scored all three cached BigCodeBench arms successf
 - BigCodeBench Qwen3.8 task pin: 626 docs, train 564, val 62, SHA256 `f85ac299394a782c33f62b41f7d30acd2ca5580b2ec4d01d19a76314a7f632eb`.
 - Trace aliases retain their Qwen3.8 datasets while validating under the base `deveval` and `bcb` benchmark identities.
 
-## Active first hill-climb
+## First hill-climb: task-specific maps
 
 Pipeline: `configs/pipelines/qwen3.5-4b-q38-taskmaps-dev20-20261122.toml`
 
@@ -47,7 +47,21 @@ Candidate arms:
 - `task_bcb_t1024_qwen38`
 - canonical `sup1k_s2_tok`
 
-The 32-step plan has no paid calls. It generates receiver task traces, builds task-specific stats, fits the two specialized maps, and scores each only on its own frozen n=20 development benchmark. Promotion requires at least +3 percentage points on the map's own benchmark, no more than -2 points on the other hard coding benchmark, and later regression guards.
+The plan has no paid calls. It generates receiver task traces, builds task-specific stats, fits the two specialized maps, and scores each only on its own frozen n=20 development benchmark. Promotion requires at least +3 percentage points on the map's own benchmark, positive paired direction, no more than -2 points on the other hard coding benchmark, and later regression guards.
+
+### BigCodeBench task map
+
+`task_bcb_t1024_qwen38` completed on 2026-11-22 and passed the development-screen gate:
+
+| Arm | BigCodeBench n=20 |
+|---|---:|
+| canonical `sup1k_s2_tok` | 0.450 |
+| `task_bcb_t1024_qwen38` | 0.500 |
+| paired delta | +0.050 |
+
+The candidate and canonical score files contain the same 20 item IDs. The paired direction is 2 wins, 1 loss, and 17 ties. A seeded paired bootstrap gives a 95% interval of `[-0.100, +0.200]`, so this is a screen promotion rather than final confirmation.
+
+The checksum-verified durable map is `c255549056e57918` with a 30,750,624,168-byte `map.safetensors`. After verification, the exact hot map, completed stage-1 resume scratch, and 277 GB tmpfs stats were removed. The DevEval-only candidate is now running with the same sequential storage-safe procedure.
 
 ## Prepared follow-ups
 
