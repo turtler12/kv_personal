@@ -82,6 +82,10 @@ override = { "stage1.nu" = 2 }
 [maps.sup1k_s2_tok]             # vs sup1k_s2: + token features (the tok block joins every k / v / h group)
 preset = "kvlingo-32k"
 override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1" }
+# Retrieval-repair contrast: preserve sup1k_s2_tok verbatim except for the stage-2 self-study prompt set.
+[maps.sup1k_s2_tok_retr]
+preset = "kvlingo-32k"
+override = { "stage1.nu" = 2, "stage1.token_features" = "embed_t_tm1", "stage2.data.prompts" = "generic-selfstudy-retr-qwen3-v1" }
 
 # Ranked coding-mixture candidate 1: preserve sup1k_s2_tok verbatim except stage-2 data.
 # The 1536/120 totals stay canonical: 1024/80 generic + 256/20 DevEval + 256/20 BCB (2:1 generic:code).

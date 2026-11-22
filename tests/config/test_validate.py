@@ -131,6 +131,11 @@ def test_qwen38_mixed_code_candidate_changes_only_stage2_data(tree: dict[str, ob
     ]
 
 
+def test_qwen38_retrieval_repair_pipeline_is_valid(tree: dict[str, object]) -> None:
+    pair, job = _job("qwen3.5-4b-q38-retrieval-repair-dev39-20261122", "qwen3.5-4b__qwen3.8-27b")
+    assert _problems(pair, job, tree) == []
+
+
 def test_mixed_code_candidate_refuses_eval_or_unpinned_trace_source(tree: dict[str, object]) -> None:
     pair, job = _job("qwen3.5-4b-q38-code-mix-dev20-20261122", "qwen3.5-4b__qwen3.8-27b")
     entry = pair.maps["sup1k_s2_tok_code_mix_1of3"]

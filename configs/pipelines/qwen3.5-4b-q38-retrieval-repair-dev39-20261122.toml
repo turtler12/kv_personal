@@ -1,0 +1,22 @@
+# CPU-plannable retrieval-repair contrast. The 39-item locked screen gives one item from every
+# RULER (length, task) cell, including all retrieval categories; MRCR and LoCoMo use the same
+# frozen parity aliases and count. This config is for planning/validation only until explicitly launched.
+evals = ["parity_ruler200", "parity_mrcr200", "parity_locomo200"]
+think = ["off"]
+pass = "screen"
+screen_n = 39
+allow_paid = false
+retries = 2
+retry_backoff_s = [0, 30]
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok", "sup1k_s2_tok_retr"]
+arms = ["map:sup1k_s2_tok", "map:sup1k_s2_tok_retr"]
+n_all = 39
+
+[[plots]]
+name = "qwen35-4b_qwen38-27b-retrieval-repair-dev39-20261122"
+pairs = ["qwen3.5-4b__qwen3.8-27b"]
+arms = ["generic"]
+common = true
