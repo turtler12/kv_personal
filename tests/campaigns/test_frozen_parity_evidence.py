@@ -1,0 +1,75 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from campaigns.frozen_scoring_parity_20261122.extract_evidence import (
+    ARMS,
+    _bucket,
+    discover,
+    paired_bootstrap,
+)
+
+
+def _result(path: Path, *, eval_id: str, arm: str, key: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    header = {
+        "format": "kvt-results-v3",
+        "result_key": key,
+        "eval_id": eval_id,
+        "bench": "fake",
+        "bench_version": "v1",
+        "items": "eval",
+        "protocol": {},
+        "arm": {},
+        "arm_label": arm,
+        "shard": None,
+        "n_shards": 1,
+        "code_commit": "deadbeef",
+        "env": {},
+        "served_pin": None,
+        "created": "2026-11-22T00:00:00Z",
+        "globals": {},
+        "notes": [],
+    }
+    path.write_text(json.dumps({"header": header}) + "\n")
+
+
+def test_discovery_is_header_validated_and_rejects_ambiguity(tmp_path: Path) -> None:
+    eval_id = "parity_ruler200@off"
+    for index, arm in enumerate(ARMS):
+        key = f"{index:016x}"
+        _result(tmp_path / "results" / str(index) / f"{key}.jsonl", eval_id=eval_id, arm=arm, key=key)
+    found = discover(tmp_path, [eval_id])
+    assert list(found) == [(eval_id, ARMS[0]), (eval_id, ARMS[1])]
+
+    duplicate = "f" * 16
+    _result(tmp_path / "results" / "duplicate" / f"{duplicate}.jsonl",
+            eval_id=eval_id, arm=ARMS[0], key=duplicate)
+    with pytest.raises(ValueError, match="ambiguous artifacts"):
+        discover(tmp_path, [eval_id])
+
+
+def test_paired_bootstrap_is_deterministic_clustered_and_ignores_unpaired() -> None:
+    rows = [
+        {"item_id": "a", "doc": "doc-1", "mapped_score": 1.0, "native_score": 0.0},
+        {"item_id": "b", "doc": "doc-1", "mapped_score": 0.0, "native_score": 0.0},
+        {"item_id": "c", "doc": "doc-2", "mapped_score": 0.0, "native_score": 1.0},
+        {"item_id": "pending", "doc": "doc-3", "mapped_score": None, "native_score": 1.0},
+    ]
+    first = paired_bootstrap(rows, replicates=500)
+    second = paired_bootstrap(rows, replicates=500)
+    assert first == second
+    assert first["n"] == 3
+    assert first["clusters"] == 2
+    assert first["mean_delta"] == 0.0
+    assert first["percentile95"][0] <= 0.0 <= first["percentile95"][1]
+
+
+def test_ruler_and_mrcr_length_buckets_are_stable() -> None:
+    assert _bucket("parity_ruler200@off", {"length": "16384"}) == "16384"
+    assert _bucket("parity_mrcr200@off", {"bin": "0"}) == "4k-8k"
+    assert _bucket("parity_mrcr200@off", {"bin": "3"}) == "32k-64k"
+    assert _bucket("parity_math500@off", {}) is None

@@ -21,6 +21,26 @@ CUDA_VISIBLE_DEVICES='' uv run python -m pytest tests/campaigns/test_frozen_scor
 CUDA_VISIBLE_DEVICES='' uv run python -m kvt run configs/pipelines/qwen3.5-4b-q38-frozen-parity-20261122.toml --plan --gpus 4x80 --no-restore
 ```
 
+## Deterministic evidence extraction
+
+After both frozen arms and their score steps are complete, extract publication evidence without changing run state:
+
+```bash
+CUDA_VISIBLE_DEVICES='' .venv/bin/python campaigns/frozen_scoring_parity_20261122/extract_evidence.py \
+  --root "$KVT_HOT" \
+  --output-dir campaigns/frozen_scoring_parity_20261122/evidence
+```
+
+The extractor discovers result files by validated RowLog headers, not by a guessed result key. It requires exactly one result for every locked eval and each of `map:sup1k_s2_tok` and `native:receiver`; ambiguous, missing, score/result-key-mismatched, or lock-drifted inputs fail closed. Base files and shards are unioned using KVT's reader, first-pass/out-of-budget retries use KVT's merge rule, and external score rows are joined by `(item_id, pass, text_sha)`.
+
+Outputs are deterministic for identical artifacts:
+
+- `items.jsonl` is the item-lock order inventory. Each row retains the prompt digest, item metadata, both completions and stop reasons, both scores, score availability, and retry state.
+- `evidence.json` inventories every result/shard and score file with SHA-256, reports arm coverage and means, mapped-minus-native paired cluster-bootstrap percentile-95 intervals, native retention (`mapped_mean / native_mean`), and RULER/MRCR length buckets.
+- Bootstrap sampling is clustered by KVT `BenchItem.doc` and seeded from the ordered paired observations. The default is 10,000 replicates. Missing scores remain visible and are excluded only from paired estimates, never silently converted to zero.
+
+Use repeated `--eval parity_ruler200@off` arguments for a deterministic subset during inspection. Publication extraction should omit `--eval` so every eval in `item-lock.json` is required.
+
 ## First GPU commands
 
 Run the priority shared-quality slice first, then the coverage gaps. These commands do not use secrets or paid endpoints.
