@@ -171,7 +171,7 @@ class KLDistill:
 
         def heldout_kl() -> float:
             if cfg.heldout.path == "eval_dtype":
-                return obj.heldout_kl(held_ex, tmap.fold().to(device), map_dtype=tgt.dtype)
+                return obj.heldout_kl(held_ex, tmap.fold().to(device, tgt.dtype), map_dtype=tgt.dtype)
             return obj.heldout_kl(held_ex, tmap)
 
         def step_loss(examples: Sequence[Example]) -> torch.Tensor:

@@ -9,6 +9,7 @@ import pytest
 import torch
 
 from kvt.config.schema import SpeedConfig
+from kvt.maps.artifact import SlotMap
 from kvt.methods import kl_distill
 from kvt.methods.base import stage2_plugin
 from kvt.methods.kl_distill import KLDistill
@@ -128,14 +129,23 @@ def test_rollouts_resume_mid_set(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     assert [e.id for e in got] == [e.id for e in train] and all(e.mask == (False, True, True, True) for e in got)
 
 
-def test_traces_eval_path_and_rows(tmp_path: Path) -> None:
+def test_traces_eval_path_and_rows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     src, tgt = toy_pair("gqa")
     base = toy_map(src, tgt)
     train, held = _data()
+    seen_dtypes: list[torch.dtype | None] = []
+    original_to = SlotMap.to
+
+    def recording_to(self, device, dtype=None):  # noqa: ANN001, ANN202
+        seen_dtypes.append(dtype)
+        return original_to(self, device, dtype)
+
+    monkeypatch.setattr(SlotMap, "to", recording_to)
     rows = lambda ex: tuple(with_rows(e, 1) for e in ex)  # noqa: E731
     cfg = distill_cfg(steps=4, rule="early_stop", patience=2, traces=True, length=8)    # question rows unsupervised
     out, rec = KLDistill().train(cfg, base, make_ctx(src, tgt, rows(train), rows(held), root=tmp_path))
     assert rec["selection"] == "eval_dtype" and dict(rec["curve"])[0] > 0
+    assert tgt.dtype in seen_dtypes and all(dtype in (None, tgt.dtype) for dtype in seen_dtypes)
 
 
 def test_per_layer_and_mlp_adapter(tmp_path: Path) -> None:
