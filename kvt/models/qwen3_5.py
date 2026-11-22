@@ -565,6 +565,7 @@ class Qwen35Adapter(ModelAdapter):
             m = int(part["k"][self.attn_layers[0]].shape[1])
             if start + m > length:
                 raise ValueError(f"the ranges hold more than the {length} positions")
+            positions: dict[torch.device, Tensor] = {}
             for i in self.attn_layers:
                 dev = self.layer_devices[i]
                 k, v = (self._heads(part[s][i], dtype).to(dev) for s in ("k", "v"))
@@ -572,7 +573,10 @@ class Qwen35Adapter(ModelAdapter):
                 if i not in keys:
                     keys[i] = k.new_empty(k.shape[0], k.shape[1], length, k.shape[3])
                     vals[i] = v.new_empty(v.shape[0], v.shape[1], length, v.shape[3])
-                keys[i][:, :, start:start + m] = self.codec.apply(k, torch.arange(start, start + m, device=dev))
+                pos = positions.get(dev)
+                if pos is None:
+                    pos = positions[dev] = torch.arange(start, start + m, device=dev)
+                keys[i][:, :, start:start + m] = self.codec.apply(k, pos)
                 vals[i][:, :, start:start + m] = v
                 del k, v
             for i in self.delta_layers:
