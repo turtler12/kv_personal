@@ -107,11 +107,13 @@ def cmdline_of(pid: int) -> str:
 
 
 def node_speed(ctx: PlanContext | None, node: Node, pipeline: PipelineConfig) -> SpeedConfig:
-    """The step's base speed knobs: the pipeline's, overridden by its pair's."""
+    """The step's base speed knobs: the pipeline's, overridden by its pair's and fit-only TP placement."""
     pair = node.spec.args.get("pair")
-    if ctx is not None and isinstance(pair, str) and pair in ctx.pairs:
-        return pipeline.speed.over(ctx.pairs[pair].speed)
-    return pipeline.speed
+    speed = pipeline.speed.over(ctx.pairs[pair].speed) \
+        if ctx is not None and isinstance(pair, str) and pair in ctx.pairs else pipeline.speed
+    if node.key.kind == "fit" and speed.fit_tensor_parallel is not None:
+        speed = dataclasses.replace(speed, tensor_parallel=speed.fit_tensor_parallel)
+    return speed
 
 
 # -- I/O thread

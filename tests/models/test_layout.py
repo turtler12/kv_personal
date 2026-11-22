@@ -230,6 +230,25 @@ def test_pipelines_plan_tensor_parallel(name: str, pod: str, monkeypatch: pytest
         assert any("tensor parallel" in x for x in lines), "\n".join(lines)
 
 
+def test_fit_tensor_parallel_overrides_layer_split_stats(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A fit-only pin keeps reusable stats layer-split while the fit uses TP2."""
+    from kvt.pipeline import dag as D
+
+    def cfg(spec):  # noqa: ANN001, ANN202
+        return CONFIGS[spec.name]
+
+    monkeypatch.setattr(D, "_hf_config", cfg)
+    ctx = load_context(pipeline_path("mistral"), gpus=P.Gpus.parse("2x288"))
+    ctx.pipeline = replace(ctx.pipeline, speed=replace(ctx.pipeline.speed, tensor_parallel="off", fit_tensor_parallel=2))
+    pair = ctx.pairs["ministral-3b__mistral-128b"]
+    method = pair.maps["sup1k_nu16_tok"].method
+    builder = D._Builder(ctx)
+    stats = builder.pair_gpus(pair, method, train=True, step="stats")
+    fit = builder.pair_gpus(pair, method, train=True, step="fit")
+    assert (stats.gpus, stats.tp) == (2, 1)
+    assert (fit.gpus, fit.tp) == (2, 2)
+
+
 @pytest.mark.parametrize("pod", ["4x141", "8x141", "4x288", "8x180"])
 @pytest.mark.parametrize("name", ["ladder-qwen1.7b", "smoke"])
 def test_one_gpu_pipelines_mold_only_their_fits(name: str, pod: str, monkeypatch: pytest.MonkeyPatch) -> None:

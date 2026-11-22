@@ -1096,10 +1096,15 @@ class SpeedConfig(_Config):
     one, else the smallest power-of-2 degree that fits, else the layer split (big-receiver fits: moldable, the degree
     picked at launch); an int = the fit steps' fixed degree (clamped to the pod's GPUs; other steps stay auto);
     ``"off"`` = the layer split. Speed only, never in a key."""
+    fit_tensor_parallel: int | Literal["auto", "off"] | None = field(default=None, metadata=KEY_NEUTRAL)
+    """Optional fit-only tensor-parallel override. ``None`` inherits :attr:`tensor_parallel`; this lets stats use a
+    layer split while fits use ``"auto"`` or a pinned degree. Speed only, never in a key."""
 
     def _check(self) -> None:
-        tp = self.tensor_parallel
-        self._require(not isinstance(tp, int) or tp >= 1, f"tensor_parallel must be >= 1, 'auto' or 'off', got {tp}")
+        for name in ("tensor_parallel", "fit_tensor_parallel"):
+            tp = getattr(self, name)
+            self._require(tp is None or tp in ("auto", "off") or (isinstance(tp, int) and tp >= 1),
+                          f"{name} must be >= 1, 'auto', 'off' or null, got {tp}")
         self._require(self.moments_checkpoint_docs >= 0, "moments_checkpoint_docs must be >= 0 (0 = none mid-pass)")
         k = self.moments_batch_docs
         self._require(k == "auto" or (isinstance(k, int) and k >= 1),

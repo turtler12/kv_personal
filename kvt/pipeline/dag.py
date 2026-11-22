@@ -408,11 +408,11 @@ class _Builder:
         self.layouts: dict[str, str] = {}
 
     def gpus_for(self, source: ModelSpec | None, receiver: ModelSpec, tokens: int, train: Work,
-                 pair: PairConfig | None = None, *, tensor_parallel: bool = True, fixed: float = 0.0,
+                 pair: PairConfig | None = None, *, tensor_parallel: bool = True, fit: bool = False, fixed: float = 0.0,
                  widest: bool = False) -> Layout:
         """The layout of a step holding ``source``, ``fixed`` map bytes and ``receiver`` at ``tokens``; a misfit is
         a plan error (a 1-GPU layout stands in)."""
-        degree = self._degree(pair, tensor_parallel)
+        degree = self._degree(pair, tensor_parallel, fit)
         if isinstance(degree, int) and not widest:   # an int pins the fit degree; other steps stay auto
             degree = "auto"
         kind = "capture" if train == "capture" else "train" if train else "infer"
@@ -427,9 +427,11 @@ class _Builder:
         self.layouts.setdefault(what, f"{what}: {lay}")
         return lay
 
-    def _degree(self, pair: PairConfig | None, tensor_parallel: bool) -> Degree:
+    def _degree(self, pair: PairConfig | None, tensor_parallel: bool, fit: bool = False) -> Degree:
         speed = self.ctx.pipeline.speed if pair is None else self.ctx.pipeline.speed.over(pair.speed)
-        return speed.tensor_parallel if tensor_parallel else "off"
+        if not tensor_parallel:
+            return "off"
+        return speed.fit_tensor_parallel if fit and speed.fit_tensor_parallel is not None else speed.tensor_parallel
 
     def _layout(self, source: ModelSpec | None, receiver: ModelSpec, tokens: int, train: Work, degree: Degree,
                 fixed: float, widest: bool = False) -> Layout:
@@ -448,7 +450,8 @@ class _Builder:
             tokens, work = step_need(self.rules, method, src, tgt, step=step, stats=stats)
         else:
             tokens, work = stage_tokens(self.rules, method), train
-        return self.gpus_for(src, tgt, tokens, work, pair, tensor_parallel=tensor_parallel, widest=step == "fit")
+        return self.gpus_for(src, tgt, tokens, work, pair, tensor_parallel=tensor_parallel, fit=step == "fit",
+                             widest=step == "fit")
 
     def model_gpus(self, model: ModelSpec, pair: PairConfig | None = None, *, tensor_parallel: bool = True,
                    tokens: int | None = None) -> Layout:

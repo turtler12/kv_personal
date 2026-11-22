@@ -265,8 +265,10 @@ def test_speed_knob_never_keyed() -> None:
 
     assert SpeedConfig().tensor_parallel == "auto"    # since the 4x H200 validation (docs/TP_VALIDATION.md)
     assert SpeedConfig(tensor_parallel=4).tensor_parallel == 4 and SpeedConfig(tensor_parallel="off")
+    assert SpeedConfig(fit_tensor_parallel=2).fit_tensor_parallel == 2
     with pytest.raises(ConfigError):
         SpeedConfig(tensor_parallel=0)
     with pytest.raises(ConfigError):
         SpeedConfig(tensor_parallel="on")
     assert "tensor_parallel" in FORBIDDEN_FIELDS
+    assert "fit_tensor_parallel" in FORBIDDEN_FIELDS
