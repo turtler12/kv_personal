@@ -31,5 +31,6 @@ def test_qwen38_deveval_pipeline_bounds_exact_source_prefill() -> None:
     assert speed.tensor_parallel == "off"
     assert speed.fit_tensor_parallel == 2
     assert speed.prefill_chunk == 1024
+    assert speed.recompute is True
     assert speed.moments_chunk_rows == 256
     assert speed.slot_gather_chunk_rows == 256

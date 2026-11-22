@@ -21,6 +21,10 @@ tensor_parallel = "off"
 # folded map is distributed instead of requiring another 360 MiB on GPU 0.
 fit_tensor_parallel = 2
 prefill_chunk = 1024
+# The automatic stage-2 packer filled newly freed fold workspace with up to eight heldout prefixes,
+# keeping the FLA DeltaNet temporary at 96 MiB. Recompute disables exact prefix packing and also
+# checkpoints receiver layers during training, so each fold is a singleton with bounded workspace.
+recompute = true
 moments_chunk_rows = 256
 slot_gather_chunk_rows = 256
 allow_slow = ["kernel triton paged decode*", "eager decode"]
