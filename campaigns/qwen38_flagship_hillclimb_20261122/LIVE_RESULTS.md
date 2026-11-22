@@ -68,9 +68,10 @@ The checksum-verified durable map is `c255549056e57918` with a 30,750,624,168-by
 The frozen DevEval task pin includes 209 stage-1 training documents totaling 471,331 Qwen3.8 tokens, with individual documents up to 21,356 tokens in the selected training set. Two independent transient-memory limits were exposed before the candidate could finish:
 
 1. The original moment-product block tried to allocate a 9.00 GiB temporary. Commit `832d3d7` added the speed-only, key-neutral `moments_chunk_rows` control and pins this pipeline to 256 rows.
-2. With moment products bounded, tensor-parallel full-document slot gathering later exhausted the remaining device memory while allocating a 90 MiB all-gather temporary. Commit `2f850db` adds the speed-only, key-neutral `slot_gather_chunk_rows` control. TP gathers now fill one preallocated exact output in 256-row pieces, preserving rank order and values while bounding collective temporaries.
+2. With moment products bounded, tensor-parallel full-document slot gathering later exhausted the remaining device memory while allocating a 90 MiB all-gather temporary. Commit `2f850db` adds the speed-only, key-neutral `slot_gather_chunk_rows` control. TP gathers now fill one preallocated exact output in 256-row pieces, preserving rank order and values while bounding collective temporaries. This removed the concatenation temporary, but the 90 MiB full gathered output itself still did not fit on a later 21k-token document with only 22 MiB free.
+3. Commit `4e92b6e` switches this development pipeline to the speed-only `tensor_parallel = "off"` layout. The real 3x85 GB planner places the source on GPU 0 and layer-splits the receiver across GPUs 0 and 1, removing TP slot gathering entirely while preserving the map and stats keys.
 
-Both fixes have focused exactness and plumbing tests. The repaired pod-side tests and unchanged-key DAG plan pass, and the DevEval stats step was relaunched with the six receiver trace shards reused.
+The focused exactness and plumbing tests pass. The first bounded-gather run reproduced the remaining full-output limit at 80/209 documents, its automatic retry was stopped after 10 documents, and the key-unchanged layer-split DAG was then launched with all six receiver trace shards reused.
 
 ## Cross-task confirmation
 
@@ -104,6 +105,7 @@ uv run python -m kvt compare configs/pipelines/qwen3.5-4b-q38-taskmaps-confirm10
 - `74dbd7e`: one-knob retrieval repair candidate and frozen dev39 RULER/MRCR/LoCoMo pipeline.
 - `832d3d7`: speed-only moment-product row chunking for long stage-1 documents.
 - `2f850db`: exact bounded tensor-parallel slot gathering for long stage-1 documents.
+- `4e92b6e`: key-neutral layer-split fallback for long DevEval capture and training.
 - `d06d3cd`: streamed Qwen prefix position-tensor reuse optimization, not deployed during the active run.
 - Retained checkpoint selection was ruled out because durable storage and all 16 exact-pair R2 map objects contain no checkpoint-like artifacts.
 
@@ -118,4 +120,5 @@ uv run python -m kvt compare configs/pipelines/qwen3.5-4b-q38-taskmaps-confirm10
 - `d06d3cd` streamed Qwen position reuse
 - `832d3d7` bounded moment-product rows
 - `2f850db` bounded tensor-parallel slot gathers
+- `4e92b6e` layer-split long-document fallback
 - `74dbd7e` retrieval repair contrast
