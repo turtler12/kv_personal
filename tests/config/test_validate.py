@@ -141,6 +141,26 @@ def test_qwen38_confirmation_scope_does_not_change_fit_identity(tree: dict[str, 
         assert pair.maps[name].evals == ("deveval@off", "bcb@off")
 
 
+def test_qwen38_frozen_task_aliases_reuse_fits_and_cover_selection(tree: dict[str, object]) -> None:
+    pair, job = _job("qwen3.5-4b-q38-taskmaps-frozen-parity-20261122", "qwen3.5-4b__qwen3.8-27b")
+    evals = tree["evals"]
+    ids = job.eval_ids(evals)  # type: ignore[arg-type]
+
+    assert _problems(pair, job, tree) == []
+    assert job.mapped == "hf"
+    assert job.source_backend == "hf"
+    pipeline = L.load_pipeline(L.pipeline_path("qwen3.5-4b-q38-taskmaps-frozen-parity-20261122"))
+    assert pipeline.allow_paid is False
+    recipes, _ = L.load_recipes()
+    for original, alias in (
+        ("task_deveval_qwen38", "task_deveval_qwen38_frozen"),
+        ("task_bcb_t1024_qwen38", "task_bcb_t1024_qwen38_frozen"),
+    ):
+        assert pair.maps[alias].method == recipes[original].method
+        assert pair.maps[alias].evals == "selection"
+        assert scope_evals(pair.maps[alias], ids, evals) == ids  # type: ignore[arg-type]
+
+
 def test_qwen38_mixed_code_candidate_changes_only_stage2_data(tree: dict[str, object]) -> None:
     pair, job = _job("qwen3.5-4b-q38-code-mix-dev20-20261122", "qwen3.5-4b__qwen3.8-27b")
     assert _problems(pair, job, tree) == []

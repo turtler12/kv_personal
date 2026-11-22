@@ -140,6 +140,21 @@ tasks = ["bcb"]
 evals = ["deveval@off", "bcb@off"]
 override = { "stage1.docs.name" = "bcb-qwen3.8", "stage2.data.traces_eval" = "bcb_qwen38@traces", "stage2.data.trace_tokens" = 1024, "stage2.cont.length" = 1024 }
 
+# Fit-identical publication aliases. Evaluation scope is MapEntry metadata and is
+# excluded from MethodConfig, so these restore the exact task-map artifacts above
+# while allowing the frozen parity job's complete selected corpus.
+[maps.task_deveval_qwen38_frozen]
+preset = "kvlingo-task"
+tasks = ["deveval"]
+evals = "selection"
+override = { "stage1.docs.name" = "deveval-qwen3.8", "stage2.data.traces_eval" = "deveval_qwen38@traces" }
+
+[maps.task_bcb_t1024_qwen38_frozen]
+preset = "kvlingo-task"
+tasks = ["bcb"]
+evals = "selection"
+override = { "stage1.docs.name" = "bcb-qwen3.8", "stage2.data.traces_eval" = "bcb_qwen38@traces", "stage2.data.trace_tokens" = 1024, "stage2.cont.length" = 1024 }
+
 # ------------------------------------------------------------------------------------------------- controls
 [controls."lora_r3_task_{task}"]
 preset = "lora-r3"
