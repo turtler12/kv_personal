@@ -8,6 +8,7 @@ from kvt.config.load import load_pipeline
 from kvt.config.schema import ConfigError, SpeedConfig
 
 PIPELINE = Path("configs/pipelines/qwen3.5-4b-q38-taskmaps-dev20-20261122.toml")
+RECOVERY_PIPELINE = Path("configs/pipelines/qwen3.5-4b-q38-task-deveval-recompute-20261122.toml")
 
 
 def test_moments_chunk_rows_validation() -> None:
@@ -34,3 +35,12 @@ def test_qwen38_deveval_pipeline_bounds_exact_source_prefill() -> None:
     assert speed.recompute is True
     assert speed.moments_chunk_rows == 256
     assert speed.slot_gather_chunk_rows == 256
+
+
+def test_qwen38_recovery_pipeline_runs_only_deveval_candidate() -> None:
+    pipe = load_pipeline(RECOVERY_PIPELINE)
+    assert pipe.speed.tensor_parallel == "off"
+    assert pipe.speed.fit_tensor_parallel == 2
+    assert pipe.speed.recompute is True
+    assert pipe.jobs[0].maps == ("sup1k_s2_tok", "task_deveval_qwen38")
+    assert pipe.jobs[0].arms == ("map:sup1k_s2_tok", "map:task_deveval_qwen38")
