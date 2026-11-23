@@ -1,0 +1,3939 @@
+{
+  "blocked_manifest_sha256": "69c4eb840f23e96e280ec5a364e14ed3a5b8e6f9408c7e2c294d58a6eb0411b3",
+  "cell_count": 8,
+  "cells": [
+    {
+      "arm": "map:task_deveval_qwen38_frozen",
+      "canonical_result_relative": "results/parity_mrcr200@off/mapped/qwen3.5-4b__qwen3.8-27b/363e78dd8e7b0361.jsonl",
+      "eval_id": "parity_mrcr200@off",
+      "execute_suffix": [
+        "--execute",
+        "--chunk",
+        "${CHUNK}",
+        "--shard",
+        "0",
+        "--n-shards",
+        "1"
+      ],
+      "id_count": 32,
+      "index": 0,
+      "max_tokens": 261328,
+      "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+      "placement": {
+        "receiver_devices": [
+          "cuda:0",
+          "cuda:1"
+        ],
+        "source_devices": [
+          "cpu"
+        ]
+      },
+      "plan_argv": [
+        "python",
+        "-m",
+        "campaigns.qwen38_flagship_hillclimb_20261122.exact_id_recovery",
+        "--pipeline",
+        "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+        "--step-key",
+        "eval-qwen3.5-4b__qwen3.8-27b/map:task_deveval_qwen38_frozen/parity_mrcr200@off/full",
+        "--item-lock",
+        "${ITEM_LOCK}",
+        "--gpus",
+        "2x80",
+        "--chunk-max-items",
+        "1",
+        "--result",
+        "${KVT_ROOT}/results/parity_mrcr200@off/mapped/qwen3.5-4b__qwen3.8-27b/363e78dd8e7b0361.jsonl",
+        "--explicit-missing-only",
+        "--receiver-devices",
+        "cuda:0,cuda:1",
+        "--missing-id",
+        "4needle_1-223",
+        "--missing-id",
+        "4needle_1-289",
+        "--missing-id",
+        "8needle_1-235",
+        "--missing-id",
+        "8needle_0-45",
+        "--missing-id",
+        "8needle_0-57",
+        "--missing-id",
+        "2needle_0-94",
+        "--missing-id",
+        "2needle_0-0",
+        "--missing-id",
+        "4needle_0-27",
+        "--missing-id",
+        "4needle_0-11",
+        "--missing-id",
+        "8needle_0-96",
+        "--missing-id",
+        "2needle_0-34",
+        "--missing-id",
+        "8needle_0-11",
+        "--missing-id",
+        "2needle_0-84",
+        "--missing-id",
+        "8needle_0-10",
+        "--missing-id",
+        "2needle_0-86",
+        "--missing-id",
+        "4needle_0-78",
+        "--missing-id",
+        "4needle_0-14",
+        "--missing-id",
+        "2needle_0-27",
+        "--missing-id",
+        "8needle_0-22",
+        "--missing-id",
+        "8needle_0-25",
+        "--missing-id",
+        "4needle_0-83",
+        "--missing-id",
+        "2needle_0-58",
+        "--missing-id",
+        "4needle_0-22",
+        "--missing-id",
+        "2needle_0-92",
+        "--missing-id",
+        "8needle_0-42",
+        "--missing-id",
+        "4needle_0-94",
+        "--missing-id",
+        "4needle_0-15",
+        "--missing-id",
+        "8needle_0-43",
+        "--missing-id",
+        "2needle_0-69",
+        "--missing-id",
+        "8needle_0-90",
+        "--missing-id",
+        "4needle_0-49",
+        "--missing-id",
+        "2needle_0-18"
+      ],
+      "result_key": "363e78dd8e7b0361",
+      "retry_max_new": null,
+      "source_kind": "missing",
+      "status": "ready",
+      "step_key": "eval-qwen3.5-4b__qwen3.8-27b/map:task_deveval_qwen38_frozen/parity_mrcr200@off/full",
+      "units": [
+        {
+          "chunk": 0,
+          "id": "4needle_1-223",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 135383
+        },
+        {
+          "chunk": 1,
+          "id": "4needle_1-289",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 136212
+        },
+        {
+          "chunk": 2,
+          "id": "8needle_1-235",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 137240
+        },
+        {
+          "chunk": 3,
+          "id": "8needle_0-45",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 146760
+        },
+        {
+          "chunk": 4,
+          "id": "8needle_0-57",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 149032
+        },
+        {
+          "chunk": 5,
+          "id": "2needle_0-94",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 154340
+        },
+        {
+          "chunk": 6,
+          "id": "2needle_0-0",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 158629
+        },
+        {
+          "chunk": 7,
+          "id": "4needle_0-27",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 164778
+        },
+        {
+          "chunk": 8,
+          "id": "4needle_0-11",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 168428
+        },
+        {
+          "chunk": 9,
+          "id": "8needle_0-96",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 180879
+        },
+        {
+          "chunk": 10,
+          "id": "2needle_0-34",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 189698
+        },
+        {
+          "chunk": 11,
+          "id": "8needle_0-11",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 190042
+        },
+        {
+          "chunk": 12,
+          "id": "2needle_0-84",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 193828
+        },
+        {
+          "chunk": 13,
+          "id": "8needle_0-10",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 194714
+        },
+        {
+          "chunk": 14,
+          "id": "2needle_0-86",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 196355
+        },
+        {
+          "chunk": 15,
+          "id": "4needle_0-78",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 197075
+        },
+        {
+          "chunk": 16,
+          "id": "4needle_0-14",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 198743
+        },
+        {
+          "chunk": 17,
+          "id": "2needle_0-27",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 208486
+        },
+        {
+          "chunk": 18,
+          "id": "8needle_0-22",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 211595
+        },
+        {
+          "chunk": 19,
+          "id": "8needle_0-25",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 212035
+        },
+        {
+          "chunk": 20,
+          "id": "4needle_0-83",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 215566
+        },
+        {
+          "chunk": 21,
+          "id": "2needle_0-58",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 223243
+        },
+        {
+          "chunk": 22,
+          "id": "4needle_0-22",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 225206
+        },
+        {
+          "chunk": 23,
+          "id": "2needle_0-92",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 226625
+        },
+        {
+          "chunk": 24,
+          "id": "8needle_0-42",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 233607
+        },
+        {
+          "chunk": 25,
+          "id": "4needle_0-94",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 245515
+        },
+        {
+          "chunk": 26,
+          "id": "4needle_0-15",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 248460
+        },
+        {
+          "chunk": 27,
+          "id": "8needle_0-43",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 250828
+        },
+        {
+          "chunk": 28,
+          "id": "2needle_0-69",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 255914
+        },
+        {
+          "chunk": 29,
+          "id": "8needle_0-90",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 256013
+        },
+        {
+          "chunk": 30,
+          "id": "4needle_0-49",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 258277
+        },
+        {
+          "chunk": 31,
+          "id": "2needle_0-18",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 261328
+        }
+      ]
+    },
+    {
+      "arm": "map:sup1k_s2_tok",
+      "canonical_result_relative": "results/parity_longbench2_200@off/mapped/qwen3.5-4b__qwen3.8-27b/640dc53e1d51a76b.jsonl",
+      "eval_id": "parity_longbench2_200@off",
+      "execute_suffix": [
+        "--execute",
+        "--chunk",
+        "${CHUNK}",
+        "--shard",
+        "0",
+        "--n-shards",
+        "1"
+      ],
+      "id_count": 96,
+      "index": 1,
+      "max_tokens": 249570,
+      "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+      "placement": {
+        "receiver_devices": [
+          "cuda:0",
+          "cuda:1"
+        ],
+        "source_devices": [
+          "cpu"
+        ]
+      },
+      "plan_argv": [
+        "python",
+        "-m",
+        "campaigns.qwen38_flagship_hillclimb_20261122.exact_id_recovery",
+        "--pipeline",
+        "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+        "--step-key",
+        "eval-qwen3.5-4b__qwen3.8-27b/map:sup1k_s2_tok/parity_longbench2_200@off/full",
+        "--item-lock",
+        "${ITEM_LOCK}",
+        "--gpus",
+        "2x80",
+        "--chunk-max-items",
+        "1",
+        "--result",
+        "${KVT_ROOT}/results/parity_longbench2_200@off/mapped/qwen3.5-4b__qwen3.8-27b/640dc53e1d51a76b.jsonl",
+        "--explicit-missing-only",
+        "--receiver-devices",
+        "cuda:0,cuda:1",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:104:66ed3e90821e116aacb1f82f:771b3eb7fe49ac283e52a7941c652c566795e1e6c5bd27cae9fe5fa54f3dd5f6",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:45:66ec0c4c821e116aacb1994a:8867d82eedeccf306feafccaae90a954f6adda18e0fdc76a24ae5dedd7b46184",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:90:66ecfe1e821e116aacb1e41c:c99da10ef1bb209b7d060904660fb1271e05f8fa06627716da7c863565b94660",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:256:66f590fa821e116aacb33f35:5b376ad1f59c517b1f8bdde1195d34d03a853d729020505f68ec3a20d6afe0b6",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:124:66efaf70821e116aacb234bd:e150f30cdad042808502883d2e769d882e09cc8ad5fa10a22398d83045cfac27",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:197:66f3c806821e116aacb2ed77:f852da2b4aebafba726227fc4310906902d13c0eb394bd1875a6460c59eb745c",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:181:66f379e8821e116aacb2d161:cab381268d8115b6e09dd8fc079a3c7319df92b2ee09d1965a6964183fba49f8",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:203:66f3d738821e116aacb2f446:1654863ba686ce9b1b20535d0709f245a479e30f624ff20a34c3bb34edca8baa",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:315:66fa7c81bb02136c067c6e09:cdba7b3c5f380cccc62149649e38fd73b95952bd012f54f5bcdaf02bc5c85499",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:350:66fd4f54bb02136c067c9987:17d03cc31a6cc5cac2c356932977159b4d5a545c7884e824f4a595e4490fd18d",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:216:66f3fb15821e116aacb303dc:dd6594405dac8ec11ce4bd633759c234956c78cad878c67df81043ef38bb9d8e",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:71:66ec3aff821e116aacb1c52e:489ebf9eafee7c8f8bcaefbdeec991dcc20af124b495f278c5e846ab9699f4d1",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:318:66fa9ff6bb02136c067c71e0:ecc986dde219fea3d0f9e71af1c4a903ad840e7201ae2e643f26fc91cda5f860",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:123:66efa5ea821e116aacb23268:698fadb67b9e96622b559c64df3030c4f26988b166b9a6bc7c8d2556dc21d369",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:100:66ed364d821e116aacb1f47e:3fdc66075d011e400ba620d89897ef29932d7bf2ba143359b515366019e0db7b",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:75:66ec4370821e116aacb1c905:1122c2b6a815d301f8f7fd2382c768d8a4cb2d4236b77e015100408018808776",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:279:66f8d4b3bb02136c067c45c2:f8445e7e2d79cf94f6aabcbdbf98369063028aaba6909bde757caf9d0112c372",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:394:670cf1c0bb02136c067d26e5:552b90c53e3440fc4b7aa32c65419d017d039e038d3214f4d55bf7323bc54f3d",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:393:670cf163bb02136c067d26b6:ef493f69f0dbfbb5b55bd8e602f95afde51e22c9a8a487c44a402decb58294ed",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:95:66ed211f821e116aacb1ee0d:fbf77c7bebbd45fc066dfa11857fec272b0a8450465d74d6ff8f38372baacf71",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:82:66ec6582821e116aacb1cf7a:0af9c24eef27ba1a0669a3a194e8f9f39d96a57dd9000ce9bf9c216191bb85c0",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:159:66f2a7a9821e116aacb2a721:f447a9c883a303954eed4aff8a9350355343e4cbc9bd3db76c886fd437312ec2",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:69:66ec3644821e116aacb1c312:95ddea2705ce12adfe9f645298cad4c1893e55046aa6b6605c0a4ea3ef6de955",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:186:66f39ac5821e116aacb2da81:52b8c96d30e76a03b6f4e5f94b9f92f93dd111dd0d52cde13cfd0a66a5eb53c9",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:481:6725db01bb02136c067d847f:b19d5bd4c1b79039748b86cefa7ac14e2c6ff0ad2a99583174c13906f0cef54c",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:482:6725db46bb02136c067d84b4:b989633aaee8434ec47d2a6ad08d9002887d37a008481a93c0ced240e5d42500",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:483:6725db8bbb02136c067d84eb:dc1a07aee419921b87a3909bdfd9496da5386ba64cea4b770cc22220bdf1639e",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:480:6725dabfbb02136c067d8450:d17ab1f2645a0cabf7925fa9a520a09879bf3971617a5b0b750c97c129ca1ef8",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:501:67286795bb02136c067d92ab:6c5a72f3049709a2009a03c9887110cbcc81efcdfbe2cdb7c74b69b1139794fa",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:484:6725dbd1bb02136c067d8522:cc8638fe1e9fa145596fc410eb0f4ec06d8c9b4f246c725874ce54cf79e0ec01",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:62:66ec2df6821e116aacb1bb7b:ed79f0d01338009a3829e44c63e318085306c0f581682b94be97a44d776a2a67",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:78:66ec542b821e116aacb1cc87:2e379a8aaa3f9be27649cd6cfefc457a5f30cc16ecc5896a70b06c3e88507e18",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:391:670c090bbb02136c067d2404:c8a6c2f67c763c0a8e1c1a928931075ebb5db899c4590e86f65b2bd65f1b154d",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:312:66fa700bbb02136c067c6c06:ba350acebfe46d5e184dafe68009ef6fe2f0cb5e137596e56506e87e41076900",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:33:66ebdfb65a08c7b9b35e140a:2057943be9b1d32e8ffab98c6f24cec5317d6f67eab5edcc4b7d6401fc43c087",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:169:66f2b5ec821e116aacb2b1ec:0f75097c49e329cb35af38db458e66e25e510b5ea83f7169ee5d958cd78d6192",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:201:66f3d10b821e116aacb2f14f:f3cb0aa5ca6d1735ef8f4e32b21eea6e260a8a4d6700f12dd4cda0f3fa86922d",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:128:66f016e6821e116aacb25497:0c0485e9a1520399359284bb706cdce558ccc76ef13f91e661d4d04f9c30ea5d",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:137:66f17aab821e116aacb2772d:efcc1cc578f02cbace999d1acb47cdf821683ee6f0d98dbdf4fc917880fdbb4b",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:146:66f26c5f821e116aacb2907c:e61431f550f8d01301badf426e947a8b444441a37b44ef2ac4583bed35cf2fe8",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:443:671b56cfbb02136c067d54e9:93412f058cd5a67b4b393527c32920dac4c026dde4398fc97704239f26343ffd",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:424:671a4444bb02136c067d4a40:e660c6b89596a6f33f8d4cdee5bb3d6e0a591fc4ba8eb6f9f0a9199bad19361f",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:421:6719d65ebb02136c067d45dc:e58b1a2d975499208b610de4ebc9631b47d54a24e446e1e59ae80ee6cfadd032",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:96:66ed23ce821e116aacb1ee84:e654c85f176a2851dcc6628813d159ed78cd816938b64af2aa6192bae1c07140",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:444:671b58e8bb02136c067d5525:82da0e2025bb62fc6fc29aae37b3ca891d11722adea2eca11c549c90d491f211",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:195:66f3c219821e116aacb2eb4e:d106363a5a41029940d34e0b378ea0dd8f77008b67c8f1b4f65155f5d47006ee",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:77:66ec4e43821e116aacb1cb54:ef57cdfa07d2012cce8fbb27ef94cd4f2811a09faf972d5775c9a8e1320ff9bd",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:57:66ec1eb9821e116aacb1af36:066e6675c47d4b79f54407add5ae9a9b67c5a84fa3f1664669785b9e2b56a208",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:325:66fad00bbb02136c067c76ce:511bbec510bce3193ac5c6f953308d8ed5f407ff1d03afead7e210b64dcf795e",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:251:66f568dc821e116aacb33995:2add80d49333edcd2fe9977839ca0577fb624bb76174948247b1881e4247703a",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:171:66f2c44e821e116aacb2b826:f011fabc15a7bdfce1698630ce443714b705466f7f2d73a59d18d03f22fb44c0",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:305:66fa415cbb02136c067c671c:089fbe09bfddc6729d195582e09dd0519540960e4e5dcbb1de9edfccb1273ddb",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:93:66ed168b821e116aacb1ea8c:d3c3a76bd010a5294b9db2f4027d50ca3cde18dfb458c96b4f1afdc95e93d9fe",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:202:66f3d2fc821e116aacb2f269:71d576e8edd1c223a52c3661e096f3058dac77ec632b383838c98bff3a5137ad",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:469:6724c4aabb02136c067d78a6:243991f43135b6994af2b1777808557127f501c01efd82deb3e3740fcccd1b99",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:493:67285e1dbb02136c067d901b:e1fe73965e32208093a7b9f79b98cecd9cf6211e81a69628f4b88fd396957da3",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:467:67249705bb02136c067d76d1:33ad4f97bab195681010ac74ff945d256511884c6826031c8c5cf836e9d0b6e4",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:126:66efd10f821e116aacb2437c:c603b4196d1d292fe9ab4659ef702ff4282158f21f29bb96e2b781cac7b9b373",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:457:672464aebb02136c067d73e6:828ffff8d39dcef3a0e2b68856407612226b50c5c8fe2b0e178dc527d0503d5b",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:449:67239fd9bb02136c067d6ff7:d140e1f976e93263d03f2d15a263897605331662caf2f65fb95d7d33c0ecaf87",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:101:66ed36ca821e116aacb1f505:10c31d7c3e2027f3f5bdbd66575cf7b52de0c8352a3516389d0f5b27832a569f",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:451:6723a1ccbb02136c067d70b3:0dd1cf5e3a05f30d8cc5892ef2666e839b39c68d56bf2c14df5e9154a437ca6f",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:76:66ec48f2821e116aacb1ca3f:55c1f1f0e7852252756d517f3e7b1c404ea8bd108ce935b7d9042c0b53c62162",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:360:67039cfabb02136c067cd04e:ec8048372d40b201bc99f3e297ec6a28177f4a3d710ec1cf2fe9b21cc0eaf30a",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:495:67286036bb02136c067d9092:483827a4a5df842f75c309721f1fb6068e97a56e572be80f8a0d51ffd3f2743b",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:491:6725e351bb02136c067d8758:95edcb02f4e4b3190d97bc3233f7b83c72d49edf81c3f1cc8fb9a5481c292228",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:468:6724c1d4bb02136c067d77ec:ec90ad5c56a6157589de2f3da78a5811e17c693163c873d1e5907eeda84c42e4",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:175:66f2d553821e116aacb2bc8f:bd8ab6264b3f7b0d800b09c13b2054d1598c3d7e493412dc273994f39ebbd8e7",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:81:66ec5e39821e116aacb1cee1:c6efda47a24985598c508b1207b63c31eefa6faf1d5475f6d8ccbe24da297c8f",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:136:66f168d8821e116aacb27519:284ae62a161c05cf65bf6955719231361b73b34085b9a6c73c1c7dc1a104e3ff",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:380:6707b3cabb02136c067d1021:513544cc8741a1897d8bae3456398f8c1ed8ec8a72c54217a7177a7fac8e6433",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:461:6724694fbb02136c067d752b:fdd516a1398e5ea3c405e370ea4f5ffbe71e38ba1ef5d73e8ae3962aa1a795f7",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:388:670bf1c4bb02136c067d2341:594bfff0fe6fcf2a9f346640dc15ceb7a3e7607a6914d226e4f0d256923178de",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:313:66fa7269bb02136c067c6c73:def8946e07bafa81a730013d352e89750af7da7b305fda49ad87fa055fb63285",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:462:6724699dbb02136c067d7564:44f40a36afcf3ced52f340b6a9ec2873fbe1622171a0be9d65401e7a29525908",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:89:66ecfdbd821e116aacb1e3f7:5bb5a2f25dca3ad74a55dbc24c612147ab7cf9cb198467d632546ef5848bec06",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:465:6724938fbb02136c067d7657:4524be4f0d8e2355d7cf6db24288cbd260d7c3eeb0efa73db7b45c26903c76e8",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:61:66ec2755821e116aacb1b6f2:c1bd8e915e778b34495fc872a13048ef2d098916a021e17f0be5f906019969d4",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:354:67009bd8bb02136c067caba9:f5b9989778fd3f0a3fdf6ef90428ba638bd542fe0b9d728a4049968b236cfb78",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:110:66ee3c7b821e116aacb20f80:e4237cfebde903fb3d01aefdef66204cad3ff6ffff006146256205e7c75d239a",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:229:66f4eff3821e116aacb31bc8:ac4eb64483f5e92bd50436600f3d2a82632b0cba4844e64ccbe1951c6d300739",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:452:6723a63bbb02136c067d71a1:49f5fb62e56369e5c3902a35e8ef0256b19602e660078f4aafb9b0ead7ab2d8a",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:232:66f519a6821e116aacb32579:f4235e9d632d730bd72b7d35fb437c928cc8cbf97245b1b6fa832b60390ea822",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:172:66f2cacb821e116aacb2ba50:998428686914778eba47cc2dddc10cb8234765c0a330857c6d0d61a564358eaa",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:261:66f659a8bb02136c067c1d68:993a316716bf6976f57e09a4a1633591190ccdddc69cf2883a06336c35a0b5b5",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:166:66f2adaf821e116aacb2aca9:90327751ff664a2fea5e228441c5c3c9ded953e9b7dfbc59b1d236974b71391a",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:297:66fa0d88bb02136c067c5a8a:0a3f8dfe1aec0c9ea8918ae9e9c5ec58e596cf00bca7abc68693043479520957",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:456:6724645dbb02136c067d73ad:34c6de991a95dd486617d6e328ee5375a1a7fba67fa6899637887d46cedc5ca8",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:448:67239f49bb02136c067d6fc0:ea46dc43039449ee6ecf45a188e4aa2ee6260ca1c74b02d704dfd965c8d78891",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:492:6728586bbb02136c067d8f4f:a19eca186b4111a501abcc2b567b8f6734838643516de2321face66f0483e387",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:144:66f25a2f821e116aacb28b2f:cd7f7e967046eb823e7bcc85d6a55345246c3f713df9e257a3033054ca33f45e",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:273:66f7c780bb02136c067c35e8:097d4c97da867e2ca71e7134223cd179d9549c60c55af363cf4e8666cad55981",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:86:66ece545821e116aacb1dd77:3cb53900180d1705c37a85c52bec813697b00d953f4e2b3a0cec72f60ead71b2",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:331:66fb8633bb02136c067c800b:6dac8a837cdc8a232c133b4e8e5a0a9fe1466819942365ffd2b6de26d1f80627",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:192:66f3c081821e116aacb2e9fa:49656b3796025979eedaaff56666c1191b60ae8b27306fed38494f075222ccc5",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:249:66f5605a821e116aacb3381f:bdba13a50ac7649f6bd6c271837853c7f73d4ad80ace71775763df59aec5e9b1"
+      ],
+      "result_key": "640dc53e1d51a76b",
+      "retry_max_new": null,
+      "source_kind": "missing",
+      "status": "ready",
+      "step_key": "eval-qwen3.5-4b__qwen3.8-27b/map:sup1k_s2_tok/parity_longbench2_200@off/full",
+      "units": [
+        {
+          "chunk": 0,
+          "id": "THUDM/LongBench-v2:train:104:66ed3e90821e116aacb1f82f:771b3eb7fe49ac283e52a7941c652c566795e1e6c5bd27cae9fe5fa54f3dd5f6",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 68945
+        },
+        {
+          "chunk": 1,
+          "id": "THUDM/LongBench-v2:train:45:66ec0c4c821e116aacb1994a:8867d82eedeccf306feafccaae90a954f6adda18e0fdc76a24ae5dedd7b46184",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 72833
+        },
+        {
+          "chunk": 2,
+          "id": "THUDM/LongBench-v2:train:90:66ecfe1e821e116aacb1e41c:c99da10ef1bb209b7d060904660fb1271e05f8fa06627716da7c863565b94660",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 74280
+        },
+        {
+          "chunk": 3,
+          "id": "THUDM/LongBench-v2:train:256:66f590fa821e116aacb33f35:5b376ad1f59c517b1f8bdde1195d34d03a853d729020505f68ec3a20d6afe0b6",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 75864
+        },
+        {
+          "chunk": 4,
+          "id": "THUDM/LongBench-v2:train:124:66efaf70821e116aacb234bd:e150f30cdad042808502883d2e769d882e09cc8ad5fa10a22398d83045cfac27",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 79776
+        },
+        {
+          "chunk": 5,
+          "id": "THUDM/LongBench-v2:train:197:66f3c806821e116aacb2ed77:f852da2b4aebafba726227fc4310906902d13c0eb394bd1875a6460c59eb745c",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 82810
+        },
+        {
+          "chunk": 6,
+          "id": "THUDM/LongBench-v2:train:181:66f379e8821e116aacb2d161:cab381268d8115b6e09dd8fc079a3c7319df92b2ee09d1965a6964183fba49f8",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 82873
+        },
+        {
+          "chunk": 7,
+          "id": "THUDM/LongBench-v2:train:203:66f3d738821e116aacb2f446:1654863ba686ce9b1b20535d0709f245a479e30f624ff20a34c3bb34edca8baa",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 83732
+        },
+        {
+          "chunk": 8,
+          "id": "THUDM/LongBench-v2:train:315:66fa7c81bb02136c067c6e09:cdba7b3c5f380cccc62149649e38fd73b95952bd012f54f5bcdaf02bc5c85499",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 84270
+        },
+        {
+          "chunk": 9,
+          "id": "THUDM/LongBench-v2:train:350:66fd4f54bb02136c067c9987:17d03cc31a6cc5cac2c356932977159b4d5a545c7884e824f4a595e4490fd18d",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 86873
+        },
+        {
+          "chunk": 10,
+          "id": "THUDM/LongBench-v2:train:216:66f3fb15821e116aacb303dc:dd6594405dac8ec11ce4bd633759c234956c78cad878c67df81043ef38bb9d8e",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 88400
+        },
+        {
+          "chunk": 11,
+          "id": "THUDM/LongBench-v2:train:71:66ec3aff821e116aacb1c52e:489ebf9eafee7c8f8bcaefbdeec991dcc20af124b495f278c5e846ab9699f4d1",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 89391
+        },
+        {
+          "chunk": 12,
+          "id": "THUDM/LongBench-v2:train:318:66fa9ff6bb02136c067c71e0:ecc986dde219fea3d0f9e71af1c4a903ad840e7201ae2e643f26fc91cda5f860",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 89889
+        },
+        {
+          "chunk": 13,
+          "id": "THUDM/LongBench-v2:train:123:66efa5ea821e116aacb23268:698fadb67b9e96622b559c64df3030c4f26988b166b9a6bc7c8d2556dc21d369",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 91209
+        },
+        {
+          "chunk": 14,
+          "id": "THUDM/LongBench-v2:train:100:66ed364d821e116aacb1f47e:3fdc66075d011e400ba620d89897ef29932d7bf2ba143359b515366019e0db7b",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 92682
+        },
+        {
+          "chunk": 15,
+          "id": "THUDM/LongBench-v2:train:75:66ec4370821e116aacb1c905:1122c2b6a815d301f8f7fd2382c768d8a4cb2d4236b77e015100408018808776",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 92936
+        },
+        {
+          "chunk": 16,
+          "id": "THUDM/LongBench-v2:train:279:66f8d4b3bb02136c067c45c2:f8445e7e2d79cf94f6aabcbdbf98369063028aaba6909bde757caf9d0112c372",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 93955
+        },
+        {
+          "chunk": 17,
+          "id": "THUDM/LongBench-v2:train:394:670cf1c0bb02136c067d26e5:552b90c53e3440fc4b7aa32c65419d017d039e038d3214f4d55bf7323bc54f3d",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 96980
+        },
+        {
+          "chunk": 18,
+          "id": "THUDM/LongBench-v2:train:393:670cf163bb02136c067d26b6:ef493f69f0dbfbb5b55bd8e602f95afde51e22c9a8a487c44a402decb58294ed",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 96986
+        },
+        {
+          "chunk": 19,
+          "id": "THUDM/LongBench-v2:train:95:66ed211f821e116aacb1ee0d:fbf77c7bebbd45fc066dfa11857fec272b0a8450465d74d6ff8f38372baacf71",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 98500
+        },
+        {
+          "chunk": 20,
+          "id": "THUDM/LongBench-v2:train:82:66ec6582821e116aacb1cf7a:0af9c24eef27ba1a0669a3a194e8f9f39d96a57dd9000ce9bf9c216191bb85c0",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 102839
+        },
+        {
+          "chunk": 21,
+          "id": "THUDM/LongBench-v2:train:159:66f2a7a9821e116aacb2a721:f447a9c883a303954eed4aff8a9350355343e4cbc9bd3db76c886fd437312ec2",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 103579
+        },
+        {
+          "chunk": 22,
+          "id": "THUDM/LongBench-v2:train:69:66ec3644821e116aacb1c312:95ddea2705ce12adfe9f645298cad4c1893e55046aa6b6605c0a4ea3ef6de955",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 103982
+        },
+        {
+          "chunk": 23,
+          "id": "THUDM/LongBench-v2:train:186:66f39ac5821e116aacb2da81:52b8c96d30e76a03b6f4e5f94b9f92f93dd111dd0d52cde13cfd0a66a5eb53c9",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 104180
+        },
+        {
+          "chunk": 24,
+          "id": "THUDM/LongBench-v2:train:481:6725db01bb02136c067d847f:b19d5bd4c1b79039748b86cefa7ac14e2c6ff0ad2a99583174c13906f0cef54c",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 104395
+        },
+        {
+          "chunk": 25,
+          "id": "THUDM/LongBench-v2:train:482:6725db46bb02136c067d84b4:b989633aaee8434ec47d2a6ad08d9002887d37a008481a93c0ced240e5d42500",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 104398
+        },
+        {
+          "chunk": 26,
+          "id": "THUDM/LongBench-v2:train:483:6725db8bbb02136c067d84eb:dc1a07aee419921b87a3909bdfd9496da5386ba64cea4b770cc22220bdf1639e",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 104402
+        },
+        {
+          "chunk": 27,
+          "id": "THUDM/LongBench-v2:train:480:6725dabfbb02136c067d8450:d17ab1f2645a0cabf7925fa9a520a09879bf3971617a5b0b750c97c129ca1ef8",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 104410
+        },
+        {
+          "chunk": 28,
+          "id": "THUDM/LongBench-v2:train:501:67286795bb02136c067d92ab:6c5a72f3049709a2009a03c9887110cbcc81efcdfbe2cdb7c74b69b1139794fa",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 104411
+        },
+        {
+          "chunk": 29,
+          "id": "THUDM/LongBench-v2:train:484:6725dbd1bb02136c067d8522:cc8638fe1e9fa145596fc410eb0f4ec06d8c9b4f246c725874ce54cf79e0ec01",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 104428
+        },
+        {
+          "chunk": 30,
+          "id": "THUDM/LongBench-v2:train:62:66ec2df6821e116aacb1bb7b:ed79f0d01338009a3829e44c63e318085306c0f581682b94be97a44d776a2a67",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 106634
+        },
+        {
+          "chunk": 31,
+          "id": "THUDM/LongBench-v2:train:78:66ec542b821e116aacb1cc87:2e379a8aaa3f9be27649cd6cfefc457a5f30cc16ecc5896a70b06c3e88507e18",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 107976
+        },
+        {
+          "chunk": 32,
+          "id": "THUDM/LongBench-v2:train:391:670c090bbb02136c067d2404:c8a6c2f67c763c0a8e1c1a928931075ebb5db899c4590e86f65b2bd65f1b154d",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 110334
+        },
+        {
+          "chunk": 33,
+          "id": "THUDM/LongBench-v2:train:312:66fa700bbb02136c067c6c06:ba350acebfe46d5e184dafe68009ef6fe2f0cb5e137596e56506e87e41076900",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 111294
+        },
+        {
+          "chunk": 34,
+          "id": "THUDM/LongBench-v2:train:33:66ebdfb65a08c7b9b35e140a:2057943be9b1d32e8ffab98c6f24cec5317d6f67eab5edcc4b7d6401fc43c087",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 113040
+        },
+        {
+          "chunk": 35,
+          "id": "THUDM/LongBench-v2:train:169:66f2b5ec821e116aacb2b1ec:0f75097c49e329cb35af38db458e66e25e510b5ea83f7169ee5d958cd78d6192",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 114450
+        },
+        {
+          "chunk": 36,
+          "id": "THUDM/LongBench-v2:train:201:66f3d10b821e116aacb2f14f:f3cb0aa5ca6d1735ef8f4e32b21eea6e260a8a4d6700f12dd4cda0f3fa86922d",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 118855
+        },
+        {
+          "chunk": 37,
+          "id": "THUDM/LongBench-v2:train:128:66f016e6821e116aacb25497:0c0485e9a1520399359284bb706cdce558ccc76ef13f91e661d4d04f9c30ea5d",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 120034
+        },
+        {
+          "chunk": 38,
+          "id": "THUDM/LongBench-v2:train:137:66f17aab821e116aacb2772d:efcc1cc578f02cbace999d1acb47cdf821683ee6f0d98dbdf4fc917880fdbb4b",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 122183
+        },
+        {
+          "chunk": 39,
+          "id": "THUDM/LongBench-v2:train:146:66f26c5f821e116aacb2907c:e61431f550f8d01301badf426e947a8b444441a37b44ef2ac4583bed35cf2fe8",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 122938
+        },
+        {
+          "chunk": 40,
+          "id": "THUDM/LongBench-v2:train:443:671b56cfbb02136c067d54e9:93412f058cd5a67b4b393527c32920dac4c026dde4398fc97704239f26343ffd",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 123573
+        },
+        {
+          "chunk": 41,
+          "id": "THUDM/LongBench-v2:train:424:671a4444bb02136c067d4a40:e660c6b89596a6f33f8d4cdee5bb3d6e0a591fc4ba8eb6f9f0a9199bad19361f",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 123593
+        },
+        {
+          "chunk": 42,
+          "id": "THUDM/LongBench-v2:train:421:6719d65ebb02136c067d45dc:e58b1a2d975499208b610de4ebc9631b47d54a24e446e1e59ae80ee6cfadd032",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 125041
+        },
+        {
+          "chunk": 43,
+          "id": "THUDM/LongBench-v2:train:96:66ed23ce821e116aacb1ee84:e654c85f176a2851dcc6628813d159ed78cd816938b64af2aa6192bae1c07140",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 125757
+        },
+        {
+          "chunk": 44,
+          "id": "THUDM/LongBench-v2:train:444:671b58e8bb02136c067d5525:82da0e2025bb62fc6fc29aae37b3ca891d11722adea2eca11c549c90d491f211",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 125940
+        },
+        {
+          "chunk": 45,
+          "id": "THUDM/LongBench-v2:train:195:66f3c219821e116aacb2eb4e:d106363a5a41029940d34e0b378ea0dd8f77008b67c8f1b4f65155f5d47006ee",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 128232
+        },
+        {
+          "chunk": 46,
+          "id": "THUDM/LongBench-v2:train:77:66ec4e43821e116aacb1cb54:ef57cdfa07d2012cce8fbb27ef94cd4f2811a09faf972d5775c9a8e1320ff9bd",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 133434
+        },
+        {
+          "chunk": 47,
+          "id": "THUDM/LongBench-v2:train:57:66ec1eb9821e116aacb1af36:066e6675c47d4b79f54407add5ae9a9b67c5a84fa3f1664669785b9e2b56a208",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 135528
+        },
+        {
+          "chunk": 48,
+          "id": "THUDM/LongBench-v2:train:325:66fad00bbb02136c067c76ce:511bbec510bce3193ac5c6f953308d8ed5f407ff1d03afead7e210b64dcf795e",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 135603
+        },
+        {
+          "chunk": 49,
+          "id": "THUDM/LongBench-v2:train:251:66f568dc821e116aacb33995:2add80d49333edcd2fe9977839ca0577fb624bb76174948247b1881e4247703a",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 137838
+        },
+        {
+          "chunk": 50,
+          "id": "THUDM/LongBench-v2:train:171:66f2c44e821e116aacb2b826:f011fabc15a7bdfce1698630ce443714b705466f7f2d73a59d18d03f22fb44c0",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 143411
+        },
+        {
+          "chunk": 51,
+          "id": "THUDM/LongBench-v2:train:305:66fa415cbb02136c067c671c:089fbe09bfddc6729d195582e09dd0519540960e4e5dcbb1de9edfccb1273ddb",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 146713
+        },
+        {
+          "chunk": 52,
+          "id": "THUDM/LongBench-v2:train:93:66ed168b821e116aacb1ea8c:d3c3a76bd010a5294b9db2f4027d50ca3cde18dfb458c96b4f1afdc95e93d9fe",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 147022
+        },
+        {
+          "chunk": 53,
+          "id": "THUDM/LongBench-v2:train:202:66f3d2fc821e116aacb2f269:71d576e8edd1c223a52c3661e096f3058dac77ec632b383838c98bff3a5137ad",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 147529
+        },
+        {
+          "chunk": 54,
+          "id": "THUDM/LongBench-v2:train:469:6724c4aabb02136c067d78a6:243991f43135b6994af2b1777808557127f501c01efd82deb3e3740fcccd1b99",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 147988
+        },
+        {
+          "chunk": 55,
+          "id": "THUDM/LongBench-v2:train:493:67285e1dbb02136c067d901b:e1fe73965e32208093a7b9f79b98cecd9cf6211e81a69628f4b88fd396957da3",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 148475
+        },
+        {
+          "chunk": 56,
+          "id": "THUDM/LongBench-v2:train:467:67249705bb02136c067d76d1:33ad4f97bab195681010ac74ff945d256511884c6826031c8c5cf836e9d0b6e4",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 149821
+        },
+        {
+          "chunk": 57,
+          "id": "THUDM/LongBench-v2:train:126:66efd10f821e116aacb2437c:c603b4196d1d292fe9ab4659ef702ff4282158f21f29bb96e2b781cac7b9b373",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 151904
+        },
+        {
+          "chunk": 58,
+          "id": "THUDM/LongBench-v2:train:457:672464aebb02136c067d73e6:828ffff8d39dcef3a0e2b68856407612226b50c5c8fe2b0e178dc527d0503d5b",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 152518
+        },
+        {
+          "chunk": 59,
+          "id": "THUDM/LongBench-v2:train:449:67239fd9bb02136c067d6ff7:d140e1f976e93263d03f2d15a263897605331662caf2f65fb95d7d33c0ecaf87",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 153073
+        },
+        {
+          "chunk": 60,
+          "id": "THUDM/LongBench-v2:train:101:66ed36ca821e116aacb1f505:10c31d7c3e2027f3f5bdbd66575cf7b52de0c8352a3516389d0f5b27832a569f",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 153217
+        },
+        {
+          "chunk": 61,
+          "id": "THUDM/LongBench-v2:train:451:6723a1ccbb02136c067d70b3:0dd1cf5e3a05f30d8cc5892ef2666e839b39c68d56bf2c14df5e9154a437ca6f",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 153733
+        },
+        {
+          "chunk": 62,
+          "id": "THUDM/LongBench-v2:train:76:66ec48f2821e116aacb1ca3f:55c1f1f0e7852252756d517f3e7b1c404ea8bd108ce935b7d9042c0b53c62162",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 154163
+        },
+        {
+          "chunk": 63,
+          "id": "THUDM/LongBench-v2:train:360:67039cfabb02136c067cd04e:ec8048372d40b201bc99f3e297ec6a28177f4a3d710ec1cf2fe9b21cc0eaf30a",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 155476
+        },
+        {
+          "chunk": 64,
+          "id": "THUDM/LongBench-v2:train:495:67286036bb02136c067d9092:483827a4a5df842f75c309721f1fb6068e97a56e572be80f8a0d51ffd3f2743b",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 157329
+        },
+        {
+          "chunk": 65,
+          "id": "THUDM/LongBench-v2:train:491:6725e351bb02136c067d8758:95edcb02f4e4b3190d97bc3233f7b83c72d49edf81c3f1cc8fb9a5481c292228",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 161513
+        },
+        {
+          "chunk": 66,
+          "id": "THUDM/LongBench-v2:train:468:6724c1d4bb02136c067d77ec:ec90ad5c56a6157589de2f3da78a5811e17c693163c873d1e5907eeda84c42e4",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 162872
+        },
+        {
+          "chunk": 67,
+          "id": "THUDM/LongBench-v2:train:175:66f2d553821e116aacb2bc8f:bd8ab6264b3f7b0d800b09c13b2054d1598c3d7e493412dc273994f39ebbd8e7",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 163094
+        },
+        {
+          "chunk": 68,
+          "id": "THUDM/LongBench-v2:train:81:66ec5e39821e116aacb1cee1:c6efda47a24985598c508b1207b63c31eefa6faf1d5475f6d8ccbe24da297c8f",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 165030
+        },
+        {
+          "chunk": 69,
+          "id": "THUDM/LongBench-v2:train:136:66f168d8821e116aacb27519:284ae62a161c05cf65bf6955719231361b73b34085b9a6c73c1c7dc1a104e3ff",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 166030
+        },
+        {
+          "chunk": 70,
+          "id": "THUDM/LongBench-v2:train:380:6707b3cabb02136c067d1021:513544cc8741a1897d8bae3456398f8c1ed8ec8a72c54217a7177a7fac8e6433",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 168103
+        },
+        {
+          "chunk": 71,
+          "id": "THUDM/LongBench-v2:train:461:6724694fbb02136c067d752b:fdd516a1398e5ea3c405e370ea4f5ffbe71e38ba1ef5d73e8ae3962aa1a795f7",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 170418
+        },
+        {
+          "chunk": 72,
+          "id": "THUDM/LongBench-v2:train:388:670bf1c4bb02136c067d2341:594bfff0fe6fcf2a9f346640dc15ceb7a3e7607a6914d226e4f0d256923178de",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 171138
+        },
+        {
+          "chunk": 73,
+          "id": "THUDM/LongBench-v2:train:313:66fa7269bb02136c067c6c73:def8946e07bafa81a730013d352e89750af7da7b305fda49ad87fa055fb63285",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 173674
+        },
+        {
+          "chunk": 74,
+          "id": "THUDM/LongBench-v2:train:462:6724699dbb02136c067d7564:44f40a36afcf3ced52f340b6a9ec2873fbe1622171a0be9d65401e7a29525908",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 174362
+        },
+        {
+          "chunk": 75,
+          "id": "THUDM/LongBench-v2:train:89:66ecfdbd821e116aacb1e3f7:5bb5a2f25dca3ad74a55dbc24c612147ab7cf9cb198467d632546ef5848bec06",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 175799
+        },
+        {
+          "chunk": 76,
+          "id": "THUDM/LongBench-v2:train:465:6724938fbb02136c067d7657:4524be4f0d8e2355d7cf6db24288cbd260d7c3eeb0efa73db7b45c26903c76e8",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 182932
+        },
+        {
+          "chunk": 77,
+          "id": "THUDM/LongBench-v2:train:61:66ec2755821e116aacb1b6f2:c1bd8e915e778b34495fc872a13048ef2d098916a021e17f0be5f906019969d4",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 185912
+        },
+        {
+          "chunk": 78,
+          "id": "THUDM/LongBench-v2:train:354:67009bd8bb02136c067caba9:f5b9989778fd3f0a3fdf6ef90428ba638bd542fe0b9d728a4049968b236cfb78",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 187673
+        },
+        {
+          "chunk": 79,
+          "id": "THUDM/LongBench-v2:train:110:66ee3c7b821e116aacb20f80:e4237cfebde903fb3d01aefdef66204cad3ff6ffff006146256205e7c75d239a",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 189597
+        },
+        {
+          "chunk": 80,
+          "id": "THUDM/LongBench-v2:train:229:66f4eff3821e116aacb31bc8:ac4eb64483f5e92bd50436600f3d2a82632b0cba4844e64ccbe1951c6d300739",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 190477
+        },
+        {
+          "chunk": 81,
+          "id": "THUDM/LongBench-v2:train:452:6723a63bbb02136c067d71a1:49f5fb62e56369e5c3902a35e8ef0256b19602e660078f4aafb9b0ead7ab2d8a",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 192777
+        },
+        {
+          "chunk": 82,
+          "id": "THUDM/LongBench-v2:train:232:66f519a6821e116aacb32579:f4235e9d632d730bd72b7d35fb437c928cc8cbf97245b1b6fa832b60390ea822",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 194892
+        },
+        {
+          "chunk": 83,
+          "id": "THUDM/LongBench-v2:train:172:66f2cacb821e116aacb2ba50:998428686914778eba47cc2dddc10cb8234765c0a330857c6d0d61a564358eaa",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 213552
+        },
+        {
+          "chunk": 84,
+          "id": "THUDM/LongBench-v2:train:261:66f659a8bb02136c067c1d68:993a316716bf6976f57e09a4a1633591190ccdddc69cf2883a06336c35a0b5b5",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 216191
+        },
+        {
+          "chunk": 85,
+          "id": "THUDM/LongBench-v2:train:166:66f2adaf821e116aacb2aca9:90327751ff664a2fea5e228441c5c3c9ded953e9b7dfbc59b1d236974b71391a",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 218809
+        },
+        {
+          "chunk": 86,
+          "id": "THUDM/LongBench-v2:train:297:66fa0d88bb02136c067c5a8a:0a3f8dfe1aec0c9ea8918ae9e9c5ec58e596cf00bca7abc68693043479520957",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 220222
+        },
+        {
+          "chunk": 87,
+          "id": "THUDM/LongBench-v2:train:456:6724645dbb02136c067d73ad:34c6de991a95dd486617d6e328ee5375a1a7fba67fa6899637887d46cedc5ca8",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 223203
+        },
+        {
+          "chunk": 88,
+          "id": "THUDM/LongBench-v2:train:448:67239f49bb02136c067d6fc0:ea46dc43039449ee6ecf45a188e4aa2ee6260ca1c74b02d704dfd965c8d78891",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 224061
+        },
+        {
+          "chunk": 89,
+          "id": "THUDM/LongBench-v2:train:492:6728586bbb02136c067d8f4f:a19eca186b4111a501abcc2b567b8f6734838643516de2321face66f0483e387",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 224369
+        },
+        {
+          "chunk": 90,
+          "id": "THUDM/LongBench-v2:train:144:66f25a2f821e116aacb28b2f:cd7f7e967046eb823e7bcc85d6a55345246c3f713df9e257a3033054ca33f45e",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 225083
+        },
+        {
+          "chunk": 91,
+          "id": "THUDM/LongBench-v2:train:273:66f7c780bb02136c067c35e8:097d4c97da867e2ca71e7134223cd179d9549c60c55af363cf4e8666cad55981",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 232000
+        },
+        {
+          "chunk": 92,
+          "id": "THUDM/LongBench-v2:train:86:66ece545821e116aacb1dd77:3cb53900180d1705c37a85c52bec813697b00d953f4e2b3a0cec72f60ead71b2",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 239280
+        },
+        {
+          "chunk": 93,
+          "id": "THUDM/LongBench-v2:train:331:66fb8633bb02136c067c800b:6dac8a837cdc8a232c133b4e8e5a0a9fe1466819942365ffd2b6de26d1f80627",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 241175
+        },
+        {
+          "chunk": 94,
+          "id": "THUDM/LongBench-v2:train:192:66f3c081821e116aacb2e9fa:49656b3796025979eedaaff56666c1191b60ae8b27306fed38494f075222ccc5",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 246360
+        },
+        {
+          "chunk": 95,
+          "id": "THUDM/LongBench-v2:train:249:66f5605a821e116aacb3381f:bdba13a50ac7649f6bd6c271837853c7f73d4ad80ace71775763df59aec5e9b1",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 249570
+        }
+      ]
+    },
+    {
+      "arm": "map:task_deveval_qwen38_frozen",
+      "canonical_result_relative": "results/parity_longbench2_200@off/mapped/qwen3.5-4b__qwen3.8-27b/65bbdeca3de943e1.jsonl",
+      "eval_id": "parity_longbench2_200@off",
+      "execute_suffix": [
+        "--execute",
+        "--chunk",
+        "${CHUNK}",
+        "--shard",
+        "0",
+        "--n-shards",
+        "1"
+      ],
+      "id_count": 149,
+      "index": 2,
+      "max_tokens": 249570,
+      "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+      "placement": {
+        "receiver_devices": [
+          "cuda:0",
+          "cuda:1"
+        ],
+        "source_devices": [
+          "cpu"
+        ]
+      },
+      "plan_argv": [
+        "python",
+        "-m",
+        "campaigns.qwen38_flagship_hillclimb_20261122.exact_id_recovery",
+        "--pipeline",
+        "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+        "--step-key",
+        "eval-qwen3.5-4b__qwen3.8-27b/map:task_deveval_qwen38_frozen/parity_longbench2_200@off/full",
+        "--item-lock",
+        "${ITEM_LOCK}",
+        "--gpus",
+        "2x80",
+        "--chunk-max-items",
+        "1",
+        "--result",
+        "${KVT_ROOT}/results/parity_longbench2_200@off/mapped/qwen3.5-4b__qwen3.8-27b/65bbdeca3de943e1.jsonl",
+        "--explicit-missing-only",
+        "--receiver-devices",
+        "cuda:0,cuda:1",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:191:66f3b843821e116aacb2e692:c08e8e2cac9fccec03dd653113681f5ee4de15b96bda1fdaff5d58f2618a4a9f",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:440:671b3e0cbb02136c067d52e5:1e16c352aad0f28a44d348326db0d030c7fb1b748545696d878cf36ef005ad63",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:439:671b3d9fbb02136c067d52b2:d23230177a2340b5fe3ef1144401b31caeef22715822b9ba5284e747e615055d",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:438:671b3d1bbb02136c067d5283:c6ad34d1d712c890a78f981e191c3736990fee558be43e5e39d603bf8c5569db",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:103:66ed3ae5821e116aacb1f729:548cfbafe76bd777f0c4437474f1d792b999cf32e38ea56f2007f7c314005e31",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:235:66f52926821e116aacb32b5e:7aa466c11aa59da872bff3f851c151f071781a8469ab8403c52b4176d676c61f",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:41:66ec052a5a08c7b9b35e29c7:85a6f9cc0258820579cec02ab34877048c9ce9894efea54a7171a36c194bc7dc",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:266:66f6a14dbb02136c067c2453:1f30dd871081f0b33e3f44caed91a9ffe07be34ffb321926d2cd5c4cae6bab89",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:291:66f95c18bb02136c067c52e1:710e3c69df462c4199f6d1a53cfe367d97117d3166f80b876a2ae1ef74972ce4",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:490:6725e2febb02136c067d8717:f1ade92f14d7a5cdb0b0783fce621488d679a9002a9cc78b089eb0939bd594a3",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:30:66ebdadd5a08c7b9b35e0e5b:c1b97cb5e8802f60b2137e345a9858bb1cbd04e51c22ef5b9d5f21a21fd2fa04",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:28:66ebd9895a08c7b9b35e0c7c:6062a8a9786673a32d6a8793facd940f6f80d638101c85eea295b1795dd8f1aa",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:416:6719b96abb02136c067d4358:89d191b59806ef3236223439a16052566f876be7568ce0dac3723be510b533b9",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:111:66ee4287821e116aacb21258:e9d7ceb103803cab0ba174439438e0280d18029b9fbdf7edb6036d3b21763836",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:263:66f67c1bbb02136c067c21b9:31681a213208042f5ab2f7661ce9b9a2d901365d696039c8d8e7539730184456",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:49:66ec0f7f821e116aacb19dde:ac0d17dd15e237846ca348258f2260fc59143099aac39fb796ac943167084c6f",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:265:66f6909bbb02136c067c2380:44e0dc69b627c5d5b0278697a85512ff8a1c7694765f5214f6e8a39cabf97b5c",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:425:671b080abb02136c067d4dde:6718207b1f5061c588d70cebb38e4079c6afa509e0889469d1d97d8ab47ac323",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:52:66ec18a7821e116aacb1a72e:08eb697c32d25b943f66f7ecd0ea376752ba5064b1aaad68ea05a7b3b028de1b",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:431:671b17d5bb02136c067d4f7d:a31cfeff6eb77eecd0df6f5c461babef0f70cd128462904f673fc1d99c6b2ae4",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:433:671b2b57bb02136c067d508b:c1573f6b550ccf23880d741ed2a094b4fe89aa09ad667d8614250eca0a57a1d6",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:113:66ee496a821e116aacb214d5:84afe84fcd5db867b45ebfc7cef593860135ba5d840612ad1ecc5b09bbc4c604",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:42:66ec0874821e116aacb194a4:73771ab1170334b81044ef742028bfb9808e4595f1a995b5bd4e9cf23a71df50",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:353:66fea153bb02136c067ca3e7:0df49b0dfc598bab6e3027da61c0a8f581e926affdf8e69a7c4efe1596c6957b",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:208:66f3e473821e116aacb2fa73:b0479dbaff2557561cc9b2fce2279b15ac439a9f7af6580c7288f8ec4694ca02",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:437:671b3cabbb02136c067d5252:8213547d934603240f491531c12845857d06e131fe250d892f0f4ed889de9e84",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:271:66f7a96cbb02136c067c3255:f3d277b53a4a09f4aa8713a4c314b940a0cf50c1345ec5631203b6c1e4068e3c",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:228:66f4ce9e821e116aacb31731:a2c6bcc83476f8e8c4e5a3ece3de363766fd12820bf676065d43ea5d717cdd8f",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:165:66f2ad89821e116aacb2ac92:69d3e2fd7243e158ca8895c8f670c6fb3be7db206d27b1b421c406662164f474",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:40:66ebf9bf5a08c7b9b35e1f85:e60b84f476efc458328c12171dc21b515b4d0a15a87d73dc68e616fad5721144",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:164:66f2ad2b821e116aacb2ac0f:7b0b71b614b55b4fc1d58c9449142d5b0f282f078cd5794e2b7cd107728278b6",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:295:66f97d7fbb02136c067c56b2:3ce6e60ca6efa7ba90ae3b8b9f2aa227ded1e3da40f7b72d67abfcb85ca428f0",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:267:66f6b623bb02136c067c2646:152b8731800fad913efbac02a9658f3bea7c98a9ff03da08b03b3d3cb0faff55",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:84:66ece28e821e116aacb1db1f:9571679cdba7a6986a00973632ce919fa9a480c0d26f69b1acf0b634afd17755",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:323:66fab090bb02136c067c74e7:b9e4c2793ec2c06f518eba735f9b71963d1d7bf6e6bfc1bcd7dadee5b5424bae",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:351:66fe81dcbb02136c067ca2de:6e9be8521bce482bf8fd5b70b6751f4d972e37e3c70c9c39e904a7d82267aa88",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:157:66f2a557821e116aacb2a510:d07566ff06e679536a9e52699a14eeea2bded9752cc1e950646ef59440e5d972",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:122:66efa466821e116aacb23219:edb0059ddb4b98fa9ef20b1c8c298727ba9c7530e9c5f9d1e9e39be47f0717b4",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:107:66ed875e821e116aacb2023e:c6246574ab7308ddc832847a96b2bed724645dc9ca66ffc71aca070dae0de513",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:104:66ed3e90821e116aacb1f82f:771b3eb7fe49ac283e52a7941c652c566795e1e6c5bd27cae9fe5fa54f3dd5f6",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:45:66ec0c4c821e116aacb1994a:8867d82eedeccf306feafccaae90a954f6adda18e0fdc76a24ae5dedd7b46184",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:90:66ecfe1e821e116aacb1e41c:c99da10ef1bb209b7d060904660fb1271e05f8fa06627716da7c863565b94660",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:250:66f56630821e116aacb3392b:a37176563becb52d4ab5f13e887f51248c3bce30c76e06f50a45a833ffcda791",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:256:66f590fa821e116aacb33f35:5b376ad1f59c517b1f8bdde1195d34d03a853d729020505f68ec3a20d6afe0b6",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:286:66f950acbb02136c067c5021:b6cebbda090971f4778d1dc1d08a289d6406f780a7a1826f99717e074b6f4030",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:241:66f53892821e116aacb33225:24a2c2050fa9ec7b8da89231fa58b18a963e2dcadc2ac9b39088bad2f49d3b00",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:124:66efaf70821e116aacb234bd:e150f30cdad042808502883d2e769d882e09cc8ad5fa10a22398d83045cfac27",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:227:66f4cd2c821e116aacb316ef:d4effba8fb5a57fd661b45fad4a7ec0b813a2c1a0f74c54ecaccb5f72a87f23e",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:120:66ef1a4d821e116aacb229d5:c51bb41abd76a92496e3d5cdb0db425d7b399afe4661cae55bd316b749a6e58c",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:197:66f3c806821e116aacb2ed77:f852da2b4aebafba726227fc4310906902d13c0eb394bd1875a6460c59eb745c",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:181:66f379e8821e116aacb2d161:cab381268d8115b6e09dd8fc079a3c7319df92b2ee09d1965a6964183fba49f8",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:203:66f3d738821e116aacb2f446:1654863ba686ce9b1b20535d0709f245a479e30f624ff20a34c3bb34edca8baa",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:315:66fa7c81bb02136c067c6e09:cdba7b3c5f380cccc62149649e38fd73b95952bd012f54f5bcdaf02bc5c85499",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:16:66ebd0ea5a08c7b9b35dff57:6f62c714b9b55502f71e09384a3f0b90160dcfe623d7e9a2a09ff9412d236d9d",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:350:66fd4f54bb02136c067c9987:17d03cc31a6cc5cac2c356932977159b4d5a545c7884e824f4a595e4490fd18d",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:216:66f3fb15821e116aacb303dc:dd6594405dac8ec11ce4bd633759c234956c78cad878c67df81043ef38bb9d8e",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:71:66ec3aff821e116aacb1c52e:489ebf9eafee7c8f8bcaefbdeec991dcc20af124b495f278c5e846ab9699f4d1",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:318:66fa9ff6bb02136c067c71e0:ecc986dde219fea3d0f9e71af1c4a903ad840e7201ae2e643f26fc91cda5f860",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:123:66efa5ea821e116aacb23268:698fadb67b9e96622b559c64df3030c4f26988b166b9a6bc7c8d2556dc21d369",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:100:66ed364d821e116aacb1f47e:3fdc66075d011e400ba620d89897ef29932d7bf2ba143359b515366019e0db7b",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:75:66ec4370821e116aacb1c905:1122c2b6a815d301f8f7fd2382c768d8a4cb2d4236b77e015100408018808776",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:279:66f8d4b3bb02136c067c45c2:f8445e7e2d79cf94f6aabcbdbf98369063028aaba6909bde757caf9d0112c372",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:394:670cf1c0bb02136c067d26e5:552b90c53e3440fc4b7aa32c65419d017d039e038d3214f4d55bf7323bc54f3d",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:393:670cf163bb02136c067d26b6:ef493f69f0dbfbb5b55bd8e602f95afde51e22c9a8a487c44a402decb58294ed",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:95:66ed211f821e116aacb1ee0d:fbf77c7bebbd45fc066dfa11857fec272b0a8450465d74d6ff8f38372baacf71",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:82:66ec6582821e116aacb1cf7a:0af9c24eef27ba1a0669a3a194e8f9f39d96a57dd9000ce9bf9c216191bb85c0",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:485:6725dc28bb02136c067d8555:cfb2cbd0ee1dc0266beb16e1dcdf06e5885b4559b0c65fe1dd1e9619dcdd6b6c",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:497:672864b4bb02136c067d916c:be2e2cf38c4bc30a611a444857cd185fd5b667fb023606627098bfa9e0fbd892",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:498:67286533bb02136c067d919f:b3c5b6ba79e7f09d4b1ffbf555dcdfeeea28aff0dc9c2b3c8562258b4e07c158",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:486:6725dc6abb02136c067d8586:6c981ff7b02cd08019f7da73fd3e16bd26f220e56ab82c112a92a497a8a0817e",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:488:6725dd39bb02136c067d861b:de7e41474893e616f3c5ba5d8f1496fb992a5d054b73110a0dd3e700c3063cda",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:487:6725dcb2bb02136c067d85b7:6a62d09b8756ecc5bb0bfb26aa405746343f31a7f28b2489487421ea774a6837",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:159:66f2a7a9821e116aacb2a721:f447a9c883a303954eed4aff8a9350355343e4cbc9bd3db76c886fd437312ec2",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:69:66ec3644821e116aacb1c312:95ddea2705ce12adfe9f645298cad4c1893e55046aa6b6605c0a4ea3ef6de955",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:186:66f39ac5821e116aacb2da81:52b8c96d30e76a03b6f4e5f94b9f92f93dd111dd0d52cde13cfd0a66a5eb53c9",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:481:6725db01bb02136c067d847f:b19d5bd4c1b79039748b86cefa7ac14e2c6ff0ad2a99583174c13906f0cef54c",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:482:6725db46bb02136c067d84b4:b989633aaee8434ec47d2a6ad08d9002887d37a008481a93c0ced240e5d42500",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:483:6725db8bbb02136c067d84eb:dc1a07aee419921b87a3909bdfd9496da5386ba64cea4b770cc22220bdf1639e",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:480:6725dabfbb02136c067d8450:d17ab1f2645a0cabf7925fa9a520a09879bf3971617a5b0b750c97c129ca1ef8",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:501:67286795bb02136c067d92ab:6c5a72f3049709a2009a03c9887110cbcc81efcdfbe2cdb7c74b69b1139794fa",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:484:6725dbd1bb02136c067d8522:cc8638fe1e9fa145596fc410eb0f4ec06d8c9b4f246c725874ce54cf79e0ec01",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:62:66ec2df6821e116aacb1bb7b:ed79f0d01338009a3829e44c63e318085306c0f581682b94be97a44d776a2a67",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:78:66ec542b821e116aacb1cc87:2e379a8aaa3f9be27649cd6cfefc457a5f30cc16ecc5896a70b06c3e88507e18",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:391:670c090bbb02136c067d2404:c8a6c2f67c763c0a8e1c1a928931075ebb5db899c4590e86f65b2bd65f1b154d",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:312:66fa700bbb02136c067c6c06:ba350acebfe46d5e184dafe68009ef6fe2f0cb5e137596e56506e87e41076900",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:33:66ebdfb65a08c7b9b35e140a:2057943be9b1d32e8ffab98c6f24cec5317d6f67eab5edcc4b7d6401fc43c087",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:169:66f2b5ec821e116aacb2b1ec:0f75097c49e329cb35af38db458e66e25e510b5ea83f7169ee5d958cd78d6192",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:201:66f3d10b821e116aacb2f14f:f3cb0aa5ca6d1735ef8f4e32b21eea6e260a8a4d6700f12dd4cda0f3fa86922d",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:128:66f016e6821e116aacb25497:0c0485e9a1520399359284bb706cdce558ccc76ef13f91e661d4d04f9c30ea5d",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:137:66f17aab821e116aacb2772d:efcc1cc578f02cbace999d1acb47cdf821683ee6f0d98dbdf4fc917880fdbb4b",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:146:66f26c5f821e116aacb2907c:e61431f550f8d01301badf426e947a8b444441a37b44ef2ac4583bed35cf2fe8",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:443:671b56cfbb02136c067d54e9:93412f058cd5a67b4b393527c32920dac4c026dde4398fc97704239f26343ffd",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:424:671a4444bb02136c067d4a40:e660c6b89596a6f33f8d4cdee5bb3d6e0a591fc4ba8eb6f9f0a9199bad19361f",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:421:6719d65ebb02136c067d45dc:e58b1a2d975499208b610de4ebc9631b47d54a24e446e1e59ae80ee6cfadd032",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:96:66ed23ce821e116aacb1ee84:e654c85f176a2851dcc6628813d159ed78cd816938b64af2aa6192bae1c07140",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:445:671b5d49bb02136c067d55fb:eef6d939d171aedfb3c62bcc6aeed9ba8864fbfeae5459f0f2f413b6ae8d775d",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:444:671b58e8bb02136c067d5525:82da0e2025bb62fc6fc29aae37b3ca891d11722adea2eca11c549c90d491f211",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:446:671b99e5bb02136c067d583d:1cbb2bf3b7efc367694d01f1be8650ab1997dd604f6b2f89892a830a067d3072",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:195:66f3c219821e116aacb2eb4e:d106363a5a41029940d34e0b378ea0dd8f77008b67c8f1b4f65155f5d47006ee",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:77:66ec4e43821e116aacb1cb54:ef57cdfa07d2012cce8fbb27ef94cd4f2811a09faf972d5775c9a8e1320ff9bd",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:57:66ec1eb9821e116aacb1af36:066e6675c47d4b79f54407add5ae9a9b67c5a84fa3f1664669785b9e2b56a208",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:325:66fad00bbb02136c067c76ce:511bbec510bce3193ac5c6f953308d8ed5f407ff1d03afead7e210b64dcf795e",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:251:66f568dc821e116aacb33995:2add80d49333edcd2fe9977839ca0577fb624bb76174948247b1881e4247703a",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:171:66f2c44e821e116aacb2b826:f011fabc15a7bdfce1698630ce443714b705466f7f2d73a59d18d03f22fb44c0",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:305:66fa415cbb02136c067c671c:089fbe09bfddc6729d195582e09dd0519540960e4e5dcbb1de9edfccb1273ddb",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:93:66ed168b821e116aacb1ea8c:d3c3a76bd010a5294b9db2f4027d50ca3cde18dfb458c96b4f1afdc95e93d9fe",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:202:66f3d2fc821e116aacb2f269:71d576e8edd1c223a52c3661e096f3058dac77ec632b383838c98bff3a5137ad",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:469:6724c4aabb02136c067d78a6:243991f43135b6994af2b1777808557127f501c01efd82deb3e3740fcccd1b99",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:493:67285e1dbb02136c067d901b:e1fe73965e32208093a7b9f79b98cecd9cf6211e81a69628f4b88fd396957da3",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:467:67249705bb02136c067d76d1:33ad4f97bab195681010ac74ff945d256511884c6826031c8c5cf836e9d0b6e4",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:126:66efd10f821e116aacb2437c:c603b4196d1d292fe9ab4659ef702ff4282158f21f29bb96e2b781cac7b9b373",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:457:672464aebb02136c067d73e6:828ffff8d39dcef3a0e2b68856407612226b50c5c8fe2b0e178dc527d0503d5b",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:449:67239fd9bb02136c067d6ff7:d140e1f976e93263d03f2d15a263897605331662caf2f65fb95d7d33c0ecaf87",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:101:66ed36ca821e116aacb1f505:10c31d7c3e2027f3f5bdbd66575cf7b52de0c8352a3516389d0f5b27832a569f",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:451:6723a1ccbb02136c067d70b3:0dd1cf5e3a05f30d8cc5892ef2666e839b39c68d56bf2c14df5e9154a437ca6f",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:76:66ec48f2821e116aacb1ca3f:55c1f1f0e7852252756d517f3e7b1c404ea8bd108ce935b7d9042c0b53c62162",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:360:67039cfabb02136c067cd04e:ec8048372d40b201bc99f3e297ec6a28177f4a3d710ec1cf2fe9b21cc0eaf30a",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:495:67286036bb02136c067d9092:483827a4a5df842f75c309721f1fb6068e97a56e572be80f8a0d51ffd3f2743b",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:491:6725e351bb02136c067d8758:95edcb02f4e4b3190d97bc3233f7b83c72d49edf81c3f1cc8fb9a5481c292228",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:468:6724c1d4bb02136c067d77ec:ec90ad5c56a6157589de2f3da78a5811e17c693163c873d1e5907eeda84c42e4",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:175:66f2d553821e116aacb2bc8f:bd8ab6264b3f7b0d800b09c13b2054d1598c3d7e493412dc273994f39ebbd8e7",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:81:66ec5e39821e116aacb1cee1:c6efda47a24985598c508b1207b63c31eefa6faf1d5475f6d8ccbe24da297c8f",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:136:66f168d8821e116aacb27519:284ae62a161c05cf65bf6955719231361b73b34085b9a6c73c1c7dc1a104e3ff",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:380:6707b3cabb02136c067d1021:513544cc8741a1897d8bae3456398f8c1ed8ec8a72c54217a7177a7fac8e6433",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:461:6724694fbb02136c067d752b:fdd516a1398e5ea3c405e370ea4f5ffbe71e38ba1ef5d73e8ae3962aa1a795f7",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:388:670bf1c4bb02136c067d2341:594bfff0fe6fcf2a9f346640dc15ceb7a3e7607a6914d226e4f0d256923178de",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:313:66fa7269bb02136c067c6c73:def8946e07bafa81a730013d352e89750af7da7b305fda49ad87fa055fb63285",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:462:6724699dbb02136c067d7564:44f40a36afcf3ced52f340b6a9ec2873fbe1622171a0be9d65401e7a29525908",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:89:66ecfdbd821e116aacb1e3f7:5bb5a2f25dca3ad74a55dbc24c612147ab7cf9cb198467d632546ef5848bec06",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:465:6724938fbb02136c067d7657:4524be4f0d8e2355d7cf6db24288cbd260d7c3eeb0efa73db7b45c26903c76e8",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:61:66ec2755821e116aacb1b6f2:c1bd8e915e778b34495fc872a13048ef2d098916a021e17f0be5f906019969d4",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:354:67009bd8bb02136c067caba9:f5b9989778fd3f0a3fdf6ef90428ba638bd542fe0b9d728a4049968b236cfb78",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:110:66ee3c7b821e116aacb20f80:e4237cfebde903fb3d01aefdef66204cad3ff6ffff006146256205e7c75d239a",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:229:66f4eff3821e116aacb31bc8:ac4eb64483f5e92bd50436600f3d2a82632b0cba4844e64ccbe1951c6d300739",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:452:6723a63bbb02136c067d71a1:49f5fb62e56369e5c3902a35e8ef0256b19602e660078f4aafb9b0ead7ab2d8a",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:232:66f519a6821e116aacb32579:f4235e9d632d730bd72b7d35fb437c928cc8cbf97245b1b6fa832b60390ea822",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:172:66f2cacb821e116aacb2ba50:998428686914778eba47cc2dddc10cb8234765c0a330857c6d0d61a564358eaa",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:261:66f659a8bb02136c067c1d68:993a316716bf6976f57e09a4a1633591190ccdddc69cf2883a06336c35a0b5b5",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:166:66f2adaf821e116aacb2aca9:90327751ff664a2fea5e228441c5c3c9ded953e9b7dfbc59b1d236974b71391a",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:297:66fa0d88bb02136c067c5a8a:0a3f8dfe1aec0c9ea8918ae9e9c5ec58e596cf00bca7abc68693043479520957",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:456:6724645dbb02136c067d73ad:34c6de991a95dd486617d6e328ee5375a1a7fba67fa6899637887d46cedc5ca8",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:448:67239f49bb02136c067d6fc0:ea46dc43039449ee6ecf45a188e4aa2ee6260ca1c74b02d704dfd965c8d78891",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:492:6728586bbb02136c067d8f4f:a19eca186b4111a501abcc2b567b8f6734838643516de2321face66f0483e387",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:144:66f25a2f821e116aacb28b2f:cd7f7e967046eb823e7bcc85d6a55345246c3f713df9e257a3033054ca33f45e",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:273:66f7c780bb02136c067c35e8:097d4c97da867e2ca71e7134223cd179d9549c60c55af363cf4e8666cad55981",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:86:66ece545821e116aacb1dd77:3cb53900180d1705c37a85c52bec813697b00d953f4e2b3a0cec72f60ead71b2",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:331:66fb8633bb02136c067c800b:6dac8a837cdc8a232c133b4e8e5a0a9fe1466819942365ffd2b6de26d1f80627",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:192:66f3c081821e116aacb2e9fa:49656b3796025979eedaaff56666c1191b60ae8b27306fed38494f075222ccc5",
+        "--missing-id",
+        "THUDM/LongBench-v2:train:249:66f5605a821e116aacb3381f:bdba13a50ac7649f6bd6c271837853c7f73d4ad80ace71775763df59aec5e9b1"
+      ],
+      "result_key": "65bbdeca3de943e1",
+      "retry_max_new": null,
+      "source_kind": "missing",
+      "status": "ready",
+      "step_key": "eval-qwen3.5-4b__qwen3.8-27b/map:task_deveval_qwen38_frozen/parity_longbench2_200@off/full",
+      "units": [
+        {
+          "chunk": 0,
+          "id": "THUDM/LongBench-v2:train:191:66f3b843821e116aacb2e692:c08e8e2cac9fccec03dd653113681f5ee4de15b96bda1fdaff5d58f2618a4a9f",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 37424
+        },
+        {
+          "chunk": 1,
+          "id": "THUDM/LongBench-v2:train:440:671b3e0cbb02136c067d52e5:1e16c352aad0f28a44d348326db0d030c7fb1b748545696d878cf36ef005ad63",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 37720
+        },
+        {
+          "chunk": 2,
+          "id": "THUDM/LongBench-v2:train:439:671b3d9fbb02136c067d52b2:d23230177a2340b5fe3ef1144401b31caeef22715822b9ba5284e747e615055d",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 37824
+        },
+        {
+          "chunk": 3,
+          "id": "THUDM/LongBench-v2:train:438:671b3d1bbb02136c067d5283:c6ad34d1d712c890a78f981e191c3736990fee558be43e5e39d603bf8c5569db",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 37887
+        },
+        {
+          "chunk": 4,
+          "id": "THUDM/LongBench-v2:train:103:66ed3ae5821e116aacb1f729:548cfbafe76bd777f0c4437474f1d792b999cf32e38ea56f2007f7c314005e31",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 38297
+        },
+        {
+          "chunk": 5,
+          "id": "THUDM/LongBench-v2:train:235:66f52926821e116aacb32b5e:7aa466c11aa59da872bff3f851c151f071781a8469ab8403c52b4176d676c61f",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 38401
+        },
+        {
+          "chunk": 6,
+          "id": "THUDM/LongBench-v2:train:41:66ec052a5a08c7b9b35e29c7:85a6f9cc0258820579cec02ab34877048c9ce9894efea54a7171a36c194bc7dc",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 39318
+        },
+        {
+          "chunk": 7,
+          "id": "THUDM/LongBench-v2:train:266:66f6a14dbb02136c067c2453:1f30dd871081f0b33e3f44caed91a9ffe07be34ffb321926d2cd5c4cae6bab89",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 40164
+        },
+        {
+          "chunk": 8,
+          "id": "THUDM/LongBench-v2:train:291:66f95c18bb02136c067c52e1:710e3c69df462c4199f6d1a53cfe367d97117d3166f80b876a2ae1ef74972ce4",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 40378
+        },
+        {
+          "chunk": 9,
+          "id": "THUDM/LongBench-v2:train:490:6725e2febb02136c067d8717:f1ade92f14d7a5cdb0b0783fce621488d679a9002a9cc78b089eb0939bd594a3",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 40908
+        },
+        {
+          "chunk": 10,
+          "id": "THUDM/LongBench-v2:train:30:66ebdadd5a08c7b9b35e0e5b:c1b97cb5e8802f60b2137e345a9858bb1cbd04e51c22ef5b9d5f21a21fd2fa04",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 41729
+        },
+        {
+          "chunk": 11,
+          "id": "THUDM/LongBench-v2:train:28:66ebd9895a08c7b9b35e0c7c:6062a8a9786673a32d6a8793facd940f6f80d638101c85eea295b1795dd8f1aa",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 42192
+        },
+        {
+          "chunk": 12,
+          "id": "THUDM/LongBench-v2:train:416:6719b96abb02136c067d4358:89d191b59806ef3236223439a16052566f876be7568ce0dac3723be510b533b9",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 43687
+        },
+        {
+          "chunk": 13,
+          "id": "THUDM/LongBench-v2:train:111:66ee4287821e116aacb21258:e9d7ceb103803cab0ba174439438e0280d18029b9fbdf7edb6036d3b21763836",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 45273
+        },
+        {
+          "chunk": 14,
+          "id": "THUDM/LongBench-v2:train:263:66f67c1bbb02136c067c21b9:31681a213208042f5ab2f7661ce9b9a2d901365d696039c8d8e7539730184456",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 45910
+        },
+        {
+          "chunk": 15,
+          "id": "THUDM/LongBench-v2:train:49:66ec0f7f821e116aacb19dde:ac0d17dd15e237846ca348258f2260fc59143099aac39fb796ac943167084c6f",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 46118
+        },
+        {
+          "chunk": 16,
+          "id": "THUDM/LongBench-v2:train:265:66f6909bbb02136c067c2380:44e0dc69b627c5d5b0278697a85512ff8a1c7694765f5214f6e8a39cabf97b5c",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 47269
+        },
+        {
+          "chunk": 17,
+          "id": "THUDM/LongBench-v2:train:425:671b080abb02136c067d4dde:6718207b1f5061c588d70cebb38e4079c6afa509e0889469d1d97d8ab47ac323",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 47812
+        },
+        {
+          "chunk": 18,
+          "id": "THUDM/LongBench-v2:train:52:66ec18a7821e116aacb1a72e:08eb697c32d25b943f66f7ecd0ea376752ba5064b1aaad68ea05a7b3b028de1b",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 48513
+        },
+        {
+          "chunk": 19,
+          "id": "THUDM/LongBench-v2:train:431:671b17d5bb02136c067d4f7d:a31cfeff6eb77eecd0df6f5c461babef0f70cd128462904f673fc1d99c6b2ae4",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 49170
+        },
+        {
+          "chunk": 20,
+          "id": "THUDM/LongBench-v2:train:433:671b2b57bb02136c067d508b:c1573f6b550ccf23880d741ed2a094b4fe89aa09ad667d8614250eca0a57a1d6",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 49201
+        },
+        {
+          "chunk": 21,
+          "id": "THUDM/LongBench-v2:train:113:66ee496a821e116aacb214d5:84afe84fcd5db867b45ebfc7cef593860135ba5d840612ad1ecc5b09bbc4c604",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 49210
+        },
+        {
+          "chunk": 22,
+          "id": "THUDM/LongBench-v2:train:42:66ec0874821e116aacb194a4:73771ab1170334b81044ef742028bfb9808e4595f1a995b5bd4e9cf23a71df50",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 49673
+        },
+        {
+          "chunk": 23,
+          "id": "THUDM/LongBench-v2:train:353:66fea153bb02136c067ca3e7:0df49b0dfc598bab6e3027da61c0a8f581e926affdf8e69a7c4efe1596c6957b",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 49686
+        },
+        {
+          "chunk": 24,
+          "id": "THUDM/LongBench-v2:train:208:66f3e473821e116aacb2fa73:b0479dbaff2557561cc9b2fce2279b15ac439a9f7af6580c7288f8ec4694ca02",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 50476
+        },
+        {
+          "chunk": 25,
+          "id": "THUDM/LongBench-v2:train:437:671b3cabbb02136c067d5252:8213547d934603240f491531c12845857d06e131fe250d892f0f4ed889de9e84",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 51042
+        },
+        {
+          "chunk": 26,
+          "id": "THUDM/LongBench-v2:train:271:66f7a96cbb02136c067c3255:f3d277b53a4a09f4aa8713a4c314b940a0cf50c1345ec5631203b6c1e4068e3c",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 51101
+        },
+        {
+          "chunk": 27,
+          "id": "THUDM/LongBench-v2:train:228:66f4ce9e821e116aacb31731:a2c6bcc83476f8e8c4e5a3ece3de363766fd12820bf676065d43ea5d717cdd8f",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 57051
+        },
+        {
+          "chunk": 28,
+          "id": "THUDM/LongBench-v2:train:165:66f2ad89821e116aacb2ac92:69d3e2fd7243e158ca8895c8f670c6fb3be7db206d27b1b421c406662164f474",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 57083
+        },
+        {
+          "chunk": 29,
+          "id": "THUDM/LongBench-v2:train:40:66ebf9bf5a08c7b9b35e1f85:e60b84f476efc458328c12171dc21b515b4d0a15a87d73dc68e616fad5721144",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 57820
+        },
+        {
+          "chunk": 30,
+          "id": "THUDM/LongBench-v2:train:164:66f2ad2b821e116aacb2ac0f:7b0b71b614b55b4fc1d58c9449142d5b0f282f078cd5794e2b7cd107728278b6",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 58195
+        },
+        {
+          "chunk": 31,
+          "id": "THUDM/LongBench-v2:train:295:66f97d7fbb02136c067c56b2:3ce6e60ca6efa7ba90ae3b8b9f2aa227ded1e3da40f7b72d67abfcb85ca428f0",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 58650
+        },
+        {
+          "chunk": 32,
+          "id": "THUDM/LongBench-v2:train:267:66f6b623bb02136c067c2646:152b8731800fad913efbac02a9658f3bea7c98a9ff03da08b03b3d3cb0faff55",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 58980
+        },
+        {
+          "chunk": 33,
+          "id": "THUDM/LongBench-v2:train:84:66ece28e821e116aacb1db1f:9571679cdba7a6986a00973632ce919fa9a480c0d26f69b1acf0b634afd17755",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 59858
+        },
+        {
+          "chunk": 34,
+          "id": "THUDM/LongBench-v2:train:323:66fab090bb02136c067c74e7:b9e4c2793ec2c06f518eba735f9b71963d1d7bf6e6bfc1bcd7dadee5b5424bae",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 60135
+        },
+        {
+          "chunk": 35,
+          "id": "THUDM/LongBench-v2:train:351:66fe81dcbb02136c067ca2de:6e9be8521bce482bf8fd5b70b6751f4d972e37e3c70c9c39e904a7d82267aa88",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 60263
+        },
+        {
+          "chunk": 36,
+          "id": "THUDM/LongBench-v2:train:157:66f2a557821e116aacb2a510:d07566ff06e679536a9e52699a14eeea2bded9752cc1e950646ef59440e5d972",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 62165
+        },
+        {
+          "chunk": 37,
+          "id": "THUDM/LongBench-v2:train:122:66efa466821e116aacb23219:edb0059ddb4b98fa9ef20b1c8c298727ba9c7530e9c5f9d1e9e39be47f0717b4",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 63012
+        },
+        {
+          "chunk": 38,
+          "id": "THUDM/LongBench-v2:train:107:66ed875e821e116aacb2023e:c6246574ab7308ddc832847a96b2bed724645dc9ca66ffc71aca070dae0de513",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 66630
+        },
+        {
+          "chunk": 39,
+          "id": "THUDM/LongBench-v2:train:104:66ed3e90821e116aacb1f82f:771b3eb7fe49ac283e52a7941c652c566795e1e6c5bd27cae9fe5fa54f3dd5f6",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 68945
+        },
+        {
+          "chunk": 40,
+          "id": "THUDM/LongBench-v2:train:45:66ec0c4c821e116aacb1994a:8867d82eedeccf306feafccaae90a954f6adda18e0fdc76a24ae5dedd7b46184",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 72833
+        },
+        {
+          "chunk": 41,
+          "id": "THUDM/LongBench-v2:train:90:66ecfe1e821e116aacb1e41c:c99da10ef1bb209b7d060904660fb1271e05f8fa06627716da7c863565b94660",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 74280
+        },
+        {
+          "chunk": 42,
+          "id": "THUDM/LongBench-v2:train:250:66f56630821e116aacb3392b:a37176563becb52d4ab5f13e887f51248c3bce30c76e06f50a45a833ffcda791",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 75225
+        },
+        {
+          "chunk": 43,
+          "id": "THUDM/LongBench-v2:train:256:66f590fa821e116aacb33f35:5b376ad1f59c517b1f8bdde1195d34d03a853d729020505f68ec3a20d6afe0b6",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 75864
+        },
+        {
+          "chunk": 44,
+          "id": "THUDM/LongBench-v2:train:286:66f950acbb02136c067c5021:b6cebbda090971f4778d1dc1d08a289d6406f780a7a1826f99717e074b6f4030",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 76501
+        },
+        {
+          "chunk": 45,
+          "id": "THUDM/LongBench-v2:train:241:66f53892821e116aacb33225:24a2c2050fa9ec7b8da89231fa58b18a963e2dcadc2ac9b39088bad2f49d3b00",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 76782
+        },
+        {
+          "chunk": 46,
+          "id": "THUDM/LongBench-v2:train:124:66efaf70821e116aacb234bd:e150f30cdad042808502883d2e769d882e09cc8ad5fa10a22398d83045cfac27",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 79776
+        },
+        {
+          "chunk": 47,
+          "id": "THUDM/LongBench-v2:train:227:66f4cd2c821e116aacb316ef:d4effba8fb5a57fd661b45fad4a7ec0b813a2c1a0f74c54ecaccb5f72a87f23e",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 79921
+        },
+        {
+          "chunk": 48,
+          "id": "THUDM/LongBench-v2:train:120:66ef1a4d821e116aacb229d5:c51bb41abd76a92496e3d5cdb0db425d7b399afe4661cae55bd316b749a6e58c",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 81992
+        },
+        {
+          "chunk": 49,
+          "id": "THUDM/LongBench-v2:train:197:66f3c806821e116aacb2ed77:f852da2b4aebafba726227fc4310906902d13c0eb394bd1875a6460c59eb745c",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 82810
+        },
+        {
+          "chunk": 50,
+          "id": "THUDM/LongBench-v2:train:181:66f379e8821e116aacb2d161:cab381268d8115b6e09dd8fc079a3c7319df92b2ee09d1965a6964183fba49f8",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 82873
+        },
+        {
+          "chunk": 51,
+          "id": "THUDM/LongBench-v2:train:203:66f3d738821e116aacb2f446:1654863ba686ce9b1b20535d0709f245a479e30f624ff20a34c3bb34edca8baa",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 83732
+        },
+        {
+          "chunk": 52,
+          "id": "THUDM/LongBench-v2:train:315:66fa7c81bb02136c067c6e09:cdba7b3c5f380cccc62149649e38fd73b95952bd012f54f5bcdaf02bc5c85499",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 84270
+        },
+        {
+          "chunk": 53,
+          "id": "THUDM/LongBench-v2:train:16:66ebd0ea5a08c7b9b35dff57:6f62c714b9b55502f71e09384a3f0b90160dcfe623d7e9a2a09ff9412d236d9d",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 86396
+        },
+        {
+          "chunk": 54,
+          "id": "THUDM/LongBench-v2:train:350:66fd4f54bb02136c067c9987:17d03cc31a6cc5cac2c356932977159b4d5a545c7884e824f4a595e4490fd18d",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 86873
+        },
+        {
+          "chunk": 55,
+          "id": "THUDM/LongBench-v2:train:216:66f3fb15821e116aacb303dc:dd6594405dac8ec11ce4bd633759c234956c78cad878c67df81043ef38bb9d8e",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 88400
+        },
+        {
+          "chunk": 56,
+          "id": "THUDM/LongBench-v2:train:71:66ec3aff821e116aacb1c52e:489ebf9eafee7c8f8bcaefbdeec991dcc20af124b495f278c5e846ab9699f4d1",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 89391
+        },
+        {
+          "chunk": 57,
+          "id": "THUDM/LongBench-v2:train:318:66fa9ff6bb02136c067c71e0:ecc986dde219fea3d0f9e71af1c4a903ad840e7201ae2e643f26fc91cda5f860",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 89889
+        },
+        {
+          "chunk": 58,
+          "id": "THUDM/LongBench-v2:train:123:66efa5ea821e116aacb23268:698fadb67b9e96622b559c64df3030c4f26988b166b9a6bc7c8d2556dc21d369",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 91209
+        },
+        {
+          "chunk": 59,
+          "id": "THUDM/LongBench-v2:train:100:66ed364d821e116aacb1f47e:3fdc66075d011e400ba620d89897ef29932d7bf2ba143359b515366019e0db7b",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 92682
+        },
+        {
+          "chunk": 60,
+          "id": "THUDM/LongBench-v2:train:75:66ec4370821e116aacb1c905:1122c2b6a815d301f8f7fd2382c768d8a4cb2d4236b77e015100408018808776",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 92936
+        },
+        {
+          "chunk": 61,
+          "id": "THUDM/LongBench-v2:train:279:66f8d4b3bb02136c067c45c2:f8445e7e2d79cf94f6aabcbdbf98369063028aaba6909bde757caf9d0112c372",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 93955
+        },
+        {
+          "chunk": 62,
+          "id": "THUDM/LongBench-v2:train:394:670cf1c0bb02136c067d26e5:552b90c53e3440fc4b7aa32c65419d017d039e038d3214f4d55bf7323bc54f3d",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 96980
+        },
+        {
+          "chunk": 63,
+          "id": "THUDM/LongBench-v2:train:393:670cf163bb02136c067d26b6:ef493f69f0dbfbb5b55bd8e602f95afde51e22c9a8a487c44a402decb58294ed",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 96986
+        },
+        {
+          "chunk": 64,
+          "id": "THUDM/LongBench-v2:train:95:66ed211f821e116aacb1ee0d:fbf77c7bebbd45fc066dfa11857fec272b0a8450465d74d6ff8f38372baacf71",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 98500
+        },
+        {
+          "chunk": 65,
+          "id": "THUDM/LongBench-v2:train:82:66ec6582821e116aacb1cf7a:0af9c24eef27ba1a0669a3a194e8f9f39d96a57dd9000ce9bf9c216191bb85c0",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 102839
+        },
+        {
+          "chunk": 66,
+          "id": "THUDM/LongBench-v2:train:485:6725dc28bb02136c067d8555:cfb2cbd0ee1dc0266beb16e1dcdf06e5885b4559b0c65fe1dd1e9619dcdd6b6c",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 102910
+        },
+        {
+          "chunk": 67,
+          "id": "THUDM/LongBench-v2:train:497:672864b4bb02136c067d916c:be2e2cf38c4bc30a611a444857cd185fd5b667fb023606627098bfa9e0fbd892",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 103073
+        },
+        {
+          "chunk": 68,
+          "id": "THUDM/LongBench-v2:train:498:67286533bb02136c067d919f:b3c5b6ba79e7f09d4b1ffbf555dcdfeeea28aff0dc9c2b3c8562258b4e07c158",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 103100
+        },
+        {
+          "chunk": 69,
+          "id": "THUDM/LongBench-v2:train:486:6725dc6abb02136c067d8586:6c981ff7b02cd08019f7da73fd3e16bd26f220e56ab82c112a92a497a8a0817e",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 103197
+        },
+        {
+          "chunk": 70,
+          "id": "THUDM/LongBench-v2:train:488:6725dd39bb02136c067d861b:de7e41474893e616f3c5ba5d8f1496fb992a5d054b73110a0dd3e700c3063cda",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 103201
+        },
+        {
+          "chunk": 71,
+          "id": "THUDM/LongBench-v2:train:487:6725dcb2bb02136c067d85b7:6a62d09b8756ecc5bb0bfb26aa405746343f31a7f28b2489487421ea774a6837",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 103280
+        },
+        {
+          "chunk": 72,
+          "id": "THUDM/LongBench-v2:train:159:66f2a7a9821e116aacb2a721:f447a9c883a303954eed4aff8a9350355343e4cbc9bd3db76c886fd437312ec2",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 103579
+        },
+        {
+          "chunk": 73,
+          "id": "THUDM/LongBench-v2:train:69:66ec3644821e116aacb1c312:95ddea2705ce12adfe9f645298cad4c1893e55046aa6b6605c0a4ea3ef6de955",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 103982
+        },
+        {
+          "chunk": 74,
+          "id": "THUDM/LongBench-v2:train:186:66f39ac5821e116aacb2da81:52b8c96d30e76a03b6f4e5f94b9f92f93dd111dd0d52cde13cfd0a66a5eb53c9",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 104180
+        },
+        {
+          "chunk": 75,
+          "id": "THUDM/LongBench-v2:train:481:6725db01bb02136c067d847f:b19d5bd4c1b79039748b86cefa7ac14e2c6ff0ad2a99583174c13906f0cef54c",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 104395
+        },
+        {
+          "chunk": 76,
+          "id": "THUDM/LongBench-v2:train:482:6725db46bb02136c067d84b4:b989633aaee8434ec47d2a6ad08d9002887d37a008481a93c0ced240e5d42500",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 104398
+        },
+        {
+          "chunk": 77,
+          "id": "THUDM/LongBench-v2:train:483:6725db8bbb02136c067d84eb:dc1a07aee419921b87a3909bdfd9496da5386ba64cea4b770cc22220bdf1639e",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 104402
+        },
+        {
+          "chunk": 78,
+          "id": "THUDM/LongBench-v2:train:480:6725dabfbb02136c067d8450:d17ab1f2645a0cabf7925fa9a520a09879bf3971617a5b0b750c97c129ca1ef8",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 104410
+        },
+        {
+          "chunk": 79,
+          "id": "THUDM/LongBench-v2:train:501:67286795bb02136c067d92ab:6c5a72f3049709a2009a03c9887110cbcc81efcdfbe2cdb7c74b69b1139794fa",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 104411
+        },
+        {
+          "chunk": 80,
+          "id": "THUDM/LongBench-v2:train:484:6725dbd1bb02136c067d8522:cc8638fe1e9fa145596fc410eb0f4ec06d8c9b4f246c725874ce54cf79e0ec01",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 104428
+        },
+        {
+          "chunk": 81,
+          "id": "THUDM/LongBench-v2:train:62:66ec2df6821e116aacb1bb7b:ed79f0d01338009a3829e44c63e318085306c0f581682b94be97a44d776a2a67",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 106634
+        },
+        {
+          "chunk": 82,
+          "id": "THUDM/LongBench-v2:train:78:66ec542b821e116aacb1cc87:2e379a8aaa3f9be27649cd6cfefc457a5f30cc16ecc5896a70b06c3e88507e18",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 107976
+        },
+        {
+          "chunk": 83,
+          "id": "THUDM/LongBench-v2:train:391:670c090bbb02136c067d2404:c8a6c2f67c763c0a8e1c1a928931075ebb5db899c4590e86f65b2bd65f1b154d",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 110334
+        },
+        {
+          "chunk": 84,
+          "id": "THUDM/LongBench-v2:train:312:66fa700bbb02136c067c6c06:ba350acebfe46d5e184dafe68009ef6fe2f0cb5e137596e56506e87e41076900",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 111294
+        },
+        {
+          "chunk": 85,
+          "id": "THUDM/LongBench-v2:train:33:66ebdfb65a08c7b9b35e140a:2057943be9b1d32e8ffab98c6f24cec5317d6f67eab5edcc4b7d6401fc43c087",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 113040
+        },
+        {
+          "chunk": 86,
+          "id": "THUDM/LongBench-v2:train:169:66f2b5ec821e116aacb2b1ec:0f75097c49e329cb35af38db458e66e25e510b5ea83f7169ee5d958cd78d6192",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 114450
+        },
+        {
+          "chunk": 87,
+          "id": "THUDM/LongBench-v2:train:201:66f3d10b821e116aacb2f14f:f3cb0aa5ca6d1735ef8f4e32b21eea6e260a8a4d6700f12dd4cda0f3fa86922d",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 118855
+        },
+        {
+          "chunk": 88,
+          "id": "THUDM/LongBench-v2:train:128:66f016e6821e116aacb25497:0c0485e9a1520399359284bb706cdce558ccc76ef13f91e661d4d04f9c30ea5d",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 120034
+        },
+        {
+          "chunk": 89,
+          "id": "THUDM/LongBench-v2:train:137:66f17aab821e116aacb2772d:efcc1cc578f02cbace999d1acb47cdf821683ee6f0d98dbdf4fc917880fdbb4b",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 122183
+        },
+        {
+          "chunk": 90,
+          "id": "THUDM/LongBench-v2:train:146:66f26c5f821e116aacb2907c:e61431f550f8d01301badf426e947a8b444441a37b44ef2ac4583bed35cf2fe8",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 122938
+        },
+        {
+          "chunk": 91,
+          "id": "THUDM/LongBench-v2:train:443:671b56cfbb02136c067d54e9:93412f058cd5a67b4b393527c32920dac4c026dde4398fc97704239f26343ffd",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 123573
+        },
+        {
+          "chunk": 92,
+          "id": "THUDM/LongBench-v2:train:424:671a4444bb02136c067d4a40:e660c6b89596a6f33f8d4cdee5bb3d6e0a591fc4ba8eb6f9f0a9199bad19361f",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 123593
+        },
+        {
+          "chunk": 93,
+          "id": "THUDM/LongBench-v2:train:421:6719d65ebb02136c067d45dc:e58b1a2d975499208b610de4ebc9631b47d54a24e446e1e59ae80ee6cfadd032",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 125041
+        },
+        {
+          "chunk": 94,
+          "id": "THUDM/LongBench-v2:train:96:66ed23ce821e116aacb1ee84:e654c85f176a2851dcc6628813d159ed78cd816938b64af2aa6192bae1c07140",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 125757
+        },
+        {
+          "chunk": 95,
+          "id": "THUDM/LongBench-v2:train:445:671b5d49bb02136c067d55fb:eef6d939d171aedfb3c62bcc6aeed9ba8864fbfeae5459f0f2f413b6ae8d775d",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 125868
+        },
+        {
+          "chunk": 96,
+          "id": "THUDM/LongBench-v2:train:444:671b58e8bb02136c067d5525:82da0e2025bb62fc6fc29aae37b3ca891d11722adea2eca11c549c90d491f211",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 125940
+        },
+        {
+          "chunk": 97,
+          "id": "THUDM/LongBench-v2:train:446:671b99e5bb02136c067d583d:1cbb2bf3b7efc367694d01f1be8650ab1997dd604f6b2f89892a830a067d3072",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 126043
+        },
+        {
+          "chunk": 98,
+          "id": "THUDM/LongBench-v2:train:195:66f3c219821e116aacb2eb4e:d106363a5a41029940d34e0b378ea0dd8f77008b67c8f1b4f65155f5d47006ee",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 128232
+        },
+        {
+          "chunk": 99,
+          "id": "THUDM/LongBench-v2:train:77:66ec4e43821e116aacb1cb54:ef57cdfa07d2012cce8fbb27ef94cd4f2811a09faf972d5775c9a8e1320ff9bd",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 133434
+        },
+        {
+          "chunk": 100,
+          "id": "THUDM/LongBench-v2:train:57:66ec1eb9821e116aacb1af36:066e6675c47d4b79f54407add5ae9a9b67c5a84fa3f1664669785b9e2b56a208",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 135528
+        },
+        {
+          "chunk": 101,
+          "id": "THUDM/LongBench-v2:train:325:66fad00bbb02136c067c76ce:511bbec510bce3193ac5c6f953308d8ed5f407ff1d03afead7e210b64dcf795e",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 135603
+        },
+        {
+          "chunk": 102,
+          "id": "THUDM/LongBench-v2:train:251:66f568dc821e116aacb33995:2add80d49333edcd2fe9977839ca0577fb624bb76174948247b1881e4247703a",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 137838
+        },
+        {
+          "chunk": 103,
+          "id": "THUDM/LongBench-v2:train:171:66f2c44e821e116aacb2b826:f011fabc15a7bdfce1698630ce443714b705466f7f2d73a59d18d03f22fb44c0",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 143411
+        },
+        {
+          "chunk": 104,
+          "id": "THUDM/LongBench-v2:train:305:66fa415cbb02136c067c671c:089fbe09bfddc6729d195582e09dd0519540960e4e5dcbb1de9edfccb1273ddb",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 146713
+        },
+        {
+          "chunk": 105,
+          "id": "THUDM/LongBench-v2:train:93:66ed168b821e116aacb1ea8c:d3c3a76bd010a5294b9db2f4027d50ca3cde18dfb458c96b4f1afdc95e93d9fe",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 147022
+        },
+        {
+          "chunk": 106,
+          "id": "THUDM/LongBench-v2:train:202:66f3d2fc821e116aacb2f269:71d576e8edd1c223a52c3661e096f3058dac77ec632b383838c98bff3a5137ad",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 147529
+        },
+        {
+          "chunk": 107,
+          "id": "THUDM/LongBench-v2:train:469:6724c4aabb02136c067d78a6:243991f43135b6994af2b1777808557127f501c01efd82deb3e3740fcccd1b99",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 147988
+        },
+        {
+          "chunk": 108,
+          "id": "THUDM/LongBench-v2:train:493:67285e1dbb02136c067d901b:e1fe73965e32208093a7b9f79b98cecd9cf6211e81a69628f4b88fd396957da3",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 148475
+        },
+        {
+          "chunk": 109,
+          "id": "THUDM/LongBench-v2:train:467:67249705bb02136c067d76d1:33ad4f97bab195681010ac74ff945d256511884c6826031c8c5cf836e9d0b6e4",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 149821
+        },
+        {
+          "chunk": 110,
+          "id": "THUDM/LongBench-v2:train:126:66efd10f821e116aacb2437c:c603b4196d1d292fe9ab4659ef702ff4282158f21f29bb96e2b781cac7b9b373",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 151904
+        },
+        {
+          "chunk": 111,
+          "id": "THUDM/LongBench-v2:train:457:672464aebb02136c067d73e6:828ffff8d39dcef3a0e2b68856407612226b50c5c8fe2b0e178dc527d0503d5b",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 152518
+        },
+        {
+          "chunk": 112,
+          "id": "THUDM/LongBench-v2:train:449:67239fd9bb02136c067d6ff7:d140e1f976e93263d03f2d15a263897605331662caf2f65fb95d7d33c0ecaf87",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 153073
+        },
+        {
+          "chunk": 113,
+          "id": "THUDM/LongBench-v2:train:101:66ed36ca821e116aacb1f505:10c31d7c3e2027f3f5bdbd66575cf7b52de0c8352a3516389d0f5b27832a569f",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 153217
+        },
+        {
+          "chunk": 114,
+          "id": "THUDM/LongBench-v2:train:451:6723a1ccbb02136c067d70b3:0dd1cf5e3a05f30d8cc5892ef2666e839b39c68d56bf2c14df5e9154a437ca6f",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 153733
+        },
+        {
+          "chunk": 115,
+          "id": "THUDM/LongBench-v2:train:76:66ec48f2821e116aacb1ca3f:55c1f1f0e7852252756d517f3e7b1c404ea8bd108ce935b7d9042c0b53c62162",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 154163
+        },
+        {
+          "chunk": 116,
+          "id": "THUDM/LongBench-v2:train:360:67039cfabb02136c067cd04e:ec8048372d40b201bc99f3e297ec6a28177f4a3d710ec1cf2fe9b21cc0eaf30a",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 155476
+        },
+        {
+          "chunk": 117,
+          "id": "THUDM/LongBench-v2:train:495:67286036bb02136c067d9092:483827a4a5df842f75c309721f1fb6068e97a56e572be80f8a0d51ffd3f2743b",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 157329
+        },
+        {
+          "chunk": 118,
+          "id": "THUDM/LongBench-v2:train:491:6725e351bb02136c067d8758:95edcb02f4e4b3190d97bc3233f7b83c72d49edf81c3f1cc8fb9a5481c292228",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 161513
+        },
+        {
+          "chunk": 119,
+          "id": "THUDM/LongBench-v2:train:468:6724c1d4bb02136c067d77ec:ec90ad5c56a6157589de2f3da78a5811e17c693163c873d1e5907eeda84c42e4",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 162872
+        },
+        {
+          "chunk": 120,
+          "id": "THUDM/LongBench-v2:train:175:66f2d553821e116aacb2bc8f:bd8ab6264b3f7b0d800b09c13b2054d1598c3d7e493412dc273994f39ebbd8e7",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 163094
+        },
+        {
+          "chunk": 121,
+          "id": "THUDM/LongBench-v2:train:81:66ec5e39821e116aacb1cee1:c6efda47a24985598c508b1207b63c31eefa6faf1d5475f6d8ccbe24da297c8f",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 165030
+        },
+        {
+          "chunk": 122,
+          "id": "THUDM/LongBench-v2:train:136:66f168d8821e116aacb27519:284ae62a161c05cf65bf6955719231361b73b34085b9a6c73c1c7dc1a104e3ff",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 166030
+        },
+        {
+          "chunk": 123,
+          "id": "THUDM/LongBench-v2:train:380:6707b3cabb02136c067d1021:513544cc8741a1897d8bae3456398f8c1ed8ec8a72c54217a7177a7fac8e6433",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 168103
+        },
+        {
+          "chunk": 124,
+          "id": "THUDM/LongBench-v2:train:461:6724694fbb02136c067d752b:fdd516a1398e5ea3c405e370ea4f5ffbe71e38ba1ef5d73e8ae3962aa1a795f7",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 170418
+        },
+        {
+          "chunk": 125,
+          "id": "THUDM/LongBench-v2:train:388:670bf1c4bb02136c067d2341:594bfff0fe6fcf2a9f346640dc15ceb7a3e7607a6914d226e4f0d256923178de",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 171138
+        },
+        {
+          "chunk": 126,
+          "id": "THUDM/LongBench-v2:train:313:66fa7269bb02136c067c6c73:def8946e07bafa81a730013d352e89750af7da7b305fda49ad87fa055fb63285",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 173674
+        },
+        {
+          "chunk": 127,
+          "id": "THUDM/LongBench-v2:train:462:6724699dbb02136c067d7564:44f40a36afcf3ced52f340b6a9ec2873fbe1622171a0be9d65401e7a29525908",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 174362
+        },
+        {
+          "chunk": 128,
+          "id": "THUDM/LongBench-v2:train:89:66ecfdbd821e116aacb1e3f7:5bb5a2f25dca3ad74a55dbc24c612147ab7cf9cb198467d632546ef5848bec06",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 175799
+        },
+        {
+          "chunk": 129,
+          "id": "THUDM/LongBench-v2:train:465:6724938fbb02136c067d7657:4524be4f0d8e2355d7cf6db24288cbd260d7c3eeb0efa73db7b45c26903c76e8",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 182932
+        },
+        {
+          "chunk": 130,
+          "id": "THUDM/LongBench-v2:train:61:66ec2755821e116aacb1b6f2:c1bd8e915e778b34495fc872a13048ef2d098916a021e17f0be5f906019969d4",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 185912
+        },
+        {
+          "chunk": 131,
+          "id": "THUDM/LongBench-v2:train:354:67009bd8bb02136c067caba9:f5b9989778fd3f0a3fdf6ef90428ba638bd542fe0b9d728a4049968b236cfb78",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 187673
+        },
+        {
+          "chunk": 132,
+          "id": "THUDM/LongBench-v2:train:110:66ee3c7b821e116aacb20f80:e4237cfebde903fb3d01aefdef66204cad3ff6ffff006146256205e7c75d239a",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 189597
+        },
+        {
+          "chunk": 133,
+          "id": "THUDM/LongBench-v2:train:229:66f4eff3821e116aacb31bc8:ac4eb64483f5e92bd50436600f3d2a82632b0cba4844e64ccbe1951c6d300739",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 190477
+        },
+        {
+          "chunk": 134,
+          "id": "THUDM/LongBench-v2:train:452:6723a63bbb02136c067d71a1:49f5fb62e56369e5c3902a35e8ef0256b19602e660078f4aafb9b0ead7ab2d8a",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 192777
+        },
+        {
+          "chunk": 135,
+          "id": "THUDM/LongBench-v2:train:232:66f519a6821e116aacb32579:f4235e9d632d730bd72b7d35fb437c928cc8cbf97245b1b6fa832b60390ea822",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 194892
+        },
+        {
+          "chunk": 136,
+          "id": "THUDM/LongBench-v2:train:172:66f2cacb821e116aacb2ba50:998428686914778eba47cc2dddc10cb8234765c0a330857c6d0d61a564358eaa",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 213552
+        },
+        {
+          "chunk": 137,
+          "id": "THUDM/LongBench-v2:train:261:66f659a8bb02136c067c1d68:993a316716bf6976f57e09a4a1633591190ccdddc69cf2883a06336c35a0b5b5",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 216191
+        },
+        {
+          "chunk": 138,
+          "id": "THUDM/LongBench-v2:train:166:66f2adaf821e116aacb2aca9:90327751ff664a2fea5e228441c5c3c9ded953e9b7dfbc59b1d236974b71391a",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 218809
+        },
+        {
+          "chunk": 139,
+          "id": "THUDM/LongBench-v2:train:297:66fa0d88bb02136c067c5a8a:0a3f8dfe1aec0c9ea8918ae9e9c5ec58e596cf00bca7abc68693043479520957",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 220222
+        },
+        {
+          "chunk": 140,
+          "id": "THUDM/LongBench-v2:train:456:6724645dbb02136c067d73ad:34c6de991a95dd486617d6e328ee5375a1a7fba67fa6899637887d46cedc5ca8",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 223203
+        },
+        {
+          "chunk": 141,
+          "id": "THUDM/LongBench-v2:train:448:67239f49bb02136c067d6fc0:ea46dc43039449ee6ecf45a188e4aa2ee6260ca1c74b02d704dfd965c8d78891",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 224061
+        },
+        {
+          "chunk": 142,
+          "id": "THUDM/LongBench-v2:train:492:6728586bbb02136c067d8f4f:a19eca186b4111a501abcc2b567b8f6734838643516de2321face66f0483e387",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 224369
+        },
+        {
+          "chunk": 143,
+          "id": "THUDM/LongBench-v2:train:144:66f25a2f821e116aacb28b2f:cd7f7e967046eb823e7bcc85d6a55345246c3f713df9e257a3033054ca33f45e",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 225083
+        },
+        {
+          "chunk": 144,
+          "id": "THUDM/LongBench-v2:train:273:66f7c780bb02136c067c35e8:097d4c97da867e2ca71e7134223cd179d9549c60c55af363cf4e8666cad55981",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 232000
+        },
+        {
+          "chunk": 145,
+          "id": "THUDM/LongBench-v2:train:86:66ece545821e116aacb1dd77:3cb53900180d1705c37a85c52bec813697b00d953f4e2b3a0cec72f60ead71b2",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 239280
+        },
+        {
+          "chunk": 146,
+          "id": "THUDM/LongBench-v2:train:331:66fb8633bb02136c067c800b:6dac8a837cdc8a232c133b4e8e5a0a9fe1466819942365ffd2b6de26d1f80627",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 241175
+        },
+        {
+          "chunk": 147,
+          "id": "THUDM/LongBench-v2:train:192:66f3c081821e116aacb2e9fa:49656b3796025979eedaaff56666c1191b60ae8b27306fed38494f075222ccc5",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 246360
+        },
+        {
+          "chunk": 148,
+          "id": "THUDM/LongBench-v2:train:249:66f5605a821e116aacb3381f:bdba13a50ac7649f6bd6c271837853c7f73d4ad80ace71775763df59aec5e9b1",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 249570
+        }
+      ]
+    },
+    {
+      "arm": "native:receiver",
+      "canonical_result_relative": "results/parity_mrcr200@off/native/qwen3.8-27b/5513c3da75df92dd.jsonl",
+      "eval_id": "parity_mrcr200@off",
+      "execute_suffix": [
+        "--execute",
+        "--chunk",
+        "${CHUNK}",
+        "--shard",
+        "0",
+        "--n-shards",
+        "1"
+      ],
+      "id_count": 98,
+      "index": 3,
+      "max_tokens": 261328,
+      "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+      "placement": {
+        "pipeline": "normal",
+        "tensor_parallel": 2
+      },
+      "plan_argv": [
+        "python",
+        "-m",
+        "campaigns.qwen38_flagship_hillclimb_20261122.exact_id_recovery",
+        "--pipeline",
+        "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+        "--step-key",
+        "native-qwen3.8-27b/hf/native/parity_mrcr200@off/eval/full",
+        "--item-lock",
+        "${ITEM_LOCK}",
+        "--gpus",
+        "2x80",
+        "--chunk-max-items",
+        "1",
+        "--result",
+        "${KVT_ROOT}/results/parity_mrcr200@off/native/qwen3.8-27b/5513c3da75df92dd.jsonl",
+        "--explicit-missing-only",
+        "--missing-id",
+        "8needle_0-133",
+        "--missing-id",
+        "4needle_0-345",
+        "--missing-id",
+        "8needle_0-344",
+        "--missing-id",
+        "2needle_0-374",
+        "--missing-id",
+        "2needle_0-373",
+        "--missing-id",
+        "2needle_0-385",
+        "--missing-id",
+        "8needle_0-307",
+        "--missing-id",
+        "2needle_0-320",
+        "--missing-id",
+        "4needle_0-308",
+        "--missing-id",
+        "8needle_0-309",
+        "--missing-id",
+        "2needle_0-364",
+        "--missing-id",
+        "4needle_0-305",
+        "--missing-id",
+        "8needle_0-370",
+        "--missing-id",
+        "4needle_0-361",
+        "--missing-id",
+        "4needle_0-398",
+        "--missing-id",
+        "2needle_0-303",
+        "--missing-id",
+        "8needle_0-367",
+        "--missing-id",
+        "4needle_0-335",
+        "--missing-id",
+        "2needle_0-384",
+        "--missing-id",
+        "8needle_0-387",
+        "--missing-id",
+        "4needle_0-386",
+        "--missing-id",
+        "8needle_0-352",
+        "--missing-id",
+        "2needle_0-324",
+        "--missing-id",
+        "8needle_0-395",
+        "--missing-id",
+        "4needle_0-316",
+        "--missing-id",
+        "8needle_0-381",
+        "--missing-id",
+        "8needle_0-343",
+        "--missing-id",
+        "4needle_0-368",
+        "--missing-id",
+        "2needle_0-352",
+        "--missing-id",
+        "4needle_0-355",
+        "--missing-id",
+        "2needle_0-388",
+        "--missing-id",
+        "2needle_0-377",
+        "--missing-id",
+        "2needle_0-328",
+        "--missing-id",
+        "8needle_0-322",
+        "--missing-id",
+        "2needle_0-327",
+        "--missing-id",
+        "8needle_1-218",
+        "--missing-id",
+        "8needle_1-252",
+        "--missing-id",
+        "4needle_1-268",
+        "--missing-id",
+        "2needle_1-211",
+        "--missing-id",
+        "4needle_1-230",
+        "--missing-id",
+        "4needle_1-207",
+        "--missing-id",
+        "4needle_1-228",
+        "--missing-id",
+        "8needle_1-213",
+        "--missing-id",
+        "2needle_1-215",
+        "--missing-id",
+        "4needle_1-273",
+        "--missing-id",
+        "4needle_1-224",
+        "--missing-id",
+        "2needle_1-203",
+        "--missing-id",
+        "2needle_1-254",
+        "--missing-id",
+        "8needle_1-254",
+        "--missing-id",
+        "2needle_1-237",
+        "--missing-id",
+        "4needle_1-210",
+        "--missing-id",
+        "4needle_1-206",
+        "--missing-id",
+        "8needle_1-251",
+        "--missing-id",
+        "8needle_1-243",
+        "--missing-id",
+        "4needle_1-281",
+        "--missing-id",
+        "2needle_1-266",
+        "--missing-id",
+        "8needle_1-255",
+        "--missing-id",
+        "8needle_1-231",
+        "--missing-id",
+        "8needle_1-222",
+        "--missing-id",
+        "2needle_1-210",
+        "--missing-id",
+        "4needle_1-233",
+        "--missing-id",
+        "4needle_1-241",
+        "--missing-id",
+        "2needle_1-234",
+        "--missing-id",
+        "4needle_1-223",
+        "--missing-id",
+        "4needle_1-289",
+        "--missing-id",
+        "8needle_1-235",
+        "--missing-id",
+        "8needle_0-45",
+        "--missing-id",
+        "8needle_0-57",
+        "--missing-id",
+        "2needle_0-90",
+        "--missing-id",
+        "2needle_0-94",
+        "--missing-id",
+        "2needle_0-0",
+        "--missing-id",
+        "4needle_0-27",
+        "--missing-id",
+        "4needle_0-11",
+        "--missing-id",
+        "8needle_0-96",
+        "--missing-id",
+        "2needle_0-34",
+        "--missing-id",
+        "8needle_0-11",
+        "--missing-id",
+        "2needle_0-84",
+        "--missing-id",
+        "8needle_0-10",
+        "--missing-id",
+        "8needle_0-55",
+        "--missing-id",
+        "2needle_0-86",
+        "--missing-id",
+        "4needle_0-78",
+        "--missing-id",
+        "4needle_0-14",
+        "--missing-id",
+        "2needle_0-27",
+        "--missing-id",
+        "8needle_0-22",
+        "--missing-id",
+        "8needle_0-25",
+        "--missing-id",
+        "4needle_0-83",
+        "--missing-id",
+        "4needle_0-93",
+        "--missing-id",
+        "2needle_0-58",
+        "--missing-id",
+        "4needle_0-22",
+        "--missing-id",
+        "2needle_0-92",
+        "--missing-id",
+        "8needle_0-42",
+        "--missing-id",
+        "4needle_0-94",
+        "--missing-id",
+        "4needle_0-15",
+        "--missing-id",
+        "8needle_0-43",
+        "--missing-id",
+        "2needle_0-69",
+        "--missing-id",
+        "8needle_0-90",
+        "--missing-id",
+        "4needle_0-49",
+        "--missing-id",
+        "2needle_0-18"
+      ],
+      "result_key": "5513c3da75df92dd",
+      "retry_max_new": null,
+      "source_kind": "missing",
+      "status": "ready",
+      "step_key": "native-qwen3.8-27b/hf/native/parity_mrcr200@off/eval/full",
+      "units": [
+        {
+          "chunk": 0,
+          "id": "8needle_0-133",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 35982
+        },
+        {
+          "chunk": 1,
+          "id": "4needle_0-345",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 36485
+        },
+        {
+          "chunk": 2,
+          "id": "8needle_0-344",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 37006
+        },
+        {
+          "chunk": 3,
+          "id": "2needle_0-374",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 39011
+        },
+        {
+          "chunk": 4,
+          "id": "2needle_0-373",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 41706
+        },
+        {
+          "chunk": 5,
+          "id": "2needle_0-385",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 42648
+        },
+        {
+          "chunk": 6,
+          "id": "8needle_0-307",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 42899
+        },
+        {
+          "chunk": 7,
+          "id": "2needle_0-320",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 45241
+        },
+        {
+          "chunk": 8,
+          "id": "4needle_0-308",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 46635
+        },
+        {
+          "chunk": 9,
+          "id": "8needle_0-309",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 46668
+        },
+        {
+          "chunk": 10,
+          "id": "2needle_0-364",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 47581
+        },
+        {
+          "chunk": 11,
+          "id": "4needle_0-305",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 47612
+        },
+        {
+          "chunk": 12,
+          "id": "8needle_0-370",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 47834
+        },
+        {
+          "chunk": 13,
+          "id": "4needle_0-361",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 49505
+        },
+        {
+          "chunk": 14,
+          "id": "4needle_0-398",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 49902
+        },
+        {
+          "chunk": 15,
+          "id": "2needle_0-303",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 49938
+        },
+        {
+          "chunk": 16,
+          "id": "8needle_0-367",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 50941
+        },
+        {
+          "chunk": 17,
+          "id": "4needle_0-335",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 51341
+        },
+        {
+          "chunk": 18,
+          "id": "2needle_0-384",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 51783
+        },
+        {
+          "chunk": 19,
+          "id": "8needle_0-387",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 53807
+        },
+        {
+          "chunk": 20,
+          "id": "4needle_0-386",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 54207
+        },
+        {
+          "chunk": 21,
+          "id": "8needle_0-352",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 55608
+        },
+        {
+          "chunk": 22,
+          "id": "2needle_0-324",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 56767
+        },
+        {
+          "chunk": 23,
+          "id": "8needle_0-395",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 56841
+        },
+        {
+          "chunk": 24,
+          "id": "4needle_0-316",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 58412
+        },
+        {
+          "chunk": 25,
+          "id": "8needle_0-381",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 59514
+        },
+        {
+          "chunk": 26,
+          "id": "8needle_0-343",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 60104
+        },
+        {
+          "chunk": 27,
+          "id": "4needle_0-368",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 62135
+        },
+        {
+          "chunk": 28,
+          "id": "2needle_0-352",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 62172
+        },
+        {
+          "chunk": 29,
+          "id": "4needle_0-355",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 62794
+        },
+        {
+          "chunk": 30,
+          "id": "2needle_0-388",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 63117
+        },
+        {
+          "chunk": 31,
+          "id": "2needle_0-377",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 67712
+        },
+        {
+          "chunk": 32,
+          "id": "2needle_0-328",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 68877
+        },
+        {
+          "chunk": 33,
+          "id": "8needle_0-322",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 69179
+        },
+        {
+          "chunk": 34,
+          "id": "2needle_0-327",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 69902
+        },
+        {
+          "chunk": 35,
+          "id": "8needle_1-218",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 72459
+        },
+        {
+          "chunk": 36,
+          "id": "8needle_1-252",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 73476
+        },
+        {
+          "chunk": 37,
+          "id": "4needle_1-268",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 76759
+        },
+        {
+          "chunk": 38,
+          "id": "2needle_1-211",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 80718
+        },
+        {
+          "chunk": 39,
+          "id": "4needle_1-230",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 81687
+        },
+        {
+          "chunk": 40,
+          "id": "4needle_1-207",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 82350
+        },
+        {
+          "chunk": 41,
+          "id": "4needle_1-228",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 87102
+        },
+        {
+          "chunk": 42,
+          "id": "8needle_1-213",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 87506
+        },
+        {
+          "chunk": 43,
+          "id": "2needle_1-215",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 88179
+        },
+        {
+          "chunk": 44,
+          "id": "4needle_1-273",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 89404
+        },
+        {
+          "chunk": 45,
+          "id": "4needle_1-224",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 89467
+        },
+        {
+          "chunk": 46,
+          "id": "2needle_1-203",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 91104
+        },
+        {
+          "chunk": 47,
+          "id": "2needle_1-254",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 93828
+        },
+        {
+          "chunk": 48,
+          "id": "8needle_1-254",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 96415
+        },
+        {
+          "chunk": 49,
+          "id": "2needle_1-237",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 99439
+        },
+        {
+          "chunk": 50,
+          "id": "4needle_1-210",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 101934
+        },
+        {
+          "chunk": 51,
+          "id": "4needle_1-206",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 105642
+        },
+        {
+          "chunk": 52,
+          "id": "8needle_1-251",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 105902
+        },
+        {
+          "chunk": 53,
+          "id": "8needle_1-243",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 106470
+        },
+        {
+          "chunk": 54,
+          "id": "4needle_1-281",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 108507
+        },
+        {
+          "chunk": 55,
+          "id": "2needle_1-266",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 110670
+        },
+        {
+          "chunk": 56,
+          "id": "8needle_1-255",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 111997
+        },
+        {
+          "chunk": 57,
+          "id": "8needle_1-231",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 113514
+        },
+        {
+          "chunk": 58,
+          "id": "8needle_1-222",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 118688
+        },
+        {
+          "chunk": 59,
+          "id": "2needle_1-210",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 119295
+        },
+        {
+          "chunk": 60,
+          "id": "4needle_1-233",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 123819
+        },
+        {
+          "chunk": 61,
+          "id": "4needle_1-241",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 126805
+        },
+        {
+          "chunk": 62,
+          "id": "2needle_1-234",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 130438
+        },
+        {
+          "chunk": 63,
+          "id": "4needle_1-223",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 135383
+        },
+        {
+          "chunk": 64,
+          "id": "4needle_1-289",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 136212
+        },
+        {
+          "chunk": 65,
+          "id": "8needle_1-235",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 137240
+        },
+        {
+          "chunk": 66,
+          "id": "8needle_0-45",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 146760
+        },
+        {
+          "chunk": 67,
+          "id": "8needle_0-57",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 149032
+        },
+        {
+          "chunk": 68,
+          "id": "2needle_0-90",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 153038
+        },
+        {
+          "chunk": 69,
+          "id": "2needle_0-94",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 154340
+        },
+        {
+          "chunk": 70,
+          "id": "2needle_0-0",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 158629
+        },
+        {
+          "chunk": 71,
+          "id": "4needle_0-27",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 164778
+        },
+        {
+          "chunk": 72,
+          "id": "4needle_0-11",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 168428
+        },
+        {
+          "chunk": 73,
+          "id": "8needle_0-96",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 180879
+        },
+        {
+          "chunk": 74,
+          "id": "2needle_0-34",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 189698
+        },
+        {
+          "chunk": 75,
+          "id": "8needle_0-11",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 190042
+        },
+        {
+          "chunk": 76,
+          "id": "2needle_0-84",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 193828
+        },
+        {
+          "chunk": 77,
+          "id": "8needle_0-10",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 194714
+        },
+        {
+          "chunk": 78,
+          "id": "8needle_0-55",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 195062
+        },
+        {
+          "chunk": 79,
+          "id": "2needle_0-86",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 196355
+        },
+        {
+          "chunk": 80,
+          "id": "4needle_0-78",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 197075
+        },
+        {
+          "chunk": 81,
+          "id": "4needle_0-14",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 198743
+        },
+        {
+          "chunk": 82,
+          "id": "2needle_0-27",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 208486
+        },
+        {
+          "chunk": 83,
+          "id": "8needle_0-22",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 211595
+        },
+        {
+          "chunk": 84,
+          "id": "8needle_0-25",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 212035
+        },
+        {
+          "chunk": 85,
+          "id": "4needle_0-83",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 215566
+        },
+        {
+          "chunk": 86,
+          "id": "4needle_0-93",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 222038
+        },
+        {
+          "chunk": 87,
+          "id": "2needle_0-58",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 223243
+        },
+        {
+          "chunk": 88,
+          "id": "4needle_0-22",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 225206
+        },
+        {
+          "chunk": 89,
+          "id": "2needle_0-92",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 226625
+        },
+        {
+          "chunk": 90,
+          "id": "8needle_0-42",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 233607
+        },
+        {
+          "chunk": 91,
+          "id": "4needle_0-94",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 245515
+        },
+        {
+          "chunk": 92,
+          "id": "4needle_0-15",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 248460
+        },
+        {
+          "chunk": 93,
+          "id": "8needle_0-43",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 250828
+        },
+        {
+          "chunk": 94,
+          "id": "2needle_0-69",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 255914
+        },
+        {
+          "chunk": 95,
+          "id": "8needle_0-90",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 256013
+        },
+        {
+          "chunk": 96,
+          "id": "4needle_0-49",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 258277
+        },
+        {
+          "chunk": 97,
+          "id": "2needle_0-18",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 261328
+        }
+      ]
+    },
+    {
+      "arm": "map:sup1k_s2_tok",
+      "canonical_result_relative": "results/parity_mrcr200@off/mapped/qwen3.5-4b__qwen3.8-27b/69043c6c6be037fd.jsonl",
+      "eval_id": "parity_mrcr200@off",
+      "execute_suffix": [
+        "--execute",
+        "--chunk",
+        "${CHUNK}",
+        "--shard",
+        "0",
+        "--n-shards",
+        "1"
+      ],
+      "id_count": 13,
+      "index": 4,
+      "max_tokens": 155176,
+      "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+      "placement": {
+        "receiver_devices": [
+          "cuda:0",
+          "cuda:1"
+        ],
+        "source_devices": [
+          "cpu"
+        ]
+      },
+      "plan_argv": [
+        "python",
+        "-m",
+        "campaigns.qwen38_flagship_hillclimb_20261122.exact_id_recovery",
+        "--pipeline",
+        "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+        "--step-key",
+        "eval-qwen3.5-4b__qwen3.8-27b/map:sup1k_s2_tok/parity_mrcr200@off/full",
+        "--item-lock",
+        "${ITEM_LOCK}",
+        "--gpus",
+        "2x80",
+        "--chunk-max-items",
+        "1",
+        "--result",
+        "${KVT_ROOT}/results/parity_mrcr200@off/mapped/qwen3.5-4b__qwen3.8-27b/69043c6c6be037fd.jsonl",
+        "--explicit-missing-only",
+        "--receiver-devices",
+        "cuda:0,cuda:1",
+        "--retry-max-new",
+        "8192",
+        "--retry-id",
+        "4needle_0-175",
+        "--retry-id",
+        "8needle_0-344",
+        "--retry-id",
+        "8needle_0-309",
+        "--retry-id",
+        "8needle_0-370",
+        "--retry-id",
+        "4needle_0-335",
+        "--retry-id",
+        "8needle_0-395",
+        "--retry-id",
+        "8needle_0-381",
+        "--retry-id",
+        "8needle_0-343",
+        "--retry-id",
+        "2needle_1-215",
+        "--retry-id",
+        "4needle_1-224",
+        "--retry-id",
+        "8needle_1-222",
+        "--retry-id",
+        "4needle_1-241",
+        "--retry-id",
+        "8needle_0-57"
+      ],
+      "result_key": "69043c6c6be037fd",
+      "retry_max_new": 8192,
+      "source_kind": "retry",
+      "status": "ready",
+      "step_key": "eval-qwen3.5-4b__qwen3.8-27b/map:sup1k_s2_tok/parity_mrcr200@off/full",
+      "units": [
+        {
+          "chunk": 0,
+          "id": "4needle_0-175",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 36231
+        },
+        {
+          "chunk": 1,
+          "id": "8needle_0-344",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 43150
+        },
+        {
+          "chunk": 2,
+          "id": "8needle_0-309",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 52812
+        },
+        {
+          "chunk": 3,
+          "id": "8needle_0-370",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 53978
+        },
+        {
+          "chunk": 4,
+          "id": "4needle_0-335",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 57485
+        },
+        {
+          "chunk": 5,
+          "id": "8needle_0-395",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 62985
+        },
+        {
+          "chunk": 6,
+          "id": "8needle_0-381",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 65658
+        },
+        {
+          "chunk": 7,
+          "id": "8needle_0-343",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 66248
+        },
+        {
+          "chunk": 8,
+          "id": "2needle_1-215",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 94323
+        },
+        {
+          "chunk": 9,
+          "id": "4needle_1-224",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 95611
+        },
+        {
+          "chunk": 10,
+          "id": "8needle_1-222",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 124832
+        },
+        {
+          "chunk": 11,
+          "id": "4needle_1-241",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 132949
+        },
+        {
+          "chunk": 12,
+          "id": "8needle_0-57",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 155176
+        }
+      ]
+    },
+    {
+      "arm": "map:task_bcb_t1024_qwen38_frozen",
+      "canonical_result_relative": "results/parity_mrcr200@off/mapped/qwen3.5-4b__qwen3.8-27b/1762289dedf75aa0.jsonl",
+      "eval_id": "parity_mrcr200@off",
+      "execute_suffix": [
+        "--execute",
+        "--chunk",
+        "${CHUNK}",
+        "--shard",
+        "0",
+        "--n-shards",
+        "1"
+      ],
+      "id_count": 1,
+      "index": 5,
+      "max_tokens": 64556,
+      "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+      "placement": {
+        "receiver_devices": [
+          "cuda:0",
+          "cuda:1"
+        ],
+        "source_devices": [
+          "cpu"
+        ]
+      },
+      "plan_argv": [
+        "python",
+        "-m",
+        "campaigns.qwen38_flagship_hillclimb_20261122.exact_id_recovery",
+        "--pipeline",
+        "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+        "--step-key",
+        "eval-qwen3.5-4b__qwen3.8-27b/map:task_bcb_t1024_qwen38_frozen/parity_mrcr200@off/full",
+        "--item-lock",
+        "${ITEM_LOCK}",
+        "--gpus",
+        "2x80",
+        "--chunk-max-items",
+        "1",
+        "--result",
+        "${KVT_ROOT}/results/parity_mrcr200@off/mapped/qwen3.5-4b__qwen3.8-27b/1762289dedf75aa0.jsonl",
+        "--explicit-missing-only",
+        "--receiver-devices",
+        "cuda:0,cuda:1",
+        "--retry-max-new",
+        "8192",
+        "--retry-id",
+        "4needle_0-316"
+      ],
+      "result_key": "1762289dedf75aa0",
+      "retry_max_new": 8192,
+      "source_kind": "retry",
+      "status": "ready",
+      "step_key": "eval-qwen3.5-4b__qwen3.8-27b/map:task_bcb_t1024_qwen38_frozen/parity_mrcr200@off/full",
+      "units": [
+        {
+          "chunk": 0,
+          "id": "4needle_0-316",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 64556
+        }
+      ]
+    },
+    {
+      "arm": "map:task_deveval_qwen38_frozen",
+      "canonical_result_relative": "results/parity_mrcr200@off/mapped/qwen3.5-4b__qwen3.8-27b/363e78dd8e7b0361.jsonl",
+      "eval_id": "parity_mrcr200@off",
+      "execute_suffix": [
+        "--execute",
+        "--chunk",
+        "${CHUNK}",
+        "--shard",
+        "0",
+        "--n-shards",
+        "1"
+      ],
+      "id_count": 2,
+      "index": 6,
+      "max_tokens": 55649,
+      "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+      "placement": {
+        "receiver_devices": [
+          "cuda:0",
+          "cuda:1"
+        ],
+        "source_devices": [
+          "cpu"
+        ]
+      },
+      "plan_argv": [
+        "python",
+        "-m",
+        "campaigns.qwen38_flagship_hillclimb_20261122.exact_id_recovery",
+        "--pipeline",
+        "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+        "--step-key",
+        "eval-qwen3.5-4b__qwen3.8-27b/map:task_deveval_qwen38_frozen/parity_mrcr200@off/full",
+        "--item-lock",
+        "${ITEM_LOCK}",
+        "--gpus",
+        "2x80",
+        "--chunk-max-items",
+        "1",
+        "--result",
+        "${KVT_ROOT}/results/parity_mrcr200@off/mapped/qwen3.5-4b__qwen3.8-27b/363e78dd8e7b0361.jsonl",
+        "--explicit-missing-only",
+        "--receiver-devices",
+        "cuda:0,cuda:1",
+        "--retry-max-new",
+        "8192",
+        "--retry-id",
+        "4needle_0-163",
+        "--retry-id",
+        "4needle_0-361"
+      ],
+      "result_key": "363e78dd8e7b0361",
+      "retry_max_new": 8192,
+      "source_kind": "retry",
+      "status": "ready",
+      "step_key": "eval-qwen3.5-4b__qwen3.8-27b/map:task_deveval_qwen38_frozen/parity_mrcr200@off/full",
+      "units": [
+        {
+          "chunk": 0,
+          "id": "4needle_0-163",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 41023
+        },
+        {
+          "chunk": 1,
+          "id": "4needle_0-361",
+          "n_shards": 1,
+          "shard": 0,
+          "tokens": 55649
+        }
+      ]
+    },
+    {
+      "arm": "native:receiver",
+      "canonical_result_relative": "results/parity_mrcr200@off/native/qwen3.8-27b/5513c3da75df92dd.jsonl",
+      "eval_id": "parity_mrcr200@off",
+      "execute_suffix": null,
+      "id_count": 0,
+      "index": 7,
+      "max_tokens": null,
+      "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+      "placement": {
+        "pipeline": "normal",
+        "tensor_parallel": 2
+      },
+      "plan_argv": null,
+      "result_key": "5513c3da75df92dd",
+      "retry_max_new": 8192,
+      "source_kind": "retry",
+      "status": "no-op-empty-manifest-cell",
+      "step_key": "native-qwen3.8-27b/hf/native/parity_mrcr200@off/eval/full",
+      "units": []
+    }
+  ],
+  "format": "qwen38-tp2-blocked-plan-v1",
+  "host": {
+    "concurrent_execution_units": 1,
+    "gpu_memory_gib_each": 80,
+    "gpus": 2,
+    "tensor_parallel": 2
+  },
+  "id_count": 391,
+  "item_lock_sha256": "481a27b7abd1ca0091baf451fe3a6bc0bf4833db4b1e67435f5a4d657ad29928",
+  "schema_version": 1,
+  "sharding": {
+    "reason": "TP2 consumes both GPUs; execute singleton chunks serially into one canonical shard",
+    "rowlog_n_shards": 1,
+    "rowlog_shard": 0
+  },
+  "source_commit": "1c17bc756256b4707995511bd5de5d75ef018488"
+}
