@@ -22,7 +22,6 @@ allow_slow = ["kernel triton paged decode*", "eager decode"]
 
 [[jobs]]
 pair = "qwen3.5-4b__qwen3.8-27b"
-maps = ["sup1k_s2_tok"]
 arms = ["native:receiver"]
 natives = { "qwen3.8-27b" = "hf" }
 
