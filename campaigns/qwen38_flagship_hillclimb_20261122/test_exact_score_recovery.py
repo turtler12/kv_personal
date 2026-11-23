@@ -69,12 +69,47 @@ def test_resolve_rejects_nonexact_key_path_and_item_order(tmp_path: Path, monkey
     monkeypatch.setattr(tool, "nodes", lambda ctx: SimpleNamespace(steps={key: SimpleNamespace(body=lambda: body)}))
     lock = _lock(tmp_path / "lock.json", eval_id, ("b", "a"))
 
-    with pytest.raises(tool.ExactScoringError, match="ordered IDs differ"):
+    with pytest.raises(tool.ExactScoringError, match="ordered subset"):
         tool.resolve_target(tmp_path / "pipeline.toml", str(key), lock, base)
     with pytest.raises(tool.ExactScoringError, match="not canonical"):
         tool.resolve_target(tmp_path / "pipeline.toml", str(key), _lock(tmp_path / "lock2.json", eval_id, ids), tmp_path / "other.jsonl")
     with pytest.raises(tool.ExactScoringError, match="not found"):
         tool.resolve_target(tmp_path / "pipeline.toml", "score-missing", lock, base)
+
+
+def test_resolves_arc_300_lock_from_broader_500_item_selection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    eval_id = "arc-challenge@letter"
+    pipeline_ids = tuple(f"arc-{index:03d}" for index in range(500))
+    locked_ids = pipeline_ids[:300]
+    base = (tmp_path / "arc.jsonl").resolve()
+    body = _body(base, eval_id, pipeline_ids)
+    key = StepKey("score", f"exact@v1/{eval_id}")
+    monkeypatch.setattr(tool, "load_context", lambda path: object())
+    monkeypatch.setattr(tool, "nodes", lambda ctx: SimpleNamespace(steps={key: SimpleNamespace(body=lambda: body)}))
+
+    target = tool.resolve_target(
+        tmp_path / "pipeline.toml", str(key), _lock(tmp_path / "lock.json", eval_id, locked_ids), base,
+    )
+
+    assert target.locked_ids == locked_ids
+
+
+def test_resolve_rejects_lock_id_absent_from_broader_selection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    eval_id = "arc-challenge@letter"
+    base = (tmp_path / "arc.jsonl").resolve()
+    body = _body(base, eval_id, ("a", "b", "c"))
+    key = StepKey("score", f"exact@v1/{eval_id}")
+    monkeypatch.setattr(tool, "load_context", lambda path: object())
+    monkeypatch.setattr(tool, "nodes", lambda ctx: SimpleNamespace(steps={key: SimpleNamespace(body=lambda: body)}))
+
+    with pytest.raises(tool.ExactScoringError, match="ordered subset"):
+        tool.resolve_target(
+            tmp_path / "pipeline.toml", str(key), _lock(tmp_path / "lock.json", eval_id, ("a", "missing")), base,
+        )
 
 
 @pytest.mark.parametrize("schema,n", [(1, 2), (2, 3)])
@@ -102,7 +137,7 @@ def test_base_requires_canonical_header_count_and_complete_rows(tmp_path: Path, 
     monkeypatch.setattr(tool, "read_result", lambda path: (
         {"result_key": "result-key", "eval_id": "arc@letter"}, {"a|first": _row("a")},
     ))
-    with pytest.raises(tool.ExactScoringError, match="canonical item mismatch"):
+    with pytest.raises(tool.ExactScoringError, match="finished IDs are not exact"):
         tool.validate_base(target)
 
     monkeypatch.setattr(tool, "read_result", lambda path: (
@@ -126,19 +161,44 @@ def test_run_is_incremental_and_rejects_pending_scores(tmp_path: Path, monkeypat
         {"result_key": "result-key", "scorer": "math@v2"},
         {f"{row.id}|{row.pass_}|{tool.text_sha(row.text or '')}": {} for row in rows.values()},
     ))
-    calls: list[tuple[object, Path, object, object]] = []
+    calls: list[tuple[object, Path, object, object, object]] = []
 
-    def score_result(spec: object, path: Path, *, items: object, rules: object) -> ScoreSummary:
-        calls.append((spec, path, items, rules))
+    def score_result(spec: object, path: Path, *, items: object, rules: object, ids: object) -> ScoreSummary:
+        calls.append((spec, path, items, rules, ids))
         return ScoreSummary(score, "math@v2", None, rows=2, had=1, new=1, pending=0)
 
     monkeypatch.setattr(tool, "score_result", score_result)
     summary = tool.run_exact_score(target)
     assert (summary.had, summary.new) == (1, 1)
-    assert calls == [(body.spec, base, body.items_by_id(), body.ctx.rules)]
+    assert calls == [(body.spec, base, body.items_by_id(), body.ctx.rules, ("a", "b"))]
 
     monkeypatch.setattr(tool, "score_result", lambda *args, **kwargs: ScoreSummary(
         score, "math@v2", None, rows=2, had=1, new=0, pending=1,
     ))
     with pytest.raises(tool.ExactScoringError, match="unscored results remain"):
         tool.run_exact_score(target)
+
+
+def test_rejects_extra_finished_and_existing_or_new_score_ids(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    base = (tmp_path / "result-key.jsonl").resolve()
+    body = _body(base, "arc-challenge@letter", ("a", "b", "extra"))
+    score = base.parent / f"{base.stem}.scores" / "exact@v1.jsonl"
+    target = tool.ExactScoreTarget(body, base, score.resolve(), ("a", "b"))
+    header = {"result_key": "result-key", "eval_id": "arc-challenge@letter"}
+    rows = {"a|first": _row("a"), "b|first": _row("b"), "extra|first": _row("extra")}
+    monkeypatch.setattr(tool, "read_result", lambda path: (header, rows))
+
+    with pytest.raises(tool.ExactScoringError, match="finished IDs are not exact"):
+        tool.validate_base(target)
+
+    rows.pop("extra|first")
+    score_header = {"result_key": "result-key", "scorer": "exact@v1"}
+    wanted = {f"{row.id}|{row.pass_}|{tool.text_sha(row.text or '')}": {} for row in rows.values()}
+    extra_key = f"extra|first|{tool.text_sha('answer')}"
+    monkeypatch.setattr(tool, "read_scores", lambda path: (score_header, {**wanted, extra_key: {}}))
+    with pytest.raises(tool.ExactScoringError, match="score IDs are not exact"):
+        tool.validate_score_ids(target, require_complete=False)
+    with pytest.raises(tool.ExactScoringError, match="score IDs are not exact"):
+        tool.validate_scores(target, ScoreSummary(score, "exact@v1", None, 2, 1, 1, 0), 2)

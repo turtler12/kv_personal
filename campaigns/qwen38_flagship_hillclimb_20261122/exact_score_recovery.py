@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -83,10 +84,11 @@ def resolve_target(pipeline: Path, score_key: str, lock: Path, base: Path) -> Ex
         raise ExactScoringError(f"base is not canonical for {score_key}: {requested_base} != {canonical_base}")
     locked_ids = load_locked_ids(lock, body.spec.id)
     wanted_ids = tuple(item.id for item in body.wanted())
-    if wanted_ids != locked_ids:
+    wanted_iter = iter(wanted_ids)
+    if any(not any(candidate == locked_id for candidate in wanted_iter) for locked_id in locked_ids):
         raise ExactScoringError(
-            f"{score_key}: pipeline items do not exactly match the schema-v2 lock "
-            f"({len(wanted_ids)} != {len(locked_ids)} or ordered IDs differ)"
+            f"{score_key}: schema-v2 lock is not an ordered subset of the pipeline items "
+            f"(pipeline={len(wanted_ids)}, lock={len(locked_ids)})"
         )
     return ExactScoreTarget(body, canonical_base, canonical_score, locked_ids)
 
@@ -106,18 +108,37 @@ def validate_base(target: ExactScoreTarget) -> int:
             f"{target.base}: header eval_id {header.get('eval_id')!r} != {target.body.spec.id!r}"
         )
     locked = set(target.locked_ids)
-    seen = {row.id for row in rows.values()}
-    unknown = sorted(seen - locked)
-    missing = [item_id for item_id in target.locked_ids if item_id not in seen]
-    if unknown or missing or len(seen) != len(target.locked_ids):
+    counts = Counter(row.id for row in rows.values())
+    unknown = sorted(set(counts) - locked)
+    missing = [item_id for item_id in target.locked_ids if item_id not in counts]
+    repeated = sorted(item_id for item_id, count in counts.items() if count != 1)
+    if unknown or missing or repeated or len(rows) != len(target.locked_ids):
         raise ExactScoringError(
-            f"{target.base}: canonical item mismatch: expected={len(target.locked_ids)}, seen={len(seen)}, "
-            f"missing={missing[:3]}, unknown={unknown[:3]}"
+            f"{target.base}: finished IDs are not exact: expected={len(target.locked_ids)}, rows={len(rows)}, "
+            f"missing={missing[:3]}, unknown={unknown[:3]}, repeated={repeated[:3]}"
         )
     incomplete = sorted({row.id for row in rows.values() if row.text is None or row.finish is None})
     if incomplete:
         raise ExactScoringError(f"{target.base}: pending result rows for canonical IDs {incomplete[:3]}")
     return len(rows)
+
+
+def validate_score_ids(target: ExactScoreTarget, *, require_complete: bool) -> None:
+    """Forbid score rows outside the exact locked result rows, before and after scoring."""
+    header, scores = read_scores(target.score)
+    if not header and not scores and not require_complete:
+        return
+    if header.get("result_key") != target.base.stem or header.get("scorer") != target.body.scorer:
+        raise ExactScoringError(f"{target.score}: score header does not preserve canonical result/scorer names")
+    _, rows = read_result(target.base)
+    wanted = {f"{row.id}|{row.pass_}|{text_sha(row.text or '')}" for row in rows.values()}
+    missing = sorted(wanted - scores.keys()) if require_complete else []
+    extra = sorted(scores.keys() - wanted)
+    if missing or extra or (require_complete and len(scores) != len(target.locked_ids)):
+        raise ExactScoringError(
+            f"{target.score}: score IDs are not exact: expected={len(target.locked_ids)}, scores={len(scores)}, "
+            f"missing={missing[:3]}, extra={extra[:3]}"
+        )
 
 
 def validate_scores(target: ExactScoreTarget, summary: ScoreSummary, expected_rows: int) -> None:
@@ -131,23 +152,18 @@ def validate_scores(target: ExactScoreTarget, summary: ScoreSummary, expected_ro
         raise ExactScoringError(
             f"{target.score}: unscored results remain: rows={summary.rows}/{expected_rows}, pending={summary.pending}"
         )
-    header, scores = read_scores(target.score)
-    if header.get("result_key") != target.base.stem or header.get("scorer") != target.body.scorer:
-        raise ExactScoringError(f"{target.score}: score header does not preserve canonical result/scorer names")
-    _, rows = read_result(target.base)
-    wanted = {f"{row.id}|{row.pass_}|{text_sha(row.text or '')}" for row in rows.values()}
-    missing = sorted(wanted - scores.keys())
-    if missing:
-        raise ExactScoringError(f"{target.score}: {len(missing)} result rows remain unscored")
+    validate_score_ids(target, require_complete=True)
 
 
 def run_exact_score(target: ExactScoreTarget) -> ScoreSummary:
     expected_rows = validate_base(target)
+    validate_score_ids(target, require_complete=False)
     summary = score_result(
         target.body.spec,
         target.base,
         items=target.body.items_by_id(),
         rules=target.body.ctx.rules,
+        ids=target.locked_ids,
     )
     validate_scores(target, summary, expected_rows)
     return summary
