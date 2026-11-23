@@ -142,17 +142,15 @@ def discover(provider_roots: Mapping[str, Path]) -> dict[tuple[str, str], Candid
             if candidate is None:
                 continue
             key = (candidate.eval_id, candidate.arm)
-            if key not in wanted:
+            expected_provider = wanted.get(key)
+            if expected_provider is None or provider != expected_provider:
+                # Provider roots may legitimately overlap because KVT caches prior
+                # results. Select only the campaign-owned provider for each cell.
                 continue
             previous = found.get(key)
             if previous is not None:
                 raise CurationError(
                     f"duplicate requested cell {key[0]} {key[1]}: {previous.base} and {path}"
-                )
-            expected_provider = wanted[key]
-            if provider != expected_provider:
-                raise CurationError(
-                    f"requested cell {key[0]} {key[1]} belongs to {expected_provider}, found in {provider}: {path}"
                 )
             found[key] = candidate
     missing = [cell for cell in requested_cells() if (cell.eval_id, cell.arm) not in found]

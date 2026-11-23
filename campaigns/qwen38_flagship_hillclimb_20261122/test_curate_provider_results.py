@@ -88,6 +88,22 @@ def test_curates_exact_provider_cells_deterministically_and_read_only(tmp_path: 
     assert before == {"lambda": _digests(lambda_root), "runpod": _digests(runpod_root)}
 
 
+def test_ignores_valid_overlapping_cells_from_unowned_provider(tmp_path: Path) -> None:
+    lambda_root, runpod_root = _roots(tmp_path)
+    lambda_cell = requested_cells()[0]
+    runpod_cell = next(cell for cell in requested_cells() if cell.provider == "runpod")
+    _write_cell(runpod_root, lambda_cell.eval_id, lambda_cell.arm, suffix="-cached")
+    _write_cell(lambda_root, runpod_cell.eval_id, runpod_cell.arm, suffix="-cached")
+
+    destination = tmp_path / "curated"
+    manifest = curate(lambda_root=lambda_root, runpod_root=runpod_root, destination=destination)
+
+    assert len(manifest["cells"]) == len(requested_cells())
+    selected = {(cell["provider"], cell["eval_id"], cell["arm"]) for cell in manifest["cells"]}
+    assert ("lambda", lambda_cell.eval_id, lambda_cell.arm) in selected
+    assert ("runpod", runpod_cell.eval_id, runpod_cell.arm) in selected
+
+
 def test_rejects_duplicate_requested_cell_without_publishing(tmp_path: Path) -> None:
     lambda_root, runpod_root = _roots(tmp_path)
     cell = requested_cells()[0]
