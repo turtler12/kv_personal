@@ -1,6 +1,6 @@
 # Finalization runbook
 
-This runbook is intentionally non-destructive. Run it only after the TP2 host executor has returned successfully. The corrected tooling pin is `3156c86a95e33363c232c3ff494a9ddb40940eb6` (`Fix post-TP2 TP1 shard wiring`), which contains campaign compute commit `9ca27a70b15a5349c7be55c3c5801588727074a4` in its ancestry. Do not substitute the pre-fix conductor. The sequence below preserves the actual completed TP2 execution root, splits it into immutable base-only and shard-only roots containing exactly six canonical files each, prepares the complete post-TP2 workflow, executes only the generated and reviewed local scoring/audit script, and then continues to deterministic publication. It does not resume jobs, start remote work, alter provider roots, stop pods, or mutate remote objects. Every generated path must be new.
+This runbook is intentionally non-destructive. Run it only after the TP2 host executor has returned successfully. The required corrected tooling ancestry is `3156c86a95e33363c232c3ff494a9ddb40940eb6` (`Fix post-TP2 TP1 shard wiring`), which contains campaign compute commit `9ca27a70b15a5349c7be55c3c5801588727074a4` in its ancestry. The deployed `TOOLING_COMMIT` must be the repository's current full `HEAD` and must descend from both required commits. Do not substitute the pre-fix conductor. The sequence below preserves the actual completed TP2 execution root, splits it into immutable base-only and shard-only roots containing exactly six canonical files each, prepares the complete post-TP2 workflow, executes only the generated and reviewed local scoring/audit script, and then continues to deterministic publication. It does not resume jobs, start remote work, alter provider roots, stop pods, or mutate remote objects. Every generated path must be new.
 
 ## Required operator inputs
 
@@ -36,7 +36,7 @@ export PUBLIC_BASE='https://PUBLIC_HOST/PUBLIC_PREFIX' # same prefix, public and
 # Real campaign metadata, obtained from provider/job records rather than placeholders.
 export CAMPAIGN_COMMIT='9ca27a70b15a5349c7be55c3c5801588727074a4'
 export REQUIRED_TOOLING_COMMIT='3156c86a95e33363c232c3ff494a9ddb40940eb6'
-export TOOLING_COMMIT='3156c86a95e33363c232c3ff494a9ddb40940eb6'
+export TOOLING_COMMIT="$(git -C "$REPO" rev-parse HEAD)"
 export BASE_COMMIT='FULL_40_HEX_COMMIT'
 export ULTRA_COMMIT='FULL_40_HEX_COMMIT'
 export STARTED_UTC='2026-11-22T00:00:00Z'
