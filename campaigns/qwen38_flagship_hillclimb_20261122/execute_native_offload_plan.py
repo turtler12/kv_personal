@@ -29,12 +29,9 @@ from campaigns.qwen38_flagship_hillclimb_20261122.execute_tp2_blocked_plan impor
     canonical_retry_state,
     check_protected_workloads,
     completed_units,
-    emergent_retry_argv,
     parse_plan_output,
     require_exact_new_rows,
-    validate_first_execution_rows,
     validate_plan,
-    verify_current_chunk_zero,
     verify_source_commit,
     write_outputs,
 )
@@ -74,6 +71,85 @@ def native_offload_argv(
     if not saw_gpus or out.count("--native-cpu-offload") != 1:
         raise ExecutorError(f"cell {cell.get('index')}: incomplete native offload rewrite")
     return out
+
+
+def native_chunk_argv(
+    argv: Sequence[str], *, missing_ids: Sequence[str] = (), retry_ids: Sequence[str] = ()
+) -> list[str]:
+    """Select one exact ordered native batch and coalesce it into one recovery chunk."""
+    if not missing_ids and not retry_ids:
+        raise ExecutorError("native chunk selection is empty")
+    selected = [*missing_ids, *retry_ids]
+    if len(set(selected)) != len(selected):
+        raise ExecutorError("native chunk selection repeats an ID")
+    out: list[str] = []
+    index = 0
+    saw_chunk_max = False
+    while index < len(argv):
+        value = argv[index]
+        if value in {"--missing-id", "--retry-id", "--retry-max-new"}:
+            if index + 1 >= len(argv):
+                raise ExecutorError(f"malformed frozen {value} argument")
+            index += 2
+            continue
+        if value == "--chunk-max-items":
+            if index + 1 >= len(argv) or saw_chunk_max:
+                raise ExecutorError("malformed frozen --chunk-max-items argument")
+            out.extend([value, str(len(selected))])
+            saw_chunk_max = True
+            index += 2
+            continue
+        out.append(value)
+        index += 1
+    if not saw_chunk_max:
+        raise ExecutorError("frozen native argv lacks --chunk-max-items")
+    for item_id in missing_ids:
+        out.extend(["--missing-id", item_id])
+    for item_id in retry_ids:
+        out.extend(["--retry-id", item_id])
+    if retry_ids:
+        out.extend(["--retry-max-new", str(EMERGENT_RETRY_MAX_NEW)])
+    return out
+
+
+def verify_native_chunk(
+    argv: Sequence[str], units: Sequence[Unit], *, run: Run = subprocess.run
+) -> dict[str, Any]:
+    """Fail closed unless dry-run chunk zero exactly matches the selected native units."""
+    payload = parse_plan_output(_run_checked(argv, run=run))
+    chunks = payload.get("chunks")
+    expected_ids = [unit.item_id for unit in units]
+    expected_tokens = max(unit.tokens for unit in units)
+    if (
+        not isinstance(chunks, list)
+        or len(chunks) != 1
+        or chunks[0].get("index") != 0
+        or chunks[0].get("count") != len(units)
+        or chunks[0].get("ids") != expected_ids
+        or chunks[0].get("max_tokens") != expected_tokens
+    ):
+        raise ExecutorError("dry-run chunk content differs from selected frozen native units")
+    if payload.get("placement") != {"devices": ["cuda:0", "cpu"]}:
+        raise ExecutorError("native recovery did not select exact cuda:0,cpu placement")
+    return payload
+
+
+def validate_native_batch_rows(
+    missing_units: Sequence[Unit], retry_units: Sequence[Unit], result: Path, before: set[str]
+) -> set[str]:
+    """Require selected first/retry rows, allowing only canonical automatic retries."""
+    after = {row["rid"] for row in _physical_rows(result)}
+    added = after - before
+    removed = before - after
+    required = {f"{unit.item_id}|first" for unit in missing_units}
+    required |= {f"{unit.item_id}|retry" for unit in retry_units}
+    allowed_retries = {f"{unit.item_id}|retry" for unit in missing_units}
+    if removed or not required <= added or not added <= required | allowed_retries:
+        raise ExecutorError(
+            "native batch changed unexpected physical rows: "
+            f"added={sorted(added)} removed={sorted(removed)}"
+        )
+    return {rid.removesuffix("|retry") for rid in (added - required) & allowed_retries}
 
 
 def _gpu_state(run: Run) -> tuple[dict[int, tuple[str, int, int]], set[tuple[str, int]]]:
@@ -189,64 +265,62 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
     }
 
     cell = cells[3]
-    argv = native_offload_argv(cell, item_lock=args.item_lock, kvt_root=args.kvt_root)
-    payload = parse_plan_output(_run_checked(argv, run=run))
-    observed = [item for chunk in payload.get("chunks", []) for item in chunk.get("ids", [])]
-    if observed != [unit.item_id for unit in pending] or any(
-        chunk.get("count") != 1 for chunk in payload.get("chunks", [])
-    ):
-        raise ExecutorError("native dry-run pending units differ from frozen plan")
-    if payload.get("placement") != {"devices": ["cuda:0", "cpu"]}:
-        raise ExecutorError("native recovery did not select exact cuda:0,cpu placement")
-
-    retry_commands: list[tuple[Unit, list[str]]] = []
-    for unit in retry_pending:
-        retry_argv = emergent_retry_argv(argv, unit.item_id)
-        retry_unit = Unit(unit.cell_index, 0, unit.item_id, "retry", EMERGENT_RETRY_MAX_NEW)
-        verify_current_chunk_zero(retry_argv, retry_unit, run=run)
-        retry_commands.append((retry_unit, retry_argv))
-
-    if pending:
+    base = native_offload_argv(cell, item_lock=args.item_lock, kvt_root=args.kvt_root)
+    retry_units = [
+        Unit(unit.cell_index, 0, unit.item_id, "retry", EMERGENT_RETRY_MAX_NEW)
+        for unit in retry_pending
+    ]
+    selected_by_id = {unit.item_id: unit for unit in [*pending, *retry_units]}
+    selected = [selected_by_id[unit.item_id] for unit in native if unit.item_id in selected_by_id]
+    argv = None
+    if selected:
+        argv = native_chunk_argv(
+            base,
+            missing_ids=[unit.item_id for unit in pending],
+            retry_ids=[unit.item_id for unit in retry_units],
+        )
+        verify_native_chunk(argv, selected, run=run)
         _check_host(args, checks, run)
-        maximum = max(pending, key=lambda unit: (unit.tokens, unit.chunk))
-        _run_checked([*argv, "--probe-load", "--chunk", str(pending.index(maximum))], run=run)
-    for _unit, retry_argv in retry_commands:
-        _check_host(args, checks, run)
-        _run_checked([*retry_argv, "--probe-load", "--chunk", "0"], run=run)
+        _run_checked([*argv, "--probe-load", "--chunk", "0"], run=run)
 
     if not args.preflight_only:
-        for retry_unit, retry_argv in retry_commands:
+        if argv is not None:
             _check_host(args, checks, run)
-            verify_current_chunk_zero(retry_argv, retry_unit, run=run)
-            before = {row["rid"] for row in _physical_rows(results[retry_unit.cell_index])}
-            _run_checked([*retry_argv, "--execute", "--chunk", "0", "--shard", "0", "--n-shards", "1"], run=run)
-            require_exact_new_rows(results[retry_unit.cell_index], before, {f"{retry_unit.item_id}|retry"})
-            emergent_retries.add((retry_unit.cell_index, retry_unit.item_id))
-
-        for unit in pending:
-            _check_host(args, checks, run)
-            before = {row["rid"] for row in _physical_rows(results[unit.cell_index])}
-            verify_current_chunk_zero(argv, unit, run=run)
+            verify_native_chunk(argv, selected, run=run)
+            before = {row["rid"] for row in _physical_rows(results[3])}
             _run_checked([*argv, "--execute", "--chunk", "0", "--shard", "0", "--n-shards", "1"], run=run)
-            automatic_retry = validate_first_execution_rows(unit, results[unit.cell_index], before)
+            automatic_retries = validate_native_batch_rows(pending, retry_units, results[3], before)
             now = completed_units(native, results)
-            key = (unit.cell_index, unit.item_id, unit.pass_name)
-            if key not in now or len(now) != len(completed) + 1:
-                raise ExecutorError(f"execution did not add exactly expected native row: {key}")
+            expected_new = {(unit.cell_index, unit.item_id, unit.pass_name) for unit in pending}
+            if not expected_new <= now or len(now) != len(completed) + len(expected_new):
+                raise ExecutorError("execution did not add exactly expected native rows: cell 3")
             completed = now
-            if automatic_retry:
-                emergent_retries.add((unit.cell_index, unit.item_id))
-            if canonical_retry_state(unit, results[unit.cell_index]) == "pending":
-                retry_unit = Unit(unit.cell_index, 0, unit.item_id, "retry", EMERGENT_RETRY_MAX_NEW)
-                retry_argv = emergent_retry_argv(argv, unit.item_id)
+            emergent_retries.update((3, item_id) for item_id in automatic_retries)
+            emergent_retries.update((3, unit.item_id) for unit in retry_units)
+
+            newly_pending = [
+                unit for unit in pending
+                if canonical_retry_state(unit, results[unit.cell_index]) == "pending"
+            ]
+            if newly_pending:
+                emergent_units = [
+                    Unit(3, 0, unit.item_id, "retry", EMERGENT_RETRY_MAX_NEW)
+                    for unit in newly_pending
+                ]
+                retry_argv = native_chunk_argv(
+                    base, retry_ids=[unit.item_id for unit in emergent_units]
+                )
+                verify_native_chunk(retry_argv, emergent_units, run=run)
                 _check_host(args, checks, run)
-                verify_current_chunk_zero(retry_argv, retry_unit, run=run)
                 _run_checked([*retry_argv, "--probe-load", "--chunk", "0"], run=run)
-                verify_current_chunk_zero(retry_argv, retry_unit, run=run)
-                retry_before = {row["rid"] for row in _physical_rows(results[unit.cell_index])}
+                verify_native_chunk(retry_argv, emergent_units, run=run)
+                retry_before = {row["rid"] for row in _physical_rows(results[3])}
                 _run_checked([*retry_argv, "--execute", "--chunk", "0", "--shard", "0", "--n-shards", "1"], run=run)
-                require_exact_new_rows(results[unit.cell_index], retry_before, {f"{unit.item_id}|retry"})
-                emergent_retries.add((unit.cell_index, unit.item_id))
+                require_exact_new_rows(
+                    results[3], retry_before,
+                    {f"{unit.item_id}|retry" for unit in emergent_units},
+                )
+                emergent_retries.update((3, unit.item_id) for unit in emergent_units)
 
         expected = {(unit.cell_index, unit.item_id, unit.pass_name) for unit in native}
         if completed != expected or len(completed) != EXPECTED_NATIVE_IDS:
