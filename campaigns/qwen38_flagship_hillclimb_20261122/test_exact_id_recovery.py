@@ -13,6 +13,8 @@ from campaigns.qwen38_flagship_hillclimb_20261122.exact_id_recovery import (
     prompt_digest,
     select_pending_ids,
 )
+from kvt.pipeline import steps
+from kvt.pipeline.steps import EvalBody
 
 
 def _lock(path: Path, *, schema: int = 2, kind: str = "pair_items_of") -> Path:
@@ -118,3 +120,38 @@ def test_no_default_retry_accepts_explicit_budget() -> None:
     assert select_pending_ids(
         ("a",), rows, ("a",), budget_first=16, budget_retry=None, retry_max_new=16,
     ) == (("a",), (), ("a",))
+
+
+def test_exact_recovery_split_load_keeps_normal_pipeline_placement(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[dict[str, object]] = []
+    loaded = SimpleNamespace(generator=None, decoder=None)
+
+    def fake_load_arm(*args: object, **kwargs: object) -> object:
+        calls.append(kwargs)
+        return loaded
+
+    monkeypatch.setattr("kvt.evals.run.load_arm", fake_load_arm)
+    monkeypatch.setattr(steps, "local_devices", lambda: ("cuda:7",))
+    monkeypatch.setattr(steps, "release_arm", lambda: steps._HELD.clear())
+    body = object.__new__(EvalBody)
+    body.spec = SimpleNamespace(mode="choice")
+    body.pair = object()
+    body.ctx = SimpleNamespace(rules=object())
+    body.node = SimpleNamespace(spec=SimpleNamespace(args={"tokens": 17}))
+    body.exported = lambda: None
+    body.models = lambda: {"source": object(), "receiver": object()}
+
+    steps._HELD.clear()
+    EvalBody.loaded(body, "arm", "speed")
+    assert calls[-1]["devices"] == ("cuda:7",)
+    assert calls[-1]["source_devices"] is None
+    assert calls[-1]["receiver_devices"] is None
+
+    EvalBody.loaded(
+        body, "arm", "speed", source_devices=("cpu",), receiver_devices=("cuda:0",),
+    )
+    assert calls[-1]["devices"] is None
+    assert calls[-1]["source_devices"] == ("cpu",)
+    assert calls[-1]["receiver_devices"] == ("cuda:0",)
+    assert len(calls) == 2
+    steps._HELD.clear()

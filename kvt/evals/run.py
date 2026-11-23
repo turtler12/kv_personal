@@ -353,15 +353,23 @@ def _reused(spec: EvalSpec, base: Path, missing: Collection[str], key_of: Callab
 # ---- loading
 def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, ModelSpec],
              speed: SpeedConfig, rules: GlobalsConfig, devices: tuple[str, ...] | None = None,
+             source_devices: tuple[str, ...] | None = None, receiver_devices: tuple[str, ...] | None = None,
              tokens: int | None = None, exported: Path | None = None) -> Loaded:
     """Load the arm's models on their layout (or the OpenRouter generator); mapped: source + receiver + map; control:
     source with control weights. ``devices`` overrides placement; ``tokens`` = sequence size the layout is planned for;
-    ``exported``: a vLLM mapped arm's prefix files from its export step (no source or map loaded).
+    ``source_devices`` / ``receiver_devices`` are an opt-in split override for local mapped arms; ``exported``: a vLLM
+    mapped arm's prefix files from its export step (no source or map loaded).
     """
     from kvt.models import registry
     from kvt.models.placement import map_gpu_bytes, stage_tokens, step_layout
 
     size = stage_tokens(rules) if tokens is None else tokens
+    if devices is not None and (source_devices is not None or receiver_devices is not None):
+        raise ValueError("devices cannot be combined with source_devices or receiver_devices")
+    if (source_devices is None) != (receiver_devices is None):
+        raise ValueError("source_devices and receiver_devices must be provided together")
+    if source_devices is not None and arm.kind != "mapped":
+        raise ValueError("split source/receiver placement is supported only for mapped arms")
 
     model = models[arm.model]
     if arm.backend.kind == "vllm":
@@ -385,12 +393,14 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
             raise ValueError(f"{arm.label}: a mapped arm needs its pair, source and map key")
         rel = paths.map_file_rel(pair.name, arm.map_run_key)
         served_src = arm.source_backend is not None
-        lay = None if devices else step_layout(None if served_src else models[arm.source], model, size, train=False,
-                                               fixed=map_gpu_bytes(pair, arm))
+        split = source_devices is not None or receiver_devices is not None
+        lay = None if devices or split else step_layout(None if served_src else models[arm.source], model, size,
+                                                        train=False, fixed=map_gpu_bytes(pair, arm))
         if not served_src:
-            source = registry.load(models[arm.source], Placement(devices) if lay is None else lay.placement("source"),
-                                   speed=speed)
-        decoder = registry.load(model, Placement(devices) if lay is None else lay.placement("receiver"), speed=speed)
+            source_place = Placement(source_devices or devices) if lay is None else lay.placement("source")
+            source = registry.load(models[arm.source], source_place, speed=speed)
+        receiver_place = Placement(receiver_devices or devices) if lay is None else lay.placement("receiver")
+        decoder = registry.load(model, receiver_place, speed=speed)
         slot_map = SlotMap.load(paths.hot(rel))
         if slot_map.digest() != arm.map_digest:
             raise ValueError(f"{arm.label}: map digest {slot_map.digest()} != arm digest {arm.map_digest}")

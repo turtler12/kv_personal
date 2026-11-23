@@ -497,8 +497,8 @@ class EvalBody(_Body):
         """This node's items, then its shard: the pair's answered items (same for every arm) within the arm's window;
         never cut by the planned tokens."""
         from kvt.evals.benches import bench
-        from kvt.evals.lengths import within_window
         from kvt.evals.generate import shard_items
+        from kvt.evals.lengths import within_window
 
         every = eval_items_of(self.ctx, self.spec, self.items)
         pairs = [str(p) for p in self.args.get("pairs", [self.args["pair"]])]   # type: ignore[union-attr]
@@ -761,7 +761,9 @@ class EvalBody(_Body):
             f"({freed / 1e9:.2f} GB as rows landed, {gone / 1e9:.2f} GB left over)")
         return gone
 
-    def loaded(self, arm, speed: SpeedConfig, tokens: int | None = None) -> Loaded:  # noqa: ANN001 - an ArmId
+    def loaded(self, arm, speed: SpeedConfig, tokens: int | None = None, *,
+               source_devices: tuple[str, ...] | None = None,
+               receiver_devices: tuple[str, ...] | None = None) -> Loaded:  # noqa: ANN001 - an ArmId
         """The arm's models: those this process holds for the same arm and knobs, else a fresh load; plus a
         generator when this eval generates."""
         from kvt.evals.run import load_arm
@@ -772,11 +774,14 @@ class EvalBody(_Body):
         if size is not None:   # one load serves every later node of the arm in this process
             size = max([size, *(t for a, t in _HELD.get("batch", ()) if a == arm)])   # type: ignore[attr-defined]
         files = self.exported()
-        if held is None or held[0] != (arm, speed, files) or (size or 0) > (_HELD.get("tokens") or 0):
+        load_key = (arm, speed, files, source_devices, receiver_devices)
+        if held is None or held[0] != load_key or (size or 0) > (_HELD.get("tokens") or 0):
             release_arm()
-            _HELD["arm"] = ((arm, speed, files), load_arm(self.spec, arm, self.pair, models=self.models(), speed=speed,
-                                                          rules=self.ctx.rules, devices=local_devices(), tokens=size,
-                                                          exported=files))
+            devices = None if source_devices is not None or receiver_devices is not None else local_devices()
+            _HELD["arm"] = (load_key, load_arm(
+                self.spec, arm, self.pair, models=self.models(), speed=speed, rules=self.ctx.rules, devices=devices,
+                source_devices=source_devices, receiver_devices=receiver_devices, tokens=size, exported=files,
+            ))
             _HELD["tokens"] = size     # a held load serves any later eval of the arm needing no more tokens
         loaded: Loaded = _HELD["arm"][1]   # type: ignore[index]
         if files is not None:

@@ -259,7 +259,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise RecoveryError(f"chunk index {args.chunk} is out of range 0..{len(chunks) - 1}")
     chunk = chunks[args.chunk]
     speed = node_speed(ctx, node, ctx.pipeline)
-    loaded = body.loaded(arm, speed, chunk.max_tokens)
+    loaded = body.loaded(
+        arm, speed, chunk.max_tokens, source_devices=("cpu",), receiver_devices=("cuda:0",),
+    )
     if args.probe_load:
         release_arm()
         print(json.dumps({"loaded": True, "chunk": chunk.index, "max_tokens": chunk.max_tokens}, sort_keys=True))
