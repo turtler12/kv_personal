@@ -37,6 +37,7 @@ INPUT_LABELS = (
     "recovery_b",
     "recovery_c",
     "tp2_base_root",
+    "tp1_root",
     "tp2_shard_root",
     "preliminary_exact_spec",
 )
@@ -154,7 +155,8 @@ def _render_execution_script(*, workspace: Path, destination: Path, plan: Mappin
 
 def prepare(*, item_lock: Path, lambda_root: Path, runpod_aux_root: Path,
             recovery_a: Path, recovery_b: Path, recovery_c: Path,
-            tp2_base_root: Path, tp2_shard_root: Path, preliminary_exact_spec: Path,
+            tp2_base_root: Path, tp1_root: Path, tp2_shard_root: Path,
+            preliminary_exact_spec: Path,
             workspace: Path, destination: Path) -> dict[str, Any]:
     """Prepare all local post-TP2 artifacts, deleting the workspace on any failure."""
     inputs = {
@@ -165,6 +167,7 @@ def prepare(*, item_lock: Path, lambda_root: Path, runpod_aux_root: Path,
         "recovery_b": recovery_b,
         "recovery_c": recovery_c,
         "tp2_base_root": tp2_base_root,
+        "tp1_root": tp1_root,
         "tp2_shard_root": tp2_shard_root,
         "preliminary_exact_spec": preliminary_exact_spec,
     }
@@ -187,17 +190,15 @@ def prepare(*, item_lock: Path, lambda_root: Path, runpod_aux_root: Path,
         (workspace / "preservation.json").write_text(json.dumps(preservation, indent=2, sort_keys=True) + "\n")
 
         stripped_root = workspace / "stripped-runpod-base"
-        legacy_shards = workspace / "legacy-high-context-shards"
         stripped = build_stripped_runpod_root.build(
             root_a=recovery_a, root_b=recovery_b, root_c=recovery_c,
             tp2_base_root=tp2_base_root, destination=stripped_root,
-            legacy_shard_destination=legacy_shards,
         )
         validated_tp2_shards = build_stripped_runpod_root.validate_tp2_shards(tp2_shard_root)
         recovery = {lane: workspace / f"recovery-{lane}" for lane in "abc"}
         assembly = assemble_high_context_lanes.assemble(
             preserved_root=stripped_root,
-            tp1_root=legacy_shards,
+            tp1_root=tp1_root,
             tp2_root=validated_tp2_shards,
             recovery_a=recovery["a"],
             recovery_b=recovery["b"],
@@ -268,6 +269,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--recovery-b", type=Path, required=True)
     parser.add_argument("--recovery-c", type=Path, required=True)
     parser.add_argument("--tp2-base-root", type=Path, required=True)
+    parser.add_argument("--tp1-root", type=Path, required=True)
     parser.add_argument("--tp2-shard-root", type=Path, required=True)
     parser.add_argument("--preliminary-exact-spec", type=Path, required=True)
     parser.add_argument("--workspace", type=Path, required=True)

@@ -42,6 +42,7 @@ def _lock(path: Path) -> Path:
 def _inputs(tmp_path: Path) -> dict[str, Path]:
     recovery = {name: tmp_path / f"recovery-{name.lower()}" for name in "ABC"}
     tp2_base = tmp_path / "tp2-base"
+    tp1 = tmp_path / "tp1-shards"
     tp2_shards = tmp_path / "tp2-shards"
     high = {(eval_id, arm): result_key for eval_id, arm, result_key, _scorer, _lane in CELLS}
     for index, (root_name, eval_id, arm) in enumerate(assemble_runpod_recovery.owned_cells()):
@@ -64,6 +65,10 @@ def _inputs(tmp_path: Path) -> dict[str, Path]:
             replacement = tp2_base / relative
             replacement.parent.mkdir(parents=True, exist_ok=True)
             replacement.write_bytes(_line({"header": _header(eval_id, arm, result_key)}))
+            tp1_shard = (tp1 / relative).with_name(f"{result_key}.shard1.jsonl")
+            tp1_shard.parent.mkdir(parents=True, exist_ok=True)
+            tp1_shard.write_bytes(_line({"header": {**_header(eval_id, arm, result_key), "shard": 1}})
+                                  + _line({"rid": f"tp1-{index}", "id": f"{item_prefix}2", "pass": "first"}))
             tp2_shard = (tp2_shards / relative).with_name(f"{result_key}.shard0.jsonl")
             tp2_shard.parent.mkdir(parents=True, exist_ok=True)
             tp2_shard.write_bytes(_line({"header": {**_header(eval_id, arm, result_key), "shard": 0}})
@@ -98,6 +103,7 @@ def _inputs(tmp_path: Path) -> dict[str, Path]:
         "recovery_b": recovery["B"],
         "recovery_c": recovery["C"],
         "tp2_base_root": tp2_base,
+        "tp1_root": tp1,
         "tp2_shard_root": tp2_shards,
         "preliminary_exact_spec": preliminary,
     }
@@ -140,6 +146,20 @@ def test_prepares_preservation_assembly_merge_scoring_and_exact_audit(tmp_path: 
     before = hashlib.sha256((workspace / "preservation.json").read_bytes()).hexdigest()
     assert before in {line.split()[0] for line in checksums}
 
+    lane_manifests = [
+        json.loads((workspace / f"recovery-{lane}" / "high-context-lane-manifest.json").read_text())
+        for lane in "abc"
+    ]
+    cells = [cell for manifest in lane_manifests for cell in manifest["cells"]]
+    assert all({source["source"] for source in cell["sources"]} == {"tp1", "tp2"} for cell in cells)
+    merged_rows = []
+    for lane in "abc":
+        for shard in (workspace / f"recovery-{lane}" / "results").rglob("*.shard0.jsonl"):
+            merged_rows.extend(json.loads(line) for line in shard.read_text().splitlines()[1:])
+    assert sum(str(row["rid"]).startswith("tp1-") for row in merged_rows) == 6
+    assert sum(str(row["rid"]).startswith("tp2-") for row in merged_rows) == 6
+    assert not any(str(row["rid"]).startswith("legacy-") for row in merged_rows)
+
 
 def _tree_inventory(root: Path) -> dict[str, tuple[int, str]]:
     return {
@@ -180,6 +200,7 @@ def test_inventory_is_deterministic_and_source_roots_remain_unchanged(tmp_path: 
     ("bad_overlay", "invalid result key"),
     ("symlink", "refusing symlink"),
     ("extra_tp2_shard", "exactly the six canonical shard0"),
+    ("duplicate_tp1_input", "all inputs, workspace, and final destination must be distinct"),
     ("existing_destination", "final destination must not exist"),
 ])
 def test_fails_closed_without_partial_workspace_or_destination(
@@ -198,6 +219,8 @@ def test_fails_closed_without_partial_workspace_or_destination(
         (inputs["tp2_shard_root"] / "results" / "extra.jsonl").write_bytes(
             _line({"header": {"format": "kvt-result-v1", "result_key": "extra"}})
         )
+    elif mutation == "duplicate_tp1_input":
+        inputs["tp1_root"] = inputs["tp2_shard_root"]
     else:
         destination.mkdir()
 

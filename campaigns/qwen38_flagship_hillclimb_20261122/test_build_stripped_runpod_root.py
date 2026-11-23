@@ -51,10 +51,9 @@ def _fixture(tmp_path: Path) -> tuple[dict[str, Path], Path, dict[tuple[str, str
     return roots, tp2, originals
 
 
-def _build(roots: dict[str, Path], tp2: Path, destination: Path, legacy: Path) -> dict[str, object]:
+def _build(roots: dict[str, Path], tp2: Path, destination: Path) -> dict[str, object]:
     return tool.build(root_a=roots["A"], root_b=roots["B"], root_c=roots["C"],
-                      tp2_base_root=tp2, destination=destination,
-                      legacy_shard_destination=legacy)
+                      tp2_base_root=tp2, destination=destination)
 
 
 def _inventory(root: Path) -> dict[str, str]:
@@ -67,8 +66,8 @@ def test_builds_exact_deterministic_stripped_root_and_preserves_other_companions
     before = {name: _inventory(root) for name, root in {**roots, "tp2": tp2}.items()}
     reports = []
     for suffix in ("one", "two"):
-        destination, legacy = tmp_path / f"base-{suffix}", tmp_path / f"legacy-{suffix}"
-        report = _build(roots, tp2, destination, legacy)
+        destination = tmp_path / f"base-{suffix}"
+        report = _build(roots, tp2, destination)
         reports.append(report)
         assert report["owned_cells"] == 19
         assert report["replaced_high_context_cells"] == 6
@@ -80,7 +79,6 @@ def test_builds_exact_deterministic_stripped_root_and_preserves_other_companions
                 assert base.read_bytes() == (tp2 / cell["canonical_result_relative"]).read_bytes()
                 assert not list(base.parent.glob(f"{base.stem}.shard*.jsonl"))
                 assert not (base.parent / f"{base.stem}.scores").exists()
-                assert (legacy / cell["canonical_result_relative"]).with_name(f"{base.stem}.shard2.jsonl").is_file()
             else:
                 original = originals[identity]
                 assert base.read_bytes() == original.read_bytes()
@@ -90,6 +88,24 @@ def test_builds_exact_deterministic_stripped_root_and_preserves_other_companions
         assert len(dev.read_bytes().splitlines()) == 1
     assert reports[0] == reports[1]
     assert before == {name: _inventory(root) for name, root in {**roots, "tp2": tp2}.items()}
+
+
+def test_missing_high_context_recovery_cell_is_replaced_exclusively_from_tp2(tmp_path: Path) -> None:
+    roots, tp2, _ = _fixture(tmp_path)
+    identity = ("parity_longbench2_200@off", "map:task_deveval_qwen38_frozen")
+    result_key, relative = tool.HIGH_CONTEXT[identity]
+    legacy_base = roots["B"] / relative
+    legacy_base.unlink()
+    legacy_base.with_name(f"{result_key}.shard2.jsonl").unlink()
+    (legacy_base.parent / f"{result_key}.scores" / "exact@v1.jsonl").unlink()
+    (legacy_base.parent / f"{result_key}.scores").rmdir()
+
+    destination = tmp_path / "destination"
+    report = _build(roots, tp2, destination)
+
+    cell = next(cell for cell in report["cells"] if (cell["eval_id"], cell["arm"]) == identity)
+    assert cell["source"] == "tp2-base-only"
+    assert (destination / relative).read_bytes() == (tp2 / relative).read_bytes()
 
 
 @pytest.mark.parametrize("mutation,match", [
@@ -124,8 +140,7 @@ def test_fails_closed_for_invalid_inventory_paths_headers_and_symlinks(tmp_path:
         path.rename(real)
         path.symlink_to(real)
 
-    destination, legacy = tmp_path / "destination", tmp_path / "legacy"
+    destination = tmp_path / "destination"
     with pytest.raises((tool.StrippedRootError, recovery.RecoveryAssemblyError), match=match):
-        _build(roots, tp2, destination, legacy)
+        _build(roots, tp2, destination)
     assert not destination.exists()
-    assert not legacy.exists()
