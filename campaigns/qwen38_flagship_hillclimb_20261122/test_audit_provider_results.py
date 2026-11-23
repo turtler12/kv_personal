@@ -7,6 +7,8 @@ import pytest
 
 from campaigns.qwen38_flagship_hillclimb_20261122 import audit_provider_results as tool
 from campaigns.qwen38_flagship_hillclimb_20261122.curate_provider_results import requested_cells
+from kvt.config.load import load_evals
+from kvt.scoring.base import score_file_name
 from kvt.scoring.common import text_sha
 
 
@@ -25,7 +27,9 @@ def _result_row(item_id: str, *, pass_: str = "first", finish: str = "stop") -> 
     }
 
 
-def _write_cell(root: Path, eval_id: str, arm: str, ids: tuple[str, ...]) -> tuple[Path, Path]:
+def _write_cell(
+    root: Path, eval_id: str, arm: str, ids: tuple[str, ...], scorer_name: str | None
+) -> tuple[Path, Path | None]:
     result_key = f"result-{eval_id}-{arm}".replace(":", "-").replace("@", "-")
     base = root / "results" / eval_id.replace("@", "-") / f"{arm.replace(':', '-')}.jsonl"
     base.parent.mkdir(parents=True, exist_ok=True)
@@ -36,9 +40,15 @@ def _write_cell(root: Path, eval_id: str, arm: str, ids: tuple[str, ...]) -> tup
     if arm == "native:receiver":
         header["arm"] = {"kind": "native", "model": {"hf_id": "Qwen/Qwen3.8-27B"}}
     rows = [_result_row(item_id) for item_id in ids]
+    if scorer_name is None:
+        for row in rows:
+            row["correct"] = True
+            row["score"] = 1.0
     base.write_text(_line({"header": header}) + "".join(_line(row) for row in rows))
 
-    scorer = "exact@v1"
+    if scorer_name is None:
+        return base, None
+    scorer = score_file_name(scorer_name)
     score = base.parent / f"{base.stem}.scores" / f"{scorer}.jsonl"
     score.parent.mkdir()
     score_rows = [
@@ -56,12 +66,15 @@ def _write_cell(root: Path, eval_id: str, arm: str, ids: tuple[str, ...]) -> tup
     return base, score
 
 
-def _fixture(tmp_path: Path) -> tuple[dict[str, Path], Path, dict[tuple[str, str], tuple[Path, Path]]]:
+def _fixture(tmp_path: Path) -> tuple[dict[str, Path], Path, dict[tuple[str, str], tuple[Path, Path | None]]]:
     roots = {name: tmp_path / name for name in ("lambda", "runpod_aux", "runpod")}
     eval_ids = sorted({cell.eval_id for cell in requested_cells()})
+    specs = load_evals().evals
     ids = {eval_id: (f"{eval_id}-a", f"{eval_id}-b") for eval_id in eval_ids}
     files = {
-        (cell.eval_id, cell.arm): _write_cell(roots[cell.provider], cell.eval_id, cell.arm, ids[cell.eval_id])
+        (cell.eval_id, cell.arm): _write_cell(
+            roots[cell.provider], cell.eval_id, cell.arm, ids[cell.eval_id], specs[cell.eval_id].scorer
+        )
         for cell in requested_cells()
     }
     lock = tmp_path / "item-lock.json"
@@ -113,6 +126,7 @@ def test_accepts_completed_retry_and_scores_final_row(tmp_path: Path) -> None:
     roots, lock, files = _fixture(tmp_path)
     cell = requested_cells()[0]
     base, score = files[(cell.eval_id, cell.arm)]
+    assert score is not None
     lines = base.read_text().splitlines()
     first = json.loads(lines[1])
     first["finish"] = "length"
@@ -154,6 +168,7 @@ def test_rejects_incomplete_or_nonfinite_scores(tmp_path: Path, mutation: str, m
     roots, lock, files = _fixture(tmp_path)
     cell = requested_cells()[0]
     _, score = files[(cell.eval_id, cell.arm)]
+    assert score is not None
     lines = score.read_text().splitlines()
     if mutation == "missing":
         score.write_text("\n".join(lines[:-1]) + "\n")
@@ -170,10 +185,62 @@ def test_rejects_wrong_scorer_status(tmp_path: Path) -> None:
     roots, lock, files = _fixture(tmp_path)
     cell = requested_cells()[0]
     _, score = files[(cell.eval_id, cell.arm)]
+    assert score is not None
     lines = score.read_text().splitlines()
     header = json.loads(lines[0])
     header["header"]["scorer"] = "wrong@v1"
     score.write_text(_line(header) + "\n".join(lines[1:]) + "\n")
 
-    with pytest.raises(tool.AuditError, match="scorer header does not match filename"):
+    with pytest.raises(tool.AuditError, match="invalid scorer status header"):
+        _audit(roots, lock)
+
+
+def test_accepts_inline_scores_and_rejects_external_artifact(tmp_path: Path) -> None:
+    roots, lock, files = _fixture(tmp_path)
+    cell = next(cell for cell in requested_cells() if cell.eval_id == "parity_contractnli300@off")
+    base, score = files[(cell.eval_id, cell.arm)]
+    assert score is None
+
+    report = _audit(roots, lock)
+    audited = next(row for row in report["cells"] if row["eval_id"] == cell.eval_id and row["arm"] == cell.arm)
+    assert audited["scorer"] == "inline"
+    assert audited["scores"] == 2
+
+    score_dir = base.parent / f"{base.stem}.scores"
+    score_dir.mkdir()
+    (score_dir / "unexpected.jsonl").write_text(_line({"header": {"format": "kvt-scores-v1"}}))
+    with pytest.raises(tool.AuditError, match="inline-scored eval has external score artifacts"):
+        _audit(roots, lock)
+
+
+def test_rejects_nonfinite_inline_score(tmp_path: Path) -> None:
+    roots, lock, files = _fixture(tmp_path)
+    cell = next(cell for cell in requested_cells() if cell.eval_id == "parity_contractnli300@off")
+    base, _ = files[(cell.eval_id, cell.arm)]
+    lines = base.read_text().splitlines()
+    row = json.loads(lines[1])
+    row["score"] = float("nan")
+    row["correct"] = None
+    base.write_text(lines[0] + "\n" + _line(row) + lines[2] + "\n")
+
+    with pytest.raises(tool.AuditError, match="non-finite"):
+        _audit(roots, lock)
+
+
+def test_external_scorer_rejects_extra_or_inline_score_source(tmp_path: Path) -> None:
+    roots, lock, files = _fixture(tmp_path)
+    cell = requested_cells()[0]
+    base, score = files[(cell.eval_id, cell.arm)]
+    assert score is not None
+    extra = score.parent / "extra.jsonl"
+    extra.write_text(_line({"header": {"format": "kvt-scores-v1"}}))
+    with pytest.raises(tool.AuditError, match="expected only canonical score artifact"):
+        _audit(roots, lock)
+
+    extra.unlink()
+    lines = base.read_text().splitlines()
+    row = json.loads(lines[1])
+    row["score"] = 1.0
+    base.write_text(lines[0] + "\n" + _line(row) + lines[2] + "\n")
+    with pytest.raises(tool.AuditError, match="conflicts with inline scores"):
         _audit(roots, lock)

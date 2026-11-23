@@ -22,6 +22,8 @@ from campaigns.qwen38_flagship_hillclimb_20261122.curate_provider_results import
     requested_cells,
 )
 from kvt.analysis.results import merge_retry, read_result, read_scores
+from kvt.config.load import load_evals
+from kvt.scoring.base import score_file_name
 from kvt.scoring.common import text_sha
 
 FORMAT = "qwen38-provider-cell-audit-v1"
@@ -84,8 +86,8 @@ def _score_value(row: Mapping[str, object], *, where: str) -> float:
     return value
 
 
-def audit_cell(candidate: Candidate, locked_ids: tuple[str, ...]) -> dict[str, Any]:
-    """Audit exact result and score completion for one provider-owned cell."""
+def audit_cell(candidate: Candidate, locked_ids: tuple[str, ...], scorer_name: str | None) -> dict[str, Any]:
+    """Audit exact result and configured score completion for one provider-owned cell."""
     header, rows = read_result(candidate.base)
     if header.get("result_key") != candidate.result_key or header.get("eval_id") != candidate.eval_id:
         raise AuditError(f"{candidate.base}: result header changed during discovery")
@@ -117,35 +119,56 @@ def audit_cell(candidate: Candidate, locked_ids: tuple[str, ...]) -> dict[str, A
         raise AuditError(f"{candidate.eval_id} {candidate.arm}: first-pass rows still require retry: {pending[:3]}")
 
     score_dir = candidate.base.parent / f"{candidate.base.stem}.scores"
-    score_paths = sorted(score_dir.glob("*.jsonl")) if score_dir.is_dir() and not score_dir.is_symlink() else []
-    if len(score_paths) != 1:
-        raise AuditError(
-            f"{candidate.eval_id} {candidate.arm}: expected exactly one scorer RowLog, found {len(score_paths)}"
-        )
-    score_path = score_paths[0]
-    score_header, scores = read_scores(score_path)
-    scorer = score_header.get("scorer")
-    if not isinstance(scorer, str) or not scorer or score_header.get("result_key") != candidate.result_key:
-        raise AuditError(f"{score_path}: invalid scorer status header")
-    if score_path.stem != scorer:
-        raise AuditError(f"{score_path}: scorer header does not match filename")
+    if score_dir.is_symlink() or (score_dir.exists() and not score_dir.is_dir()):
+        raise AuditError(f"{candidate.eval_id} {candidate.arm}: invalid score artifact directory {score_dir}")
+    score_paths = sorted(score_dir.iterdir()) if score_dir.is_dir() else []
 
-    wanted = {
-        f"{row.id}|{row.pass_}|{text_sha(row.text or '')}": row.id
-        for row in by_id.values()
-    }
-    missing_scores = sorted(set(wanted) - scores.keys())
-    extra_scores = sorted(set(scores) - set(wanted))
-    if missing_scores or extra_scores or len(scores) != len(locked_ids):
-        raise AuditError(
-            f"{candidate.eval_id} {candidate.arm}: score completeness mismatch: "
-            f"expected={len(locked_ids)}, scores={len(scores)}, missing={missing_scores[:3]}, extra={extra_scores[:3]}"
-        )
-    for rid in sorted(wanted):
-        score_row = scores[rid]
-        if score_row.get("scorer") not in (None, scorer):
-            raise AuditError(f"{score_path}: score row {rid} has wrong scorer status")
-        _score_value(score_row, where=f"{score_path}:{rid}")
+    if scorer_name is None:
+        if score_paths:
+            raise AuditError(
+                f"{candidate.eval_id} {candidate.arm}: inline-scored eval has external score artifacts: "
+                f"{[path.name for path in score_paths[:3]]}"
+            )
+        for item_id, row in by_id.items():
+            _score_value({"score": row.score, "correct": row.correct}, where=f"{candidate.base}:{item_id}")
+        scorer = "inline"
+        score_count = len(locked_ids)
+    else:
+        canonical = score_dir / f"{score_file_name(scorer_name)}.jsonl"
+        if score_paths != [canonical] or canonical.is_symlink() or not canonical.is_file():
+            raise AuditError(
+                f"{candidate.eval_id} {candidate.arm}: expected only canonical score artifact {canonical}, "
+                f"found {[path.name for path in score_paths[:3]]}"
+            )
+        ambiguous = [item_id for item_id, row in by_id.items() if row.score is not None or row.correct is not None]
+        if ambiguous:
+            raise AuditError(
+                f"{candidate.eval_id} {candidate.arm}: external scorer conflicts with inline scores: {ambiguous[:3]}"
+            )
+
+        score_path = canonical
+        score_header, scores = read_scores(score_path)
+        scorer = score_header.get("scorer")
+        if scorer != score_file_name(scorer_name) or score_header.get("result_key") != candidate.result_key:
+            raise AuditError(f"{score_path}: invalid scorer status header")
+
+        wanted = {
+            f"{row.id}|{row.pass_}|{text_sha(row.text or '')}": row.id
+            for row in by_id.values()
+        }
+        missing_scores = sorted(set(wanted) - scores.keys())
+        extra_scores = sorted(set(scores) - set(wanted))
+        if missing_scores or extra_scores or len(scores) != len(locked_ids):
+            raise AuditError(
+                f"{candidate.eval_id} {candidate.arm}: score completeness mismatch: "
+                f"expected={len(locked_ids)}, scores={len(scores)}, missing={missing_scores[:3]}, extra={extra_scores[:3]}"
+            )
+        for rid in sorted(wanted):
+            score_row = scores[rid]
+            if score_row.get("scorer") not in (None, scorer):
+                raise AuditError(f"{score_path}: score row {rid} has wrong scorer status")
+            _score_value(score_row, where=f"{score_path}:{rid}")
+        score_count = len(scores)
 
     return {
         "provider": candidate.provider,
@@ -154,7 +177,7 @@ def audit_cell(candidate: Candidate, locked_ids: tuple[str, ...]) -> dict[str, A
         "result_key": candidate.result_key,
         "finished_ids": len(locked_ids),
         "scorer": scorer,
-        "scores": len(scores),
+        "scores": score_count,
         "status": "ok",
     }
 
@@ -165,8 +188,15 @@ def audit(*, lambda_root: Path, runpod_aux_root: Path, runpod_root: Path, item_l
     if len(cells) != EXPECTED_CELLS or len({(c.provider, c.eval_id, c.arm) for c in cells}) != EXPECTED_CELLS:
         raise AuditError("campaign provider partition is not exactly 52 unique cells")
     locked = load_lock(item_lock)
+    specs = load_evals().evals
+    missing_specs = sorted(set(locked) - set(specs))
+    if missing_specs:
+        raise AuditError(f"loaded eval config lacks campaign evals: {missing_specs}")
     found = discover({"lambda": lambda_root, "runpod_aux": runpod_aux_root, "runpod": runpod_root})
-    reports = [audit_cell(found[(cell.eval_id, cell.arm)], locked[cell.eval_id]) for cell in cells]
+    reports = [
+        audit_cell(found[(cell.eval_id, cell.arm)], locked[cell.eval_id], specs[cell.eval_id].scorer)
+        for cell in cells
+    ]
     return {
         "format": FORMAT,
         "status": "ok",
