@@ -19,6 +19,7 @@ from typing import Any
 
 MANIFEST_NAME = "publication-manifest.json"
 SCHEMA = "kvt-campaign-publication-v1"
+EXTERNAL_SCHEMA = "kvt-campaign-external-objects-v1"
 CHUNK_SIZE = 1024 * 1024
 
 
@@ -41,7 +42,7 @@ def _safe_relative_path(value: str) -> str:
     return path.as_posix()
 
 
-def build_manifest(source: Path) -> dict[str, Any]:
+def build_manifest(source: Path, external_files: Sequence[Mapping[str, Any]] = ()) -> dict[str, Any]:
     source = source.resolve()
     if not source.is_dir():
         raise PublicationError(f"artifact source is not a directory: {source}")
@@ -55,6 +56,14 @@ def build_manifest(source: Path) -> dict[str, Any]:
         if relative == MANIFEST_NAME:
             raise PublicationError(f"artifact source must not contain reserved file {MANIFEST_NAME}")
         files.append({"path": _safe_relative_path(relative), "sha256": _sha256(path), "size": path.stat().st_size})
+    local_paths = {item["path"] for item in files}
+    for item in external_files:
+        path = item["path"]
+        if path in local_paths:
+            raise PublicationError(f"local and external objects overlap at {path}")
+        local_paths.add(path)
+        files.append(dict(item))
+    files.sort(key=lambda item: item["path"])
     if not files:
         raise PublicationError("artifact source contains no files")
     return {"schema": SCHEMA, "files": files}
@@ -78,6 +87,55 @@ def _join_remote(prefix: str, relative: str) -> str:
         raise PublicationError("R2 destination must be a non-empty rclone prefix without a trailing slash")
     _safe_relative_path(relative)
     return f"{prefix}/{relative}"
+
+
+def _remote_parts(prefix: str) -> tuple[str, PurePosixPath]:
+    _join_remote(prefix, "probe")
+    remote, _, remote_path = prefix.partition(":")
+    return remote, PurePosixPath(remote_path)
+
+
+def _prefixes_overlap(first: str, second: str) -> bool:
+    first_remote, first_path = _remote_parts(first)
+    second_remote, second_path = _remote_parts(second)
+    if first_remote != second_remote:
+        return False
+    first_parts = first_path.parts
+    second_parts = second_path.parts
+    return first_parts == second_parts[: len(first_parts)] or second_parts == first_parts[: len(second_parts)]
+
+
+def _load_external_inventory(path: Path) -> tuple[str, list[dict[str, Any]]]:
+    try:
+        raw = path.read_bytes()
+        inventory = json.loads(raw)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise PublicationError(f"external inventory is not readable valid JSON: {path}") from exc
+    if not isinstance(inventory, dict) or set(inventory) != {"schema", "source", "files"}:
+        raise PublicationError("external inventory must contain exactly schema, source, and files")
+    if inventory["schema"] != EXTERNAL_SCHEMA or not isinstance(inventory["source"], str):
+        raise PublicationError(f"external inventory must use schema {EXTERNAL_SCHEMA} and a string source")
+    _remote_parts(inventory["source"])
+    if not isinstance(inventory["files"], list) or not inventory["files"]:
+        raise PublicationError("external inventory must contain at least one file")
+    files: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for item in inventory["files"]:
+        if not isinstance(item, dict) or set(item) != {"path", "sha256", "size"}:
+            raise PublicationError("external inventory file entries require exactly path, sha256, and size")
+        relative = _safe_relative_path(item.get("path", ""))
+        digest = item.get("sha256")
+        size = item.get("size")
+        if relative == MANIFEST_NAME or relative in seen:
+            raise PublicationError(f"external inventory has reserved or duplicate path: {relative}")
+        if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise PublicationError(f"external inventory has invalid SHA-256 for {relative}")
+        if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+            raise PublicationError(f"external inventory has invalid size for {relative}")
+        seen.add(relative)
+        files.append({"path": relative, "sha256": digest, "size": size})
+    files.sort(key=lambda item: item["path"])
+    return inventory["source"], files
 
 
 def _redact(text: str, environment: Mapping[str, str]) -> str:
@@ -104,12 +162,67 @@ def _upload_one(source: Path, destination: str, *, runner: Any = subprocess.run)
         raise PublicationError(f"upload failed for {source.name}: {detail}")
 
 
-def publish(source: Path, destination: str, *, runner: Any = subprocess.run) -> dict[str, Any]:
+def _run_rclone(command: list[str], action: str, *, runner: Any) -> Any:
+    try:
+        result = runner(command, check=False, capture_output=True, text=True)
+    except FileNotFoundError as exc:
+        raise PublicationError("rclone is required for publication") from exc
+    if result.returncode:
+        detail = _redact((result.stderr or result.stdout or "rclone failed").strip(), os.environ)
+        raise PublicationError(f"{action} failed: {detail}")
+    return result
+
+
+def _assert_new_destination(destination: str, *, runner: Any) -> None:
+    result = _run_rclone(["rclone", "lsf", destination, "--max-depth", "1"], "destination preflight", runner=runner)
+    if result.stdout.strip():
+        raise PublicationError("external publication destination must be a new, empty prefix")
+
+
+def _copy_external(source: str, destination: str, item: Mapping[str, Any], *, runner: Any) -> None:
+    source_object = _join_remote(source, item["path"])
+    destination_object = _join_remote(destination, item["path"])
+    result = _run_rclone(["rclone", "size", source_object, "--json"], f"source metadata check for {item['path']}", runner=runner)
+    try:
+        metadata = json.loads(result.stdout)
+    except (TypeError, json.JSONDecodeError) as exc:
+        raise PublicationError(f"source metadata check returned invalid JSON for {item['path']}") from exc
+    if metadata != {"count": 1, "bytes": item["size"]}:
+        raise PublicationError(f"source size mismatch for {item['path']}: expected {item['size']} bytes")
+    _run_rclone(
+        ["rclone", "copyto", source_object, destination_object, "--immutable", "--server-side-across-configs", "--retries", "8", "--low-level-retries", "20"],
+        f"server-side copy for {item['path']}",
+        runner=runner,
+    )
+
+
+def publish(
+    source: Path,
+    destination: str,
+    *,
+    external_inventory: Path | None = None,
+    runner: Any = subprocess.run,
+) -> dict[str, Any]:
     """Upload payload objects immutably, then upload the deterministic manifest as the commit marker."""
-    manifest = build_manifest(source)
+    external_source: str | None = None
+    external_files: list[dict[str, Any]] = []
+    if external_inventory is not None:
+        external_source, external_files = _load_external_inventory(external_inventory)
+        if _prefixes_overlap(external_source, destination):
+            raise PublicationError("external source and publication destination prefixes must not overlap")
+        if _remote_parts(external_source)[0] != _remote_parts(destination)[0]:
+            raise PublicationError("external source and destination must use the same rclone remote")
+    manifest = build_manifest(source, external_files)
+    if external_source is not None:
+        _assert_new_destination(destination, runner=runner)
     source = source.resolve()
+    external_paths = {item["path"] for item in external_files}
     for item in manifest["files"]:
-        _upload_one(source / item["path"], _join_remote(destination, item["path"]), runner=runner)
+        if item["path"] in external_paths:
+            assert external_source is not None
+            _copy_external(external_source, destination, item, runner=runner)
+        else:
+            _upload_one(source / item["path"], _join_remote(destination, item["path"]), runner=runner)
     with tempfile.TemporaryDirectory(prefix="kvt-publication-") as temporary:
         manifest_path = Path(temporary) / MANIFEST_NAME
         manifest_path.write_bytes(manifest_bytes(manifest))
@@ -196,6 +309,11 @@ def _parser() -> argparse.ArgumentParser:
     publish_parser = subparsers.add_parser("publish", help="immutably upload an artifact directory with rclone")
     publish_parser.add_argument("source", type=Path)
     publish_parser.add_argument("destination", help="caller-provided rclone R2 prefix, for example r2:bucket/public/run")
+    publish_parser.add_argument(
+        "--external-inventory",
+        type=Path,
+        help="preverified large-object inventory whose source objects are copied server-side",
+    )
     verify_parser = subparsers.add_parser("verify", help="verify a publication using public, unauthenticated HTTP")
     verify_parser.add_argument("public_base_url", help="public URL prefix containing publication-manifest.json")
     return parser
@@ -204,7 +322,11 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
-        manifest = publish(args.source, args.destination) if args.command == "publish" else verify(args.public_base_url)
+        manifest = (
+            publish(args.source, args.destination, external_inventory=args.external_inventory)
+            if args.command == "publish"
+            else verify(args.public_base_url)
+        )
     except PublicationError as exc:
         print(f"publication tool: {exc}", file=sys.stderr)
         return 1

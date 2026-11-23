@@ -6,6 +6,11 @@
 python campaigns/qwen38_flagship_hillclimb_20261122/publication/tool.py publish \
   /path/to/final-artifacts r2:BUCKET/PUBLIC_PREFIX
 
+# If preverified large maps already exist in R2 and must not be staged locally:
+python campaigns/qwen38_flagship_hillclimb_20261122/publication/tool.py publish \
+  /path/to/local-small-artifacts r2:BUCKET/NEW_PUBLIC_PREFIX \
+  --external-inventory /path/to/external-objects.json
+
 python campaigns/qwen38_flagship_hillclimb_20261122/publication/tool.py verify \
   https://PUBLIC_HOST/PUBLIC_PREFIX
 ```
@@ -22,5 +27,32 @@ Safety and resume behavior:
 - The deterministic manifest is uploaded last and acts as the publication commit marker. It records each relative path, byte
   count, and SHA-256 digest.
 - Public verification fetches that manifest and checks the size and SHA-256 of every listed object.
+
+## Preverified external objects
+
+`--external-inventory` adds large objects to the same deterministic publication manifest without downloading them. The
+inventory is strict JSON with no additional fields:
+
+```json
+{
+  "schema": "kvt-campaign-external-objects-v1",
+  "source": "r2:BUCKET/EXISTING_PREVERIFIED_PREFIX",
+  "files": [
+    {
+      "path": "campaign/maps/example/map.bin",
+      "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "size": 123456789
+    }
+  ]
+}
+```
+
+Each `path` is both relative to `source` and the final publication prefix. Entries require an exact nonnegative byte size
+and lowercase SHA-256. Before copying, the tool rejects unsafe, duplicate, reserved, or locally overlapping paths, source
+and destination prefix overlap, different rclone remotes, and any nonempty destination. It confirms each source object has
+exactly the inventoried size, then uses immutable rclone `copyto` with server-side copying enabled. Local small files are
+uploaded normally. `publication-manifest.json`, containing both local and external files sorted by path, is still uploaded
+last. The inventory SHA-256 values must come from the prior byte-for-byte verification record. Final credential-free public
+verification remains the end-to-end digest check.
 
 Use a new destination prefix when artifact contents intentionally change. Do not repoint an already published prefix.

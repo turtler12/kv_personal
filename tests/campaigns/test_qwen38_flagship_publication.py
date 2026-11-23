@@ -19,6 +19,16 @@ def artifacts(tmp_path: Path) -> Path:
     return root
 
 
+def external_inventory(tmp_path: Path, files: list[dict[str, object]] | None = None) -> Path:
+    path = tmp_path / "external.json"
+    path.write_text(json.dumps({
+        "schema": tool.EXTERNAL_SCHEMA,
+        "source": "r2:bucket/preverified/maps",
+        "files": files or [{"path": "maps/map-a.bin", "sha256": "a" * 64, "size": 72}],
+    }))
+    return path
+
+
 def test_manifest_is_deterministic_and_rejects_symlinks(tmp_path: Path) -> None:
     root = artifacts(tmp_path)
     first = tool.build_manifest(root)
@@ -60,6 +70,104 @@ def test_upload_failure_redacts_environment_secrets(tmp_path: Path, monkeypatch:
         tool.publish(root, "r2:bucket/public/run-1", runner=runner)
     assert "do-not-print-this" not in str(caught.value)
     assert "[REDACTED]" in str(caught.value)
+
+
+def test_external_inventory_copies_server_side_and_manifest_is_last(tmp_path: Path) -> None:
+    root = artifacts(tmp_path)
+    inventory = external_inventory(tmp_path)
+    calls: list[list[str]] = []
+    manifest_payload = b""
+
+    def runner(command: list[str], **_: object) -> SimpleNamespace:
+        nonlocal manifest_payload
+        calls.append(command)
+        if command[1] == "lsf":
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+        if command[1] == "size":
+            return SimpleNamespace(returncode=0, stdout='{"count": 1, "bytes": 72}', stderr="")
+        if command[1] == "copyto" and command[2].endswith(tool.MANIFEST_NAME):
+            manifest_payload = Path(command[2]).read_bytes()
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    manifest = tool.publish(root, "r2:bucket/public/new-run", external_inventory=inventory, runner=runner)
+
+    assert calls[0] == ["rclone", "lsf", "r2:bucket/public/new-run", "--max-depth", "1"]
+    external_copy = next(command for command in calls if command[1] == "copyto" and command[2].startswith("r2:"))
+    assert external_copy[2:4] == [
+        "r2:bucket/preverified/maps/maps/map-a.bin",
+        "r2:bucket/public/new-run/maps/map-a.bin",
+    ]
+    assert "--immutable" in external_copy
+    assert "--server-side-across-configs" in external_copy
+    assert calls[-1][3].endswith(tool.MANIFEST_NAME)
+    assert json.loads(manifest_payload) == manifest
+    assert [item["path"] for item in manifest["files"]] == [
+        "maps/map-a.bin", "scores/results.json", "summary.txt",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("files", "message"),
+    [
+        ([{"path": "../map.bin", "sha256": "a" * 64, "size": 1}], "unsafe"),
+        ([{"path": "map.bin", "sha256": "A" * 64, "size": 1}], "SHA-256"),
+        ([{"path": "map.bin", "sha256": "a" * 64, "size": True}], "size"),
+        ([
+            {"path": "map.bin", "sha256": "a" * 64, "size": 1},
+            {"path": "map.bin", "sha256": "b" * 64, "size": 2},
+        ], "duplicate"),
+    ],
+)
+def test_external_inventory_rejects_invalid_metadata(
+    tmp_path: Path, files: list[dict[str, object]], message: str,
+) -> None:
+    with pytest.raises(tool.PublicationError, match=message):
+        tool.publish(
+            artifacts(tmp_path),
+            "r2:bucket/public/new-run",
+            external_inventory=external_inventory(tmp_path, files),
+            runner=lambda *_args, **_kwargs: pytest.fail("invalid inventory must not invoke rclone"),
+        )
+
+
+def test_external_publication_rejects_overlaps_existing_destination_and_size_mismatch(tmp_path: Path) -> None:
+    root = artifacts(tmp_path)
+    inventory = external_inventory(tmp_path)
+    with pytest.raises(tool.PublicationError, match="prefixes must not overlap"):
+        tool.publish(root, "r2:bucket/preverified/maps/new", external_inventory=inventory)
+
+    def existing_runner(command: list[str], **_: object) -> SimpleNamespace:
+        assert command[1] == "lsf"
+        return SimpleNamespace(returncode=0, stdout="already-there\n", stderr="")
+
+    with pytest.raises(tool.PublicationError, match="new, empty"):
+        tool.publish(root, "r2:bucket/public/new-run", external_inventory=inventory, runner=existing_runner)
+
+    def wrong_size_runner(command: list[str], **_: object) -> SimpleNamespace:
+        if command[1] == "lsf":
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+        if command[1] == "size":
+            return SimpleNamespace(returncode=0, stdout='{"count": 1, "bytes": 71}', stderr="")
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    with pytest.raises(tool.PublicationError, match="source size mismatch"):
+        tool.publish(root, "r2:bucket/public/new-run", external_inventory=inventory, runner=wrong_size_runner)
+
+
+def test_external_inventory_rejects_local_path_overlap(tmp_path: Path) -> None:
+    root = artifacts(tmp_path)
+    inventory = external_inventory(
+        tmp_path,
+        [{"path": "summary.txt", "sha256": "a" * 64, "size": 1}],
+    )
+
+    with pytest.raises(tool.PublicationError, match="overlap"):
+        tool.publish(
+            root,
+            "r2:bucket/public/new-run",
+            external_inventory=inventory,
+            runner=lambda *_args, **_kwargs: pytest.fail("local overlap must not invoke rclone"),
+        )
 
 
 class Response(io.BytesIO):
