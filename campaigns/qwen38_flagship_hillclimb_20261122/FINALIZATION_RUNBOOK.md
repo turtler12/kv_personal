@@ -20,7 +20,9 @@ export LAMBDA_KVT='/home/ubuntu/kvt-q38-frozen-native-durable'
 export WORK=/workspace/finalize-qwen38-20261123    # MUST NOT EXIST
 export FINAL_MANIFEST="$WORK/frozen/manifest.json" # materializer output; sole downstream manifest
 export FINAL_ITEM_LOCK="$WORK/frozen/item-lock.json" # materializer output; sole downstream executable lock
-export PROVIDER_OVERLAY_SPEC='/workspace/qwen38-provider-overlays.json' # reviewed exact/shard overlay allowlist
+export PRELIMINARY_EXACT_OVERLAY_SPEC='/workspace/qwen38-preliminary-exact-overlays.json' # reviewed fixed 10-cell exact spec
+export HIGH_CONTEXT_SHARD_OVERLAY_SPEC="$WORK/highctx-scoring-prepared/overlay-spec.json" # generated fixed six-cell shard spec
+export PROVIDER_OVERLAY_SPEC="$WORK/qwen38-provider-overlays.json" # merger output; exact intended 16 cells
 export R2_DEST='r2:BUCKET/PUBLIC_PREFIX'            # new immutable prefix, no trailing slash
 export PUBLIC_BASE='https://PUBLIC_HOST/PUBLIC_PREFIX' # same prefix, public and credential-free
 
@@ -174,7 +176,12 @@ if dict(counts) != {"A": 6, "B": 7, "C": 6}:
     raise SystemExit(f"wrong recovery ownership split: {dict(counts)}")
 PY
 
-# Split the reviewed allowlist into provider-only specs. This refuses unknown providers.
+uv run python campaigns/qwen38_flagship_hillclimb_20261122/merge_overlay_specs.py \
+  --preliminary-exact-spec "$PRELIMINARY_EXACT_OVERLAY_SPEC" \
+  --high-context-shard-spec "$HIGH_CONTEXT_SHARD_OVERLAY_SPEC" \
+  --output "$PROVIDER_OVERLAY_SPEC"
+
+# Split the validated merged allowlist into provider-only specs. This refuses unknown providers.
 mkdir "$WORK/provider-overlay-specs"
 uv run python - "$PROVIDER_OVERLAY_SPEC" "$WORK/provider-overlay-specs" <<'PY'
 import json, pathlib, sys
