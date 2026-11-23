@@ -22,6 +22,7 @@ from torch.utils.checkpoint import checkpoint
 log = logging.getLogger(__name__)
 
 CHUNK, RECURRENT = "torch_chunk_gated_delta_rule", "torch_recurrent_gated_delta_rule"
+CONV, CONV_UPDATE = "causal_conv1d_fn", "causal_conv1d_update"
 PROBE_TOL = 0.05  # rms(fast - ref) / rms(ref): well above bf16 kernel noise (~1e-2)
 _MODE = ["auto"]  # "auto" | "reference" | "fast"
 _FAST_BWD: dict[tuple[str, str], bool] = {}
@@ -63,6 +64,8 @@ class Dispatch:
         mode = _MODE[0]
         if mode != "auto":
             return self.ref if mode == "reference" else self.fast
+        if tensors and tensors[0].device.type != "cuda":
+            return self.ref
         if not (torch.is_grad_enabled() and any(t.requires_grad for t in tensors)):
             return self.fast
         return self.fast if fast_backward(self, tensors[0].device) else self.ref
@@ -73,10 +76,10 @@ class Dispatch:
 
 
 def install() -> None:
-    """Put a :class:`Dispatch` in place of both kernels in transformers' Qwen3.5 modeling module (idempotent)."""
+    """Install device-aware dispatch for Qwen3.5 DeltaNet and causal-convolution kernels (idempotent)."""
     from transformers.models.qwen3_5 import modeling_qwen3_5 as M
 
-    for name in (CHUNK, RECURRENT):
+    for name in (CHUNK, RECURRENT, CONV, CONV_UPDATE):
         f = getattr(M, name)
         if not isinstance(f, Dispatch):
             setattr(M, name, Dispatch(name, f))

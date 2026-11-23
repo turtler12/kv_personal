@@ -80,7 +80,7 @@ def _fast_differs() -> bool:
 
 # ------------------------------------------------------------------------------------------------- dispatch
 def test_dispatch_rules(monkeypatch: pytest.MonkeyPatch) -> None:
-    """No grad -> fast; grad -> fast only where its backward probed fine; forced modes win."""
+    """CPU always uses the reference; forced modes win; CUDA grad uses only a successfully probed fast kernel."""
     def ref(*a, **k):  # noqa: ANN002, ANN003, ANN202
         return "ref"
 
@@ -91,16 +91,26 @@ def test_dispatch_rules(monkeypatch: pytest.MonkeyPatch) -> None:
     d = gated_delta.Dispatch("probe-test", fast)
     x, y = torch.zeros(2), torch.zeros(2, requires_grad=True)
     monkeypatch.setitem(gated_delta._FAST_BWD, ("probe-test", "cpu"), False)
-    assert d(x, x) == "fast" and d(x, initial_state=y) == "ref"
+    assert d(x, x) == "ref" and d(x, initial_state=y) == "ref"
     with torch.no_grad():
-        assert d(x, initial_state=y) == "fast"
+        assert d(x, initial_state=y) == "ref"
     monkeypatch.setitem(gated_delta._FAST_BWD, ("probe-test", "cpu"), True)
-    assert d(x, initial_state=y) == "fast"
+    assert d(x, initial_state=y) == "ref"
     with gated_delta.kernel("reference"):
         assert d(x, x) == "ref"
     with gated_delta.kernel("fast"):
         monkeypatch.setitem(gated_delta._FAST_BWD, ("probe-test", "cpu"), False)
         assert d(x, initial_state=y) == "fast"
+
+
+def test_install_wraps_cpu_unsafe_conv_kernels() -> None:
+    from transformers.models.qwen3_5 import modeling_qwen3_5 as modeling
+
+    gated_delta.install()
+    for name in (gated_delta.CONV, gated_delta.CONV_UPDATE):
+        dispatch = getattr(modeling, name)
+        assert isinstance(dispatch, gated_delta.Dispatch)
+        assert dispatch.pick([torch.zeros(1)]) is dispatch.ref
 
 
 @pytest.mark.parametrize("tokens", [150, 1000])
