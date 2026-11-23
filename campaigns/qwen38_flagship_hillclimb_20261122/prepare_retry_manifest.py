@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Build the exact 12-cell retry manifest from a preserved KVT result root.
+"""Build the exact provider-owned retry manifest from a score-aware gap audit.
 
-This tool is read-only except for its optional manifest output. It never plans or
-executes pipeline work. The schema-v2 item lock defines both cell and retry-ID
-ordering. A retry is eligible when the current canonical row is non-looped and
-ended at the length budget, including a prior retry that also exhausted its budget.
+The gap audit selects the authoritative provider result for every campaign cell.
+This tool never rediscovers results from overlapping provider caches. The schema-v2
+item lock defines evaluation and retry-ID order.
 """
 from __future__ import annotations
 
@@ -14,8 +13,14 @@ import json
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
+from campaigns.frozen_scoring_parity_20261122.extract_evidence import canonical_arm
+from campaigns.qwen38_flagship_hillclimb_20261122.curate_provider_results import requested_cells
+from kvt.store.rowlog import read_rowlog
+
 FORMAT = "qwen38-exact-retry-manifest-v1"
+GAP_FORMAT = "qwen38-score-aware-gap-audit-v1"
 EXPECTED_CELLS = 12
+EXPECTED_RETRY_IDS = 224
 RETRY_MAX_NEW = 8192
 PAIR = "qwen3.5-4b__qwen3.8-27b"
 PIPELINE = "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml"
@@ -59,86 +64,104 @@ def load_lock(path: Path) -> tuple[Mapping[str, object], dict[str, tuple[str, ..
     return lock, ordered
 
 
-def _read_rowlog(path: Path) -> tuple[Mapping[str, object], dict[str, Mapping[str, object]]]:
-    lines = path.read_text().splitlines()
-    if not lines:
-        raise ManifestError(f"empty RowLog: {path}")
-    first = json.loads(lines[0])
-    header = first.get("header") if isinstance(first, Mapping) else None
-    if not isinstance(header, Mapping):
-        raise ManifestError(f"missing RowLog header: {path}")
-    rows: dict[str, Mapping[str, object]] = {}
-    for line in lines[1:]:
-        wrapped = json.loads(line)
-        row = wrapped.get("row", wrapped) if isinstance(wrapped, Mapping) else None
-        if not isinstance(row, Mapping):
-            continue
-        item_id = row.get("id")
-        if isinstance(item_id, str):
-            rows[item_id] = row
-    return header, rows
-
-
-def _step_key(eval_id: str, arm_label: str, arm: Mapping[str, object]) -> str:
-    kind = arm.get("kind")
-    if kind == "mapped":
-        return f"eval-{PAIR}/{arm_label}/{eval_id}/full"
-    if kind == "native":
+def _step_key(eval_id: str, arm: str) -> str:
+    if arm.startswith("map:"):
+        return f"eval-{PAIR}/{arm}/{eval_id}/full"
+    if arm == "native:receiver":
         return f"native-qwen3.8-27b/hf/native/{eval_id}/eval/full"
-    raise ManifestError(f"unsupported retry arm kind {kind!r} for {eval_id} {arm_label}")
+    raise ManifestError(f"unsupported retry arm {arm!r} for {eval_id}")
 
 
-def build_manifest(lock_path: Path, root: Path) -> dict[str, object]:
+def _source_cells(gaps: Mapping[str, object]) -> list[Mapping[str, object]]:
+    cells = gaps.get("cells")
+    if not isinstance(cells, list) or any(not isinstance(cell, Mapping) for cell in cells):
+        raise ManifestError("gap audit has malformed cells")
+    return [cell for cell in cells if isinstance(cell, Mapping)]
+
+
+def build_manifest(gaps_path: Path, lock_path: Path) -> dict[str, object]:
+    gaps = _load_json(gaps_path)
     lock, ordered_ids = load_lock(lock_path)
-    eval_rank = {eval_id: i for i, eval_id in enumerate(ordered_ids)}
-    cells: list[dict[str, object]] = []
-    results = root / "results"
-    if not results.is_dir():
-        raise ManifestError(f"preserved root has no results directory: {root}")
-    for path in sorted(results.rglob("*.jsonl")):
-        if ".scores" in path.parts or ".shard" in path.name:
+    if gaps.get("format") != GAP_FORMAT:
+        raise ManifestError("wrong score-aware gap audit format")
+    if Path(str(gaps.get("lock"))).resolve() != lock_path.resolve():
+        raise ManifestError("gap audit does not reference the requested schema-v2 lock")
+
+    ownership = {(cell.eval_id, cell.arm): cell.provider for cell in requested_cells()}
+    eval_rank = {eval_id: index for index, eval_id in enumerate(ordered_ids)}
+    selected: list[dict[str, object]] = []
+    seen: set[tuple[str, str]] = set()
+    for source in _source_cells(gaps):
+        retry_pending = source.get("retry_pending")
+        if not isinstance(retry_pending, int) or isinstance(retry_pending, bool) or retry_pending < 0:
+            raise ManifestError("gap audit has invalid retry_pending count")
+        if retry_pending == 0:
             continue
-        header, rows = _read_rowlog(path)
-        eval_id = header.get("eval_id")
-        arm_label = header.get("arm_label")
-        arm = header.get("arm")
+        provider, eval_id, arm = source.get("provider"), source.get("eval_id"), source.get("arm")
+        if not all(isinstance(value, str) for value in (provider, eval_id, arm)):
+            raise ManifestError("retry-pending cell has invalid identity")
+        identity = (eval_id, arm)
+        expected_provider = ownership.get(identity)
+        if expected_provider != provider:
+            raise ManifestError(
+                f"retry candidate is not provider-owned: {provider}:{eval_id} {arm}; expected {expected_provider}"
+            )
+        if identity in seen:
+            raise ManifestError(f"overlapping retry candidates for {eval_id} {arm}")
+        seen.add(identity)
+
+        root = Path(str(source.get("root"))).resolve()
+        base = Path(str(source.get("base"))).resolve()
+        try:
+            base.relative_to(root)
+        except ValueError as exc:
+            raise ManifestError(f"result is outside authoritative root: {base}") from exc
+        header, _ = read_rowlog(base)
         result_key = header.get("result_key")
-        if eval_id not in ordered_ids or not isinstance(arm_label, str) or not isinstance(arm, Mapping):
-            continue
-        if not isinstance(result_key, str) or result_key != path.stem:
-            raise ManifestError(f"result key/path mismatch: {path}")
-        retry_ids = [
-            item_id for item_id in ordered_ids[eval_id]
-            if item_id in rows
-            and rows[item_id].get("finish") == "length"
-            and not bool(rows[item_id].get("looped"))
-        ]
-        if not retry_ids:
-            continue
-        cells.append({
+        if (
+            header.get("eval_id") != eval_id
+            or canonical_arm(header) != arm
+            or not isinstance(result_key, str)
+            or result_key != base.stem
+        ):
+            raise ManifestError(f"authoritative result header mismatch: {base}")
+
+        retry_ids = source.get("retry_pending_ids")
+        if not isinstance(retry_ids, list) or any(not isinstance(item_id, str) for item_id in retry_ids):
+            raise ManifestError(f"invalid retry IDs for {eval_id} {arm}")
+        wanted = set(retry_ids)
+        canonical = [item_id for item_id in ordered_ids.get(eval_id, ()) if item_id in wanted]
+        if retry_ids != canonical or len(wanted) != len(retry_ids) or retry_pending != len(retry_ids):
+            raise ManifestError(f"retry IDs are not unique schema-v2 lock order for {eval_id} {arm}")
+
+        selected.append({
+            "provider": provider,
             "eval_id": eval_id,
-            "arm": arm_label,
-            "step_key": _step_key(eval_id, arm_label, arm),
-            "root": str(root.resolve()),
-            "result": str(path.resolve()),
+            "arm": arm,
+            "pipeline": PIPELINE,
+            "step_key": _step_key(eval_id, arm),
+            "root": str(root),
+            "base": str(base),
             "result_key": result_key,
             "retry_max_new": RETRY_MAX_NEW,
-            "retry_ids": retry_ids,
+            "retry_pending_ids": retry_ids,
             "retry_count": len(retry_ids),
         })
-    cells.sort(key=lambda cell: (eval_rank[cell["eval_id"]], cell["arm"], cell["result_key"]))
+
+    selected.sort(key=lambda cell: (eval_rank[str(cell["eval_id"])], str(cell["arm"]), str(cell["provider"])))
     payload: dict[str, object] = {
         "format": FORMAT,
         "schema_version": 1,
+        "source_gap_audit": str(gaps_path.resolve()),
+        "source_gap_audit_sha256": hashlib.sha256(gaps_path.read_bytes()).hexdigest(),
         "item_lock": str(lock_path.resolve()),
         "item_lock_sha256": hashlib.sha256(lock_path.read_bytes()).hexdigest(),
         "item_lock_manifest_sha256": lock.get("manifest_sha256"),
-        "source_root": str(root.resolve()),
         "pipeline": PIPELINE,
         "retry_max_new": RETRY_MAX_NEW,
-        "cell_count": len(cells),
-        "retry_id_count": sum(int(cell["retry_count"]) for cell in cells),
-        "cells": cells,
+        "cell_count": len(selected),
+        "retry_id_count": sum(int(cell["retry_count"]) for cell in selected),
+        "cells": selected,
     }
     validate_manifest(payload, lock_path)
     return payload
@@ -148,40 +171,49 @@ def validate_manifest(manifest: Mapping[str, object], lock_path: Path) -> None:
     _, ordered_ids = load_lock(lock_path)
     if manifest.get("format") != FORMAT or manifest.get("retry_max_new") != RETRY_MAX_NEW:
         raise ManifestError("wrong manifest format or retry_max_new")
+    if manifest.get("pipeline") != PIPELINE:
+        raise ManifestError("wrong manifest pipeline")
     cells = manifest.get("cells")
     if not isinstance(cells, list) or len(cells) != EXPECTED_CELLS or manifest.get("cell_count") != EXPECTED_CELLS:
-        raise ManifestError(f"expected exactly {EXPECTED_CELLS} retry cells, got {len(cells) if isinstance(cells, list) else 'invalid'}")
+        raise ManifestError(f"expected exactly {EXPECTED_CELLS} retry cells")
+    ownership = {(cell.eval_id, cell.arm): cell.provider for cell in requested_cells()}
     seen: set[tuple[str, str]] = set()
     total = 0
     for index, cell in enumerate(cells):
         if not isinstance(cell, Mapping):
             raise ManifestError(f"cell {index} is malformed")
-        eval_id, arm = cell.get("eval_id"), cell.get("arm")
-        retry_ids = cell.get("retry_ids")
-        if not isinstance(eval_id, str) or eval_id not in ordered_ids or not isinstance(arm, str):
+        provider, eval_id, arm = cell.get("provider"), cell.get("eval_id"), cell.get("arm")
+        if not all(isinstance(value, str) for value in (provider, eval_id, arm)):
             raise ManifestError(f"cell {index} has invalid identity")
-        if (eval_id, arm) in seen:
-            raise ManifestError(f"duplicate retry cell {eval_id} {arm}")
-        seen.add((eval_id, arm))
+        identity = (eval_id, arm)
+        if ownership.get(identity) != provider:
+            raise ManifestError(f"cell {index} is not provider-owned")
+        if identity in seen:
+            raise ManifestError(f"overlapping retry candidates for {eval_id} {arm}")
+        seen.add(identity)
+        retry_ids = cell.get("retry_pending_ids")
         if cell.get("retry_max_new") != RETRY_MAX_NEW or not isinstance(retry_ids, list) or not retry_ids:
             raise ManifestError(f"cell {index} has invalid retry settings")
         wanted = set(retry_ids)
-        canonical = [item_id for item_id in ordered_ids[eval_id] if item_id in wanted]
+        canonical = [item_id for item_id in ordered_ids.get(eval_id, ()) if item_id in wanted]
         if retry_ids != canonical or len(wanted) != len(retry_ids):
             raise ManifestError(f"cell {index} retry IDs are not unique schema-v2 lock order")
         if cell.get("retry_count") != len(retry_ids):
             raise ManifestError(f"cell {index} retry count mismatch")
-        if not isinstance(cell.get("step_key"), str) or not str(cell["step_key"]).endswith(f"/{eval_id}/full") and f"/{eval_id}/eval/full" not in str(cell["step_key"]):
-            raise ManifestError(f"cell {index} has invalid step key")
+        if cell.get("pipeline") != PIPELINE or cell.get("step_key") != _step_key(eval_id, arm):
+            raise ManifestError(f"cell {index} has invalid pipeline or step key")
+        root, base, result_key = cell.get("root"), cell.get("base"), cell.get("result_key")
+        if not all(isinstance(value, str) and value for value in (root, base, result_key)):
+            raise ManifestError(f"cell {index} lacks authoritative result metadata")
         total += len(retry_ids)
-    if manifest.get("retry_id_count") != total:
-        raise ManifestError("manifest retry ID count mismatch")
+    if total != EXPECTED_RETRY_IDS or manifest.get("retry_id_count") != EXPECTED_RETRY_IDS:
+        raise ManifestError(f"expected exactly {EXPECTED_RETRY_IDS} retry IDs, got {total}")
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--gaps", type=Path, required=True)
     parser.add_argument("--item-lock", type=Path, required=True)
-    parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--validate", type=Path)
     return parser.parse_args(argv)
@@ -192,18 +224,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.validate:
             validate_manifest(_load_json(args.validate), args.item_lock)
-            print(f"validated {args.validate}: {EXPECTED_CELLS} retry cells")
+            print(f"validated {args.validate}: {EXPECTED_CELLS} cells, {EXPECTED_RETRY_IDS} retry IDs")
             return 0
-        payload = build_manifest(args.item_lock, args.root)
+        payload = build_manifest(args.gaps, args.item_lock)
         rendered = json.dumps(payload, indent=2, sort_keys=True) + "\n"
         if args.output:
-            if args.output.exists() or args.output.is_symlink():
-                raise ManifestError(f"refusing to replace {args.output}")
-            args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(rendered)
         else:
             print(rendered, end="")
-    except (ManifestError, OSError, json.JSONDecodeError) as exc:
+    except (ManifestError, OSError, ValueError) as exc:
         print(f"error: {exc}")
         return 2
     return 0
