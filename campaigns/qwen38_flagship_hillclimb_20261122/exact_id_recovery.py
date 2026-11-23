@@ -98,7 +98,9 @@ def select_pending_ids(
     rows: Mapping[str, Mapping[str, object]],
     retry_ids: Sequence[str],
     *,
-    has_retry_budget: bool,
+    budget_first: int,
+    budget_retry: int | None,
+    retry_max_new: int | None,
 ) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
     """Return ``(pending, missing_first, retry_pending)`` in canonical order.
 
@@ -113,8 +115,14 @@ def select_pending_ids(
     unknown = sorted(requested - locked)
     if unknown:
         raise RecoveryError(f"retry IDs are not canonical: {unknown[:3]}")
-    if requested and not has_retry_budget:
-        raise RecoveryError("retry IDs were requested but the eval has no retry budget")
+    if retry_max_new is not None and not requested:
+        raise RecoveryError("--retry-max-new requires at least one --retry-id")
+    if retry_max_new is not None and retry_max_new < 1:
+        raise RecoveryError("--retry-max-new must be positive")
+    if retry_max_new is not None and retry_max_new < budget_first:
+        raise RecoveryError("--retry-max-new must be at least the first-pass budget")
+    if requested and budget_retry is None and retry_max_new is None:
+        raise RecoveryError("--retry-max-new is required because the eval has no retry budget")
 
     invalid: list[str] = []
     for item_id in requested:
@@ -145,6 +153,8 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
                         help="plan/probe every canonical ID, including completed IDs; forbidden with --execute")
     parser.add_argument("--retry-id", action="append", default=[],
                         help="canonical ID with an out-of-budget first pass to continue (repeatable)")
+    parser.add_argument("--retry-max-new", type=int,
+                        help="explicit retry max_new; required when the frozen eval has no retry budget")
     parser.add_argument("--plan-output", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--probe-load", action="store_true", help="load then release, without opening a RowLog")
@@ -198,11 +208,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     if old_header and old_header.get("result_key") != base.stem:
         raise RecoveryError(f"existing RowLog result_key does not match canonical base: {base}")
     pending_ids, incomplete_ids, retry_pending_ids = select_pending_ids(
-        locked_ids, old_rows, args.retry_id, has_retry_budget=body.spec.budget_retry is not None,
+        locked_ids, old_rows, args.retry_id, budget_first=body.spec.budget_first,
+        budget_retry=body.spec.budget_retry, retry_max_new=args.retry_max_new,
     )
     if args.all_locked:
         pending_ids = locked_ids
     needs = body.needs([by_id[item_id] for item_id in pending_ids]) if pending_ids else {}
+    effective_retry = args.retry_max_new if args.retry_max_new is not None else body.spec.budget_retry
+    canonical_decode = body.spec.budget_retry or body.spec.budget_first
+    if effective_retry is not None and effective_retry > canonical_decode:
+        for item_id in retry_pending_ids:
+            needs[item_id] += effective_retry - canonical_decode
     if args.max_tokens is not None:
         over = [(item_id, needs[item_id]) for item_id in pending_ids if needs[item_id] > args.max_tokens]
         if over:
@@ -226,6 +242,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "incomplete": len(incomplete_ids),
         "retry_pending": len(retry_pending_ids),
         "retry_ids": list(retry_pending_ids),
+        "retry_max_new": effective_retry if retry_pending_ids else None,
         "planned": len(pending_ids),
         "chunks": [{"index": c.index, "count": len(c.ids), "max_tokens": c.max_tokens, "ids": list(c.ids)} for c in chunks],
     }
@@ -248,9 +265,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps({"loaded": True, "chunk": chunk.index, "max_tokens": chunk.max_tokens}, sort_keys=True))
         return 0
     try:
+        chunk_retry_ids = tuple(item_id for item_id in chunk.ids if item_id in set(retry_pending_ids))
         run_works(
             [EvalWork(body.spec, body.items, body.n, shard=args.shard, n_shards=args.n_shards,
-                      tokens=chunk.max_tokens, ids=chunk.ids)],
+                      tokens=chunk.max_tokens, ids=chunk.ids, retry_max_new=args.retry_max_new,
+                      retry_ids=chunk_retry_ids or None)],
             arm,
             loaded,
             models=body.models(),

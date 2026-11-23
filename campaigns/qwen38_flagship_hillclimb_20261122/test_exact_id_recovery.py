@@ -70,7 +70,8 @@ def test_retry_selection_is_explicit_and_canonical_without_complete_rows() -> No
         "unselected|first": {"id": "unselected", "finish": "length", "looped": False},
     }
     pending, missing, retries = select_pending_ids(
-        ("complete", "missing", "retry-me", "unselected"), rows, ("retry-me",), has_retry_budget=True,
+        ("complete", "missing", "retry-me", "unselected"), rows, ("retry-me",),
+        budget_first=16, budget_retry=48, retry_max_new=None,
     )
     assert pending == ("missing", "retry-me")
     assert missing == ("missing",)
@@ -82,24 +83,38 @@ def test_retry_selection_uses_lock_order_not_argument_order() -> None:
         "a|first": {"finish": "length", "looped": False},
         "b|first": {"finish": "length", "looped": False},
     }
-    pending, _, retries = select_pending_ids(("a", "b"), rows, ("b", "a"), has_retry_budget=True)
+    pending, _, retries = select_pending_ids(
+        ("a", "b"), rows, ("b", "a"), budget_first=16, budget_retry=48, retry_max_new=None,
+    )
     assert pending == ("a", "b")
     assert retries == ("a", "b")
 
 
 @pytest.mark.parametrize(
-    ("rows", "retry_ids", "has_retry_budget"),
+    ("rows", "retry_ids", "budget_retry", "retry_max_new"),
     [
-        ({}, ("unknown",), True),
-        ({"a|first": {"finish": "length", "looped": False}}, ("a", "a"), True),
-        ({"a|first": {"finish": "length", "looped": False}}, ("a",), False),
-        ({"a|first": {"finish": "stop", "looped": False}}, ("a",), True),
-        ({"a|first": {"finish": "length", "looped": True}}, ("a",), True),
-        ({"a|first": {"finish": "length", "looped": False}, "a|retry": {}}, ("a",), True),
+        ({}, ("unknown",), 48, None),
+        ({"a|first": {"finish": "length", "looped": False}}, ("a", "a"), 48, None),
+        ({"a|first": {"finish": "length", "looped": False}}, ("a",), None, None),
+        ({"a|first": {"finish": "stop", "looped": False}}, ("a",), 48, None),
+        ({"a|first": {"finish": "length", "looped": True}}, ("a",), 48, None),
+        ({"a|first": {"finish": "length", "looped": False}, "a|retry": {}}, ("a",), 48, None),
+        ({"a|first": {"finish": "length", "looped": False}}, ("a",), None, 15),
+        ({"a|first": {"finish": "length", "looped": False}}, (), None, 32),
     ],
 )
 def test_retry_selection_fails_closed(
-    rows: dict[str, dict[str, object]], retry_ids: tuple[str, ...], has_retry_budget: bool,
+    rows: dict[str, dict[str, object]], retry_ids: tuple[str, ...], budget_retry: int | None,
+    retry_max_new: int | None,
 ) -> None:
     with pytest.raises(RecoveryError):
-        select_pending_ids(("a",), rows, retry_ids, has_retry_budget=has_retry_budget)
+        select_pending_ids(
+            ("a",), rows, retry_ids, budget_first=16, budget_retry=budget_retry, retry_max_new=retry_max_new,
+        )
+
+
+def test_no_default_retry_accepts_explicit_budget() -> None:
+    rows = {"a|first": {"finish": "length", "looped": False}}
+    assert select_pending_ids(
+        ("a",), rows, ("a",), budget_first=16, budget_retry=None, retry_max_new=16,
+    ) == (("a",), (), ("a",))

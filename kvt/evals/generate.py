@@ -112,9 +112,12 @@ class GenPlan:
 
     def __init__(self, ctx: RowContext, jobs: Sequence[GenJob], *, stop_ids: frozenset[int],
                  have: Mapping[str, ResultRow], sink: Callable[[ResultRow], None],
-                 on_done: Callable[[], None] = lambda: None) -> None:
+                 on_done: Callable[[], None] = lambda: None, retry_max_new: int | None = None,
+                 retry_ids: Sequence[str] | None = None) -> None:
         assert ctx.spec.budget_first is not None
         self.ctx, self.stop_ids, self.have, self.sink, self.on_done = ctx, stop_ids, have, sink, on_done
+        self.retry_max_new = retry_max_new
+        self.retry_ids = None if retry_ids is None else frozenset(retry_ids)
         self.by_id = {j.item.id: j for j in jobs}
         self.tag = ""            # row-id prefix when several plans share one generator call
         self.open = 0            # requests in flight
@@ -130,9 +133,11 @@ class GenPlan:
 
     def _retry(self, job: GenJob, first: ResultRow) -> GenRequest | None:
         spec = self.ctx.spec
-        if spec.budget_retry is None or not out_of_budget(first) or f"{job.item.id}|retry" in self.have:
+        budget = self.retry_max_new if self.retry_max_new is not None else spec.budget_retry
+        enabled = self.retry_ids is None or job.item.id in self.retry_ids
+        if budget is None or not enabled or not out_of_budget(first) or f"{job.item.id}|retry" in self.have:
             return None
-        return self._request(job, "retry", retry_budget(spec, len(job.prompt.ids), self.ctx.rules))
+        return self._request(job, "retry", budget)
 
     def on_result(self, res: GenResult) -> list[GenRequest]:
         """Write the row of ``res``; returns its retry when this first pass ran out of budget."""
@@ -144,7 +149,9 @@ class GenPlan:
             log.warning("%s %s: generation failed (%s); the row stays pending", spec.id, res.row_id, res.error)
         else:
             assert spec.budget_first is not None
-            mx = spec.budget_first if pass_ == "first" else retry_budget(spec, len(job.prompt.ids), self.ctx.rules)
+            retry_max_new = self.retry_max_new if self.retry_max_new is not None else spec.budget_retry
+            assert pass_ == "first" or retry_max_new is not None
+            mx = spec.budget_first if pass_ == "first" else retry_max_new
             row = make_row(self.ctx, job, res, pass_, mx)   # type: ignore[arg-type]
             self.sink(row)
             retry = self._retry(job, row) if pass_ == "first" else None

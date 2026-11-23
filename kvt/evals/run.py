@@ -123,10 +123,12 @@ class _Writer:
         self.writes = tp.is_main
         self.progress: Progress | None = None
         self.retries = False
+        self.retry_ids: frozenset[str] | None = None
 
     def __call__(self, row: ResultRow) -> None:
         if self.progress is not None:   # an item is done at its retry row, or a first row needing none
-            done = row.pass_ == "retry" or not (self.retries and out_of_budget(row))
+            retry_enabled = self.retries and (self.retry_ids is None or row.id in self.retry_ids)
+            done = row.pass_ == "retry" or not (retry_enabled and out_of_budget(row))
             self.progress.add(int(done), row.gen_tokens)
         if not self.writes:
             self.n += 1
@@ -162,6 +164,8 @@ class EvalWork:
     on_done: Callable[[], None] = lambda: None
     tokens: int | None = None          # items beyond the step's planned size stay pending
     ids: tuple[str, ...] | None = None  # a pipeline node's own item set
+    retry_max_new: int | None = None   # execution-only retry budget; never enters the result key / protocol
+    retry_ids: tuple[str, ...] | None = None  # None: canonical spec retries; tuple: retry only these IDs
 
 
 def run_loaded(spec: EvalSpec, arm: ArmId, loaded: Loaded, *, models: Mapping[str, ModelSpec], n: int,
@@ -201,7 +205,8 @@ def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: 
             prompts, have, writer, base = _open(w, arm, loaded, models=models, rules=rules, code_commit=code_commit,
                                                 root=root)
             writers.append(writer)
-            writer.progress, writer.retries = progress, spec.budget_retry is not None
+            writer.progress, writer.retries = progress, spec.budget_retry is not None or w.retry_max_new is not None
+            writer.retry_ids = None if w.retry_ids is None else frozenset(w.retry_ids)
             progress.total += len(prompts)
             bases.append(base)
 
@@ -227,7 +232,7 @@ def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: 
                              sampling=models[arm.model].sampling,   # as result_key hashes
                              keep_ids=spec.mode == "traces" or w.items != "eval")
             plans.append(GenPlan(ctx, gjobs, stop_ids=stop_ids(ctx.fmt, loaded.tok), have=have, sink=writer,
-                                 on_done=finish))
+                                 on_done=finish, retry_max_new=w.retry_max_new, retry_ids=w.retry_ids))
         if plans:
             assert gen is not None
             run_plans(plans, gen)
@@ -302,7 +307,10 @@ def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, Model
         first = have.get(f"{it.id}|first")
         if first is None:
             return False
-        return spec.budget_retry is None or not out_of_budget(first) or f"{it.id}|retry" in have
+        retry_enabled = (w.retry_ids is None and spec.budget_retry is not None) or (
+            w.retry_ids is not None and it.id in w.retry_ids
+        )
+        return not retry_enabled or not out_of_budget(first) or f"{it.id}|retry" in have
 
     qonly = arm.kind == "qonly"
     todo = [it for it in wanted if not finished(it)]

@@ -131,6 +131,29 @@ def test_traces_keep_ids_no_retry(roots, bench):
         run(spec, Scripted(script), n=1, items="task_train", arm=remote)
 
 
+def test_explicit_retry_override_keeps_key_and_only_retries_selected(roots, bench):
+    from kvt.evals.run import EvalWork, run_works
+
+    spec = make_spec(budget_first=16, budget_retry=None)
+    path = run(spec, Scripted(script), n=3)
+    before_header, before_rows = read_with_shards(path)
+    assert sorted(before_rows) == ["it0|first", "it1|first", "it2|first"]
+
+    gen = Scripted(script)
+    [again] = run_works(
+        [EvalWork(spec, "eval", 3, ids=("it1", "it2"), retry_max_new=32, retry_ids=("it1",))],
+        ARM, Loaded(model=MODEL, tok=TOK, generator=gen), models={MODEL.name: MODEL},
+        speed=SpeedConfig(), rules=RULES, code_commit="abc",
+    )
+    after_header, after_rows = read_with_shards(again)
+    assert again == path and before_header["result_key"] == after_header["result_key"] == path.stem
+    assert after_header["protocol"]["budget_retry"] is None
+    assert [c.row_id for c in gen.calls] == ["it1|retry"]
+    assert gen.calls[0].max_new == 32
+    assert gen.calls[0].seed == item_seed(0, "it1", "retry_of_max_new=16")
+    assert after_rows["it1|retry"]["max_new"] == 32
+
+
 def test_generate_on_task_items_keeps_ids(roots, bench):
     rows = rows_of(run(make_spec(), Scripted(script), n=1, items="task_val"))
     assert rows["it20|first"].gen_ids == (THINK, 11, 12, CLOSE, 13, 2)
