@@ -85,7 +85,7 @@ def _validate_rowlog(path: Path, *, kind: str) -> dict[str, Any]:
 def _discover(root: Path, wanted: set[tuple[str, str]], *, label: str) -> dict[tuple[str, str], Candidate]:
     found: dict[tuple[str, str], Candidate] = {}
     for path in sorted((root / "results").rglob("*.jsonl")):
-        if ".scores" in path.parts or ".shard" in path.name:
+        if any(part.endswith(".scores") for part in path.parts) or ".shard" in path.name:
             continue
         header = _validate_rowlog(path, kind=f"{label} result RowLog")
         eval_id, arm, result_key = header.get("eval_id"), canonical_arm(header), header.get("result_key")
@@ -112,7 +112,7 @@ def _companions(candidate: Candidate) -> dict[Path, Path]:
     if score_dir.exists() or score_dir.is_symlink():
         if score_dir.is_symlink() or not score_dir.is_dir():
             raise OverlayError(f"refusing non-directory score path: {score_dir}")
-        files.extend(sorted(score_dir.glob("*.jsonl")))
+        files.extend(sorted(path for path in score_dir.glob("*.jsonl") if not path.name.startswith("._")))
     out: dict[Path, Path] = {}
     for path in files:
         header = _validate_rowlog(path, kind="cell artifact")

@@ -107,6 +107,7 @@ def test_materializes_exact_and_shard_overlays_deterministically(tmp_path: Path)
     retry_score = shard_base.parent / f"{shard_base.stem}.scores" / "exact@v1.jsonl"
     with retry_score.open("ab") as stream:
         stream.write(_line({"rid": "item|retry|sha2", "score": 1.0}))
+    (retry_score.parent / "._exact@v1.jsonl").write_bytes(b"")
 
     spec = _spec(tmp_path / "spec.json", [
         {"provider": "runpod", "mode": "exact", "eval_id": exact_cell.eval_id,
