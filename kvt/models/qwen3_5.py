@@ -447,7 +447,29 @@ class Qwen35Adapter(ModelAdapter):
 
     def _fold_ranges(self, layer: int, qkv: Tensor, a: Tensor, b: Tensor, skip: int, state: Tensor | None) -> Tensor:
         """S after ``state`` (None: 0) and the tokens of ``a`` / ``b``, pre-conv inputs ``qkv[:, skip:]`` (first
-        ``skip`` columns = conv left context), folded ``prefill_chunk`` positions at a time."""
+        ``skip`` columns = conv left context), folded ``prefill_chunk`` positions at a time. Accelerate's CPU-offload
+        hook normally materializes a layer only around ``forward``; range folding reads its weights directly, so run
+        that hook around the whole range sequence (including checkpoint recomputation)."""
+        block = self._layers()[layer]
+        la = block.linear_attn
+        owner = la if hasattr(la, "_hf_hook") else block
+        hook = getattr(owner, "_hf_hook", None)
+        if hook is None or not any(t.device.type == "meta" for t in la.parameters()):
+            return self._fold_ranges_materialized(layer, qkv, a, b, skip, state)
+        args, kwargs = hook.pre_forward(owner, qkv, a, b, skip, state)
+        if kwargs or len(args) != 5:
+            raise RuntimeError("Qwen3.5 offload hook changed the fold-range input signature")
+        out: Tensor | None = None
+        try:
+            out = self._fold_ranges_materialized(layer, *args)
+            return out
+        finally:
+            hook.post_forward(owner, out)
+
+    def _fold_ranges_materialized(
+        self, layer: int, qkv: Tensor, a: Tensor, b: Tensor, skip: int, state: Tensor | None,
+    ) -> Tensor:
+        """Implementation of :meth:`_fold_ranges` while ``layer`` is materialized."""
         t = int(a.shape[1])
         step = self.prefill_chunk or t
         halo = int(self.model.config.linear_conv_kernel_dim) - 1

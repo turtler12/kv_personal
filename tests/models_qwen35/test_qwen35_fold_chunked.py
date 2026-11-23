@@ -103,6 +103,44 @@ def test_grad_fold_is_chunked_and_matches_one_pass(ad, monkeypatch: pytest.Monke
         assert torch.allclose(part.grad, one.grad, rtol=rtol, atol=1e-7), _rel(part.grad, one.grad)
 
 
+def test_fold_ranges_materializes_offloaded_linear_attention(ad, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: ANN001
+    """Streamed folding enters the layer's offload hook even though it bypasses ``_fold_saving``."""
+    slots = _slots(ad, 4)
+    i = ad.delta_layers[0]
+    qkv = torch.cat([slots[s][i] for s in ("q_pre", "k_pre", "v_pre")], -1)
+    a, b = slots["a"][i], slots["b"][i]
+    monkeypatch.setattr(ad, "prefill_chunk", CHUNK)
+    with torch.no_grad():
+        expected = ad._fold_ranges(i, qkv, a, b, 0, None)
+
+    la = ad._layers()[i].linear_attn
+    saved = {name: value.detach().clone() for name, value in la.state_dict().items()}
+
+    class OffloadHook:
+        calls = 0
+
+        def pre_forward(self, module, *args):  # noqa: ANN001, ANN202
+            self.calls += 1
+            module.load_state_dict(saved, assign=True)
+            return args, {}
+
+        def post_forward(self, module, output):  # noqa: ANN001, ANN202
+            module.to_empty(device="meta")
+
+    hook = OffloadHook()
+    la.to_empty(device="meta")
+    monkeypatch.setattr(la, "_hf_hook", hook, raising=False)
+    assert all(p.device.type == "meta" for p in la.parameters())
+
+    with torch.no_grad():
+        actual = ad._fold_ranges(i, qkv, a, b, 0, None)
+
+    assert hook.calls == 1
+    assert all(p.device.type == "meta" for p in la.parameters())
+    la.load_state_dict(saved, assign=True)
+    assert _rel(actual, expected) < 1e-6
+
+
 def test_final_state_chains(ad) -> None:  # noqa: ANN001
     """final_state over a sequence = final_state over its tail from the state after its head (slow decays)."""
     g = torch.Generator().manual_seed(5)
