@@ -1,6 +1,6 @@
 # Finalization runbook
 
-This runbook is intentionally non-destructive. Run it on the RunPod worker only after both providers have completed and scored their assigned cells. It does not change pipeline configs, resume jobs, provider roots, or remote objects. Every generated path must be new.
+This runbook is intentionally non-destructive. Run it on the main RunPod worker only after all three provider roots have completed and scored their assigned cells. It matches campaign commit `fbd0fa55413f7e58bb68dad8b4e8b5886c99d139`. It does not change pipeline configs, resume jobs, provider roots, pods, or remote objects. Every generated path must be new.
 
 ## Required operator inputs
 
@@ -9,24 +9,30 @@ Set these values explicitly. Do not guess map run keys, pod IDs, commits, timest
 ```bash
 set -euo pipefail
 
-export REPO=/workspace/kv-transfer                    # checkout containing this campaign
-export RUNPOD_KVT=/workspace/kvt-durable              # completed RunPod KVT root
-export LAMBDA_HOST='user@lambda-host'                  # SSH target, no credentials embedded
-export LAMBDA_KVT='/absolute/lambda/kvt-root'          # completed Lambda KVT root
-export WORK=/workspace/finalize-qwen38-20261123        # MUST NOT EXIST
-export R2_DEST='r2:BUCKET/PUBLIC_PREFIX'               # new immutable prefix, no trailing slash
+export REPO=/root/kvc                              # main RunPod checkout containing fbd0fa5
+export RUNPOD_KVT=/workspace/kvt                   # main RunPod durable root, pod ir9vyw84cpfqia
+export RUNPOD_AUX_HOST='root@RUNPOD_AUX_HOST'      # pod b45xken903ve7j; no password/token embedded
+export RUNPOD_AUX_KVT='/workspace/kvt'             # auxiliary RunPod durable root on that pod
+export LAMBDA_HOST='ubuntu@68.209.74.213'           # SSH target, no credentials embedded
+export LAMBDA_KVT='/home/ubuntu/kvt-q38-frozen-native-durable'
+export WORK=/workspace/finalize-qwen38-20261123    # MUST NOT EXIST
+export R2_DEST='r2:BUCKET/PUBLIC_PREFIX'            # new immutable prefix, no trailing slash
 export PUBLIC_BASE='https://PUBLIC_HOST/PUBLIC_PREFIX' # same prefix, public and credential-free
 
 # Real campaign metadata, obtained from provider/job records rather than placeholders.
-export CAMPAIGN_COMMIT='FULL_40_HEX_COMMIT'
+export CAMPAIGN_COMMIT='fbd0fa55413f7e58bb68dad8b4e8b5886c99d139'
 export BASE_COMMIT='FULL_40_HEX_COMMIT'
 export ULTRA_COMMIT='FULL_40_HEX_COMMIT'
 export STARTED_UTC='2026-11-22T00:00:00Z'
 export COMPLETED_UTC='2026-11-23T00:00:00Z'
-export RUNPOD_POD_ID='REAL_RUNPOD_POD_ID'
-export RUNPOD_GPU_COUNT='4'
-export RUNPOD_GPU_MODEL='NVIDIA H100 80GB HBM3'
-export RUNPOD_GPU_MEMORY_GIB='80'
+export RUNPOD_POD_ID='ir9vyw84cpfqia'
+export RUNPOD_AUX_POD_ID='b45xken903ve7j'
+export RUNPOD_GPU_COUNT='2'
+export RUNPOD_GPU_MODEL='NVIDIA H200 SXM'
+export RUNPOD_GPU_MEMORY_GIB='140'
+export RUNPOD_AUX_GPU_COUNT='1'
+export RUNPOD_AUX_GPU_MODEL='NVIDIA H200'
+export RUNPOD_AUX_GPU_MEMORY_GIB='140'
 
 # Exact KVT-relative map directories. Read each map_id from its record.json and
 # confirm the map and record belong together. Never infer a run key from an arm alias.
@@ -39,14 +45,16 @@ export DEVEVAL_PIN='data/DEVEVAL_PIN/MANIFEST.json'
 export BCB_PIN='data/BCB_PIN/MANIFEST.json'
 ```
 
-The final metadata requires real values for `campaign`, `status`, timezone-aware start/completion times, a credential-free HTTPS `public_base`, commits `campaign`/`base`/`ultra`, hardware `provider`/`pod_id`/`gpus`/`gpu_model`/`gpu_memory_gib`, one repository pipeline artifact, exactly all three map arms with `map_id`, map artifact, and map record, and a non-empty task-pin object. Pending, unknown, TBD, or fabricated values are rejected.
+The final metadata requires real values for `campaign`, `status`, timezone-aware start/completion times, a credential-free HTTPS `public_base`, commits `campaign`/`base`/`ultra`, hardware `provider`/`pod_id`/`gpus`/`gpu_model`/`gpu_memory_gib`, both exact RunPod pod IDs, one repository pipeline artifact, exactly all three map arms with `map_id`, map artifact, and map record, and a non-empty task-pin object. Pending, unknown, TBD, or fabricated values are rejected. The fixed pod IDs above identify the actual main and auxiliary RunPod executions; stop if provider records disagree.
 
-## 1. Preflight and transfer Lambda results to RunPod
+## 1. Preflight and transfer the two remote provider roots to main RunPod
 
 ```bash
 cd "$REPO"
+test "$(git rev-parse HEAD)" = "$CAMPAIGN_COMMIT"
+test "$CAMPAIGN_COMMIT" = fbd0fa55413f7e58bb68dad8b4e8b5886c99d139
 test ! -e "$WORK"
-mkdir -p "$WORK/lambda-transfer"
+mkdir -p "$WORK/lambda-transfer" "$WORK/runpod-aux-transfer"
 
 # Copy only durable files. No --delete, sync, move, remote mutation, or hot state.
 rsync -a --partial --append-verify --protect-args --exclude '/_hot/' \
@@ -62,24 +70,48 @@ ssh "$LAMBDA_HOST" \
   find . -type f -not -path './_hot/*' -print0 | sort -z | xargs -0 sha256sum
 ) > "$WORK/lambda.local.sha256"
 cmp "$WORK/lambda.remote.sha256" "$WORK/lambda.local.sha256"
+
+# Repeat the same read-only transfer and independent inventory for runpod_aux.
+rsync -a --partial --append-verify --protect-args --exclude '/_hot/' \
+  "$RUNPOD_AUX_HOST:$RUNPOD_AUX_KVT/" "$WORK/runpod-aux-transfer/"
+ssh "$RUNPOD_AUX_HOST" \
+  "cd '$RUNPOD_AUX_KVT' && find . -type f -not -path './_hot/*' -print0 | sort -z | xargs -0 sha256sum" \
+  > "$WORK/runpod-aux.remote.sha256"
+(
+  cd "$WORK/runpod-aux-transfer"
+  find . -type f -not -path './_hot/*' -print0 | sort -z | xargs -0 sha256sum
+) > "$WORK/runpod-aux.local.sha256"
+cmp "$WORK/runpod-aux.remote.sha256" "$WORK/runpod-aux.local.sha256"
 ```
 
-If the source changes during transfer, stop and repeat into a new `WORK` directory after Lambda is quiescent. Do not continue from a mismatched inventory.
+If either source changes during transfer, stop and repeat into a new `WORK` directory after that provider root is quiescent. Do not continue from a mismatched inventory. Never source provider environment files or copy SSH keys, cloud credentials, `_hot`, shell history, or other secret-bearing files into `WORK`.
 
 ## 2. Curate the exact provider-owned result cells
 
-The curator selects by validated RowLog headers, not filenames. It requires Lambda native results for every frozen evaluation except MRCR and LongBench v2, RunPod native results for those two evaluations, and RunPod results for all three mapped arms on every evaluation. Duplicate or missing requested cells, torn RowLogs, symlinks, shard errors, and score/result-key mismatches fail closed.
+The curator selects by validated RowLog headers, not filenames. At commit `fbd0fa5` it requires exactly 52 cells: 11 Lambda receiver-native cells, 22 `runpod_aux` generic/frozen-DevEval mapped cells across those same short evaluations, and 19 main `runpod` cells consisting of BCB mapped on all 13 evaluations, generic/frozen-DevEval mapped on MRCR and LongBench v2, and receiver-native on those two long evaluations. Duplicate or missing requested cells, torn RowLogs, symlinks, shard errors, and score/result-key mismatches fail closed.
 
 ```bash
 uv run python campaigns/qwen38_flagship_hillclimb_20261122/curate_provider_results.py \
   --lambda-root "$WORK/lambda-transfer" \
+  --runpod-aux-root "$WORK/runpod-aux-transfer" \
   --runpod-root "$RUNPOD_KVT" \
   --destination "$WORK/curated-kvt"
 
 test -f "$WORK/curated-kvt/curation-manifest.json"
+uv run python - "$WORK/curated-kvt/curation-manifest.json" <<'PY'
+import collections, json, sys
+manifest = json.load(open(sys.argv[1]))
+cells = manifest.get("cells")
+if not isinstance(cells, list) or len(cells) != 52:
+    raise SystemExit(f"expected exactly 52 curated cells, got {len(cells) if isinstance(cells, list) else 'invalid'}")
+counts = collections.Counter(cell.get("provider") for cell in cells)
+expected = {"lambda": 11, "runpod_aux": 22, "runpod": 19}
+if dict(counts) != expected:
+    raise SystemExit(f"wrong provider split: {dict(counts)} != {expected}")
+PY
 ```
 
-Do not merge entire provider roots. `curated-kvt` is the only result source used below.
+Do not merge entire provider roots. `curated-kvt` is the only result source used below. The exact per-provider manifest counts must be `lambda=11`, `runpod_aux=22`, and `runpod=19`; any other count is a blocker.
 
 ## 3. Add exactly three maps and the frozen task pins
 
@@ -128,8 +160,9 @@ import json, os
 from pathlib import Path
 required = [
     "CAMPAIGN_COMMIT", "BASE_COMMIT", "ULTRA_COMMIT", "STARTED_UTC", "COMPLETED_UTC",
-    "PUBLIC_BASE", "RUNPOD_POD_ID", "RUNPOD_GPU_COUNT", "RUNPOD_GPU_MODEL",
-    "RUNPOD_GPU_MEMORY_GIB", "GENERIC_MAP_ID", "DEVEVAL_MAP_ID", "BCB_MAP_ID",
+    "PUBLIC_BASE", "RUNPOD_POD_ID", "RUNPOD_AUX_POD_ID", "RUNPOD_GPU_COUNT", "RUNPOD_GPU_MODEL",
+    "RUNPOD_GPU_MEMORY_GIB", "RUNPOD_AUX_GPU_COUNT", "RUNPOD_AUX_GPU_MODEL",
+    "RUNPOD_AUX_GPU_MEMORY_GIB", "GENERIC_MAP_ID", "DEVEVAL_MAP_ID", "BCB_MAP_ID",
 ]
 missing = [name for name in required if not os.environ.get(name)]
 if missing:
@@ -147,11 +180,30 @@ metadata = {
         "ultra": os.environ["ULTRA_COMMIT"],
     },
     "hardware": {
-        "provider": "runpod+lambda",
-        "pod_id": os.environ["RUNPOD_POD_ID"],
+        "provider": "lambda+runpod_aux+runpod",
+        "pod_id": os.environ["RUNPOD_POD_ID"] + "," + os.environ["RUNPOD_AUX_POD_ID"],
         "gpus": int(os.environ["RUNPOD_GPU_COUNT"]),
         "gpu_model": os.environ["RUNPOD_GPU_MODEL"],
         "gpu_memory_gib": int(os.environ["RUNPOD_GPU_MEMORY_GIB"]),
+        "providers": {
+            "lambda": {"root": os.environ["LAMBDA_KVT"], "cells": 11},
+            "runpod_aux": {
+                "pod_id": os.environ["RUNPOD_AUX_POD_ID"],
+                "root": os.environ["RUNPOD_AUX_KVT"],
+                "cells": 22,
+                "gpus": int(os.environ["RUNPOD_AUX_GPU_COUNT"]),
+                "gpu_model": os.environ["RUNPOD_AUX_GPU_MODEL"],
+                "gpu_memory_gib": int(os.environ["RUNPOD_AUX_GPU_MEMORY_GIB"]),
+            },
+            "runpod": {
+                "pod_id": os.environ["RUNPOD_POD_ID"],
+                "root": os.environ["RUNPOD_KVT"],
+                "cells": 19,
+                "gpus": int(os.environ["RUNPOD_GPU_COUNT"]),
+                "gpu_model": os.environ["RUNPOD_GPU_MODEL"],
+                "gpu_memory_gib": int(os.environ["RUNPOD_GPU_MEMORY_GIB"]),
+            },
+        },
     },
     "pipeline": {
         "name": "qwen3.5-4b-q38-taskmaps-frozen-parity-mapped-20261123",
@@ -183,7 +235,7 @@ metadata = {
 PY
 ```
 
-The provider field records that results came from both providers. If provenance policy requires separate provider hardware records, extend metadata only after updating the schema and tests. Do not mislabel Lambda work as RunPod-only.
+The provider fields record all three result owners and both RunPod pod IDs while retaining the schema's required aggregate hardware keys. Do not collapse `runpod_aux` into the main `runpod` provenance or mislabel Lambda work as RunPod-only.
 
 ## 5. Assemble, extract evidence, and build the benchmark spec
 
@@ -267,22 +319,22 @@ For an independent check, run the same credential-free `verify` command from a m
 
 ## 8. Stop compute only after verification
 
-Do **not** stop or terminate RunPod or Lambda from this runbook. First retain:
+Do **not** stop or terminate either RunPod pod or Lambda from this runbook. First retain:
 
-- matching Lambda remote/local transfer inventories;
-- `curation-manifest.json` with every requested provider cell;
+- matching Lambda and auxiliary RunPod remote/local transfer inventories;
+- `curation-manifest.json` with exactly 52 requested provider cells split 11/22/19;
 - `assembly-manifest.json` and materialized metadata;
 - complete evidence and item rows;
 - `benchmark_spec.yaml` plus its passing checksum;
 - deterministic local publication manifest checksum;
 - successful unauthenticated verification of every public object from an independent environment.
 
-Only after all checks pass should an operator use each provider's normal stop command or console. Prefer stop/pause over terminate/delete until the public artifact has been independently downloaded and verified. Record the verification timestamp, public manifest SHA-256, and operator in the campaign log before stopping compute.
+Only after all checks pass should an operator use each provider's normal stop command or console. Prefer stop/pause over terminate/delete until the public artifact has been independently downloaded and verified. Record the verification timestamp, public manifest SHA-256, operator, and both RunPod pod IDs (`ir9vyw84cpfqia`, `b45xken903ve7j`) in the campaign log before stopping compute.
 
 ## Blockers that must not be papered over
 
-- Either provider is still writing results, scores, shards, maps, or pins.
-- Any requested provider cell is missing or duplicated.
+- Any of the three provider roots is still writing results, scores, shards, maps, or pins.
+- `curation-manifest.json` does not contain exactly 52 cells split `lambda=11`, `runpod_aux=22`, `runpod=19`.
 - A RowLog is torn, a shard is unreadable, or score/result keys differ.
 - Any of the three exact map artifacts or records is absent, ambiguous, or has an unverified ID.
 - Either frozen task-pin digest differs from the values above.
