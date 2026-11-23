@@ -15,6 +15,7 @@ import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 from kvt.evals.run import EvalWork, run_works
@@ -141,6 +142,26 @@ def select_pending_ids(
     return pending, missing_first, retry_pending
 
 
+def select_explicit_missing_ids(
+    locked_ids: Sequence[str], rows: Mapping[str, Mapping[str, object]], requested_ids: Sequence[str],
+    retry_pending_ids: Sequence[str],
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """Return ``(pending, missing)`` in lock order for an explicit absent-first-pass subset."""
+    requested = set(requested_ids)
+    if len(requested) != len(requested_ids):
+        raise RecoveryError("--missing-id repeats an ID")
+    unknown = sorted(requested - set(locked_ids))
+    if unknown:
+        raise RecoveryError(f"missing IDs are not canonical: {unknown[:3]}")
+    not_missing = sorted(item_id for item_id in requested if f"{item_id}|first" in rows)
+    if not_missing:
+        raise RecoveryError(f"requested missing IDs already have first-pass rows: {not_missing[:3]}")
+    missing = tuple(item_id for item_id in locked_ids if item_id in requested)
+    retry = set(retry_pending_ids)
+    pending = tuple(item_id for item_id in locked_ids if item_id in requested or item_id in retry)
+    return pending, missing
+
+
 def _split_placement(arm_kind: str) -> dict[str, tuple[str, ...]]:
     """Exact mapped recovery spills source/map to CPU; native/control arms keep their normal local placement."""
     if arm_kind != "mapped":
@@ -156,8 +177,14 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--gpus", required=True, help="planner GPU shape, for example 1x80")
     parser.add_argument("--chunk-max-items", type=int)
     parser.add_argument("--max-tokens", type=int, help="hard per-item feasibility ceiling")
+    parser.add_argument("--tokenizer-cache", type=Path,
+                        help="optional writable HF cache for planning-only tokenizer resolution")
+    parser.add_argument("--result", type=Path,
+                        help="canonical existing result path; permits dry-run token planning without local map artifacts")
     parser.add_argument("--all-locked", action="store_true",
                         help="plan/probe every canonical ID, including completed IDs; forbidden with --execute")
+    parser.add_argument("--missing-id", action="append", default=[],
+                        help="explicit canonical ID whose first-pass row is absent (repeatable)")
     parser.add_argument("--retry-id", action="append", default=[],
                         help="canonical ID with an out-of-budget first pass to continue (repeatable)")
     parser.add_argument("--retry-max-new", type=int,
@@ -187,6 +214,18 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     planned_step = planned(args.pipeline, gpus=Gpus.parse(args.gpus))
     ctx, dag = planned_step.ctx, planned_step.dag
+    if args.tokenizer_cache is not None:
+        from kvt.maps.tokfeat import hidden_size
+        from kvt.models.registry import cache_spec, hf_config, load_tokenizer
+        for model_name, spec in ctx.models.items():
+            try:
+                ctx.memo[("tokenizer", model_name)] = load_tokenizer(spec, cache_dir=args.tokenizer_cache)
+                cfg = hf_config(spec, cache_dir=args.tokenizer_cache)
+                ctx.memo[("cache_spec", model_name)] = cache_spec(spec, cache_dir=args.tokenizer_cache)
+                ctx.memo[("hidden_size", model_name)] = hidden_size(cfg)
+            except (OSError, ValueError):
+                # Planning may include unrelated model families whose optional local adapters are unavailable.
+                continue
     key = StepKey.parse(args.step_key)
     node = dag.steps.get(key)
     if node is None:
@@ -194,7 +233,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     body = node.body()
     if not isinstance(body, EvalBody):
         raise RecoveryError(f"step is not an EvalBody: {key}")
-    arm = body.arm()
+    label = str(node.spec.args.get("arm", ""))
+    if args.result is not None and not (args.probe_load or args.execute) and label.startswith("map:"):
+        if body.pair is None:
+            raise RecoveryError("mapped --result fallback requires a pipeline pair")
+        arm = SimpleNamespace(kind="mapped", label=label, model=body.pair.receiver, source=body.pair.source)
+        body._arm = arm
+    else:
+        arm = body.arm()
     if arm is None:
         raise RecoveryError(f"arm did not resolve: {key}")
 
@@ -208,7 +254,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if digest_mismatch:
         raise RecoveryError(f"canonical prompt digests changed: {digest_mismatch[:3]}")
 
-    base = body.base()
+    base = args.result if args.result is not None else body.base()
     if base is None:
         raise RecoveryError(f"result base did not resolve: {key}")
     old_header, old_rows = read_with_shards(base)
@@ -218,6 +264,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         locked_ids, old_rows, args.retry_id, budget_first=body.spec.budget_first,
         budget_retry=body.spec.budget_retry, retry_max_new=args.retry_max_new,
     )
+    if args.missing_id:
+        pending_ids, incomplete_ids = select_explicit_missing_ids(
+            locked_ids, old_rows, args.missing_id, retry_pending_ids,
+        )
     if args.all_locked:
         pending_ids = locked_ids
     needs = body.needs([by_id[item_id] for item_id in pending_ids]) if pending_ids else {}

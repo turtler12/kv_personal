@@ -1,0 +1,417 @@
+{
+  "cell_count": 7,
+  "cells": [
+    {
+      "arm": "map:task_deveval_qwen38_frozen",
+      "eval_id": "parity_mrcr200@off",
+      "fits_proven_1x80_ceiling": true,
+      "id_count": 0,
+      "items": [],
+      "max_tokens": null,
+      "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+      "provider": "runpod",
+      "result": "/Users/medha/.jcode/scratch/qwen38-runpod-partials-20261123T1101Z/main/kvt-recovery-a/results/parity_mrcr200@off/mapped/qwen3.5-4b__qwen3.8-27b/363e78dd8e7b0361.jsonl",
+      "result_key": "363e78dd8e7b0361",
+      "source_kind": "missing",
+      "step_key": "eval-qwen3.5-4b__qwen3.8-27b/map:task_deveval_qwen38_frozen/parity_mrcr200@off/full",
+      "token_ceiling": 35884
+    },
+    {
+      "arm": "map:sup1k_s2_tok",
+      "eval_id": "parity_longbench2_200@off",
+      "fits_proven_1x80_ceiling": true,
+      "id_count": 0,
+      "items": [],
+      "max_tokens": null,
+      "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+      "provider": "runpod",
+      "result": "/Users/medha/.jcode/scratch/qwen38-runpod-partials-20261123T1101Z/auxb/kvt-recovery-b/results/parity_longbench2_200@off/mapped/qwen3.5-4b__qwen3.8-27b/640dc53e1d51a76b.jsonl",
+      "result_key": "640dc53e1d51a76b",
+      "source_kind": "missing",
+      "step_key": "eval-qwen3.5-4b__qwen3.8-27b/map:sup1k_s2_tok/parity_longbench2_200@off/full",
+      "token_ceiling": 35884
+    },
+    {
+      "arm": "map:task_deveval_qwen38_frozen",
+      "eval_id": "parity_longbench2_200@off",
+      "fits_proven_1x80_ceiling": true,
+      "id_count": 51,
+      "items": [
+        {
+          "id": "THUDM/LongBench-v2:train:252:66f56c9c821e116aacb33a45:51488b4a7adac9d1d9fa618c545f379f10ea7d759b60089b81bd50a388b56e6f",
+          "tokens": 29795
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:290:66f958b3bb02136c067c5219:96c6beaa188b9d0f4af6b3a3d4a6623d271f0b6e3a56b88bf6b6a1833e289027",
+          "tokens": 29396
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:15:66ebd0825a08c7b9b35dfe9d:a2491c3e539bb7f3fca0bf7c309abdf09e79f93e15b1ede08d37084000437c35",
+          "tokens": 27729
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:335:66fc0152bb02136c067c8826:977683ad7f90255256b6b50eea9eccc3374670a80ba17a3a755115954b960c09",
+          "tokens": 32575
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:366:67040276bb02136c067cd8ae:7292e8a80b5d43ab024e98e1d14a631cd518e73448da611ffe19fbc4c5e61556",
+          "tokens": 18257
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:328:66fb6d71bb02136c067c7c34:34901b7f914f24cc336a6c4e017b15f1aced66ae288c5cf76628b1bc640689f5",
+          "tokens": 31553
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:38:66ebed525a08c7b9b35e1cb4:bbfaa5a27d241e56819d2ac06dbb2553ade5e5da2c3af4b5a0dd1550b89a0a5b",
+          "tokens": 28661
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:245:66f55729821e116aacb3358b:56a07f66b585e1248f589f3e58ede90acfda51cac4ac764067856bbdd97374cd",
+          "tokens": 23927
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:225:66f41e45821e116aacb30ec3:e4563e25fbf72cf30337655d16d641623d621fffe938f4d6cd37daf5c8f327eb",
+          "tokens": 17672
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:23:66ebd49a5a08c7b9b35e0550:671b92c9487b2f89be904f21424cc215019dbb8acf3909d1f74bddc48c27761b",
+          "tokens": 21063
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:162:66f2aac2821e116aacb2a9de:5627e1ed5f4ea9df2bc23ba6bd301180d87205f7cc8bbcf98ab8a1bbdbf0141a",
+          "tokens": 20980
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:365:6703fc69bb02136c067cd7c2:ed8f4038ae0148936e1bd70b168885f0e4592146b9e6d230086c82d77327d59e",
+          "tokens": 24749
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:375:67062fbfbb02136c067cf66a:ed55c156977f31d995f275954df6d43d962e20a34a7a9af1cf869e29082f6e5b",
+          "tokens": 25383
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:234:66f52567821e116aacb329bc:00ff1e768d49f6f5b7df63f03fa2c5e0e4cf66e59e9c3f103393f51949336385",
+          "tokens": 31504
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:333:66fbab85bb02136c067c81dc:9909a9f2bc7ba6141d8b6bc8986b8cabc4c51b49d560dd0f822c8005b1fec824",
+          "tokens": 15527
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:170:66f2b676821e116aacb2b27a:dfe5db4703ea10183c188e4b34fa3f51e4118f3f86148fd41692a7813e11d0ca",
+          "tokens": 17556
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:44:66ec09ec821e116aacb19620:9c8ae744911fa31d0307f3b0a037bf0fa5b4a95de81cf73ce74ae6aefc6f57cb",
+          "tokens": 20542
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:269:66f78ecfbb02136c067c2f12:79d28316ed9d7db477c05be0be76e3e14c63f1fc0c8c4ab9280a5103ae74807f",
+          "tokens": 19729
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:419:6719bce5bb02136c067d4447:89d191b59806ef3236223439a16052566f876be7568ce0dac3723be510b533b9",
+          "tokens": 31816
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:35:66ebe30a5a08c7b9b35e1693:936e8211518cf99807ea5fee4e965b84953c7653616fe2fa91265c05fc430ff8",
+          "tokens": 21974
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:176:66f2e0bc821e116aacb2bf37:881426b334e7b799a21d931f05e6128566e3bcd225379b501a86a2e6da21fc09",
+          "tokens": 14998
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:182:66f37eb9821e116aacb2d295:6eff0d38cae44aaabc6d2b5550b1a748d5d059f3e512194444f381bb21f58367",
+          "tokens": 14397
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:108:66ed910a821e116aacb2033b:78adab5e6efe4b58e8e77d2f1d3c46db408a856338a8fc1331e56f0442eb5795",
+          "tokens": 21569
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:188:66f3abe6821e116aacb2e1d2:93fc6e8e191d0c7f46676a34972a7825aecf37c542e122a73bbb17a77fa09c12",
+          "tokens": 15551
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:324:66fab4bfbb02136c067c754c:abbd48f0539e44f3b36a8c6428dabeebc9907904a6ee80f38f209c6efac78057",
+          "tokens": 20783
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:39:66ebee0a5a08c7b9b35e1d05:24f33406545d87843fa94d912571e51a347c78dbee0793f04515dc2eaaa8b3bd",
+          "tokens": 34910
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:60:66ec25a5821e116aacb1b5d1:98f38546583be2ce6ab38851d3d77e6efbd4dfe0dde00767ebbc2aa7a350ccec",
+          "tokens": 18876
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:326:66fb5f73bb02136c067c7ae7:cac5e652274c900920724c3d01f1104437b1a0fca2b31e92c0e1518b3c453e83",
+          "tokens": 27933
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:184:66f3918f821e116aacb2d8b7:9338d7afdc1a13aa1239bb53a545b44a9de85665db3981a1babebdd1eb7ea5d8",
+          "tokens": 22455
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:255:66f58d6c821e116aacb33e76:b1959de00ace5415264ed474574a9f3f64c5e8347cde3e57b41859a0648ef14d",
+          "tokens": 21889
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:134:66f14c70821e116aacb271ee:53020c5b3a9513addc97dceb90fccf4b96b4436392d61bce2716b930b1ce9268",
+          "tokens": 29238
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:386:6709d44abb02136c067d1d5d:4631df11fb90d845130480702072ff5c58b20b9ee59d0af31de48b86f6990b1c",
+          "tokens": 23359
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:243:66f53b9b821e116aacb332fc:b3891876aee78eebf84588c8415f9f850de4aad3f98b108aa763cd7867d1a642",
+          "tokens": 34099
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:64:66ec2fde821e116aacb1bd18:3fdb318547163f935ff47677674572f97b09c37fc2a8d5227f762dc569e8532e",
+          "tokens": 25493
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:316:66fa7f1dbb02136c067c6e6b:1bbd76b92122618e087e889142d7461829dfe9cf936408670e2bc3fe6f5fc3b5",
+          "tokens": 19935
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:87:66ece958821e116aacb1df04:344ac955a1889d089ab6f91d1c00319b1e013ccc4180428ed4c0c9648eb24dbd",
+          "tokens": 34257
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:36:66ebe68d5a08c7b9b35e190b:24029322133110eba8a1c66b39037813fb0db978f471ef565c495f75a8cc07b6",
+          "tokens": 21367
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:14:66ebce825a08c7b9b35dfc75:235e5218d28147bca9baeaf6aa6239382eea8332d7664152afba50c697dd5000",
+          "tokens": 28411
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:112:66ee490e821e116aacb2149c:aa89a52268bb859d237eb28004751dc4fa91730a4d23a072644332ee0cde32aa",
+          "tokens": 24476
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:426:671b08c8bb02136c067d4e19:6b045546c861705b9bf94cc272820a605f778dcf16df9afb87be4e874b7528e2",
+          "tokens": 33057
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:180:66f37635821e116aacb2d017:cd29c63d016133c75f21419e1d9f810018aaeeb375b8f26edd7b217fa3a77e62",
+          "tokens": 23668
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:130:66f10d67821e116aacb268d0:b54de69e6ef2de563acc3ff64ec5729b51456fa5531830b977dc2407490cc8fc",
+          "tokens": 24575
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:32:66ebde0f5a08c7b9b35e1256:3fcc3d57a9ef72274c814e65270d9786a8382ca59f2f1610584efa0856e0fafb",
+          "tokens": 25872
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:56:66ec1e3f821e116aacb1ae7d:936e8211518cf99807ea5fee4e965b84953c7653616fe2fa91265c05fc430ff8",
+          "tokens": 22626
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:280:66f8d84cbb02136c067c465f:d80a39cc27a92bbe41895da19ea58a79513a958fb13c50037ceea96bb41b4d44",
+          "tokens": 31541
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:12:66ebcc1e5a08c7b9b35df87d:ce37d08b6aa9a992ac1fcf895443a14691b932f6bf031210ce009db65c83b972",
+          "tokens": 29956
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:46:66ec0d4b821e116aacb19af8:4281216d14384485e96f09d03e3e1f08faf68de04c33836abc7138c9267bb613",
+          "tokens": 35027
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:118:66eefa2f821e116aacb2284f:3ccc6fb3ee3e253b66bb28b9a791de7999df0128ec9e5b3a6cc716d7565dc4cf",
+          "tokens": 31173
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:262:66f67c18bb02136c067c21b8:2be84364bf87ee91592cfd6ab2ed839a1c92218a5ce3d24debebafb7754f742d",
+          "tokens": 28758
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:74:66ec41d3821e116aacb1c874:7308712ec5145c9346f10ae5632d75a0cbc4401273272bb842a0fc61e1abb434",
+          "tokens": 23360
+        },
+        {
+          "id": "THUDM/LongBench-v2:train:224:66f41348821e116aacb30c89:881426b334e7b799a21d931f05e6128566e3bcd225379b501a86a2e6da21fc09",
+          "tokens": 16571
+        }
+      ],
+      "max_tokens": 35027,
+      "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+      "provider": "runpod",
+      "result": "/Users/medha/.jcode/scratch/qwen38-runpod-partials-20261123T1101Z/auxb/kvt-recovery-b/results/parity_longbench2_200@off/mapped/qwen3.5-4b__qwen3.8-27b/65bbdeca3de943e1.jsonl",
+      "result_key": "65bbdeca3de943e1",
+      "source_kind": "missing",
+      "step_key": "eval-qwen3.5-4b__qwen3.8-27b/map:task_deveval_qwen38_frozen/parity_longbench2_200@off/full",
+      "token_ceiling": 35884
+    },
+    {
+      "arm": "native:receiver",
+      "eval_id": "parity_mrcr200@off",
+      "fits_proven_1x80_ceiling": true,
+      "id_count": 5,
+      "items": [
+        {
+          "id": "2needle_0-122",
+          "tokens": 33615
+        },
+        {
+          "id": "4needle_0-158",
+          "tokens": 34954
+        },
+        {
+          "id": "2needle_0-167",
+          "tokens": 34189
+        },
+        {
+          "id": "4needle_0-163",
+          "tokens": 34879
+        },
+        {
+          "id": "4needle_0-101",
+          "tokens": 22567
+        }
+      ],
+      "max_tokens": 34954,
+      "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+      "provider": "runpod",
+      "result": "/Users/medha/.jcode/scratch/qwen38-runpod-partials-20261123T1101Z/main/kvt-recovery-c/results/parity_mrcr200@off/native/qwen3.8-27b/5513c3da75df92dd.jsonl",
+      "result_key": "5513c3da75df92dd",
+      "source_kind": "missing",
+      "step_key": "native-qwen3.8-27b/hf/native/parity_mrcr200@off/eval/full",
+      "token_ceiling": 35884
+    },
+    {
+      "arm": "map:sup1k_s2_tok",
+      "eval_id": "parity_mrcr200@off",
+      "fits_proven_1x80_ceiling": true,
+      "id_count": 13,
+      "items": [
+        {
+          "id": "8needle_1-398",
+          "tokens": 17511
+        },
+        {
+          "id": "8needle_0-112",
+          "tokens": 34587
+        },
+        {
+          "id": "4needle_1-304",
+          "tokens": 19814
+        },
+        {
+          "id": "8needle_1-8",
+          "tokens": 14221
+        },
+        {
+          "id": "8needle_0-132",
+          "tokens": 27983
+        },
+        {
+          "id": "8needle_1-388",
+          "tokens": 17777
+        },
+        {
+          "id": "4needle_1-329",
+          "tokens": 18155
+        },
+        {
+          "id": "8needle_1-312",
+          "tokens": 19903
+        },
+        {
+          "id": "4needle_1-326",
+          "tokens": 19488
+        },
+        {
+          "id": "8needle_0-145",
+          "tokens": 31657
+        },
+        {
+          "id": "8needle_1-57",
+          "tokens": 14084
+        },
+        {
+          "id": "8needle_1-369",
+          "tokens": 22109
+        },
+        {
+          "id": "8needle_0-194",
+          "tokens": 32772
+        }
+      ],
+      "max_tokens": 34587,
+      "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+      "provider": "runpod",
+      "result": "/Users/medha/.jcode/scratch/qwen38-runpod-partials-20261123T1101Z/main/kvt-recovery-a/results/parity_mrcr200@off/mapped/qwen3.5-4b__qwen3.8-27b/69043c6c6be037fd.jsonl",
+      "result_key": "69043c6c6be037fd",
+      "source_kind": "retry",
+      "step_key": "eval-qwen3.5-4b__qwen3.8-27b/map:sup1k_s2_tok/parity_mrcr200@off/full",
+      "token_ceiling": 35884
+    },
+    {
+      "arm": "map:task_bcb_t1024_qwen38_frozen",
+      "eval_id": "parity_mrcr200@off",
+      "fits_proven_1x80_ceiling": true,
+      "id_count": 0,
+      "items": [],
+      "max_tokens": null,
+      "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+      "provider": "runpod",
+      "result": "/Users/medha/.jcode/scratch/qwen38-preserved-main-20261123/qwen38-main-snapshot-v1/results/parity_mrcr200@off/mapped/qwen3.5-4b__qwen3.8-27b/1762289dedf75aa0.jsonl",
+      "result_key": "1762289dedf75aa0",
+      "source_kind": "retry",
+      "step_key": "eval-qwen3.5-4b__qwen3.8-27b/map:task_bcb_t1024_qwen38_frozen/parity_mrcr200@off/full",
+      "token_ceiling": 35884
+    },
+    {
+      "arm": "map:task_deveval_qwen38_frozen",
+      "eval_id": "parity_mrcr200@off",
+      "fits_proven_1x80_ceiling": true,
+      "id_count": 2,
+      "items": [
+        {
+          "id": "4needle_1-308",
+          "tokens": 22479
+        },
+        {
+          "id": "2needle_1-353",
+          "tokens": 21750
+        }
+      ],
+      "max_tokens": 22479,
+      "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+      "provider": "runpod",
+      "result": "/Users/medha/.jcode/scratch/qwen38-runpod-partials-20261123T1101Z/main/kvt-recovery-a/results/parity_mrcr200@off/mapped/qwen3.5-4b__qwen3.8-27b/363e78dd8e7b0361.jsonl",
+      "result_key": "363e78dd8e7b0361",
+      "source_kind": "retry",
+      "step_key": "eval-qwen3.5-4b__qwen3.8-27b/map:task_deveval_qwen38_frozen/parity_mrcr200@off/full",
+      "token_ceiling": 35884
+    }
+  ],
+  "format": "qwen38-exact-id-tp1-partition-v1",
+  "id_count": 71,
+  "item_lock": "/Users/medha/.jcode/scratch/qwen38-final-contract-v2-20261123/item-lock-v2.json",
+  "item_lock_sha256": "481a27b7abd1ca0091baf451fe3a6bc0bf4833db4b1e67435f5a4d657ad29928",
+  "partition": "feasible",
+  "placement": {
+    "gpu_memory_gib": 80,
+    "gpus": 1,
+    "mapped_receiver_devices": [
+      "cuda:0"
+    ],
+    "mapped_source_devices": [
+      "cpu"
+    ],
+    "tensor_parallel": 1
+  },
+  "proven_token_ceiling": 35884,
+  "schema_version": 1,
+  "token_basis": "singleton exact_id_recovery EvalBody.needs, including retry budget adjustment"
+}

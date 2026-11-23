@@ -12,6 +12,7 @@ from campaigns.qwen38_flagship_hillclimb_20261122.exact_id_recovery import (
     load_locked_ids,
     partition_needs,
     prompt_digest,
+    select_explicit_missing_ids,
     select_pending_ids,
 )
 from kvt.pipeline import steps
@@ -64,6 +65,20 @@ def test_prompt_digest_matches_materializer_shape() -> None:
         "history": [{"role": "user", "content": "hello"}],
     }, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     assert prompt_digest(item) == expected
+
+
+def test_explicit_missing_selection_supports_absent_base_and_lock_order() -> None:
+    pending, missing = select_explicit_missing_ids(("b", "a", "c"), {}, ("c", "b"), ())
+    assert pending == ("b", "c")
+    assert missing == ("b", "c")
+
+
+def test_explicit_missing_selection_combines_retries_and_fails_closed() -> None:
+    rows = {"a|first": {"finish": "length"}}
+    assert select_explicit_missing_ids(("a", "b", "c"), rows, ("c",), ("a",)) == (("a", "c"), ("c",))
+    for requested in (("c", "c"), ("unknown",), ("a",)):
+        with pytest.raises(RecoveryError):
+            select_explicit_missing_ids(("a", "b", "c"), rows, requested, ())
 
 
 def test_retry_selection_is_explicit_and_canonical_without_complete_rows() -> None:
