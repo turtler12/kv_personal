@@ -31,6 +31,8 @@ MAP_ARMS = (
     "map:task_bcb_t1024_qwen38_frozen",
 )
 NATIVE_ARM = "native:receiver"
+NATIVE_RESULT_ARM = "native:qwen3.8-27b"
+RECEIVER_HF_ID = "Qwen/Qwen3.8-27B"
 ARMS = (*MAP_ARMS, NATIVE_ARM)
 EVAL_VIEWS = {"parity_math200@off": "parity_math500@off"}
 
@@ -59,6 +61,21 @@ def artifact_eval_id(eval_id: str) -> str:
     return EVAL_VIEWS.get(eval_id, eval_id)
 
 
+def canonical_arm(header: Mapping[str, Any]) -> str | None:
+    """Normalize the receiver's concrete KVT native label to the campaign's logical arm label."""
+    label = str(header.get("arm_label", ""))
+    if label in MAP_ARMS:
+        return label
+    if label != NATIVE_RESULT_ARM:
+        return None
+    arm = header.get("arm")
+    model = arm.get("model") if isinstance(arm, Mapping) else None
+    if not isinstance(arm, Mapping) or arm.get("kind") != "native" \
+            or not isinstance(model, Mapping) or model.get("hf_id") != RECEIVER_HF_ID:
+        raise ValueError(f"invalid receiver-native artifact header: {header}")
+    return NATIVE_ARM
+
+
 def discover(root: Path, eval_ids: Sequence[str]) -> dict[tuple[str, str], Path]:
     """Find exactly one base result per requested (eval, frozen arm), by validated headers."""
     wanted = set(eval_ids)
@@ -67,8 +84,8 @@ def discover(root: Path, eval_ids: Sequence[str]) -> dict[tuple[str, str], Path]
         if ".scores" in path.parts or ".shard" in path.name:
             continue
         header, _ = read_result(path)
-        eval_id, arm = str(header.get("eval_id", "")), str(header.get("arm_label", ""))
-        if eval_id not in wanted or arm not in ARMS:
+        eval_id, arm = str(header.get("eval_id", "")), canonical_arm(header)
+        if eval_id not in wanted or arm is None:
             continue
         key = (eval_id, arm)
         if key in found:

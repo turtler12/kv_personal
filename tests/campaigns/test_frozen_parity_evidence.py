@@ -8,6 +8,9 @@ import pytest
 from campaigns.frozen_scoring_parity_20261122.extract_evidence import (
     ARMS,
     EVAL_VIEWS,
+    NATIVE_ARM,
+    NATIVE_RESULT_ARM,
+    RECEIVER_HF_ID,
     _bucket,
     _require_complete,
     artifact_eval_id,
@@ -26,7 +29,8 @@ def _result(path: Path, *, eval_id: str, arm: str, key: str) -> None:
         "bench_version": "v1",
         "items": "eval",
         "protocol": {},
-        "arm": {},
+        "arm": ({"kind": "native", "model": {"hf_id": RECEIVER_HF_ID}}
+                if arm == NATIVE_RESULT_ARM else {}),
         "arm_label": arm,
         "shard": None,
         "n_shards": 1,
@@ -44,7 +48,9 @@ def test_discovery_is_header_validated_and_rejects_ambiguity(tmp_path: Path) -> 
     eval_id = "parity_ruler200@off"
     for index, arm in enumerate(ARMS):
         key = f"{index:016x}"
-        _result(tmp_path / "results" / str(index) / f"{key}.jsonl", eval_id=eval_id, arm=arm, key=key)
+        result_arm = NATIVE_RESULT_ARM if arm == NATIVE_ARM else arm
+        _result(tmp_path / "results" / str(index) / f"{key}.jsonl",
+                eval_id=eval_id, arm=result_arm, key=key)
     found = discover(tmp_path, [eval_id])
     assert list(found) == [(eval_id, arm) for arm in ARMS]
 
