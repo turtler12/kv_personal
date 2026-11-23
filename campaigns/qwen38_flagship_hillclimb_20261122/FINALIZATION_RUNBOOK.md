@@ -88,7 +88,35 @@ cmp "$WORK/runpod-aux.remote.sha256" "$WORK/runpod-aux.local.sha256"
 
 If either source changes during transfer, stop and repeat into a new `WORK` directory after that provider root is quiescent. Do not continue from a mismatched inventory. Never source provider environment files or copy SSH keys, cloud credentials, `_hot`, shell history, or other secret-bearing files into `WORK`.
 
-## 2. Curate the exact provider-owned result cells
+## 2. Materialize the exact final frozen contract
+
+The original frozen manifest and item lock intentionally remain unchanged and contain both `parity_math200@off` and `parity_math500@off`. Final compute and provider ownership cover the curator's canonical 13 evaluations only. Derive new frozen files after verifying that every ordered Math-200 item has the same item ID and prompt digest as the corresponding prefix item in Math-500. The derived files record the source digests and exclusion provenance, retain full Math-500, and exclude only the redundant Math-200 prefix.
+
+```bash
+mkdir "$WORK/frozen"
+uv run python campaigns/qwen38_flagship_hillclimb_20261122/materialize_final_contract.py \
+  --manifest "$REPO/campaigns/frozen_scoring_parity_20261122/manifest.json" \
+  --item-lock "$REPO/campaigns/frozen_scoring_parity_20261122/item-lock.json" \
+  --output-manifest "$WORK/frozen/manifest.json" \
+  --output-item-lock "$WORK/frozen/item-lock.json"
+
+uv run python - "$WORK/frozen/manifest.json" "$WORK/frozen/item-lock.json" <<'PY'
+import json, sys
+from campaigns.qwen38_flagship_hillclimb_20261122.curate_provider_results import ALL_EVALS
+manifest, lock = (json.load(open(path)) for path in sys.argv[1:])
+if list(manifest.get("datasets", {})) != [eval_id.removesuffix("@off") for eval_id in ALL_EVALS]:
+    raise SystemExit("derived manifest is not in canonical 13-eval order")
+if list(lock.get("evals", {})) != list(ALL_EVALS):
+    raise SystemExit("derived item lock is not in canonical 13-eval order")
+exclusions = lock.get("derivation", {}).get("exclusions")
+if not isinstance(exclusions, list) or len(exclusions) != 1 or exclusions[0].get("eval_id") != "parity_math200@off":
+    raise SystemExit("derived item lock lacks exact Math-200 exclusion provenance")
+PY
+```
+
+The materializer refuses malformed or unbound source files, unexpected eval membership, invalid item digests, a non-prefix Math-200 population, symlink inputs, or existing output paths. Never substitute the original 14-eval files later in this runbook.
+
+## 3. Curate the exact provider-owned result cells
 
 The curator selects by validated RowLog headers, not filenames. At commit `9ca27a7` it requires exactly 52 cells: 11 Lambda receiver-native cells, 22 `runpod_aux` generic/frozen-DevEval mapped cells across those same short evaluations, and 19 main `runpod` cells consisting of BCB mapped on all 13 evaluations, generic/frozen-DevEval mapped on MRCR and LongBench v2, and receiver-native on those two long evaluations. Duplicate or missing requested cells, torn RowLogs, symlinks, shard errors, and score/result-key mismatches fail closed.
 
@@ -115,7 +143,7 @@ PY
 
 Do not merge entire provider roots. `curated-kvt` is the only result source used below. The exact per-provider manifest counts must be `lambda=11`, `runpod_aux=22`, and `runpod=19`; any other count is a blocker.
 
-## 3. Add exactly three maps and the frozen task pins
+## 4. Add exactly three maps and the frozen task pins
 
 Copy only the declared durable artifacts into the new curated root. Inputs remain unchanged.
 
@@ -148,7 +176,7 @@ done
 
 Record the real `map_id` from each `record.json`. The BigCodeBench task map is expected to identify the checksum-verified durable map `c255549056e57918`; treat a mismatch as a blocker. Confirm the other two IDs from their records rather than from aliases.
 
-## 4. Create and validate real KVT metadata
+## 5. Create and validate real KVT metadata
 
 ```bash
 export GENERIC_MAP_ID="$(uv run python -c 'import json,os; p=os.environ["WORK"]+"/curated-kvt/"+os.environ["GENERIC_MAP_DIR"]+"/record.json"; r=json.load(open(p)); print(r.get("map_id") or r.get("run_key") or "")')"
@@ -239,7 +267,7 @@ PY
 
 The provider fields record all three result owners and all four RunPod pod IDs while retaining the schema's required aggregate hardware keys. Do not collapse `runpod_aux` into the main `runpod` provenance or mislabel Lambda work as RunPod-only.
 
-## 5. Assemble, extract evidence, and build the benchmark spec
+## 6. Assemble, extract evidence, and build the benchmark spec
 
 ```bash
 uv run python campaigns/qwen38_flagship_hillclimb_20261122/assemble_results.py \
@@ -251,15 +279,15 @@ uv run python campaigns/qwen38_flagship_hillclimb_20261122/assemble_results.py \
 
 CUDA_VISIBLE_DEVICES='' uv run python campaigns/frozen_scoring_parity_20261122/extract_evidence.py \
   --root "$WORK/final-kvt" \
-  --item-lock "$REPO/campaigns/frozen_scoring_parity_20261122/item-lock.json" \
+  --item-lock "$WORK/frozen/item-lock.json" \
   --output-dir "$WORK/evidence" \
   --bootstrap-replicates 10000
 
 uv run python campaigns/qwen38_flagship_hillclimb_20261122/build_benchmark_spec.py \
   --evidence-dir "$WORK/evidence" \
   --metadata "$WORK/campaign-metadata.json" \
-  --manifest "$REPO/campaigns/frozen_scoring_parity_20261122/manifest.json" \
-  --item-lock "$REPO/campaigns/frozen_scoring_parity_20261122/item-lock.json" \
+  --manifest "$WORK/frozen/manifest.json" \
+  --item-lock "$WORK/frozen/item-lock.json" \
   --repo-root "$REPO" \
   --kvt-root "$WORK/final-kvt" \
   --output "$WORK/benchmark_spec.yaml"
@@ -267,9 +295,9 @@ uv run python campaigns/qwen38_flagship_hillclimb_20261122/build_benchmark_spec.
 sha256sum --check "$WORK/benchmark_spec.yaml.sha256"
 ```
 
-The extractor must run without repeated `--eval`, so all frozen populations, all three maps, receiver-native, every score, and every retry state are required.
+The extractor must run without repeated `--eval`, so exactly the 13 derived frozen populations, all three maps, receiver-native, every score, and every retry state are required.
 
-## 6. Build the publication tree and prove determinism
+## 7. Build the publication tree and prove determinism
 
 The publication root keeps KVT-relative paths at its top level because the benchmark spec records those paths. It also includes evidence, frozen pins, metadata, assembly/curation manifests, and the deterministic spec checksum.
 
@@ -278,8 +306,7 @@ mkdir "$WORK/publication"
 cp -a "$WORK/final-kvt/." "$WORK/publication/"
 mkdir -p "$WORK/publication/evidence" "$WORK/publication/frozen" "$WORK/publication/campaign"
 cp -p "$WORK/evidence/evidence.json" "$WORK/evidence/items.jsonl" "$WORK/publication/evidence/"
-cp -p "$REPO/campaigns/frozen_scoring_parity_20261122/item-lock.json" \
-      "$REPO/campaigns/frozen_scoring_parity_20261122/manifest.json" \
+cp -p "$WORK/frozen/item-lock.json" "$WORK/frozen/manifest.json" \
       "$WORK/publication/frozen/"
 cp -p "$WORK/campaign-metadata.json" "$WORK/benchmark_spec.yaml" \
       "$WORK/benchmark_spec.yaml.sha256" "$WORK/publication/campaign/"
@@ -303,7 +330,7 @@ sha256sum "$WORK/publication-manifest.1.json" > "$WORK/publication-manifest.sha2
 
 Do not put `publication-manifest.json` inside the source tree. The publication tool reserves that name and uploads its deterministic manifest last as the commit marker.
 
-## 7. Publish immutably and verify without credentials
+## 8. Publish immutably and verify without credentials
 
 ```bash
 uv run python campaigns/qwen38_flagship_hillclimb_20261122/publication/tool.py publish \
@@ -350,11 +377,12 @@ The destination must be a new prefix. Publication uses only immutable `copyto` o
 
 For an independent check, run the same credential-free verification block from a machine or network that has no R2 credentials. Any authentication prompt, 401/403, redirect, non-HTTPS URL, public-manifest mismatch, object-size mismatch, or object-digest mismatch is a blocker.
 
-## 8. Stop compute only after verification
+## 9. Stop compute only after verification
 
 Do **not** stop or terminate either RunPod pod or Lambda from this runbook. First retain:
 
 - matching Lambda and auxiliary RunPod remote/local transfer inventories;
+- derived frozen manifest/item-lock containing exactly the canonical 13 evaluations and recording the verified Math-200 exclusion;
 - `curation-manifest.json` with exactly 52 requested provider cells split 11/22/19;
 - `assembly-manifest.json` and materialized metadata;
 - complete evidence and item rows;
@@ -367,6 +395,8 @@ Only after all checks pass should an operator use each provider's normal stop co
 ## Blockers that must not be papered over
 
 - Any of the three provider roots is still writing results, scores, shards, maps, or pins.
+- The derived frozen manifest or item lock is not exactly the curator's canonical 13-eval order, lacks exclusion provenance, or includes `parity_math200@off`.
+- The original Math-200 population is not an exact ordered item-ID/prompt-digest prefix of Math-500.
 - `curation-manifest.json` does not contain exactly 52 cells split `lambda=11`, `runpod_aux=22`, `runpod=19`.
 - A RowLog is torn, a shard is unreadable, or score/result keys differ.
 - Any of the three exact map artifacts or records is absent, ambiguous, or has an unverified ID.
