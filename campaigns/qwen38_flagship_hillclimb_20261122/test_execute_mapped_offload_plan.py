@@ -12,6 +12,7 @@ from campaigns.qwen38_flagship_hillclimb_20261122.execute_mapped_offload_plan im
     EXPECTED_MAPPED_IDS,
     EXPECTED_NATIVE_IDS,
     check_one_idle_gpu,
+    classify_mapped_pending,
     mapped_chunk_argv,
     mapped_offload_argv,
     split_mapped_native,
@@ -121,6 +122,39 @@ def test_mapped_chunk_argv_coalesces_explicit_missing_and_retry_selection(tmp_pa
     ]
     assert argv[argv.index("--retry-max-new") + 1] == "8192"
     assert not any(unit["id"] in argv for unit in plan["cells"][0]["units"])
+
+
+def test_shipped_retry_cell_uses_only_retry_selectors(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plan, units, results, item_lock = _validated(tmp_path)
+    mapped, _native = split_mapped_native(plan, units)
+    retry_units = [unit for unit in mapped if unit.cell_index == 4]
+    assert len(retry_units) == 13
+    assert {unit.pass_name for unit in retry_units} == {"retry"}
+
+    first_rows = [
+        {
+            "rid": f"{unit.item_id}|first",
+            "id": unit.item_id,
+            "pass": "first",
+            "finish": "length",
+            "looped": False,
+        }
+        for unit in retry_units
+    ]
+    monkeypatch.setattr(mapped_executor, "_physical_rows", lambda result: first_rows if result == results[4] else [])
+    missing, explicit_retries, emergent_retries = classify_mapped_pending(mapped, results, set())
+    assert not [unit for unit in missing if unit.cell_index == 4]
+    cell_retries = [unit for unit in explicit_retries if unit.cell_index == 4]
+    assert cell_retries == retry_units
+    assert not [unit for unit in emergent_retries if unit.cell_index == 4]
+
+    base = mapped_offload_argv(plan["cells"][4], item_lock=item_lock, kvt_root=tmp_path / "kvt")
+    argv = mapped_chunk_argv(base, retry_ids=[unit.item_id for unit in cell_retries])
+    assert "--missing-id" not in argv
+    assert argv.count("--retry-id") == 13
+    assert argv[argv.index("--retry-max-new") + 1] == "8192"
 
 
 def test_verify_mapped_chunk_requires_one_exact_ordered_chunk_and_token_maximum() -> None:

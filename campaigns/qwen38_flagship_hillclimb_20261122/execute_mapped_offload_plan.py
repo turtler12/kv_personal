@@ -219,6 +219,28 @@ def validate_mapped_batch_rows(
     return {rid.removesuffix("|retry") for rid in (added - required) & allowed_retries}
 
 
+def classify_mapped_pending(
+    mapped: Sequence[Unit], results: Mapping[int, Path], completed: set[tuple[int, str, str]]
+) -> tuple[list[Unit], list[Unit], list[Unit]]:
+    """Separate absent first passes, frozen retries, and emergent retries."""
+    pending_first = [
+        unit for unit in mapped
+        if unit.pass_name == "first"
+        and (unit.cell_index, unit.item_id, unit.pass_name) not in completed
+    ]
+    explicit_retry_pending = [
+        unit for unit in mapped
+        if unit.pass_name == "retry"
+        and (unit.cell_index, unit.item_id, unit.pass_name) not in completed
+    ]
+    emergent_retry_pending = [
+        unit for unit in mapped
+        if unit.pass_name == "first"
+        and canonical_retry_state(unit, results[unit.cell_index]) == "pending"
+    ]
+    return pending_first, explicit_retry_pending, emergent_retry_pending
+
+
 def _rid_snapshot(result: Path) -> tuple[str, ...]:
     return tuple(row["rid"] for row in _physical_rows(result))
 
@@ -257,29 +279,33 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
     emergent_retries = {
         (unit.cell_index, unit.item_id)
         for unit in mapped
-        if canonical_retry_state(unit, results[unit.cell_index]) == "complete"
+        if unit.pass_name == "first"
+        and canonical_retry_state(unit, results[unit.cell_index]) == "complete"
     }
-    retry_pending = [
-        unit for unit in mapped if canonical_retry_state(unit, results[unit.cell_index]) == "pending"
-    ]
+    pending_first, explicit_retry_pending, emergent_retry_pending = classify_mapped_pending(
+        mapped, results, completed
+    )
     logical_completed = completed - {
-        (unit.cell_index, unit.item_id, unit.pass_name) for unit in retry_pending
+        (unit.cell_index, unit.item_id, unit.pass_name) for unit in emergent_retry_pending
     }
-    pending = [
-        unit for unit in mapped
-        if (unit.cell_index, unit.item_id, unit.pass_name) not in completed
-    ]
     mapped_cells = sorted({unit.cell_index for unit in mapped})
 
     cell_commands: dict[int, tuple[list[Unit], list[Unit], list[str]]] = {}
-    retry_keys = {(unit.cell_index, unit.item_id) for unit in retry_pending}
+    emergent_retry_keys = {
+        (unit.cell_index, unit.item_id) for unit in emergent_retry_pending
+    }
     for index in mapped_cells:
-        cell_missing = [unit for unit in pending if unit.cell_index == index]
+        cell_missing = [unit for unit in pending_first if unit.cell_index == index]
         cell_retries = [
+            unit for unit in explicit_retry_pending if unit.cell_index == index
+        ]
+        cell_retries.extend(
             Unit(unit.cell_index, 0, unit.item_id, "retry", EMERGENT_RETRY_MAX_NEW)
             for unit in mapped
-            if unit.cell_index == index and (unit.cell_index, unit.item_id) in retry_keys
-        ]
+            if unit.pass_name == "first"
+            and unit.cell_index == index
+            and (unit.cell_index, unit.item_id) in emergent_retry_keys
+        )
         if not cell_missing and not cell_retries:
             continue
         selected_by_id = {unit.item_id: unit for unit in [*cell_missing, *cell_retries]}
