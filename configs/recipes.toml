@@ -132,7 +132,10 @@ tasks = ["quality", "contractnli", "bamboo", "longhealth", "deveval", "qmsum", "
 preset = "kvlingo-task"
 tasks = ["deveval"]
 evals = ["deveval@off", "bcb@off"]
-override = { "stage1.docs.name" = "deveval-qwen3.8", "stage2.data.traces_eval" = "deveval_qwen38@traces" }
+# The full 209-doc covariance capture takes about 5.7 H200-hours and needs a second 277 GB
+# serialization copy. The deterministic 64-doc prefix preserves the pinned task distribution
+# while leaving enough budget and hot-disk headroom for fit, parity scoring, and publication.
+override = { "stage1.docs.name" = "deveval-qwen3.8", "stage1.docs.n_train" = 64, "stage2.data.traces_eval" = "deveval_qwen38@traces" }
 
 [maps.task_bcb_t1024_qwen38]
 preset = "kvlingo-task"
@@ -147,7 +150,7 @@ override = { "stage1.docs.name" = "bcb-qwen3.8", "stage2.data.traces_eval" = "bc
 preset = "kvlingo-task"
 tasks = ["deveval"]
 evals = "selection"
-override = { "stage1.docs.name" = "deveval-qwen3.8", "stage2.data.traces_eval" = "deveval_qwen38@traces" }
+override = { "stage1.docs.name" = "deveval-qwen3.8", "stage1.docs.n_train" = 64, "stage2.data.traces_eval" = "deveval_qwen38@traces" }
 
 [maps.task_bcb_t1024_qwen38_frozen]
 preset = "kvlingo-task"
