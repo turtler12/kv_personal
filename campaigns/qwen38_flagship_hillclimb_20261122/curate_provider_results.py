@@ -27,6 +27,8 @@ MAPPED_ARMS = (
     "map:task_deveval_qwen38_frozen",
     "map:task_bcb_t1024_qwen38_frozen",
 )
+GENERIC_TASK_MAPPED_ARMS = MAPPED_ARMS[:2]
+BCB_MAPPED_ARM = MAPPED_ARMS[2]
 ALL_EVALS = (
     "parity_mbpp257@off",
     "parity_humaneval164@off",
@@ -71,7 +73,17 @@ class Candidate:
 def requested_cells() -> tuple[Cell, ...]:
     """Return the campaign's provider split in deterministic order."""
     cells = [Cell("lambda", eval_id, NATIVE_ARM) for eval_id in LAMBDA_NATIVE_EVALS]
-    cells.extend(Cell("runpod", eval_id, arm) for eval_id in ALL_EVALS for arm in MAPPED_ARMS)
+    cells.extend(
+        Cell("lambda", eval_id, arm)
+        for eval_id in LAMBDA_NATIVE_EVALS
+        for arm in GENERIC_TASK_MAPPED_ARMS
+    )
+    cells.extend(Cell("runpod", eval_id, BCB_MAPPED_ARM) for eval_id in ALL_EVALS)
+    cells.extend(
+        Cell("runpod", eval_id, arm)
+        for eval_id in RUNPOD_NATIVE_EVALS
+        for arm in GENERIC_TASK_MAPPED_ARMS
+    )
     cells.extend(Cell("runpod", eval_id, NATIVE_ARM) for eval_id in RUNPOD_NATIVE_EVALS)
     return tuple(cells)
 

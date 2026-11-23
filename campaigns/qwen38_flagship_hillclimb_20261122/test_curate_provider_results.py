@@ -7,6 +7,12 @@ from pathlib import Path
 import pytest
 
 from campaigns.qwen38_flagship_hillclimb_20261122.curate_provider_results import (
+    ALL_EVALS,
+    BCB_MAPPED_ARM,
+    GENERIC_TASK_MAPPED_ARMS,
+    LAMBDA_NATIVE_EVALS,
+    NATIVE_ARM,
+    RUNPOD_NATIVE_EVALS,
     CurationError,
     curate,
     requested_cells,
@@ -67,6 +73,29 @@ def _digests(root: Path) -> dict[str, str]:
         for path in root.rglob("*")
         if path.is_file()
     }
+
+
+def test_requested_cells_match_the_provider_workload_partition() -> None:
+    cells = requested_cells()
+    selected = {(cell.provider, cell.eval_id, cell.arm) for cell in cells}
+
+    expected = {
+        *(("lambda", eval_id, NATIVE_ARM) for eval_id in LAMBDA_NATIVE_EVALS),
+        *(
+            ("lambda", eval_id, arm)
+            for eval_id in LAMBDA_NATIVE_EVALS
+            for arm in GENERIC_TASK_MAPPED_ARMS
+        ),
+        *(("runpod", eval_id, BCB_MAPPED_ARM) for eval_id in ALL_EVALS),
+        *(
+            ("runpod", eval_id, arm)
+            for eval_id in RUNPOD_NATIVE_EVALS
+            for arm in GENERIC_TASK_MAPPED_ARMS
+        ),
+        *(("runpod", eval_id, NATIVE_ARM) for eval_id in RUNPOD_NATIVE_EVALS),
+    }
+    assert len(cells) == len(selected) == len(expected) == 52
+    assert selected == expected
 
 
 def test_curates_exact_provider_cells_deterministically_and_read_only(tmp_path: Path) -> None:
