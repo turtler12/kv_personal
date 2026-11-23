@@ -1,6 +1,6 @@
 # Finalization runbook
 
-This runbook is intentionally non-destructive. Run it on the main RunPod worker only after all three provider roots have completed and scored their assigned cells. It matches campaign commit `9ca27a70b15a5349c7be55c3c5801588727074a4`. It does not change pipeline configs, resume jobs, provider roots, pods, or remote objects. Every generated path must be new.
+This runbook is intentionally non-destructive. Run it on the main RunPod worker only after the three logical provider roots have completed and scored their assigned cells. The `runpod_aux` logical root is assembled from three independently verified H200 shard roots. It matches campaign compute commit `9ca27a70b15a5349c7be55c3c5801588727074a4` and hardened tooling commit `0377d9d`. It does not change pipeline configs, resume jobs, provider roots, pods, or remote objects. Every generated path must be new.
 
 ## Required operator inputs
 
@@ -9,10 +9,9 @@ Set these values explicitly. Do not guess map run keys, pod IDs, commits, timest
 ```bash
 set -euo pipefail
 
-export REPO=/root/kvc                              # main RunPod checkout at 9ca27a7
+export REPO=/root/kvc-finalize-0377d9d-git          # isolated hardened tooling checkout
 export RUNPOD_KVT=/workspace/kvt                   # main RunPod durable root, pod ir9vyw84cpfqia
-export RUNPOD_AUX_HOST='root@RUNPOD_AUX_HOST'      # pod b45xken903ve7j; no password/token embedded
-export RUNPOD_AUX_KVT='/workspace/kvt'             # auxiliary RunPod durable root on that pod
+export RUNPOD_AUX_KVT='/workspace/qwen38-finalization-20261123/runpod-aux-root-v2' # verified merge of three aux shards
 export LAMBDA_HOST='ubuntu@68.209.74.213'           # SSH target, no credentials embedded
 export LAMBDA_KVT='/home/ubuntu/kvt-q38-frozen-native-durable'
 export WORK=/workspace/finalize-qwen38-20261123    # MUST NOT EXIST
@@ -21,16 +20,17 @@ export PUBLIC_BASE='https://PUBLIC_HOST/PUBLIC_PREFIX' # same prefix, public and
 
 # Real campaign metadata, obtained from provider/job records rather than placeholders.
 export CAMPAIGN_COMMIT='9ca27a70b15a5349c7be55c3c5801588727074a4'
+export TOOLING_COMMIT='0377d9d'
 export BASE_COMMIT='FULL_40_HEX_COMMIT'
 export ULTRA_COMMIT='FULL_40_HEX_COMMIT'
 export STARTED_UTC='2026-11-22T00:00:00Z'
 export COMPLETED_UTC='2026-11-23T00:00:00Z'
 export RUNPOD_POD_ID='ir9vyw84cpfqia'
-export RUNPOD_AUX_POD_ID='b45xken903ve7j'
+export RUNPOD_AUX_POD_IDS='b45xken903ve7j,y5f6opsz2f3i6s,tlslbkvyj6ehls'
 export RUNPOD_GPU_COUNT='2'
 export RUNPOD_GPU_MODEL='NVIDIA H200 SXM'
 export RUNPOD_GPU_MEMORY_GIB='140'
-export RUNPOD_AUX_GPU_COUNT='1'
+export RUNPOD_AUX_GPU_COUNT='3'
 export RUNPOD_AUX_GPU_MODEL='NVIDIA H200'
 export RUNPOD_AUX_GPU_MEMORY_GIB='140'
 
@@ -51,7 +51,8 @@ The final metadata requires real values for `campaign`, `status`, timezone-aware
 
 ```bash
 cd "$REPO"
-test "$(git rev-parse HEAD)" = "$CAMPAIGN_COMMIT"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "$TOOLING_COMMIT")"
+git merge-base --is-ancestor "$CAMPAIGN_COMMIT" HEAD
 test "$CAMPAIGN_COMMIT" = 9ca27a70b15a5349c7be55c3c5801588727074a4
 test ! -e "$WORK"
 mkdir -p "$WORK/lambda-transfer" "$WORK/runpod-aux-transfer"
@@ -71,12 +72,13 @@ ssh "$LAMBDA_HOST" \
 ) > "$WORK/lambda.local.sha256"
 cmp "$WORK/lambda.remote.sha256" "$WORK/lambda.local.sha256"
 
-# Repeat the same read-only transfer and independent inventory for runpod_aux.
-rsync -a --partial --append-verify --protect-args --exclude '/_hot/' \
-  "$RUNPOD_AUX_HOST:$RUNPOD_AUX_KVT/" "$WORK/runpod-aux-transfer/"
-ssh "$RUNPOD_AUX_HOST" \
-  "cd '$RUNPOD_AUX_KVT' && find . -type f -not -path './_hot/*' -print0 | sort -z | xargs -0 sha256sum" \
-  > "$WORK/runpod-aux.remote.sha256"
+# Copy the already quiescent, checksum-verified merge of the three auxiliary shards.
+test -d "$RUNPOD_AUX_KVT/results"
+cp -a "$RUNPOD_AUX_KVT/." "$WORK/runpod-aux-transfer/"
+(
+  cd "$RUNPOD_AUX_KVT"
+  find . -type f -not -path './_hot/*' -print0 | sort -z | xargs -0 sha256sum
+) > "$WORK/runpod-aux.remote.sha256"
 (
   cd "$WORK/runpod-aux-transfer"
   find . -type f -not -path './_hot/*' -print0 | sort -z | xargs -0 sha256sum
@@ -160,7 +162,7 @@ import json, os
 from pathlib import Path
 required = [
     "CAMPAIGN_COMMIT", "BASE_COMMIT", "ULTRA_COMMIT", "STARTED_UTC", "COMPLETED_UTC",
-    "PUBLIC_BASE", "RUNPOD_POD_ID", "RUNPOD_AUX_POD_ID", "RUNPOD_GPU_COUNT", "RUNPOD_GPU_MODEL",
+    "PUBLIC_BASE", "RUNPOD_POD_ID", "RUNPOD_AUX_POD_IDS", "RUNPOD_GPU_COUNT", "RUNPOD_GPU_MODEL",
     "RUNPOD_GPU_MEMORY_GIB", "RUNPOD_AUX_GPU_COUNT", "RUNPOD_AUX_GPU_MODEL",
     "RUNPOD_AUX_GPU_MEMORY_GIB", "GENERIC_MAP_ID", "DEVEVAL_MAP_ID", "BCB_MAP_ID",
 ]
@@ -181,14 +183,14 @@ metadata = {
     },
     "hardware": {
         "provider": "lambda+runpod_aux+runpod",
-        "pod_id": os.environ["RUNPOD_POD_ID"] + "," + os.environ["RUNPOD_AUX_POD_ID"],
+        "pod_id": os.environ["RUNPOD_POD_ID"] + "," + os.environ["RUNPOD_AUX_POD_IDS"],
         "gpus": int(os.environ["RUNPOD_GPU_COUNT"]),
         "gpu_model": os.environ["RUNPOD_GPU_MODEL"],
         "gpu_memory_gib": int(os.environ["RUNPOD_GPU_MEMORY_GIB"]),
         "providers": {
             "lambda": {"root": os.environ["LAMBDA_KVT"], "cells": 11},
             "runpod_aux": {
-                "pod_id": os.environ["RUNPOD_AUX_POD_ID"],
+                "pod_id": os.environ["RUNPOD_AUX_POD_IDS"],
                 "root": os.environ["RUNPOD_AUX_KVT"],
                 "cells": 22,
                 "gpus": int(os.environ["RUNPOD_AUX_GPU_COUNT"]),
@@ -235,7 +237,7 @@ metadata = {
 PY
 ```
 
-The provider fields record all three result owners and both RunPod pod IDs while retaining the schema's required aggregate hardware keys. Do not collapse `runpod_aux` into the main `runpod` provenance or mislabel Lambda work as RunPod-only.
+The provider fields record all three result owners and all four RunPod pod IDs while retaining the schema's required aggregate hardware keys. Do not collapse `runpod_aux` into the main `runpod` provenance or mislabel Lambda work as RunPod-only.
 
 ## 5. Assemble, extract evidence, and build the benchmark spec
 
@@ -360,7 +362,7 @@ Do **not** stop or terminate either RunPod pod or Lambda from this runbook. Firs
 - deterministic local publication manifest checksum;
 - successful unauthenticated verification of every public object from an independent environment.
 
-Only after all checks pass should an operator use each provider's normal stop command or console. Prefer stop/pause over terminate/delete until the public artifact has been independently downloaded and verified. Record the verification timestamp, public manifest SHA-256, operator, and both RunPod pod IDs (`ir9vyw84cpfqia`, `b45xken903ve7j`) in the campaign log before stopping compute.
+Only after all checks pass should an operator use each provider's normal stop command or console. Prefer stop/pause over terminate/delete until the public artifact has been independently downloaded and verified. Record the verification timestamp, public manifest SHA-256, operator, and all RunPod pod IDs (`ir9vyw84cpfqia`, `b45xken903ve7j`, `y5f6opsz2f3i6s`, and `tlslbkvyj6ehls`) in the campaign log before stopping compute.
 
 ## Blockers that must not be papered over
 
