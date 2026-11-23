@@ -152,19 +152,30 @@ def audit_cell(candidate: Candidate, locked_ids: tuple[str, ...], scorer_name: s
         if scorer != score_file_name(scorer_name) or score_header.get("result_key") != candidate.result_key:
             raise AuditError(f"{score_path}: invalid scorer status header")
 
-        wanted = {
-            f"{row.id}|{row.pass_}|{text_sha(row.text or '')}": row.id
+        required = {
+            f"{row.id}|{row.pass_}|{text_sha(row.text or '')}": row
             for row in by_id.values()
         }
-        missing_scores = sorted(set(wanted) - scores.keys())
-        extra_scores = sorted(set(scores) - set(wanted))
-        if missing_scores or extra_scores or len(scores) != len(locked_ids):
+        accepted = {
+            f"{row.id}|{row.pass_}|{text_sha(row.text or '')}": row
+            for rid, row in rows.items()
+            if rid in selected_rids
+        }
+        missing_scores = sorted(set(required) - scores.keys())
+        extra_scores = sorted(set(scores) - set(accepted))
+        if missing_scores or extra_scores:
             raise AuditError(
                 f"{candidate.eval_id} {candidate.arm}: score completeness mismatch: "
-                f"expected={len(locked_ids)}, scores={len(scores)}, missing={missing_scores[:3]}, extra={extra_scores[:3]}"
+                f"required={len(locked_ids)}, scores={len(scores)}, missing={missing_scores[:3]}, "
+                f"extra={extra_scores[:3]}"
             )
-        for rid in sorted(wanted):
+        for rid in sorted(scores):
             score_row = scores[rid]
+            result_row = accepted[rid]
+            identity = (score_row.get("id"), score_row.get("pass"), score_row.get("text_sha"))
+            expected_identity = (result_row.id, result_row.pass_, text_sha(result_row.text or ""))
+            if identity != expected_identity:
+                raise AuditError(f"{score_path}: score row {rid} has wrong result identity")
             if score_row.get("scorer") not in (None, scorer):
                 raise AuditError(f"{score_path}: score row {rid} has wrong scorer status")
             _score_value(score_row, where=f"{score_path}:{rid}")

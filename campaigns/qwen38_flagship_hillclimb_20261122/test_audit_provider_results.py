@@ -122,7 +122,7 @@ def test_rejects_non_executable_lock(tmp_path: Path, schema: int, selection: str
         _audit(roots, lock)
 
 
-def test_accepts_completed_retry_and_scores_final_row(tmp_path: Path) -> None:
+def test_accepts_completed_retry_with_historical_first_pass_score(tmp_path: Path) -> None:
     roots, lock, files = _fixture(tmp_path)
     cell = requested_cells()[0]
     base, score = files[(cell.eval_id, cell.arm)]
@@ -143,11 +143,74 @@ def test_accepts_completed_retry_and_scores_final_row(tmp_path: Path) -> None:
         "rid": f"{retry['id']}|retry|{text_sha(str(retry['text']))}",
         "pass": "retry", "text_sha": text_sha(str(retry["text"])),
     })
-    score.write_text(score_lines[0] + "\n" + _line(retry_score) + score_lines[2] + "\n")
+    score.write_text(
+        score_lines[0] + "\n" + score_lines[1] + "\n" + _line(retry_score) + score_lines[2] + "\n"
+    )
 
     report = _audit(roots, lock)
     assert report["status"] == "ok"
-    assert report["finished_ids"] == report["scores"] == 104
+    assert report["finished_ids"] == 104
+    assert report["scores"] == 105
+
+
+@pytest.mark.parametrize("mutation", ["unknown_id", "wrong_pass", "wrong_hash", "dangling_retry"])
+def test_rejects_score_rows_not_matching_accepted_result_rows(tmp_path: Path, mutation: str) -> None:
+    roots, lock, files = _fixture(tmp_path)
+    cell = requested_cells()[0]
+    _, score = files[(cell.eval_id, cell.arm)]
+    assert score is not None
+    lines = score.read_text().splitlines()
+    extra = json.loads(lines[1])
+    if mutation == "unknown_id":
+        extra.update({"id": "unknown", "rid": f"unknown|first|{extra['text_sha']}"})
+    elif mutation == "wrong_pass":
+        extra.update({"pass": "other", "rid": f"{extra['id']}|other|{extra['text_sha']}"})
+    elif mutation == "wrong_hash":
+        extra.update({"text_sha": "bad", "rid": f"{extra['id']}|first|bad"})
+    else:
+        extra.update({"pass": "retry", "rid": f"{extra['id']}|retry|{extra['text_sha']}"})
+    score.write_text("\n".join(lines) + "\n" + _line(extra))
+
+    with pytest.raises(tool.AuditError, match="score completeness mismatch"):
+        _audit(roots, lock)
+
+
+def test_rejects_score_row_with_identity_fields_disagreeing_with_key(tmp_path: Path) -> None:
+    roots, lock, files = _fixture(tmp_path)
+    cell = requested_cells()[0]
+    _, score = files[(cell.eval_id, cell.arm)]
+    assert score is not None
+    lines = score.read_text().splitlines()
+    row = json.loads(lines[1])
+    row["pass"] = "retry"
+    score.write_text(lines[0] + "\n" + _line(row) + lines[2] + "\n")
+
+    with pytest.raises(tool.AuditError, match="wrong result identity"):
+        _audit(roots, lock)
+
+
+def test_rejects_unselected_retry_result_and_score_rows(tmp_path: Path) -> None:
+    roots, lock, files = _fixture(tmp_path)
+    cell = requested_cells()[0]
+    base, score = files[(cell.eval_id, cell.arm)]
+    assert score is not None
+    result_lines = base.read_text().splitlines()
+    first = json.loads(result_lines[1])
+    retry = dict(first)
+    retry.update({"rid": f"{first['id']}|retry", "pass": "retry", "text": "unselected-retry"})
+    base.write_text(result_lines[0] + "\n" + result_lines[1] + "\n" + _line(retry) + result_lines[2] + "\n")
+
+    score_lines = score.read_text().splitlines()
+    retry_score = json.loads(score_lines[1])
+    retry_score.update({
+        "rid": f"{retry['id']}|retry|{text_sha(str(retry['text']))}",
+        "pass": "retry",
+        "text_sha": text_sha(str(retry["text"])),
+    })
+    score.write_text("\n".join(score_lines) + "\n" + _line(retry_score))
+
+    with pytest.raises(tool.AuditError, match="extra_rows"):
+        _audit(roots, lock)
 
 
 def test_rejects_pending_retry_first_pass(tmp_path: Path) -> None:
