@@ -281,14 +281,17 @@ def test_exact_row_delta_rejects_extras_and_summary_separates_logical_retry_rows
     assert summary["emergent_retry_rows"] == 1
 
 
-def test_first_execution_accepts_first_only_or_canonical_automatic_retry(tmp_path: Path) -> None:
+def test_first_execution_accepts_first_only_pending_follow_up_or_canonical_automatic_retry(
+    tmp_path: Path,
+) -> None:
     header = {"format": "test", "result_key": "result"}
     unit = Unit(0, 0, "a", "first", 4096)
 
     first_only = tmp_path / "result.jsonl"
     with RowLog(shard_path(first_only, 0), header) as log:
-        log.append({"rid": "a|first", "id": "a", "pass": "first", "finish": "stop", "looped": False})
+        log.append({"rid": "a|first", "id": "a", "pass": "first", "finish": "length", "looped": False})
     assert not validate_first_execution_rows(unit, first_only, set())
+    assert canonical_retry_state(unit, first_only) == "pending"
 
     automatic = tmp_path / "automatic.jsonl"
     automatic_header = {"format": "test", "result_key": "automatic"}
@@ -296,6 +299,7 @@ def test_first_execution_accepts_first_only_or_canonical_automatic_retry(tmp_pat
         log.append({"rid": "a|first", "id": "a", "pass": "first", "finish": "length", "looped": False})
         log.append({"rid": "a|retry", "id": "a", "pass": "retry", "finish": "stop", "looped": False})
     assert validate_first_execution_rows(unit, automatic, set())
+    assert canonical_retry_state(unit, automatic) == "complete"
 
 
 def test_first_execution_rejects_noncanonical_retry_and_all_other_deltas(tmp_path: Path) -> None:
