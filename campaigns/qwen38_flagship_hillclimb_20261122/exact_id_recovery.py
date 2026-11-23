@@ -141,6 +141,13 @@ def select_pending_ids(
     return pending, missing_first, retry_pending
 
 
+def _split_placement(arm_kind: str) -> dict[str, tuple[str, ...]]:
+    """Exact mapped recovery spills source/map to CPU; native/control arms keep their normal local placement."""
+    if arm_kind != "mapped":
+        return {}
+    return {"source_devices": ("cpu",), "receiver_devices": ("cuda:0",)}
+
+
 def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pipeline", type=Path, required=True)
@@ -259,9 +266,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise RecoveryError(f"chunk index {args.chunk} is out of range 0..{len(chunks) - 1}")
     chunk = chunks[args.chunk]
     speed = node_speed(ctx, node, ctx.pipeline)
-    loaded = body.loaded(
-        arm, speed, chunk.max_tokens, source_devices=("cpu",), receiver_devices=("cuda:0",),
-    )
+    loaded = body.loaded(arm, speed, chunk.max_tokens, **_split_placement(arm.kind))
     if args.probe_load:
         release_arm()
         print(json.dumps({"loaded": True, "chunk": chunk.index, "max_tokens": chunk.max_tokens}, sort_keys=True))

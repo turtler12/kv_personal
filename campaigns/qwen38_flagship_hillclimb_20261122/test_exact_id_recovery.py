@@ -8,6 +8,7 @@ import pytest
 
 from campaigns.qwen38_flagship_hillclimb_20261122.exact_id_recovery import (
     RecoveryError,
+    _split_placement,
     load_locked_ids,
     partition_needs,
     prompt_digest,
@@ -120,6 +121,15 @@ def test_no_default_retry_accepts_explicit_budget() -> None:
     assert select_pending_ids(
         ("a",), rows, ("a",), budget_first=16, budget_retry=None, retry_max_new=16,
     ) == (("a",), (), ("a",))
+
+
+def test_exact_recovery_splits_only_mapped_arms() -> None:
+    assert _split_placement("mapped") == {
+        "source_devices": ("cpu",),
+        "receiver_devices": ("cuda:0",),
+    }
+    assert _split_placement("native") == {}
+    assert _split_placement("control") == {}
 
 
 def test_exact_recovery_split_load_keeps_normal_pipeline_placement(monkeypatch: pytest.MonkeyPatch) -> None:
