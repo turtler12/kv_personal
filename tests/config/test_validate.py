@@ -188,9 +188,14 @@ def test_qwen38_frozen_native_and_mapped_pipelines_partition_only_eval_arm_cells
     canonical = L.load_pipeline(L.pipeline_path("qwen3.5-4b-q38-taskmaps-frozen-parity-20261122"))
     native = L.load_pipeline(L.pipeline_path("qwen3.8-27b-native-frozen-parity-lambda-20261123"))
     residual = L.load_pipeline(L.pipeline_path("qwen3.8-27b-native-frozen-parity-residual-runpod-20261123"))
-    mapped = L.load_pipeline(L.pipeline_path("qwen3.5-4b-q38-taskmaps-frozen-parity-mapped-20261123"))
+    mapped_lambda = L.load_pipeline(
+        L.pipeline_path("qwen3.5-4b-q38-taskmaps-frozen-parity-mapped-lambda-gpu0-20261123")
+    )
+    mapped_runpod = L.load_pipeline(
+        L.pipeline_path("qwen3.5-4b-q38-taskmaps-frozen-parity-mapped-20261123")
+    )
 
-    for pipeline in (native, residual, mapped):
+    for pipeline in (native, residual, mapped_lambda, mapped_runpod):
         assert pipeline.allow_paid is False
         assert pipeline.think == canonical.think
         assert pipeline.pass_ == canonical.pass_
@@ -200,7 +205,7 @@ def test_qwen38_frozen_native_and_mapped_pipelines_partition_only_eval_arm_cells
         assert pipeline.speed.allow_slow == canonical.speed.allow_slow
 
     canonical_job = canonical.jobs[0]
-    native_job, residual_job, mapped_job = native.jobs[0], residual.jobs[0], mapped.jobs[0]
+    native_job, residual_job = native.jobs[0], residual.jobs[0]
     assert native_job.maps == residual_job.maps == ()
     assert native_job.arms == residual_job.arms == ("native:receiver",)
     assert set(native.evals).isdisjoint(residual.evals)
@@ -208,21 +213,42 @@ def test_qwen38_frozen_native_and_mapped_pipelines_partition_only_eval_arm_cells
     assert native.evals == tuple(eval_id for eval_id in canonical.evals if eval_id not in residual.evals)
     assert residual.evals == ("parity_mrcr200", "parity_longbench2_200")
 
-    assert mapped.evals == canonical.evals
-    assert mapped_job.maps == canonical_job.maps
-    assert tuple(arm for arm in canonical_job.arms if arm != "native:receiver") == mapped_job.arms
-    assert native_job.natives == residual_job.natives == mapped_job.natives == canonical_job.natives
-    assert mapped_job.mapped == canonical_job.mapped
-    assert mapped_job.source_backend == canonical_job.source_backend
+    assert mapped_lambda.evals == native.evals
+    assert mapped_lambda.gpus == mapped_lambda.speed.tensor_parallel == 1
+    assert mapped_runpod.evals == canonical.evals
+    assert mapped_runpod.gpus == mapped_runpod.speed.tensor_parallel == 2
+
+    generic, deveval, bcb = canonical_job.maps
+    lambda_job = mapped_lambda.jobs[0]
+    runpod_bcb, runpod_long = mapped_runpod.jobs
+    assert lambda_job.maps == runpod_long.maps == (generic, deveval)
+    assert runpod_bcb.maps == (bcb,)
+    assert runpod_bcb.evals == canonical.evals
+    assert runpod_long.evals == residual.evals
+    for job in (*mapped_lambda.jobs, *mapped_runpod.jobs):
+        assert job.natives == canonical_job.natives
+        assert job.mapped == canonical_job.mapped
+        assert job.source_backend == canonical_job.source_backend
+        assert job.n == canonical_job.n == {}
+        assert job.n_all == canonical_job.n_all is None
+
+    mapped_arms = tuple(arm for arm in canonical_job.arms if arm.startswith("map:"))
+    canonical_mapped_cells = {(eval_id, arm) for eval_id in canonical.evals for arm in mapped_arms}
+    mapped_pieces = [
+        {(eval_id, arm) for eval_id in job.evals for arm in job.arms}
+        for pipeline in (mapped_lambda, mapped_runpod)
+        for job in pipeline.jobs
+    ]
+    assert len(canonical_mapped_cells) == 3 * 13
+    assert all(left.isdisjoint(right) for i, left in enumerate(mapped_pieces) for right in mapped_pieces[i + 1:])
+    assert set().union(*mapped_pieces) == canonical_mapped_cells
 
     canonical_cells = {(eval_id, arm) for eval_id in canonical.evals for arm in canonical_job.arms}
-    pieces = [
-        {(eval_id, arm) for eval_id in pipeline.evals for arm in pipeline.jobs[0].arms}
-        for pipeline in (native, residual, mapped)
-    ]
-    assert not pieces[0] & pieces[1]
-    assert not pieces[0] & pieces[2]
-    assert not pieces[1] & pieces[2]
+    pieces = []
+    for pipeline in (native, residual, mapped_lambda, mapped_runpod):
+        for job in pipeline.jobs:
+            pieces.append({(eval_id, arm) for eval_id in job.evals for arm in job.arms})
+    assert all(left.isdisjoint(right) for i, left in enumerate(pieces) for right in pieces[i + 1:])
     assert set().union(*pieces) == canonical_cells
 
 
