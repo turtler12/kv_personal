@@ -93,6 +93,46 @@ def partition_needs(ids: Sequence[str], needs: Mapping[str, int], max_items: int
     )
 
 
+def select_pending_ids(
+    locked_ids: Sequence[str],
+    rows: Mapping[str, Mapping[str, object]],
+    retry_ids: Sequence[str],
+    *,
+    has_retry_budget: bool,
+) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
+    """Return ``(pending, missing_first, retry_pending)`` in canonical order.
+
+    Retry continuation is deliberately opt-in. Every requested retry ID must be
+    canonical and must already have exactly the state that ``run_works`` turns
+    into a retry-only request: an out-of-budget first pass and no retry row.
+    """
+    locked = set(locked_ids)
+    requested = set(retry_ids)
+    if len(requested) != len(retry_ids):
+        raise RecoveryError("--retry-id repeats an ID")
+    unknown = sorted(requested - locked)
+    if unknown:
+        raise RecoveryError(f"retry IDs are not canonical: {unknown[:3]}")
+    if requested and not has_retry_budget:
+        raise RecoveryError("retry IDs were requested but the eval has no retry budget")
+
+    invalid: list[str] = []
+    for item_id in requested:
+        first = rows.get(f"{item_id}|first")
+        retry = rows.get(f"{item_id}|retry")
+        if first is None or first.get("finish") != "length" or bool(first.get("looped")) or retry is not None:
+            invalid.append(item_id)
+    if invalid:
+        invalid.sort()
+        raise RecoveryError(f"retry IDs are not out-of-budget first-pass rows awaiting retry: {invalid[:3]}")
+
+    missing_first = tuple(item_id for item_id in locked_ids if f"{item_id}|first" not in rows)
+    missing = set(missing_first)
+    retry_pending = tuple(item_id for item_id in locked_ids if item_id in requested)
+    pending = tuple(item_id for item_id in locked_ids if item_id in requested or item_id in missing)
+    return pending, missing_first, retry_pending
+
+
 def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pipeline", type=Path, required=True)
@@ -103,6 +143,8 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--max-tokens", type=int, help="hard per-item feasibility ceiling")
     parser.add_argument("--all-locked", action="store_true",
                         help="plan/probe every canonical ID, including completed IDs; forbidden with --execute")
+    parser.add_argument("--retry-id", action="append", default=[],
+                        help="canonical ID with an out-of-budget first pass to continue (repeatable)")
     parser.add_argument("--plan-output", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--probe-load", action="store_true", help="load then release, without opening a RowLog")
@@ -155,9 +197,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     old_header, old_rows = read_with_shards(base)
     if old_header and old_header.get("result_key") != base.stem:
         raise RecoveryError(f"existing RowLog result_key does not match canonical base: {base}")
-    present = {str(row.get("id")) for row in old_rows.values()}
-    incomplete_ids = tuple(item_id for item_id in locked_ids if item_id not in present)
-    pending_ids = locked_ids if args.all_locked else incomplete_ids
+    pending_ids, incomplete_ids, retry_pending_ids = select_pending_ids(
+        locked_ids, old_rows, args.retry_id, has_retry_budget=body.spec.budget_retry is not None,
+    )
+    if args.all_locked:
+        pending_ids = locked_ids
     needs = body.needs([by_id[item_id] for item_id in pending_ids]) if pending_ids else {}
     if args.max_tokens is not None:
         over = [(item_id, needs[item_id]) for item_id in pending_ids if needs[item_id] > args.max_tokens]
@@ -180,6 +224,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "locked": len(locked_ids),
         "already_present": len(locked_ids) - len(incomplete_ids),
         "incomplete": len(incomplete_ids),
+        "retry_pending": len(retry_pending_ids),
+        "retry_ids": list(retry_pending_ids),
         "planned": len(pending_ids),
         "chunks": [{"index": c.index, "count": len(c.ids), "max_tokens": c.max_tokens, "ids": list(c.ids)} for c in chunks],
     }
@@ -215,8 +261,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     finally:
         release_arm()
     _, rows_after = read_with_shards(base)
-    have_after = {str(row.get("id")) for row in rows_after.values()}
-    missing_after = [item_id for item_id in chunk.ids if item_id not in have_after]
+    retry_pending = set(retry_pending_ids)
+    missing_after = [
+        item_id for item_id in chunk.ids
+        if f"{item_id}|{'retry' if item_id in retry_pending else 'first'}" not in rows_after
+    ]
     print(json.dumps({"chunk": chunk.index, "completed": len(chunk.ids) - len(missing_after),
                       "missing": missing_after}, sort_keys=True))
     return 0 if not missing_after else 3

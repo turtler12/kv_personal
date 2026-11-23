@@ -11,6 +11,7 @@ from campaigns.qwen38_flagship_hillclimb_20261122.exact_id_recovery import (
     load_locked_ids,
     partition_needs,
     prompt_digest,
+    select_pending_ids,
 )
 
 
@@ -60,3 +61,45 @@ def test_prompt_digest_matches_materializer_shape() -> None:
         "history": [{"role": "user", "content": "hello"}],
     }, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     assert prompt_digest(item) == expected
+
+
+def test_retry_selection_is_explicit_and_canonical_without_complete_rows() -> None:
+    rows = {
+        "complete|first": {"id": "complete", "finish": "stop", "looped": False},
+        "retry-me|first": {"id": "retry-me", "finish": "length", "looped": False},
+        "unselected|first": {"id": "unselected", "finish": "length", "looped": False},
+    }
+    pending, missing, retries = select_pending_ids(
+        ("complete", "missing", "retry-me", "unselected"), rows, ("retry-me",), has_retry_budget=True,
+    )
+    assert pending == ("missing", "retry-me")
+    assert missing == ("missing",)
+    assert retries == ("retry-me",)
+
+
+def test_retry_selection_uses_lock_order_not_argument_order() -> None:
+    rows = {
+        "a|first": {"finish": "length", "looped": False},
+        "b|first": {"finish": "length", "looped": False},
+    }
+    pending, _, retries = select_pending_ids(("a", "b"), rows, ("b", "a"), has_retry_budget=True)
+    assert pending == ("a", "b")
+    assert retries == ("a", "b")
+
+
+@pytest.mark.parametrize(
+    ("rows", "retry_ids", "has_retry_budget"),
+    [
+        ({}, ("unknown",), True),
+        ({"a|first": {"finish": "length", "looped": False}}, ("a", "a"), True),
+        ({"a|first": {"finish": "length", "looped": False}}, ("a",), False),
+        ({"a|first": {"finish": "stop", "looped": False}}, ("a",), True),
+        ({"a|first": {"finish": "length", "looped": True}}, ("a",), True),
+        ({"a|first": {"finish": "length", "looped": False}, "a|retry": {}}, ("a",), True),
+    ],
+)
+def test_retry_selection_fails_closed(
+    rows: dict[str, dict[str, object]], retry_ids: tuple[str, ...], has_retry_budget: bool,
+) -> None:
+    with pytest.raises(RecoveryError):
+        select_pending_ids(("a",), rows, retry_ids, has_retry_budget=has_retry_budget)
