@@ -482,12 +482,31 @@ class Qwen35Adapter(ModelAdapter):
 
     def _fold_saving(self, layer: int, qkv: Tensor, a: Tensor, b: Tensor) -> Tensor:
         """:meth:`fold`, checkpointed when it carries a gradient: only its inputs are kept for backward, one layer's
-        fold graph rebuilt at a time (else the whole prefix's fold buffers stay alive until backward)."""
+        fold graph rebuilt at a time (else the whole prefix's fold buffers stay alive until backward). Accelerate's
+        CPU-offload hook normally materializes a layer only around ``forward``; folding reads the linear-attention
+        weights directly, so run that same hook around every fold (including checkpoint recomputation)."""
+        def run(qkv: Tensor, a: Tensor, b: Tensor) -> Tensor:
+            block = self._layers()[layer]
+            la = block.linear_attn
+            owner = la if hasattr(la, "_hf_hook") else block
+            hook = getattr(owner, "_hf_hook", None)
+            if hook is None or not any(t.device.type == "meta" for t in la.parameters()):
+                return self.fold(layer, qkv, a, b)
+            args, kwargs = hook.pre_forward(owner, qkv, a, b)
+            if kwargs or len(args) != 3:
+                raise RuntimeError("Qwen3.5 offload hook changed the fold input signature")
+            out: Tensor | None = None
+            try:
+                out = self.fold(layer, *args)
+                return out
+            finally:
+                hook.post_forward(owner, out)
+
         if self.fold_checkpoint and torch.is_grad_enabled() and any(x.requires_grad for x in (qkv, a, b)):
             from torch.utils.checkpoint import checkpoint
 
-            return checkpoint(self.fold, layer, qkv, a, b, use_reentrant=False)
-        return self.fold(layer, qkv, a, b)
+            return checkpoint(run, qkv, a, b, use_reentrant=False)
+        return run(qkv, a, b)
 
     def warm_kernels(self, max_tokens: int) -> list[int]:
         """Pre-run fla's length-bucketed autotunes on every DeltaNet device up to ``max_tokens`` before stage 2's first
