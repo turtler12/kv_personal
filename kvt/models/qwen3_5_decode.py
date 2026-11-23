@@ -72,7 +72,7 @@ class _Call:
         if self.view is not None and not self.decode:
             buf[self.view] = new
         else:
-            buf.index_copy_(0, self.on(buf.device)[3], new.to(buf.dtype))
+            buf.index_copy_(0, self.on(buf.device)[3], new.to(buf))
 
 
 @functools.cache
@@ -145,10 +145,10 @@ def _layer_classes() -> tuple[type, type]:
 
         def update_conv_state(self, conv_states: Tensor, state_idx: int = 0, **kwargs: Any) -> Tensor:
             if self.has_previous_state[0]:
-                full = torch.cat([self.conv_states[0], conv_states], dim=-1)
+                full = torch.cat([self.conv_states[0].to(conv_states), conv_states], dim=-1)
             else:  # a fresh row: zero left context, as LinearAttentionLayer pads a short prefill
                 full = F.pad(conv_states, (max(0, self.kernel - int(conv_states.shape[-1])), 0))
-            self.conv_states[0] = full[..., -self.kernel:]
+            self.conv_states[0] = full[..., -self.kernel:].to(self.conv)
             return full
 
         def update_recurrent_state(self, recurrent_states: Tensor, state_idx: int = 0, **kwargs: Any) -> Tensor:

@@ -165,6 +165,34 @@ def test_inserted_prefixes_native_and_rebuilt(ad) -> None:  # noqa: ANN001
         ds.fill([0], [tails[0]], start=25)
 
 
+def test_delta_slots_mixed_device_conv_update() -> None:
+    if not torch.cuda.is_available():
+        pytest.skip("mixed CPU/CUDA cache placement requires CUDA")
+
+    from kvt.models.qwen3_5_decode import _Call, _layer_classes
+
+    call = _Call()
+    rows = torch.tensor([0])
+    call.set(rows, slice(0, 1), rows[:, None], rows[:, None], start=4, fresh=False)
+    conv = torch.arange(16, dtype=torch.float32, device="cuda").reshape(2, 2, 4)
+    state = torch.zeros(2, 1, 2, 2, dtype=torch.float32, device="cuda")
+    layer = _layer_classes()[1](conv.clone(), state, call)
+    layer.begin()
+
+    incoming = torch.tensor([[[20.0, 21.0], [22.0, 23.0]]])
+    expected = torch.cat([conv[:1].cpu(), incoming], dim=-1)
+    full = layer.update_conv_state(incoming)
+
+    assert full.device.type == "cpu"
+    assert torch.equal(full, expected)
+    assert layer.conv_states[0].device.type == "cuda"
+    assert torch.equal(layer.conv_states[0].cpu(), expected[..., -4:])
+    recurrent = torch.arange(4, dtype=torch.float32).reshape(1, 1, 2, 2)
+    layer.update_recurrent_state(recurrent)
+    assert torch.equal(layer.conv[0].cpu(), expected[..., -4:][0])
+    assert torch.equal(layer.state[0].cpu(), recurrent[0])
+
+
 def test_decode_attention_without_mask_equals_masked() -> None:
     from transformers.integrations.sdpa_attention import repeat_kv
 
