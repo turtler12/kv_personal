@@ -77,6 +77,7 @@ def test_explicit_missing_selection_supports_absent_base_and_lock_order() -> Non
 def test_explicit_missing_selection_combines_retries_and_fails_closed() -> None:
     rows = {"a|first": {"finish": "length"}}
     assert select_explicit_missing_ids(("a", "b", "c"), rows, ("c",), ("a",)) == (("a", "c"), ("c",))
+    assert select_explicit_missing_ids(("a", "b", "c"), rows, (), ("a",)) == (("a",), ())
     for requested in (("c", "c"), ("unknown",), ("a",)):
         with pytest.raises(RecoveryError):
             select_explicit_missing_ids(("a", "b", "c"), rows, requested, ())

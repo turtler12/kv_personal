@@ -59,7 +59,7 @@ def partition(
     for cell in high.get("cells", []):
         sources.append(("missing", cell, list(cell["missing_ids"])))
     for cell in retry.get("cells", []):
-        if cell.get("eval_id") == "parity_mrcr200@off" and str(cell.get("arm", "")).startswith("map:"):
+        if cell.get("eval_id") == "parity_mrcr200@off":
             sources.append(("retry", cell, list(cell["retry_pending_ids"])))
 
     good_cells: list[dict[str, Any]] = []

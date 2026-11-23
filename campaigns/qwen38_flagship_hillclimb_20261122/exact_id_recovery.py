@@ -193,6 +193,8 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
                         help="plan/probe every canonical ID, including completed IDs; forbidden with --execute")
     parser.add_argument("--missing-id", action="append", default=[],
                         help="explicit canonical ID whose first-pass row is absent (repeatable)")
+    parser.add_argument("--explicit-missing-only", action="store_true",
+                        help="select no implicit missing rows; use only --missing-id values plus explicit retries")
     parser.add_argument("--retry-id", action="append", default=[],
                         help="canonical ID with an out-of-budget first pass to continue (repeatable)")
     parser.add_argument("--retry-max-new", type=int,
@@ -217,6 +219,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise RecoveryError("shard arguments are accepted only with --execute")
     if args.execute and args.all_locked:
         raise RecoveryError("--all-locked is measurement-only and cannot be combined with --execute")
+    if args.explicit_missing_only and not (args.missing_id or args.retry_id):
+        raise RecoveryError("--explicit-missing-only requires --missing-id or --retry-id")
     if args.execute and not (0 <= args.shard < args.n_shards):
         raise RecoveryError("invalid shard index")
 
@@ -274,7 +278,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         locked_ids, old_rows, args.retry_id, budget_first=body.spec.budget_first,
         budget_retry=body.spec.budget_retry, retry_max_new=args.retry_max_new,
     )
-    if args.missing_id:
+    if args.missing_id or args.explicit_missing_only:
         pending_ids, incomplete_ids = select_explicit_missing_ids(
             locked_ids, old_rows, args.missing_id, retry_pending_ids,
         )
