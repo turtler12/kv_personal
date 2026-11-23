@@ -208,8 +208,12 @@ def extract(root: Path, item_lock: Path, *, eval_ids: Sequence[str] | None = Non
         items = {item.id: item for item in resolved_items}
         lock_rows = locked[eval_id]["items"]
         lock_by_id = {row["id"]: row for row in lock_rows}
-        if list(lock_by_id) != [item.id for item in resolved_items]:
-            raise ValueError(f"{eval_id}: item lock order/content differs from current resolved eval")
+        resolved_by_id = {item.id: item for item in resolved_items}
+        if any(item_id not in resolved_by_id for item_id in lock_by_id):
+            raise ValueError(f"{eval_id}: item lock contains items absent from current resolved eval")
+        resolved_order = [item.id for item in resolved_items if item.id in lock_by_id]
+        if list(lock_by_id) != resolved_order:
+            raise ValueError(f"{eval_id}: executable item lock order differs from current resolved eval")
         arm_rows: dict[str, dict[str, dict[str, Any]]] = {}
         for arm in ARMS:
             base = artifacts[(source_eval_id, arm)]

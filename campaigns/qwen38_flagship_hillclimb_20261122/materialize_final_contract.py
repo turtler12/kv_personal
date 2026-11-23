@@ -40,12 +40,18 @@ def _load_regular_json(path: Path, *, kind: str) -> tuple[dict[str, Any], bytes]
     return value, raw
 
 
-def _validate_items(eval_id: str, entry: Any) -> list[dict[str, Any]]:
-    if not isinstance(entry, Mapping) or set(entry) != {"items", "items_sha256", "n"}:
+def _validate_items(eval_id: str, entry: Any, *, executable: bool) -> list[dict[str, Any]]:
+    expected = {"items", "items_sha256", "n", "requested_n", "skipped"} if executable \
+        else {"items", "items_sha256", "n"}
+    if not isinstance(entry, Mapping) or set(entry) != expected:
         raise ContractError(f"{eval_id}: malformed item-lock entry")
     items = entry["items"]
     if not isinstance(items, list) or entry["n"] != len(items):
         raise ContractError(f"{eval_id}: item count mismatch")
+    if executable and (not isinstance(entry["requested_n"], int) or not isinstance(entry["skipped"], int)
+                       or entry["requested_n"] < entry["n"] or entry["skipped"] < 0
+                       or isinstance(entry["requested_n"], bool) or isinstance(entry["skipped"], bool)):
+        raise ContractError(f"{eval_id}: invalid executable selection counts")
     for index, item in enumerate(items):
         if not isinstance(item, dict) or set(item) != {"doc", "id", "prompt_sha256"}:
             raise ContractError(f"{eval_id}: malformed item {index}")
@@ -74,12 +80,20 @@ def derive_contract(manifest_path: Path, item_lock_path: Path) -> tuple[dict[str
         raise ContractError("manifest datasets are not exactly the expected 14-eval original freeze")
     if not isinstance(evals, Mapping) or set(evals) != set(EXPECTED_SOURCE_EVALS):
         raise ContractError("item lock evals are not exactly the expected 14-eval original freeze")
-    if item_lock.get("schema_version") != 1:
-        raise ContractError("item lock schema_version must be 1")
+    schema_version = item_lock.get("schema_version")
+    if schema_version not in (1, 2):
+        raise ContractError("item lock schema_version must be 1 or 2")
+    executable = schema_version == 2
+    if executable:
+        selection = item_lock.get("selection")
+        if not isinstance(selection, Mapping) or selection.get("kind") != "pair_items_of" \
+                or not isinstance(selection.get("pipeline"), str) or not isinstance(selection.get("pair"), str):
+            raise ContractError("schema-v2 item lock lacks deterministic pair_items_of selection provenance")
     if item_lock.get("manifest_sha256") != _sha256_bytes(manifest_raw):
         raise ContractError("item lock does not bind the supplied original manifest")
 
-    validated = {eval_id: _validate_items(eval_id, evals[eval_id]) for eval_id in EXPECTED_SOURCE_EVALS}
+    validated = {eval_id: _validate_items(eval_id, evals[eval_id], executable=executable)
+                 for eval_id in EXPECTED_SOURCE_EVALS}
     prefix = validated[EXCLUDED_EVAL]
     superset = validated[SUPERSET_EVAL]
     if len(prefix) >= len(superset):
@@ -111,7 +125,7 @@ def derive_contract(manifest_path: Path, item_lock_path: Path) -> tuple[dict[str
     }
     manifest_bytes = (json.dumps(derived_manifest, indent=2, ensure_ascii=False) + "\n").encode()
     derived_lock = {
-        "schema_version": 1,
+        "schema_version": schema_version,
         "manifest_sha256": _sha256_bytes(manifest_bytes),
         "evals": _ordered_object(evals, ALL_EVALS),
         "derivation": {
@@ -121,6 +135,8 @@ def derive_contract(manifest_path: Path, item_lock_path: Path) -> tuple[dict[str
             "exclusions": [exclusion],
         },
     }
+    if executable:
+        derived_lock["selection"] = item_lock["selection"]
     return derived_manifest, derived_lock
 
 

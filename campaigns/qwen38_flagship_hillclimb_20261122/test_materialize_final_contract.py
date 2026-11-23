@@ -126,3 +126,39 @@ def test_real_frozen_contract_has_verified_math_prefix(tmp_path: Path) -> None:
     lock = json.loads(output_lock.read_text())
     assert list(lock["evals"]) == list(ALL_EVALS)
     assert lock["derivation"]["exclusions"][0]["verified_prefix_items"] == 200
+
+
+def test_schema_v2_preserves_executable_selection_and_counts(tmp_path: Path) -> None:
+    manifest_path, item_lock_path = _source(tmp_path)
+    lock = json.loads(item_lock_path.read_text())
+    lock["schema_version"] = 2
+    lock["selection"] = {
+        "kind": "pair_items_of",
+        "pipeline": "configs/pipelines/frozen.toml",
+        "pair": "source__receiver",
+    }
+    for entry in lock["evals"].values():
+        entry["requested_n"] = entry["n"] + 2
+        entry["skipped"] = 2
+    item_lock_path.write_bytes(_bytes(lock))
+
+    output_manifest = tmp_path / "out" / "manifest.json"
+    output_lock = tmp_path / "out" / "item-lock.json"
+    materialize(manifest_path, item_lock_path, output_manifest, output_lock)
+
+    derived = json.loads(output_lock.read_text())
+    assert derived["schema_version"] == 2
+    assert derived["selection"] == lock["selection"]
+    assert sum(entry["n"] for entry in derived["evals"].values()) == len(ALL_EVALS) + 1
+    expected_items = lock["evals"][SUPERSET_EVAL]["items"]
+    expected_hash = hashlib.sha256(json.dumps(expected_items, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    assert derived["evals"][SUPERSET_EVAL]["items_sha256"] == expected_hash
+
+
+def test_schema_v2_rejects_missing_selection_provenance(tmp_path: Path) -> None:
+    manifest_path, item_lock_path = _source(tmp_path)
+    lock = json.loads(item_lock_path.read_text())
+    lock["schema_version"] = 2
+    item_lock_path.write_bytes(_bytes(lock))
+    with pytest.raises(ContractError, match="selection provenance"):
+        materialize(manifest_path, item_lock_path, tmp_path / "manifest.out", tmp_path / "lock.out")
