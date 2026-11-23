@@ -189,6 +189,25 @@ _CLASSES: dict[str, type] = {}
 
 
 # -- adapter
+def _materialize_rotary_buffers(model: nn.Module) -> None:
+    """Rebuild Qwen3.5's non-persistent RoPE buffers when low-memory loading left them on ``meta``.
+
+    The buffers are derived solely from the pinned text config and are not checkpoint entries. Mixed Accelerate device maps can
+    therefore finish loading every weight while leaving these construction-time buffers unmaterialized. Keep them on CPU: the
+    live rotary module explicitly copies ``inv_freq`` to each input's device, and the load-time selfcheck still compares it
+    bitwise against the independently constructed codec.
+    """
+    rot = model.model.rotary_emb
+    names = ("inv_freq", "original_inv_freq")
+    if not any(getattr(rot, name).device.type == "meta" for name in names):
+        return
+    fresh = _rotary(model.config)[1]
+    for name in names:
+        current = getattr(rot, name)
+        if current.device.type == "meta":
+            setattr(rot, name, getattr(fresh, name).detach().clone())
+
+
 class Qwen35Adapter(ModelAdapter):
     capabilities: ClassVar[Capability] = Capability.NONE
     engine: ClassVar[Literal["ring", "padded"]] = "padded"
@@ -272,6 +291,7 @@ class Qwen35Adapter(ModelAdapter):
 
         model.eval()
         model.requires_grad_(False)
+        _materialize_rotary_buffers(model)
         _register_gqa()
         if model.config._attn_implementation == ATTN_IMPL:
             model.config._attn_implementation = CAUSAL_IMPL

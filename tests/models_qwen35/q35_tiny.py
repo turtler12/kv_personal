@@ -35,7 +35,8 @@ def device() -> str:
 
 
 def tiny_adapter(root: Path, *, blocks: int = 2, hidden: int = 64, seed: int = 0,
-                 dtype: torch.dtype = torch.float32, name: str = "tiny-qwen3_5") -> Qwen35Adapter:
+                 dtype: torch.dtype = torch.float32, name: str = "tiny-qwen3_5",
+                 meta_rotary: bool = False) -> Qwen35Adapter:
     """A random tiny Qwen3.5 of ``blocks`` (L, L, L, F) blocks on :func:`device` (weights bf16-representable)."""
     from transformers import Qwen3_5ForCausalLM, Qwen3_5TextConfig
 
@@ -57,6 +58,10 @@ def tiny_adapter(root: Path, *, blocks: int = 2, hidden: int = 64, seed: int = 0
             p.copy_(p.to(torch.bfloat16).float())
     dev = device()
     model = model.to(device=dev, dtype=dtype)
+    if meta_rotary:
+        rot = model.model.rotary_emb
+        rot.inv_freq = torch.empty_like(rot.inv_freq, device="meta")
+        rot.original_inv_freq = torch.empty_like(rot.original_inv_freq, device="meta")
     path = root / name
     path.mkdir(parents=True, exist_ok=True)
     _write_tokenizer(SimpleNamespace(specials=SPECIALS, pad=0, eos=(2,), bos=None), path)
