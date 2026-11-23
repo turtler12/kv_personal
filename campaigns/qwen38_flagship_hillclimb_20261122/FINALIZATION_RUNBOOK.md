@@ -1,6 +1,6 @@
 # Finalization runbook
 
-This runbook is intentionally non-destructive. Run it on the main RunPod worker only after the three logical provider roots have completed and scored their assigned cells. The `runpod_aux` logical root is the independently verified H200 auxiliary result root. The main `runpod` logical root is assembled fail-closed from the three preserved recovery roots A, B, and C before the 52-cell audit or curation runs. It matches campaign compute commit `9ca27a70b15a5349c7be55c3c5801588727074a4` and schema-v2 executable-lock tooling commit `e52c6d755644f791eb0c63b2d9e3086a75cd8a98`. It does not change pipeline configs, resume jobs, provider roots, pods, or remote objects. Every generated path must be new.
+This runbook is intentionally non-destructive. Run it on the main RunPod worker only after the three logical provider roots have completed and scored their assigned cells. The `runpod_aux` logical root is the independently verified H200 auxiliary result root. The main `runpod` logical root is assembled fail-closed from the three preserved recovery roots A, B, and C before the 52-cell audit or curation runs. It matches campaign compute commit `9ca27a70b15a5349c7be55c3c5801588727074a4` and requires finalization integration commit `f5ef4e1481a3656ba80fc4ddaf7c1f88c0197d6e` or a descendant. It does not change pipeline configs, resume jobs, provider roots, pods, or remote objects. Every generated path must be new.
 
 ## Required operator inputs
 
@@ -9,7 +9,7 @@ Set these values explicitly. Do not guess map run keys, pod IDs, commits, timest
 ```bash
 set -euo pipefail
 
-export REPO=/root/kvc-finalize-e52c6d7-git-v7          # isolated schema-v2 final-contract tooling checkout
+export REPO=/root/kvc-finalize-CURRENT_FULL_COMMIT-git-v8 # isolated finalization checkout at TOOLING_COMMIT
 export RUNPOD_KVT=/workspace/kvt                   # main RunPod durable root for maps/task pins, pod ir9vyw84cpfqia
 export RUNPOD_RECOVERY_A=/workspace/qwen38-recovery/main/kvt-recovery-a
 export RUNPOD_RECOVERY_B=/workspace/qwen38-recovery/auxb/kvt-recovery-b
@@ -25,7 +25,8 @@ export PUBLIC_BASE='https://PUBLIC_HOST/PUBLIC_PREFIX' # same prefix, public and
 
 # Real campaign metadata, obtained from provider/job records rather than placeholders.
 export CAMPAIGN_COMMIT='9ca27a70b15a5349c7be55c3c5801588727074a4'
-export TOOLING_COMMIT='e52c6d755644f791eb0c63b2d9e3086a75cd8a98'
+export REQUIRED_TOOLING_COMMIT='f5ef4e1481a3656ba80fc4ddaf7c1f88c0197d6e'
+export TOOLING_COMMIT='FULL_40_HEX_COMMIT' # exact deployed checkout, REQUIRED_TOOLING_COMMIT or a reviewed descendant
 export BASE_COMMIT='FULL_40_HEX_COMMIT'
 export ULTRA_COMMIT='FULL_40_HEX_COMMIT'
 export STARTED_UTC='2026-11-22T00:00:00Z'
@@ -56,8 +57,10 @@ The final metadata requires real values for `campaign`, `status`, timezone-aware
 
 ```bash
 cd "$REPO"
-test "$(git rev-parse HEAD)" = "$(git rev-parse "$TOOLING_COMMIT")"
-git merge-base --is-ancestor "$CAMPAIGN_COMMIT" HEAD
+test "$(git rev-parse HEAD)" = "$TOOLING_COMMIT"
+test "$(git rev-parse "$TOOLING_COMMIT")" = "$TOOLING_COMMIT"
+git merge-base --is-ancestor "$REQUIRED_TOOLING_COMMIT" "$TOOLING_COMMIT"
+git merge-base --is-ancestor "$CAMPAIGN_COMMIT" "$TOOLING_COMMIT"
 test "$CAMPAIGN_COMMIT" = 9ca27a70b15a5349c7be55c3c5801588727074a4
 test ! -e "$WORK"
 mkdir -p "$WORK/lambda-transfer" "$WORK/runpod-aux-transfer"
