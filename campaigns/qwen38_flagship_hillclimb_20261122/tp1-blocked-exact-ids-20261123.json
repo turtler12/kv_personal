@@ -1,5 +1,5 @@
 {
-  "cell_count": 7,
+  "cell_count": 8,
   "cells": [
     {
       "arm": "map:task_deveval_qwen38_frozen",
@@ -1675,6 +1675,21 @@
       "result_key": "363e78dd8e7b0361",
       "source_kind": "retry",
       "step_key": "eval-qwen3.5-4b__qwen3.8-27b/map:task_deveval_qwen38_frozen/parity_mrcr200@off/full",
+      "token_ceiling": 35884
+    },
+    {
+      "arm": "native:receiver",
+      "eval_id": "parity_mrcr200@off",
+      "fits_proven_1x80_ceiling": false,
+      "id_count": 0,
+      "items": [],
+      "max_tokens": null,
+      "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+      "provider": "runpod",
+      "result": "/Users/medha/.jcode/scratch/qwen38-runpod-partials-20261123T1101Z/main/kvt-recovery-c/results/parity_mrcr200@off/native/qwen3.8-27b/5513c3da75df92dd.jsonl",
+      "result_key": "5513c3da75df92dd",
+      "source_kind": "retry",
+      "step_key": "native-qwen3.8-27b/hf/native/parity_mrcr200@off/eval/full",
       "token_ceiling": 35884
     }
   ],

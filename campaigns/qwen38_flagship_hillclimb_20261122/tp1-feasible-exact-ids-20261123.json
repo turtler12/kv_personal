@@ -1,5 +1,5 @@
 {
-  "cell_count": 7,
+  "cell_count": 8,
   "cells": [
     {
       "arm": "map:task_deveval_qwen38_frozen",
@@ -393,10 +393,38 @@
       "source_kind": "retry",
       "step_key": "eval-qwen3.5-4b__qwen3.8-27b/map:task_deveval_qwen38_frozen/parity_mrcr200@off/full",
       "token_ceiling": 35884
+    },
+    {
+      "arm": "native:receiver",
+      "eval_id": "parity_mrcr200@off",
+      "fits_proven_1x80_ceiling": true,
+      "id_count": 3,
+      "items": [
+        {
+          "id": "8needle_1-28",
+          "tokens": 15065
+        },
+        {
+          "id": "2needle_1-32",
+          "tokens": 13866
+        },
+        {
+          "id": "8needle_1-369",
+          "tokens": 22109
+        }
+      ],
+      "max_tokens": 22109,
+      "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+      "provider": "runpod",
+      "result": "/Users/medha/.jcode/scratch/qwen38-runpod-partials-20261123T1101Z/main/kvt-recovery-c/results/parity_mrcr200@off/native/qwen3.8-27b/5513c3da75df92dd.jsonl",
+      "result_key": "5513c3da75df92dd",
+      "source_kind": "retry",
+      "step_key": "native-qwen3.8-27b/hf/native/parity_mrcr200@off/eval/full",
+      "token_ceiling": 35884
     }
   ],
   "format": "qwen38-exact-id-tp1-partition-v1",
-  "id_count": 71,
+  "id_count": 74,
   "item_lock": "/Users/medha/.jcode/scratch/qwen38-final-contract-v2-20261123/item-lock-v2.json",
   "item_lock_sha256": "481a27b7abd1ca0091baf451fe3a6bc0bf4833db4b1e67435f5a4d657ad29928",
   "partition": "feasible",

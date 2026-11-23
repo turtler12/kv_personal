@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
 from campaigns.qwen38_flagship_hillclimb_20261122.partition_tp1_exact_ids import PartitionError, partition
@@ -52,6 +55,35 @@ def test_partition_selects_all_mrcr_retries() -> None:
     )
     assert feasible["cell_count"] == 2
     assert [cell["arm"] for cell in feasible["cells"]] == ["map:arm", "native:receiver"]
+
+
+def test_shipped_partition_covers_all_high_context_and_mrcr_retry_ids() -> None:
+    root = Path(__file__).parent
+    high = json.loads((root / "high-context-missing-recovery-20261123.json").read_text())
+    retry = json.loads((root / "retry-manifest-20261123.json").read_text())
+    feasible = json.loads((root / "tp1-feasible-exact-ids-20261123.json").read_text())
+    blocked = json.loads((root / "tp1-blocked-exact-ids-20261123.json").read_text())
+
+    expected: dict[tuple[str, str, str], set[str]] = {}
+    for cell in high["cells"]:
+        expected[("missing", cell["eval_id"], cell["arm"])] = set(cell["missing_ids"])
+    for cell in retry["cells"]:
+        if cell["eval_id"] == "parity_mrcr200@off":
+            expected[("retry", cell["eval_id"], cell["arm"])] = set(cell["retry_pending_ids"])
+
+    observed: dict[tuple[str, str, str], set[str]] = {}
+    for manifest in (feasible, blocked):
+        assert manifest["cell_count"] == len(expected) == 8
+        for cell in manifest["cells"]:
+            key = (cell["source_kind"], cell["eval_id"], cell["arm"])
+            ids = {item["id"] for item in cell["items"]}
+            assert not observed.setdefault(key, set()).intersection(ids)
+            observed[key].update(ids)
+
+    assert observed == expected
+    assert feasible["id_count"] == 74
+    assert blocked["id_count"] == 391
+    assert feasible["id_count"] + blocked["id_count"] == 465
 
 
 def test_partition_rejects_non_singleton_or_changed_identity() -> None:
