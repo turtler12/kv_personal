@@ -9,6 +9,7 @@ import pytest
 from campaigns.qwen38_flagship_hillclimb_20261122.exact_id_recovery import (
     RecoveryError,
     _split_placement,
+    _validate_execution_base,
     load_locked_ids,
     partition_needs,
     prompt_digest,
@@ -136,6 +137,15 @@ def test_no_default_retry_accepts_explicit_budget() -> None:
     assert select_pending_ids(
         ("a",), rows, ("a",), budget_first=16, budget_retry=None, retry_max_new=16,
     ) == (("a",), (), ("a",))
+
+
+def test_execution_requires_selected_canonical_result_path(tmp_path: Path) -> None:
+    canonical = tmp_path / "canonical.jsonl"
+    _validate_execution_base(canonical, canonical)
+    with pytest.raises(RecoveryError, match="did not resolve"):
+        _validate_execution_base(canonical, None)
+    with pytest.raises(RecoveryError, match="selected result path"):
+        _validate_execution_base(tmp_path / "wrong.jsonl", canonical)
 
 
 def test_exact_recovery_splits_only_mapped_arms() -> None:

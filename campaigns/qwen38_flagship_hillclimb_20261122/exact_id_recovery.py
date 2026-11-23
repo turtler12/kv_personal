@@ -169,6 +169,14 @@ def _split_placement(arm_kind: str) -> dict[str, tuple[str, ...]]:
     return {"source_devices": ("cpu",), "receiver_devices": ("cuda:0",)}
 
 
+def _validate_execution_base(selected: Path, canonical: Path | None) -> None:
+    """Fail before loading models if execution would write anywhere except the selected canonical RowLog."""
+    if canonical is None:
+        raise RecoveryError("execution result base did not resolve")
+    if selected != canonical:
+        raise RecoveryError(f"selected result path {selected} != execution result path {canonical}")
+
+
 def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pipeline", type=Path, required=True)
@@ -257,6 +265,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     base = args.result if args.result is not None else body.base()
     if base is None:
         raise RecoveryError(f"result base did not resolve: {key}")
+    if args.probe_load or args.execute:
+        _validate_execution_base(base, body.base())
     old_header, old_rows = read_with_shards(base)
     if old_header and old_header.get("result_key") != base.stem:
         raise RecoveryError(f"existing RowLog result_key does not match canonical base: {base}")
