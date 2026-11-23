@@ -146,6 +146,12 @@ def _layer_classes() -> tuple[type, type]:
         def update_conv_state(self, conv_states: Tensor, state_idx: int = 0, **kwargs: Any) -> Tensor:
             if self.has_previous_state[0]:
                 full = torch.cat([self.conv_states[0].to(conv_states), conv_states], dim=-1)
+                # Accelerate may keep decode storage on CPU while materializing this layer on CUDA. HF reads the
+                # recurrent state after this call and passes it directly to the chunk kernel, so place it with the
+                # freshly projected conv states before that read. The final state is copied back by ``call.put``.
+                recurrent = self.recurrent_states[0]
+                if recurrent is not None:
+                    self.recurrent_states[0] = recurrent.to(device=conv_states.device)
             else:  # a fresh row: zero left context, as LinearAttentionLayer pads a short prefill
                 full = F.pad(conv_states, (max(0, self.kernel - int(conv_states.shape[-1])), 0))
             self.conv_states[0] = full[..., -self.kernel:].to(self.conv)
