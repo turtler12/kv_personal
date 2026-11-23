@@ -1,0 +1,42 @@
+# Recovery lane B. Run only after auxiliary shard B has quiesced and after a
+# point-in-time copy of the main RunPod durable root has been restored into an
+# isolated RunPod recovery root. RowLog resume skips item IDs already present.
+gpus = 1
+evals = [
+  "parity_mbpp257", "parity_bcb100", "parity_arc_chat",
+  "parity_longhealth200", "parity_longbench2_200",
+]
+think = ["off"]
+pass = "full"
+screen_n = 200
+allow_paid = false
+retries = 2
+retry_backoff_s = [0, 30]
+
+[speed]
+tensor_parallel = 1
+allow_slow = ["kernel triton paged decode*", "eager decode"]
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["task_bcb_t1024_qwen38_frozen"]
+evals = ["parity_mbpp257", "parity_bcb100", "parity_arc_chat", "parity_longhealth200", "parity_longbench2_200"]
+arms = ["map:task_bcb_t1024_qwen38_frozen"]
+natives = { "qwen3.8-27b" = "hf" }
+mapped = "hf"
+source_backend = "hf"
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok", "task_deveval_qwen38_frozen"]
+evals = ["parity_longbench2_200"]
+arms = ["map:sup1k_s2_tok", "map:task_deveval_qwen38_frozen"]
+natives = { "qwen3.8-27b" = "hf" }
+mapped = "hf"
+source_backend = "hf"
+
+[[plots]]
+name = "qwen35-4b_qwen38-27b-runpod-recovery-h200-b-20261123"
+pairs = ["qwen3.5-4b__qwen3.8-27b"]
+arms = ["generic", "task"]
+common = true
