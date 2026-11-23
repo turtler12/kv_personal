@@ -20,6 +20,7 @@ export LAMBDA_KVT='/home/ubuntu/kvt-q38-frozen-native-durable'
 export WORK=/workspace/finalize-qwen38-20261123    # MUST NOT EXIST
 export FINAL_MANIFEST="$WORK/frozen/manifest.json" # materializer output; sole downstream manifest
 export FINAL_ITEM_LOCK="$WORK/frozen/item-lock.json" # materializer output; sole downstream executable lock
+export PROVIDER_OVERLAY_SPEC='/workspace/qwen38-provider-overlays.json' # reviewed exact/shard overlay allowlist
 export R2_DEST='r2:BUCKET/PUBLIC_PREFIX'            # new immutable prefix, no trailing slash
 export PUBLIC_BASE='https://PUBLIC_HOST/PUBLIC_PREFIX' # same prefix, public and credential-free
 
@@ -129,9 +130,23 @@ PY
 
 The materializer refuses legacy schema-v1 locks, malformed or unbound source files, unexpected eval membership, invalid executable selection counts or item digests, a non-prefix Math-200 population, symlink inputs, or existing output paths. `FINAL_MANIFEST` and `FINAL_ITEM_LOCK` are the only contract paths accepted by evidence extraction, spec construction, and publication below. Never substitute the original 14-eval files later in this runbook.
 
-## 3. Assemble and audit the exact provider-owned result cells
+## 3. Assemble, overlay, and audit the exact provider-owned result cells
 
 The three preserved recovery roots are separate KVT roots, not subdirectories of the main snapshot and not the `runpod_aux` provider. Assemble only their explicitly owned 19 main-RunPod cells into a new root. The assembler selects by validated RowLog headers, preserves KVT-relative paths, and fails on missing, duplicate, conflicting, torn, or symlinked artifacts.
+
+After assembly, materialize one new root per logical provider from the preserved root plus an explicit overlay allowlist. This is the only supported integration point for newly completed exact BCB cells and retry/high-context recovery roots. The JSON allowlist has format `qwen38-provider-overlay-spec-v1` and one entry per replaced cell:
+
+```json
+{
+  "format": "qwen38-provider-overlay-spec-v1",
+  "cells": [
+    {"provider": "runpod", "mode": "exact", "eval_id": "parity_bcb100@off", "arm": "map:task_bcb_t1024_qwen38_frozen", "root": "/immutable/exact-bcb-root", "result_key": "CANONICAL_KEY"},
+    {"provider": "runpod_aux", "mode": "shard", "eval_id": "parity_ruler200@off", "arm": "map:sup1k_s2_tok", "root": "/immutable/retry-root", "result_key": "CANONICAL_KEY"}
+  ]
+}
+```
+
+Use `exact` only for a complete cell replacement. Use `shard` for retry or high-context recovery: its base RowLog must be byte-identical to the preserved base, existing shards must be identical, new shards must use unused shard indices, and the canonical score RowLog may only be identical or an append-only extension. Every entry must retain provider ownership, canonical result key, and KVT-relative base path. Duplicate entries, changed keys or paths, mixed providers, ambiguous candidates, conflicting shards/scores, torn files, and symlinks fail closed. Use a separate provider-only spec file for each invocation below, even when a provider has zero overlays. Never point this command at a live root.
 
 ```bash
 for root in "$RUNPOD_RECOVERY_A" "$RUNPOD_RECOVERY_B" "$RUNPOD_RECOVERY_C"; do
@@ -159,10 +174,39 @@ if dict(counts) != {"A": 6, "B": 7, "C": 6}:
     raise SystemExit(f"wrong recovery ownership split: {dict(counts)}")
 PY
 
+# Split the reviewed allowlist into provider-only specs. This refuses unknown providers.
+mkdir "$WORK/provider-overlay-specs"
+uv run python - "$PROVIDER_OVERLAY_SPEC" "$WORK/provider-overlay-specs" <<'PY'
+import json, pathlib, sys
+source, output = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+payload = json.loads(source.read_text())
+if payload.get("format") != "qwen38-provider-overlay-spec-v1" or not isinstance(payload.get("cells"), list):
+    raise SystemExit("invalid provider overlay spec")
+providers = ("lambda", "runpod_aux", "runpod")
+if any(cell.get("provider") not in providers for cell in payload["cells"] if isinstance(cell, dict)):
+    raise SystemExit("overlay spec contains an unknown provider")
+for provider in providers:
+    selected = [cell for cell in payload["cells"] if isinstance(cell, dict) and cell.get("provider") == provider]
+    (output / f"{provider}.json").write_text(json.dumps({"format": payload["format"], "cells": selected}, indent=2, sort_keys=True) + "\n")
+PY
+
+for provider in lambda runpod_aux runpod; do
+  case "$provider" in
+    lambda) base="$WORK/lambda-transfer" ;;
+    runpod_aux) base="$WORK/runpod-aux-transfer" ;;
+    runpod) base="$WORK/runpod-recovered-kvt" ;;
+  esac
+  uv run python campaigns/qwen38_flagship_hillclimb_20261122/overlay_provider_results.py \
+    --provider "$provider" \
+    --base-root "$base" \
+    --overlay-spec "$WORK/provider-overlay-specs/$provider.json" \
+    --destination "$WORK/$provider-final-kvt"
+done
+
 uv run python campaigns/qwen38_flagship_hillclimb_20261122/audit_provider_results.py \
-  --lambda-root "$WORK/lambda-transfer" \
-  --runpod-aux-root "$WORK/runpod-aux-transfer" \
-  --runpod-root "$WORK/runpod-recovered-kvt" \
+  --lambda-root "$WORK/lambda-final-kvt" \
+  --runpod-aux-root "$WORK/runpod_aux-final-kvt" \
+  --runpod-root "$WORK/runpod-final-kvt" \
   --item-lock "$FINAL_ITEM_LOCK" \
   --output "$WORK/provider-cell-audit.json"
 
@@ -179,7 +223,7 @@ if report.get("provider_counts") != expected:
 PY
 ```
 
-The audit is read-only and validates exact canonical IDs, retry completion, and one finite configured score per item. Do not curate, assemble final outputs, or publish if it fails.
+The audit is read-only and validates exact canonical IDs, retry completion, and one finite configured score per item. The three `*-final-kvt` roots and their `provider-overlay-manifest.json` files are the sole provider inputs after this point. Do not curate, assemble final outputs, or publish if it fails.
 
 ## 4. Curate the exact provider-owned result cells
 
@@ -187,9 +231,9 @@ The curator selects by validated RowLog headers, not filenames. At commit `9ca27
 
 ```bash
 uv run python campaigns/qwen38_flagship_hillclimb_20261122/curate_provider_results.py \
-  --lambda-root "$WORK/lambda-transfer" \
-  --runpod-aux-root "$WORK/runpod-aux-transfer" \
-  --runpod-root "$WORK/runpod-recovered-kvt" \
+  --lambda-root "$WORK/lambda-final-kvt" \
+  --runpod-aux-root "$WORK/runpod_aux-final-kvt" \
+  --runpod-root "$WORK/runpod-final-kvt" \
   --destination "$WORK/curated-kvt"
 
 test -f "$WORK/curated-kvt/curation-manifest.json"
