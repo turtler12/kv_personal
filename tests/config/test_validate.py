@@ -153,7 +153,9 @@ def test_qwen38_frozen_task_aliases_reuse_fits_and_cover_selection(tree: dict[st
     assert pipeline.allow_paid is False
     recipes, _ = L.load_recipes()
     assert recipes["task_deveval_qwen38"].method.stage1.docs.n_train == 64
+    assert recipes["task_deveval_qwen38"].method.stage1.docs.token_cap == 130_683
     assert recipes["task_deveval_qwen38_frozen"].method.stage1.docs.n_train == 64
+    assert recipes["task_deveval_qwen38_frozen"].method.stage1.docs.token_cap == 130_683
     for original, alias in (
         ("task_deveval_qwen38", "task_deveval_qwen38_frozen"),
         ("task_bcb_t1024_qwen38", "task_bcb_t1024_qwen38_frozen"),
