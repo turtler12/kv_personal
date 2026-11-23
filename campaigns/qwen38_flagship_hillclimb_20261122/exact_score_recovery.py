@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -94,7 +95,7 @@ def resolve_target(pipeline: Path, score_key: str, lock: Path, base: Path) -> Ex
     return ExactScoreTarget(body, canonical_base, canonical_score, locked_ids)
 
 
-def validate_base(target: ExactScoreTarget) -> dict[str, ResultRow]:
+def validate_base(target: ExactScoreTarget) -> tuple[dict[str, ResultRow], dict[str, ResultRow]]:
     """Validate result provenance and exact canonical item completion before scoring."""
     header, rows = read_result(target.base)
     if not header:
@@ -130,30 +131,48 @@ def validate_base(target: ExactScoreTarget) -> dict[str, ResultRow]:
     if retry_pending:
         pending = [item_id for item_id in target.locked_ids if item_id in retry_pending]
         raise ExactScoringError(f"{target.base}: first-pass rows still require retry for canonical IDs {pending[:3]}")
-    return final_rows
+    accepted_rows = {rid: rows[rid] for rid in selected_rids}
+    return final_rows, accepted_rows
 
 
 def validate_score_ids(
-    target: ExactScoreTarget, final_rows: Mapping[str, ResultRow], *, require_complete: bool,
+    target: ExactScoreTarget,
+    final_rows: Mapping[str, ResultRow],
+    accepted_rows: Mapping[str, ResultRow],
+    *,
+    require_complete: bool,
 ) -> None:
-    """Forbid score rows outside the exact locked result rows, before and after scoring."""
+    """Allow accepted raw-row provenance, while requiring finite final-row scores."""
     header, scores = read_scores(target.score)
     if not header and not scores and not require_complete:
         return
     if header.get("result_key") != target.base.stem or header.get("scorer") != target.body.scorer:
         raise ExactScoringError(f"{target.score}: score header does not preserve canonical result/scorer names")
-    wanted = {f"{row.id}|{row.pass_}|{text_sha(row.text or '')}" for row in final_rows.values()}
-    missing = sorted(wanted - scores.keys()) if require_complete else []
-    extra = sorted(scores.keys() - wanted)
-    if missing or extra or (require_complete and len(scores) != len(target.locked_ids)):
+    required = {f"{row.id}|{row.pass_}|{text_sha(row.text or '')}" for row in final_rows.values()}
+    accepted = {f"{row.id}|{row.pass_}|{text_sha(row.text or '')}" for row in accepted_rows.values()}
+    missing = sorted(required - scores.keys()) if require_complete else []
+    extra = sorted(scores.keys() - accepted)
+    invalid: list[str] = []
+    if require_complete:
+        for key in sorted(required & scores.keys()):
+            row = scores[key]
+            value = row.get("score")
+            if value is None and isinstance(row.get("correct"), bool):
+                value = float(row["correct"])
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
+                invalid.append(key)
+    if missing or extra or invalid:
         raise ExactScoringError(
-            f"{target.score}: score IDs are not exact: expected={len(target.locked_ids)}, scores={len(scores)}, "
-            f"missing={missing[:3]}, extra={extra[:3]}"
+            f"{target.score}: score IDs are not exact: required={len(required)}, accepted={len(accepted)}, "
+            f"scores={len(scores)}, missing={missing[:3]}, extra={extra[:3]}, invalid={invalid[:3]}"
         )
 
 
 def validate_scores(
-    target: ExactScoreTarget, summary: ScoreSummary, final_rows: Mapping[str, ResultRow],
+    target: ExactScoreTarget,
+    summary: ScoreSummary,
+    final_rows: Mapping[str, ResultRow],
+    accepted_rows: Mapping[str, ResultRow],
 ) -> None:
     """Require the incremental scorer to leave every exact result row scored."""
     if summary.path.resolve() != target.score or summary.scorer != target.body.scorer:
@@ -166,12 +185,12 @@ def validate_scores(
         raise ExactScoringError(
             f"{target.score}: unscored results remain: rows={summary.rows}/{expected_rows}, pending={summary.pending}"
         )
-    validate_score_ids(target, final_rows, require_complete=True)
+    validate_score_ids(target, final_rows, accepted_rows, require_complete=True)
 
 
 def run_exact_score(target: ExactScoreTarget) -> ScoreSummary:
-    final_rows = validate_base(target)
-    validate_score_ids(target, final_rows, require_complete=False)
+    final_rows, accepted_rows = validate_base(target)
+    validate_score_ids(target, final_rows, accepted_rows, require_complete=False)
     summary = score_result(
         target.body.spec,
         target.base,
@@ -180,7 +199,7 @@ def run_exact_score(target: ExactScoreTarget) -> ScoreSummary:
         ids=target.locked_ids,
         rids={row.rid for row in final_rows.values()},
     )
-    validate_scores(target, summary, final_rows)
+    validate_scores(target, summary, final_rows, accepted_rows)
     return summary
 
 

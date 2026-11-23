@@ -128,7 +128,9 @@ def test_base_requires_canonical_header_count_and_complete_rows(tmp_path: Path, 
         {"result_key": "result-key", "eval_id": "arc@letter"},
         {"a|first": _row("a"), "b|first": _row("b")},
     ))
-    assert set(tool.validate_base(target)) == {"a", "b"}
+    final_rows, accepted_rows = tool.validate_base(target)
+    assert set(final_rows) == {"a", "b"}
+    assert set(accepted_rows) == {"a|first", "b|first"}
 
     monkeypatch.setattr(tool, "read_result", lambda path: (
         {"result_key": "wrong", "eval_id": "arc@letter"}, {"a|first": _row("a"), "b|first": _row("b")},
@@ -161,7 +163,7 @@ def test_run_is_incremental_and_rejects_pending_scores(tmp_path: Path, monkeypat
     ))
     monkeypatch.setattr(tool, "read_scores", lambda path: (
         {"result_key": "result-key", "scorer": "math@v2"},
-        {f"{row.id}|{row.pass_}|{tool.text_sha(row.text or '')}": {} for row in rows.values()},
+        {f"{row.id}|{row.pass_}|{tool.text_sha(row.text or '')}": {"score": 1.0} for row in rows.values()},
     ))
     calls: list[tuple[object, Path, object, object, object, object]] = []
 
@@ -199,13 +201,13 @@ def test_rejects_extra_finished_and_existing_or_new_score_ids(
 
     rows.pop("extra|first")
     score_header = {"result_key": "result-key", "scorer": "exact@v1"}
-    wanted = {f"{row.id}|{row.pass_}|{tool.text_sha(row.text or '')}": {} for row in rows.values()}
+    wanted = {f"{row.id}|{row.pass_}|{tool.text_sha(row.text or '')}": {"score": 1.0} for row in rows.values()}
     extra_key = f"extra|first|{tool.text_sha('answer')}"
     monkeypatch.setattr(tool, "read_scores", lambda path: (score_header, {**wanted, extra_key: {}}))
     with pytest.raises(tool.ExactScoringError, match="score IDs are not exact"):
-        tool.validate_score_ids(target, rows, require_complete=False)
+        tool.validate_score_ids(target, rows, rows, require_complete=False)
     with pytest.raises(tool.ExactScoringError, match="score IDs are not exact"):
-        tool.validate_scores(target, ScoreSummary(score, "exact@v1", None, 2, 1, 1, 0), rows)
+        tool.validate_scores(target, ScoreSummary(score, "exact@v1", None, 2, 1, 1, 0), rows, rows)
 
 
 def test_arc_like_retries_score_and_validate_only_final_selected_rows(
@@ -222,7 +224,7 @@ def test_arc_like_retries_score_and_validate_only_final_selected_rows(
     header = {"result_key": "result-key", "eval_id": "arc-challenge@letter"}
     final_rows = {item_id: rows[f"{item_id}|{'retry' if item_id in retry_ids else 'first'}"] for item_id in ids}
     score_rows = {
-        f"{row.id}|{row.pass_}|{tool.text_sha(row.text or '')}": {} for row in final_rows.values()
+        f"{row.id}|{row.pass_}|{tool.text_sha(row.text or '')}": {"score": 1.0} for row in rows.values()
     }
     monkeypatch.setattr(tool, "read_result", lambda path: (header, rows))
     monkeypatch.setattr(tool, "read_scores", lambda path: (
@@ -238,8 +240,51 @@ def test_arc_like_retries_score_and_validate_only_final_selected_rows(
     tool.run_exact_score(target)
 
     assert len(rows) == 311
+    assert len(score_rows) == 311
     assert calls == [{row.rid for row in final_rows.values()}]
     assert all(f"{item_id}|first" not in calls[0] for item_id in retry_ids)
+
+
+@pytest.mark.parametrize(
+    ("mutation", "match"),
+    [
+        ("unknown_pass", "extra"),
+        ("wrong_hash", "extra"),
+        ("missing_final", "missing"),
+        ("nonfinite_final", "invalid"),
+    ],
+)
+def test_retry_score_provenance_still_fails_closed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str, match: str,
+) -> None:
+    base = (tmp_path / "result-key.jsonl").resolve()
+    body = _body(base, "arc@letter", ("a", "b"))
+    score = base.parent / f"{base.stem}.scores" / "exact@v1.jsonl"
+    target = tool.ExactScoreTarget(body, base, score.resolve(), ("a", "b"))
+    rows = {
+        "a|first": _row("a", finish="length"),
+        "a|retry": _row("a", pass_="retry", text="recovered"),
+        "b|first": _row("b"),
+    }
+    final_rows = {"a": rows["a|retry"], "b": rows["b|first"]}
+    scores = {
+        f"{row.id}|{row.pass_}|{tool.text_sha(row.text or '')}": {"score": 1.0}
+        for row in rows.values()
+    }
+    if mutation == "unknown_pass":
+        scores[f"a|third|{tool.text_sha('recovered')}"] = {"score": 1.0}
+    elif mutation == "wrong_hash":
+        scores["a|first|wrong-hash"] = {"score": 1.0}
+    elif mutation == "missing_final":
+        del scores[f"a|retry|{tool.text_sha('recovered')}"]
+    else:
+        scores[f"a|retry|{tool.text_sha('recovered')}"] = {"score": float("nan")}
+    monkeypatch.setattr(tool, "read_scores", lambda path: (
+        {"result_key": "result-key", "scorer": "exact@v1"}, scores,
+    ))
+
+    with pytest.raises(tool.ExactScoringError, match=match):
+        tool.validate_score_ids(target, final_rows, rows, require_complete=True)
 
 
 @pytest.mark.parametrize("case", ["dangling", "pending_retry", "extra_retry", "duplicate_first"])
