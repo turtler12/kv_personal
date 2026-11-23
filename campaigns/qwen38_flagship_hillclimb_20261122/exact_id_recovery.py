@@ -170,15 +170,31 @@ def _split_placement(
     receiver_device_count: int | None = None,
     receiver_devices: str | None = None,
     receiver_cpu_offload: bool = False,
+    native_cpu_offload: bool = False,
 ) -> dict[str, tuple[str, ...]]:
-    """Resolve the opt-in mapped recovery split without changing normal pipeline placement."""
-    explicit = receiver_device_count is not None or receiver_devices is not None or receiver_cpu_offload
-    selected = sum(value is not None for value in (receiver_device_count, receiver_devices)) + int(receiver_cpu_offload)
+    """Resolve opt-in exact-recovery placement without changing normal pipeline placement."""
+    explicit = (
+        receiver_device_count is not None
+        or receiver_devices is not None
+        or receiver_cpu_offload
+        or native_cpu_offload
+    )
+    selected = (
+        sum(value is not None for value in (receiver_device_count, receiver_devices))
+        + int(receiver_cpu_offload)
+        + int(native_cpu_offload)
+    )
     if selected > 1:
         raise RecoveryError(
-            "choose only one of --receiver-device-count, --receiver-devices, and --receiver-cpu-offload"
+            "choose only one receiver placement override or --native-cpu-offload"
         )
     if arm_kind != "mapped":
+        if native_cpu_offload:
+            if arm_kind != "native":
+                raise RecoveryError("--native-cpu-offload is supported only for native arms")
+            if gpus.count != 1:
+                raise RecoveryError("--native-cpu-offload requires --gpus 1x<capacity>")
+            return {"devices": ("cuda:0", "cpu")}
         if explicit:
             raise RecoveryError("receiver device overrides are supported only for mapped arms")
         return {}
@@ -235,6 +251,10 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     receiver.add_argument(
         "--receiver-cpu-offload", action="store_true",
         help="exact mapped recovery on cuda:0 with byte-balanced whole-layer CPU offload",
+    )
+    receiver.add_argument(
+        "--native-cpu-offload", action="store_true",
+        help="exact native recovery on cuda:0 with byte-balanced whole-layer CPU offload",
     )
     parser.add_argument("--chunk-max-items", type=int)
     parser.add_argument("--max-tokens", type=int, help="hard per-item feasibility ceiling")
@@ -315,6 +335,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         receiver_device_count=args.receiver_device_count,
         receiver_devices=args.receiver_devices,
         receiver_cpu_offload=args.receiver_cpu_offload,
+        native_cpu_offload=args.native_cpu_offload,
     )
 
     locked_ids, locked_digests = load_locked_ids(args.item_lock, body.spec.id)

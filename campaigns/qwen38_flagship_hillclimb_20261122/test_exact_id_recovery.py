@@ -168,6 +168,9 @@ def test_exact_recovery_splits_only_mapped_arms() -> None:
         "receiver_devices": ("cuda:0", "cpu"),
     }
     assert _split_placement("native", Gpus.parse("2x80")) == {}
+    assert _split_placement("native", Gpus.parse("1x80"), native_cpu_offload=True) == {
+        "devices": ("cuda:0", "cpu"),
+    }
     assert _split_placement("control", Gpus.parse("2x80")) == {}
 
 
@@ -180,6 +183,10 @@ def test_exact_recovery_cpu_offload_is_explicit_and_mutually_exclusive() -> None
         )
     with pytest.raises(RecoveryError, match="mapped arms"):
         _split_placement("native", Gpus.parse("1x80"), receiver_cpu_offload=True)
+    with pytest.raises(RecoveryError, match="requires --gpus 1x"):
+        _split_placement("native", Gpus.parse("2x80"), native_cpu_offload=True)
+    with pytest.raises(RecoveryError, match="native arms"):
+        _split_placement("control", Gpus.parse("1x80"), native_cpu_offload=True)
 
 
 @pytest.mark.parametrize(
@@ -240,5 +247,10 @@ def test_exact_recovery_split_load_keeps_normal_pipeline_placement(monkeypatch: 
     assert calls[-1]["devices"] is None
     assert calls[-1]["source_devices"] == ("cpu",)
     assert calls[-1]["receiver_devices"] == ("cuda:0",)
-    assert len(calls) == 2
+
+    EvalBody.loaded(body, "arm", "speed", devices=("cuda:0", "cpu"))
+    assert calls[-1]["devices"] == ("cuda:0", "cpu")
+    assert calls[-1]["source_devices"] is None
+    assert calls[-1]["receiver_devices"] is None
+    assert len(calls) == 3
     steps._HELD.clear()
