@@ -30,12 +30,9 @@ from campaigns.qwen38_flagship_hillclimb_20261122.execute_tp2_blocked_plan impor
     canonical_retry_state,
     check_protected_workloads,
     completed_units,
-    emergent_retry_argv,
     parse_plan_output,
     require_exact_new_rows,
-    validate_first_execution_rows,
     validate_plan,
-    verify_current_chunk_zero,
     verify_source_commit,
     write_outputs,
 )
@@ -145,6 +142,83 @@ def mapped_offload_argv(
     return out
 
 
+def mapped_chunk_argv(
+    argv: Sequence[str], *, missing_ids: Sequence[str] = (), retry_ids: Sequence[str] = ()
+) -> list[str]:
+    """Select one exact ordered cell batch and coalesce it into one recovery chunk."""
+    if not missing_ids and not retry_ids:
+        raise ExecutorError("mapped chunk selection is empty")
+    selected = [*missing_ids, *retry_ids]
+    if len(set(selected)) != len(selected):
+        raise ExecutorError("mapped chunk selection repeats an ID")
+    out: list[str] = []
+    index = 0
+    saw_chunk_max = False
+    while index < len(argv):
+        value = argv[index]
+        if value in {"--missing-id", "--retry-id", "--retry-max-new"}:
+            if index + 1 >= len(argv):
+                raise ExecutorError(f"malformed frozen {value} argument")
+            index += 2
+            continue
+        if value == "--chunk-max-items":
+            if index + 1 >= len(argv) or saw_chunk_max:
+                raise ExecutorError("malformed frozen --chunk-max-items argument")
+            out.extend([value, str(len(selected))])
+            saw_chunk_max = True
+            index += 2
+            continue
+        out.append(value)
+        index += 1
+    if not saw_chunk_max:
+        raise ExecutorError("frozen mapped argv lacks --chunk-max-items")
+    for item_id in missing_ids:
+        out.extend(["--missing-id", item_id])
+    for item_id in retry_ids:
+        out.extend(["--retry-id", item_id])
+    if retry_ids:
+        out.extend(["--retry-max-new", str(EMERGENT_RETRY_MAX_NEW)])
+    return out
+
+
+def verify_mapped_chunk(
+    argv: Sequence[str], units: Sequence[Unit], *, run: Run = subprocess.run
+) -> dict[str, Any]:
+    """Fail closed unless dry-run chunk zero exactly matches the selected frozen units."""
+    payload = parse_plan_output(_run_checked(argv, run=run))
+    chunks = payload.get("chunks")
+    expected_ids = [unit.item_id for unit in units]
+    expected_tokens = max(unit.tokens for unit in units)
+    if (
+        not isinstance(chunks, list)
+        or len(chunks) != 1
+        or chunks[0].get("index") != 0
+        or chunks[0].get("count") != len(units)
+        or chunks[0].get("ids") != expected_ids
+        or chunks[0].get("max_tokens") != expected_tokens
+    ):
+        raise ExecutorError("dry-run chunk content differs from selected frozen mapped units")
+    return payload
+
+
+def validate_mapped_batch_rows(
+    missing_units: Sequence[Unit], retry_units: Sequence[Unit], result: Path, before: set[str]
+) -> set[str]:
+    """Require selected first/retry rows, allowing only canonical automatic retries."""
+    after = {row["rid"] for row in _physical_rows(result)}
+    added = after - before
+    removed = before - after
+    required = {f"{unit.item_id}|first" for unit in missing_units}
+    required |= {f"{unit.item_id}|retry" for unit in retry_units}
+    allowed_retries = {f"{unit.item_id}|retry" for unit in missing_units}
+    if removed or not required <= added or not added <= required | allowed_retries:
+        raise ExecutorError(
+            "mapped batch changed unexpected physical rows: "
+            f"added={sorted(added)} removed={sorted(removed)}"
+        )
+    return {rid.removesuffix("|retry") for rid in (added - required) & allowed_retries}
+
+
 def _rid_snapshot(result: Path) -> tuple[str, ...]:
     return tuple(row["rid"] for row in _physical_rows(result))
 
@@ -197,74 +271,80 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
     ]
     mapped_cells = sorted({unit.cell_index for unit in mapped})
 
+    cell_commands: dict[int, tuple[list[Unit], list[Unit], list[str]]] = {}
+    retry_keys = {(unit.cell_index, unit.item_id) for unit in retry_pending}
     for index in mapped_cells:
-        argv = mapped_offload_argv(cells[index], item_lock=args.item_lock, kvt_root=args.kvt_root)
-        payload = parse_plan_output(_run_checked(argv, run=run))
-        expected = [unit.item_id for unit in pending if unit.cell_index == index]
-        observed = [item for chunk in payload.get("chunks", []) for item in chunk.get("ids", [])]
-        if observed != expected or any(chunk.get("count") != 1 for chunk in payload.get("chunks", [])):
-            raise ExecutorError(f"cell {index}: dry-run pending units differ from frozen mapped plan")
-
-    retry_commands: list[tuple[Unit, list[str]]] = []
-    for unit in retry_pending:
-        argv = mapped_offload_argv(cells[unit.cell_index], item_lock=args.item_lock, kvt_root=args.kvt_root)
-        retry_argv = emergent_retry_argv(argv, unit.item_id)
-        retry_unit = Unit(unit.cell_index, 0, unit.item_id, "retry", EMERGENT_RETRY_MAX_NEW)
-        verify_current_chunk_zero(retry_argv, retry_unit, run=run)
-        retry_commands.append((retry_unit, retry_argv))
-
-    for index in mapped_cells:
-        cell_pending = [unit for unit in pending if unit.cell_index == index]
-        if not cell_pending:
+        cell_missing = [unit for unit in pending if unit.cell_index == index]
+        cell_retries = [
+            Unit(unit.cell_index, 0, unit.item_id, "retry", EMERGENT_RETRY_MAX_NEW)
+            for unit in mapped
+            if unit.cell_index == index and (unit.cell_index, unit.item_id) in retry_keys
+        ]
+        if not cell_missing and not cell_retries:
             continue
+        selected_by_id = {unit.item_id: unit for unit in [*cell_missing, *cell_retries]}
+        selected = [unit for unit in mapped if unit.cell_index == index and unit.item_id in selected_by_id]
+        selected = [selected_by_id[unit.item_id] for unit in selected]
+        base = mapped_offload_argv(cells[index], item_lock=args.item_lock, kvt_root=args.kvt_root)
+        argv = mapped_chunk_argv(
+            base,
+            missing_ids=[unit.item_id for unit in cell_missing],
+            retry_ids=[unit.item_id for unit in cell_retries],
+        )
+        verify_mapped_chunk(argv, selected, run=run)
+        cell_commands[index] = (cell_missing, cell_retries, argv)
+
+    for _index, (_missing, _retries, argv) in cell_commands.items():
         _check_host(checks, args.authorized_gpu, args.max_used_mib, run)
-        maximum = max(cell_pending, key=lambda unit: (unit.tokens, unit.chunk))
-        argv = mapped_offload_argv(cells[index], item_lock=args.item_lock, kvt_root=args.kvt_root)
-        _run_checked([*argv, "--probe-load", "--chunk", str(cell_pending.index(maximum))], run=run)
-    for _unit, retry_argv in retry_commands:
-        _check_host(checks, args.authorized_gpu, args.max_used_mib, run)
-        _run_checked([*retry_argv, "--probe-load", "--chunk", "0"], run=run)
+        _run_checked([*argv, "--probe-load", "--chunk", "0"], run=run)
 
     if not args.preflight_only:
-        for retry_unit, retry_argv in retry_commands:
+        for index, (cell_missing, cell_retries, argv) in cell_commands.items():
             _check_host(checks, args.authorized_gpu, args.max_used_mib, run)
-            verify_current_chunk_zero(retry_argv, retry_unit, run=run)
-            before = {row["rid"] for row in _physical_rows(results[retry_unit.cell_index])}
-            _run_checked([*retry_argv, "--execute", "--chunk", "0", "--shard", "0", "--n-shards", "1"], run=run)
-            require_exact_new_rows(results[retry_unit.cell_index], before, {f"{retry_unit.item_id}|retry"})
-            emergent_retries.add((retry_unit.cell_index, retry_unit.item_id))
-
-        for unit in pending:
-            _check_host(checks, args.authorized_gpu, args.max_used_mib, run)
-            argv = mapped_offload_argv(cells[unit.cell_index], item_lock=args.item_lock, kvt_root=args.kvt_root)
-            before = {row["rid"] for row in _physical_rows(results[unit.cell_index])}
-            verify_current_chunk_zero(argv, unit, run=run)
+            selected_by_id = {unit.item_id: unit for unit in [*cell_missing, *cell_retries]}
+            selected = [
+                selected_by_id[unit.item_id]
+                for unit in mapped
+                if unit.cell_index == index and unit.item_id in selected_by_id
+            ]
+            verify_mapped_chunk(argv, selected, run=run)
+            before = {row["rid"] for row in _physical_rows(results[index])}
             _run_checked([*argv, "--execute", "--chunk", "0", "--shard", "0", "--n-shards", "1"], run=run)
-            automatic_retry = (
-                validate_first_execution_rows(unit, results[unit.cell_index], before)
-                if unit.pass_name == "first"
-                else False
+            automatic_retries = validate_mapped_batch_rows(
+                cell_missing, cell_retries, results[index], before
             )
-            if unit.pass_name != "first":
-                require_exact_new_rows(results[unit.cell_index], before, {f"{unit.item_id}|{unit.pass_name}"})
             now = completed_units(mapped, results)
-            key = (unit.cell_index, unit.item_id, unit.pass_name)
-            if key not in now or len(now) != len(completed) + 1:
-                raise ExecutorError(f"execution did not add exactly expected mapped row: {key}")
+            expected_new = {
+                (unit.cell_index, unit.item_id, unit.pass_name) for unit in cell_missing
+            }
+            if not expected_new <= now or len(now) != len(completed) + len(expected_new):
+                raise ExecutorError(f"execution did not add exactly expected mapped rows: cell {index}")
             completed = now
-            if automatic_retry:
-                emergent_retries.add((unit.cell_index, unit.item_id))
-            if canonical_retry_state(unit, results[unit.cell_index]) == "pending":
-                retry_unit = Unit(unit.cell_index, 0, unit.item_id, "retry", EMERGENT_RETRY_MAX_NEW)
-                retry_argv = emergent_retry_argv(argv, unit.item_id)
-                verify_current_chunk_zero(retry_argv, retry_unit, run=run)
+            emergent_retries.update((index, item_id) for item_id in automatic_retries)
+            emergent_retries.update((index, unit.item_id) for unit in cell_retries)
+
+            newly_pending = [
+                unit for unit in cell_missing
+                if canonical_retry_state(unit, results[index]) == "pending"
+            ]
+            if newly_pending:
+                retry_units = [
+                    Unit(index, 0, unit.item_id, "retry", EMERGENT_RETRY_MAX_NEW)
+                    for unit in newly_pending
+                ]
+                retry_argv = mapped_chunk_argv(
+                    mapped_offload_argv(cells[index], item_lock=args.item_lock, kvt_root=args.kvt_root),
+                    retry_ids=[unit.item_id for unit in retry_units],
+                )
+                verify_mapped_chunk(retry_argv, retry_units, run=run)
                 _check_host(checks, args.authorized_gpu, args.max_used_mib, run)
-                _run_checked([*retry_argv, "--probe-load", "--chunk", "0"], run=run)
-                verify_current_chunk_zero(retry_argv, retry_unit, run=run)
-                retry_before = {row["rid"] for row in _physical_rows(results[unit.cell_index])}
+                retry_before = {row["rid"] for row in _physical_rows(results[index])}
                 _run_checked([*retry_argv, "--execute", "--chunk", "0", "--shard", "0", "--n-shards", "1"], run=run)
-                require_exact_new_rows(results[unit.cell_index], retry_before, {f"{unit.item_id}|retry"})
-                emergent_retries.add((unit.cell_index, unit.item_id))
+                require_exact_new_rows(
+                    results[index], retry_before,
+                    {f"{unit.item_id}|retry" for unit in retry_units},
+                )
+                emergent_retries.update((index, unit.item_id) for unit in retry_units)
 
         expected = {(unit.cell_index, unit.item_id, unit.pass_name) for unit in mapped}
         if completed != expected or len(completed) != EXPECTED_MAPPED_IDS:
