@@ -1,6 +1,6 @@
 # Finalization runbook
 
-This runbook is intentionally non-destructive. Run it on the main RunPod worker only after the three logical provider roots have completed and scored their assigned cells. The `runpod_aux` logical root is assembled from three independently verified H200 shard roots. It matches campaign compute commit `9ca27a70b15a5349c7be55c3c5801588727074a4` and schema-v2 executable-lock tooling commit `e52c6d755644f791eb0c63b2d9e3086a75cd8a98`. It does not change pipeline configs, resume jobs, provider roots, pods, or remote objects. Every generated path must be new.
+This runbook is intentionally non-destructive. Run it on the main RunPod worker only after the three logical provider roots have completed and scored their assigned cells. The `runpod_aux` logical root is the independently verified H200 auxiliary result root. The main `runpod` logical root is assembled fail-closed from the three preserved recovery roots A, B, and C before the 52-cell audit or curation runs. It matches campaign compute commit `9ca27a70b15a5349c7be55c3c5801588727074a4` and schema-v2 executable-lock tooling commit `e52c6d755644f791eb0c63b2d9e3086a75cd8a98`. It does not change pipeline configs, resume jobs, provider roots, pods, or remote objects. Every generated path must be new.
 
 ## Required operator inputs
 
@@ -10,8 +10,11 @@ Set these values explicitly. Do not guess map run keys, pod IDs, commits, timest
 set -euo pipefail
 
 export REPO=/root/kvc-finalize-e52c6d7-git-v7          # isolated schema-v2 final-contract tooling checkout
-export RUNPOD_KVT=/workspace/kvt                   # main RunPod durable root, pod ir9vyw84cpfqia
-export RUNPOD_AUX_KVT='/workspace/qwen38-finalization-20261123/runpod-aux-root-v2' # verified merge of three aux shards
+export RUNPOD_KVT=/workspace/kvt                   # main RunPod durable root for maps/task pins, pod ir9vyw84cpfqia
+export RUNPOD_RECOVERY_A=/workspace/qwen38-recovery/main/kvt-recovery-a
+export RUNPOD_RECOVERY_B=/workspace/qwen38-recovery/auxb/kvt-recovery-b
+export RUNPOD_RECOVERY_C=/workspace/qwen38-recovery/main/kvt-recovery-c
+export RUNPOD_AUX_KVT='/workspace/qwen38-finalization-20261123/runpod-aux-root-v2' # verified auxiliary result root
 export LAMBDA_HOST='ubuntu@68.209.74.213'           # SSH target, no credentials embedded
 export LAMBDA_KVT='/home/ubuntu/kvt-q38-frozen-native-durable'
 export WORK=/workspace/finalize-qwen38-20261123    # MUST NOT EXIST
@@ -123,7 +126,59 @@ PY
 
 The materializer refuses legacy schema-v1 locks, malformed or unbound source files, unexpected eval membership, invalid executable selection counts or item digests, a non-prefix Math-200 population, symlink inputs, or existing output paths. `FINAL_MANIFEST` and `FINAL_ITEM_LOCK` are the only contract paths accepted by evidence extraction, spec construction, and publication below. Never substitute the original 14-eval files later in this runbook.
 
-## 3. Curate the exact provider-owned result cells
+## 3. Assemble and audit the exact provider-owned result cells
+
+The three preserved recovery roots are separate KVT roots, not subdirectories of the main snapshot and not the `runpod_aux` provider. Assemble only their explicitly owned 19 main-RunPod cells into a new root. The assembler selects by validated RowLog headers, preserves KVT-relative paths, and fails on missing, duplicate, conflicting, torn, or symlinked artifacts.
+
+```bash
+for root in "$RUNPOD_RECOVERY_A" "$RUNPOD_RECOVERY_B" "$RUNPOD_RECOVERY_C"; do
+  test -d "$root/results"
+done
+test "$RUNPOD_RECOVERY_A" != "$RUNPOD_RECOVERY_B"
+test "$RUNPOD_RECOVERY_A" != "$RUNPOD_RECOVERY_C"
+test "$RUNPOD_RECOVERY_B" != "$RUNPOD_RECOVERY_C"
+
+uv run python campaigns/qwen38_flagship_hillclimb_20261122/assemble_runpod_recovery.py \
+  --root-a "$RUNPOD_RECOVERY_A" \
+  --root-b "$RUNPOD_RECOVERY_B" \
+  --root-c "$RUNPOD_RECOVERY_C" \
+  --destination "$WORK/runpod-recovered-kvt"
+
+test -f "$WORK/runpod-recovered-kvt/recovery-assembly-manifest.json"
+uv run python - "$WORK/runpod-recovered-kvt/recovery-assembly-manifest.json" <<'PY'
+import collections, json, sys
+manifest = json.load(open(sys.argv[1]))
+cells = manifest.get("cells")
+if manifest.get("format") != "qwen38-runpod-recovery-assembly-v1" or not isinstance(cells, list) or len(cells) != 19:
+    raise SystemExit("recovery assembly is not the exact 19-cell main RunPod root")
+counts = collections.Counter(cell.get("root") for cell in cells)
+if dict(counts) != {"A": 6, "B": 7, "C": 6}:
+    raise SystemExit(f"wrong recovery ownership split: {dict(counts)}")
+PY
+
+uv run python campaigns/qwen38_flagship_hillclimb_20261122/audit_provider_results.py \
+  --lambda-root "$WORK/lambda-transfer" \
+  --runpod-aux-root "$WORK/runpod-aux-transfer" \
+  --runpod-root "$WORK/runpod-recovered-kvt" \
+  --item-lock "$FINAL_ITEM_LOCK" \
+  --output "$WORK/provider-cell-audit.json"
+
+uv run python - "$WORK/provider-cell-audit.json" <<'PY'
+import json, sys
+report = json.load(open(sys.argv[1]))
+if report.get("format") != "qwen38-provider-cell-audit-v1" or report.get("status") != "ok":
+    raise SystemExit("provider audit did not report success")
+if report.get("cell_count") != 52:
+    raise SystemExit(f"expected exactly 52 audited cells, got {report.get('cell_count')}")
+expected = {"lambda": 11, "runpod_aux": 22, "runpod": 19}
+if report.get("provider_counts") != expected:
+    raise SystemExit(f"wrong audited provider split: {report.get('provider_counts')} != {expected}")
+PY
+```
+
+The audit is read-only and validates exact canonical IDs, retry completion, and one finite configured score per item. Do not curate, assemble final outputs, or publish if it fails.
+
+## 4. Curate the exact provider-owned result cells
 
 The curator selects by validated RowLog headers, not filenames. At commit `9ca27a7` it requires exactly 52 cells: 11 Lambda receiver-native cells, 22 `runpod_aux` generic/frozen-DevEval mapped cells across those same short evaluations, and 19 main `runpod` cells consisting of BCB mapped on all 13 evaluations, generic/frozen-DevEval mapped on MRCR and LongBench v2, and receiver-native on those two long evaluations. Duplicate or missing requested cells, torn RowLogs, symlinks, shard errors, and score/result-key mismatches fail closed.
 
@@ -131,7 +186,7 @@ The curator selects by validated RowLog headers, not filenames. At commit `9ca27
 uv run python campaigns/qwen38_flagship_hillclimb_20261122/curate_provider_results.py \
   --lambda-root "$WORK/lambda-transfer" \
   --runpod-aux-root "$WORK/runpod-aux-transfer" \
-  --runpod-root "$RUNPOD_KVT" \
+  --runpod-root "$WORK/runpod-recovered-kvt" \
   --destination "$WORK/curated-kvt"
 
 test -f "$WORK/curated-kvt/curation-manifest.json"
@@ -150,7 +205,7 @@ PY
 
 Do not merge entire provider roots. `curated-kvt` is the only result source used below. The exact per-provider manifest counts must be `lambda=11`, `runpod_aux=22`, and `runpod=19`; any other count is a blocker.
 
-## 4. Add exactly three maps and the frozen task pins
+## 5. Add exactly three maps and the frozen task pins
 
 Copy only the declared durable artifacts into the new curated root. Inputs remain unchanged.
 
@@ -183,7 +238,7 @@ done
 
 Record the real `map_id` from each `record.json`. The BigCodeBench task map is expected to identify the checksum-verified durable map `c255549056e57918`; treat a mismatch as a blocker. Confirm the other two IDs from their records rather than from aliases.
 
-## 5. Create and validate real KVT metadata
+## 6. Create and validate real KVT metadata
 
 ```bash
 export GENERIC_MAP_ID="$(uv run python -c 'import json,os; p=os.environ["WORK"]+"/curated-kvt/"+os.environ["GENERIC_MAP_DIR"]+"/record.json"; r=json.load(open(p)); print(r.get("map_id") or r.get("run_key") or "")')"
@@ -234,7 +289,12 @@ metadata = {
             },
             "runpod": {
                 "pod_id": os.environ["RUNPOD_POD_ID"],
-                "root": os.environ["RUNPOD_KVT"],
+                "root": str(work / "runpod-recovered-kvt"),
+                "source_roots": {
+                    "A": os.environ["RUNPOD_RECOVERY_A"],
+                    "B": os.environ["RUNPOD_RECOVERY_B"],
+                    "C": os.environ["RUNPOD_RECOVERY_C"],
+                },
                 "cells": 19,
                 "gpus": int(os.environ["RUNPOD_GPU_COUNT"]),
                 "gpu_model": os.environ["RUNPOD_GPU_MODEL"],
@@ -274,7 +334,7 @@ PY
 
 The provider fields record all three result owners and all four RunPod pod IDs while retaining the schema's required aggregate hardware keys. Do not collapse `runpod_aux` into the main `runpod` provenance or mislabel Lambda work as RunPod-only.
 
-## 6. Assemble, extract evidence, and build the benchmark spec
+## 7. Assemble, extract evidence, and build the benchmark spec
 
 ```bash
 uv run python campaigns/qwen38_flagship_hillclimb_20261122/assemble_results.py \
@@ -304,7 +364,7 @@ sha256sum --check "$WORK/benchmark_spec.yaml.sha256"
 
 The extractor must run without repeated `--eval`, so exactly the 13 derived frozen populations, all three maps, receiver-native, every score, and every retry state are required.
 
-## 7. Build the publication tree and prove determinism
+## 8. Build the publication tree and prove determinism
 
 The publication root keeps KVT-relative paths at its top level because the benchmark spec records those paths. It also includes evidence, frozen pins, metadata, assembly/curation manifests, and the deterministic spec checksum.
 
@@ -316,7 +376,9 @@ cp -p "$WORK/evidence/evidence.json" "$WORK/evidence/items.jsonl" "$WORK/publica
 cp -p "$FINAL_ITEM_LOCK" "$WORK/publication/frozen/item-lock.json"
 cp -p "$FINAL_MANIFEST" "$WORK/publication/frozen/manifest.json"
 cp -p "$WORK/campaign-metadata.json" "$WORK/benchmark_spec.yaml" \
-      "$WORK/benchmark_spec.yaml.sha256" "$WORK/publication/campaign/"
+      "$WORK/benchmark_spec.yaml.sha256" "$WORK/provider-cell-audit.json" \
+      "$WORK/runpod-recovered-kvt/recovery-assembly-manifest.json" \
+      "$WORK/publication/campaign/"
 
 # Generate the manifest twice and demand byte-identical output.
 uv run python - <<'PY' > "$WORK/publication-manifest.1.json"
@@ -337,7 +399,7 @@ sha256sum "$WORK/publication-manifest.1.json" > "$WORK/publication-manifest.sha2
 
 Do not put `publication-manifest.json` inside the source tree. The publication tool reserves that name and uploads its deterministic manifest last as the commit marker.
 
-## 8. Publish immutably and verify without credentials
+## 9. Publish immutably and verify without credentials
 
 ```bash
 uv run python campaigns/qwen38_flagship_hillclimb_20261122/publication/tool.py publish \
