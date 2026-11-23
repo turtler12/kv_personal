@@ -1,6 +1,6 @@
-# RunPod owns the BCB mapped arm on all thirteen frozen populations, plus the
-# generic and DevEval mapped residuals for the two approximately 200k-token
-# populations that do not fit the single-H100 Lambda workload.
+# Three mapped arms of the final frozen scoring-parity corpus. The receiver
+# native arm runs independently on the idle Lambda H100 and merges by the same
+# canonical result keys before evidence extraction.
 gpus = 2
 evals = [
   "parity_mbpp257", "parity_humaneval164", "parity_bcb100",
@@ -22,26 +22,18 @@ allow_slow = ["kernel triton paged decode*", "eager decode"]
 
 [[jobs]]
 pair = "qwen3.5-4b__qwen3.8-27b"
-maps = ["task_bcb_t1024_qwen38_frozen"]
-arms = ["map:task_bcb_t1024_qwen38_frozen"]
-natives = { "qwen3.8-27b" = "hf" }
-mapped = "hf"
-source_backend = "hf"
-
-[[jobs]]
-pair = "qwen3.5-4b__qwen3.8-27b"
-maps = ["sup1k_s2_tok", "task_deveval_qwen38_frozen"]
-evals = ["parity_mrcr200", "parity_longbench2_200"]
+maps = ["sup1k_s2_tok", "task_deveval_qwen38_frozen", "task_bcb_t1024_qwen38_frozen"]
 arms = [
   "map:sup1k_s2_tok",
   "map:task_deveval_qwen38_frozen",
+  "map:task_bcb_t1024_qwen38_frozen",
 ]
 natives = { "qwen3.8-27b" = "hf" }
 mapped = "hf"
 source_backend = "hf"
 
 [[plots]]
-name = "qwen35-4b_qwen38-27b-taskmaps-frozen-parity-mapped-runpod-20261123"
+name = "qwen35-4b_qwen38-27b-taskmaps-frozen-parity-mapped-20261123"
 pairs = ["qwen3.5-4b__qwen3.8-27b"]
 arms = ["generic", "task"]
 common = true
