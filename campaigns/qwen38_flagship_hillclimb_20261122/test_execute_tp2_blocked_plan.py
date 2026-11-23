@@ -12,13 +12,17 @@ from campaigns.qwen38_flagship_hillclimb_20261122.execute_tp2_blocked_plan impor
     Unit,
     _physical_rows,
     canonical_json_sha256,
+    canonical_retry_state,
     check_protected_workloads,
     check_two_idle_gpus,
     completed_units,
+    emergent_retry_argv,
     parse_plan_output,
+    require_exact_new_rows,
     sha256_file,
     validate_plan,
     verify_current_chunk_zero,
+    write_outputs,
 )
 from kvt.store.rowlog import RowLog, shard_path
 
@@ -213,3 +217,64 @@ def test_parse_plan_output_rejects_non_plan_json() -> None:
     proc = subprocess.CompletedProcess([], 0, json.dumps({"format": "wrong"}), "")
     with pytest.raises(ExecutorError, match="unexpected recovery"):
         parse_plan_output(proc)
+
+
+def test_emergent_retry_state_requires_canonical_length_first_without_loop(tmp_path: Path) -> None:
+    base = tmp_path / "result.jsonl"
+    shard = shard_path(base, 0)
+    header = {"format": "test", "result_key": "result"}
+    unit = Unit(0, 0, "a", "first", 4096)
+    assert canonical_retry_state(unit, base) is None
+    with RowLog(shard, header) as log:
+        log.append({"rid": "a|first", "id": "a", "pass": "first", "finish": "length", "looped": False})
+    assert canonical_retry_state(unit, base) == "pending"
+    with RowLog(shard, header) as log:
+        log.append({"rid": "a|retry", "id": "a", "pass": "retry", "finish": "stop", "looped": False})
+    assert canonical_retry_state(unit, base) == "complete"
+
+    bad = tmp_path / "bad.jsonl"
+    with RowLog(shard_path(bad, 0), {"format": "test", "result_key": "bad"}) as log:
+        log.append({"rid": "a|first", "id": "a", "pass": "first", "finish": "stop", "looped": False})
+        log.append({"rid": "a|retry", "id": "a", "pass": "retry"})
+    with pytest.raises(ExecutorError, match="unexpected retry row"):
+        canonical_retry_state(unit, bad)
+
+
+def test_emergent_retry_argv_is_exact_and_uses_8192() -> None:
+    argv = ["python", "tool", "--explicit-missing-only", "--missing-id", "a", "--missing-id", "b"]
+    retry = emergent_retry_argv(argv, "b")
+    assert retry == [
+        "python", "tool", "--explicit-missing-only", "--retry-id", "b", "--retry-max-new", "8192"
+    ]
+    with pytest.raises(ExecutorError, match="unexpectedly contains retry"):
+        emergent_retry_argv([*argv, "--retry-id", "a"], "b")
+
+
+def test_exact_row_delta_rejects_extras_and_summary_separates_logical_retry_rows(tmp_path: Path) -> None:
+    base = tmp_path / "result.jsonl"
+    shard = shard_path(base, 0)
+    header = {"format": "test", "result_key": "result"}
+    with RowLog(shard, header) as log:
+        log.append({"rid": "a|first", "id": "a", "pass": "first"})
+    require_exact_new_rows(base, set(), {"a|first"})
+    with RowLog(shard, header) as log:
+        log.append({"rid": "extra|first", "id": "extra", "pass": "first"})
+    with pytest.raises(ExecutorError, match="unexpected physical rows"):
+        require_exact_new_rows(base, set(), {"a|first"})
+
+    plan = tmp_path / "plan.json"
+    lock = tmp_path / "lock.json"
+    blocked = tmp_path / "blocked.json"
+    for path in (plan, lock, blocked):
+        path.write_text("{}\n")
+    output = tmp_path / "output"
+    write_outputs(
+        output, plan_path=plan, item_lock=lock, blocked_manifest=blocked,
+        results={0: base}, units=[Unit(0, 0, "a", "first", 1)],
+        completed=set(), emergent_retries={(0, "a")},
+    )
+    summary = json.loads((output / "summary.json").read_text())
+    assert summary["planned_logical"] == 1
+    assert summary["completed_logical"] == 0
+    assert not summary["logical_coverage_exact"]
+    assert summary["emergent_retry_rows"] == 1

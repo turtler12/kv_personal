@@ -28,6 +28,7 @@ from kvt.store.rowlog import shard_path
 
 EXPECTED_FORMAT = "qwen38-tp2-blocked-plan-v1"
 EXPECTED_IDS = 391
+EMERGENT_RETRY_MAX_NEW = 8192
 MIN_80GB_GPU_MIB = 80_000
 
 
@@ -272,6 +273,52 @@ def completed_units(units: Sequence[Unit], results: Mapping[int, Path]) -> set[t
     return completed
 
 
+def canonical_retry_state(unit: Unit, result: Path) -> str | None:
+    """Return ``pending``/``complete`` for a canonical emergent retry, else ``None``."""
+    if unit.pass_name != "first":
+        return None
+    rows = {row["rid"]: row for row in _physical_rows(result)}
+    first = rows.get(f"{unit.item_id}|first")
+    retry = rows.get(f"{unit.item_id}|retry")
+    if first is None:
+        if retry is not None:
+            raise ExecutorError(f"retry row exists without first-pass row: {unit.item_id}")
+        return None
+    retry_required = first.get("finish") == "length" and not bool(first.get("looped"))
+    if retry is not None and not retry_required:
+        raise ExecutorError(f"unexpected retry row for non-retryable first pass: {unit.item_id}")
+    if not retry_required:
+        return None
+    return "complete" if retry is not None else "pending"
+
+
+def emergent_retry_argv(argv: Sequence[str], item_id: str) -> list[str]:
+    """Replace the frozen missing-ID selection with one exact retry-only selection."""
+    out: list[str] = []
+    index = 0
+    while index < len(argv):
+        if argv[index] == "--missing-id":
+            if index + 1 >= len(argv):
+                raise ExecutorError("malformed frozen --missing-id argument")
+            index += 2
+            continue
+        if argv[index] in {"--retry-id", "--retry-max-new"}:
+            raise ExecutorError("frozen missing-cell argv unexpectedly contains retry arguments")
+        out.append(argv[index])
+        index += 1
+    return [*out, "--retry-id", item_id, "--retry-max-new", str(EMERGENT_RETRY_MAX_NEW)]
+
+
+def require_exact_new_rows(result: Path, before: set[str], expected: set[str]) -> None:
+    after = {row["rid"] for row in _physical_rows(result)}
+    added = after - before
+    removed = before - after
+    if removed or added != expected:
+        raise ExecutorError(
+            f"execution changed unexpected physical rows: added={sorted(added)} removed={sorted(removed)}"
+        )
+
+
 def materialize_argv(cell: Mapping[str, Any], *, item_lock: Path, kvt_root: Path) -> list[str]:
     out = []
     for value in cell["plan_argv"]:
@@ -303,7 +350,7 @@ def verify_current_chunk_zero(argv: Sequence[str], unit: Unit, *, run: Run = sub
 
 def write_outputs(output_dir: Path, *, plan_path: Path, item_lock: Path, blocked_manifest: Path,
                   results: Mapping[int, Path], units: Sequence[Unit],
-                  completed: set[tuple[int, str, str]]) -> None:
+                  completed: set[tuple[int, str, str]], emergent_retries: set[tuple[int, str]]) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     files = {"blocked_manifest": blocked_manifest, "item_lock": item_lock, "plan": plan_path}
     for index, base in sorted(results.items()):
@@ -314,8 +361,9 @@ def write_outputs(output_dir: Path, *, plan_path: Path, item_lock: Path, blocked
                  for label, path in sorted(files.items())]
     summary = {
         "format": "qwen38-tp2-host-execution-summary-v1",
-        "planned": len(units), "completed": len(completed),
-        "coverage_exact": len(completed) == EXPECTED_IDS,
+        "planned_logical": len(units), "completed_logical": len(completed),
+        "logical_coverage_exact": len(completed) == EXPECTED_IDS,
+        "emergent_retry_rows": len(emergent_retries),
         "inventory_sha256": hashlib.sha256((json.dumps(inventory, sort_keys=True, separators=(",", ":")) + "\n").encode()).hexdigest(),
     }
     (output_dir / "sha256-inventory.json").write_text(json.dumps(inventory, indent=2, sort_keys=True) + "\n")
@@ -338,6 +386,16 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
 
     cells = {int(cell["index"]): cell for cell in plan["cells"]}
     completed = completed_units(units, results)
+    emergent_retries = {
+        (unit.cell_index, unit.item_id) for unit in units
+        if canonical_retry_state(unit, results[unit.cell_index]) == "complete"
+    }
+    retry_pending = [
+        unit for unit in units if canonical_retry_state(unit, results[unit.cell_index]) == "pending"
+    ]
+    logical_completed = completed - {
+        (unit.cell_index, unit.item_id, unit.pass_name) for unit in retry_pending
+    }
     pending = [unit for unit in units if (unit.cell_index, unit.item_id, unit.pass_name) not in completed]
 
     # Plan every cell and verify its exact remaining frozen suffix before loading anything.
@@ -351,6 +409,15 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
         if observed != expected or any(chunk.get("count") != 1 for chunk in payload.get("chunks", [])):
             raise ExecutorError(f"cell {index}: dry-run pending units differ from frozen plan")
 
+    # Retry rows can emerge from planned missing first passes, including across a host restart.
+    retry_commands: list[tuple[Unit, list[str]]] = []
+    for unit in retry_pending:
+        argv = materialize_argv(cells[unit.cell_index], item_lock=args.item_lock, kvt_root=args.kvt_root)
+        retry_argv = emergent_retry_argv(argv, unit.item_id)
+        retry_unit = Unit(unit.cell_index, 0, unit.item_id, "retry", EMERGENT_RETRY_MAX_NEW)
+        verify_current_chunk_zero(retry_argv, retry_unit, run=run)
+        retry_commands.append((retry_unit, retry_argv))
+
     # Representative load probe is the largest remaining unit in every non-complete cell.
     for index, cell in cells.items():
         cell_pending = [unit for unit in pending if unit.cell_index == index]
@@ -363,31 +430,64 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
         dynamic_index = cell_pending.index(maximum)
         _run_checked([*argv, "--probe-load", "--chunk", str(dynamic_index)], run=run)
 
+    for _retry_unit, retry_argv in retry_commands:
+        check_protected_workloads(checks, run=run)
+        check_two_idle_gpus(args.authorized_gpu, max_used_mib=args.max_used_mib, run=run)
+        _run_checked([*retry_argv, "--probe-load", "--chunk", "0"], run=run)
+
     if args.preflight_only:
         write_outputs(args.output_dir, plan_path=args.plan, item_lock=args.item_lock,
                       blocked_manifest=args.blocked_manifest, results=results,
-                      units=units, completed=completed)
+                      units=units, completed=logical_completed, emergent_retries=emergent_retries)
         return
+
+    for retry_unit, retry_argv in retry_commands:
+        check_protected_workloads(checks, run=run)
+        check_two_idle_gpus(args.authorized_gpu, max_used_mib=args.max_used_mib, run=run)
+        verify_current_chunk_zero(retry_argv, retry_unit, run=run)
+        retry_before = {row["rid"] for row in _physical_rows(results[retry_unit.cell_index])}
+        _run_checked([*retry_argv, "--execute", "--chunk", "0", "--shard", "0", "--n-shards", "1"], run=run)
+        require_exact_new_rows(results[retry_unit.cell_index], retry_before, {f"{retry_unit.item_id}|retry"})
+        emergent_retries.add((retry_unit.cell_index, retry_unit.item_id))
 
     for unit in pending:
         check_protected_workloads(checks, run=run)
         check_two_idle_gpus(args.authorized_gpu, max_used_mib=args.max_used_mib, run=run)
         argv = materialize_argv(cells[unit.cell_index], item_lock=args.item_lock, kvt_root=args.kvt_root)
+        before = {row["rid"] for row in _physical_rows(results[unit.cell_index])}
         # Frozen chunk numbers are unstable after append. Always verify and execute current chunk zero.
         verify_current_chunk_zero(argv, unit, run=run)
         _run_checked([*argv, "--execute", "--chunk", "0", "--shard", "0", "--n-shards", "1"], run=run)
+        require_exact_new_rows(results[unit.cell_index], before, {f"{unit.item_id}|{unit.pass_name}"})
         now = completed_units(units, results)
         key = (unit.cell_index, unit.item_id, unit.pass_name)
         if key not in now or len(now) != len(completed) + 1:
             raise ExecutorError(f"execution did not add exactly expected row: {key}")
         completed = now
+        if canonical_retry_state(unit, results[unit.cell_index]) == "pending":
+            retry_unit = Unit(unit.cell_index, 0, unit.item_id, "retry", EMERGENT_RETRY_MAX_NEW)
+            retry_argv = emergent_retry_argv(argv, unit.item_id)
+            verify_current_chunk_zero(retry_argv, retry_unit, run=run)
+            check_protected_workloads(checks, run=run)
+            check_two_idle_gpus(args.authorized_gpu, max_used_mib=args.max_used_mib, run=run)
+            _run_checked([*retry_argv, "--probe-load", "--chunk", "0"], run=run)
+            verify_current_chunk_zero(retry_argv, retry_unit, run=run)
+            retry_before = {row["rid"] for row in _physical_rows(results[unit.cell_index])}
+            _run_checked([*retry_argv, "--execute", "--chunk", "0", "--shard", "0", "--n-shards", "1"], run=run)
+            require_exact_new_rows(results[unit.cell_index], retry_before, {f"{unit.item_id}|retry"})
+            emergent_retries.add((unit.cell_index, unit.item_id))
 
     expected = {(unit.cell_index, unit.item_id, unit.pass_name) for unit in units}
     if completed != expected or len(completed) != EXPECTED_IDS:
         raise ExecutorError(f"final exact coverage mismatch: {len(completed)}/{EXPECTED_IDS}")
+    still_pending = [
+        unit.item_id for unit in units if canonical_retry_state(unit, results[unit.cell_index]) == "pending"
+    ]
+    if still_pending:
+        raise ExecutorError(f"final emergent retries remain pending: {still_pending[:3]}")
     write_outputs(args.output_dir, plan_path=args.plan, item_lock=args.item_lock,
                   blocked_manifest=args.blocked_manifest, results=results,
-                  units=units, completed=completed)
+                  units=units, completed=completed, emergent_retries=emergent_retries)
 
 
 def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
