@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Curate the exact provider-owned RowLogs for the frozen flagship campaign.
 
-All three provider roots are read-only. Result cells are discovered from validated
+All four provider roots are read-only. Result cells are discovered from validated
 RowLog headers, never from result-key filenames. The destination must not exist
 and is published only after every requested cell, shard, and score RowLog has
 been validated and copied with its KVT-relative path intact.
@@ -21,7 +21,7 @@ from typing import Any
 from campaigns.frozen_scoring_parity_20261122.extract_evidence import canonical_arm
 from kvt.store.rowlog import RowLogError, read_rowlog, read_with_shards, shard_paths
 
-FORMAT = "qwen38-provider-result-curation-v1"
+FORMAT = "qwen38-provider-result-curation-v2"
 MAPPED_ARMS = (
     "map:sup1k_s2_tok",
     "map:task_deveval_qwen38_frozen",
@@ -46,6 +46,10 @@ ALL_EVALS = (
 )
 RUNPOD_NATIVE_EVALS = ("parity_mrcr200@off", "parity_longbench2_200@off")
 LAMBDA_NATIVE_EVALS = tuple(eval_id for eval_id in ALL_EVALS if eval_id not in RUNPOD_NATIVE_EVALS)
+LAMBDA_MAPPED_EVALS = LAMBDA_NATIVE_EVALS[::2]
+RUNPOD_AUX_MAPPED_EVALS = tuple(
+    eval_id for eval_id in LAMBDA_NATIVE_EVALS if eval_id not in LAMBDA_MAPPED_EVALS
+)
 NATIVE_ARM = "native:receiver"
 
 
@@ -72,10 +76,15 @@ class Candidate:
 
 def requested_cells() -> tuple[Cell, ...]:
     """Return the campaign's provider split in deterministic order."""
-    cells = [Cell("lambda", eval_id, NATIVE_ARM) for eval_id in LAMBDA_NATIVE_EVALS]
+    cells = [Cell("lambda_native", eval_id, NATIVE_ARM) for eval_id in LAMBDA_NATIVE_EVALS]
+    cells.extend(
+        Cell("lambda_mapped", eval_id, arm)
+        for eval_id in LAMBDA_MAPPED_EVALS
+        for arm in GENERIC_TASK_MAPPED_ARMS
+    )
     cells.extend(
         Cell("runpod_aux", eval_id, arm)
-        for eval_id in LAMBDA_NATIVE_EVALS
+        for eval_id in RUNPOD_AUX_MAPPED_EVALS
         for arm in GENERIC_TASK_MAPPED_ARMS
     )
     cells.extend(Cell("runpod", eval_id, BCB_MAPPED_ARM) for eval_id in ALL_EVALS)
@@ -194,13 +203,19 @@ def _cell_files(candidate: Candidate) -> list[Path]:
 
 
 def curate(
-    *, lambda_root: Path, runpod_aux_root: Path, runpod_root: Path, destination: Path
+    *,
+    lambda_native_root: Path,
+    lambda_mapped_root: Path,
+    runpod_aux_root: Path,
+    runpod_root: Path,
+    destination: Path,
 ) -> dict[str, Any]:
     """Validate and copy the exact campaign cells into a new destination."""
     if destination.exists() or destination.is_symlink():
         raise CurationError(f"destination already exists: {destination}")
     provider_roots = {
-        "lambda": lambda_root,
+        "lambda_native": lambda_native_root,
+        "lambda_mapped": lambda_mapped_root,
         "runpod_aux": runpod_aux_root,
         "runpod": runpod_root,
     }
@@ -246,13 +261,15 @@ def curate(
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lambda-root", type=Path, required=True)
+    parser.add_argument("--lambda-native-root", type=Path, required=True)
+    parser.add_argument("--lambda-mapped-root", type=Path, required=True)
     parser.add_argument("--runpod-aux-root", type=Path, required=True)
     parser.add_argument("--runpod-root", type=Path, required=True)
     parser.add_argument("--destination", type=Path, required=True)
     args = parser.parse_args(argv)
     manifest = curate(
-        lambda_root=args.lambda_root,
+        lambda_native_root=args.lambda_native_root,
+        lambda_mapped_root=args.lambda_mapped_root,
         runpod_aux_root=args.runpod_aux_root,
         runpod_root=args.runpod_root,
         destination=args.destination,
