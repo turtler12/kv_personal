@@ -7,6 +7,7 @@ canonical shard per cell under recovery lanes A, B, and C. Inputs are never muta
 and no lane is published unless every cell validates and all three outputs can be
 materialized atomically from staging directories.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -18,11 +19,11 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from kvt.store.rowlog import RowLogError, read_rowlog
 from campaigns.qwen38_flagship_hillclimb_20261122.prepare_high_context_scoring import (
     CELLS,
     _result_relative,
 )
+from kvt.store.rowlog import RowLogError, read_rowlog
 
 FORMAT = "qwen38-high-context-lane-assembly-v1"
 
