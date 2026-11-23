@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Curate the exact provider-owned RowLogs for the frozen flagship campaign.
 
-Both provider roots are read-only. Result cells are discovered from validated
+All three provider roots are read-only. Result cells are discovered from validated
 RowLog headers, never from result-key filenames. The destination must not exist
 and is published only after every requested cell, shard, and score RowLog has
 been validated and copied with its KVT-relative path intact.
@@ -74,7 +74,7 @@ def requested_cells() -> tuple[Cell, ...]:
     """Return the campaign's provider split in deterministic order."""
     cells = [Cell("lambda", eval_id, NATIVE_ARM) for eval_id in LAMBDA_NATIVE_EVALS]
     cells.extend(
-        Cell("lambda", eval_id, arm)
+        Cell("runpod_aux", eval_id, arm)
         for eval_id in LAMBDA_NATIVE_EVALS
         for arm in GENERIC_TASK_MAPPED_ARMS
     )
@@ -140,7 +140,7 @@ def _candidate(provider: str, root: Path, path: Path) -> Candidate | None:
 
 
 def discover(provider_roots: Mapping[str, Path]) -> dict[tuple[str, str], Candidate]:
-    """Discover every requested cell once across both provider roots."""
+    """Discover every requested cell once across the provider roots."""
     wanted = {(cell.eval_id, cell.arm): cell.provider for cell in requested_cells()}
     found: dict[tuple[str, str], Candidate] = {}
     for provider in sorted(provider_roots):
@@ -193,11 +193,17 @@ def _cell_files(candidate: Candidate) -> list[Path]:
     return files
 
 
-def curate(*, lambda_root: Path, runpod_root: Path, destination: Path) -> dict[str, Any]:
+def curate(
+    *, lambda_root: Path, runpod_aux_root: Path, runpod_root: Path, destination: Path
+) -> dict[str, Any]:
     """Validate and copy the exact campaign cells into a new destination."""
     if destination.exists() or destination.is_symlink():
         raise CurationError(f"destination already exists: {destination}")
-    provider_roots = {"lambda": lambda_root, "runpod": runpod_root}
+    provider_roots = {
+        "lambda": lambda_root,
+        "runpod_aux": runpod_aux_root,
+        "runpod": runpod_root,
+    }
     found = discover(provider_roots)
     staging = destination.parent / f".{destination.name}.curating-{os.getpid()}"
     if staging.exists() or staging.is_symlink():
@@ -241,11 +247,13 @@ def curate(*, lambda_root: Path, runpod_root: Path, destination: Path) -> dict[s
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lambda-root", type=Path, required=True)
+    parser.add_argument("--runpod-aux-root", type=Path, required=True)
     parser.add_argument("--runpod-root", type=Path, required=True)
     parser.add_argument("--destination", type=Path, required=True)
     args = parser.parse_args(argv)
     manifest = curate(
         lambda_root=args.lambda_root,
+        runpod_aux_root=args.runpod_aux_root,
         runpod_root=args.runpod_root,
         destination=args.destination,
     )

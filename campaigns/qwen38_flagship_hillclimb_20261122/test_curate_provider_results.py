@@ -59,12 +59,14 @@ def _write_cell(root: Path, eval_id: str, arm: str, *, suffix: str = "") -> Path
     return base
 
 
-def _roots(tmp_path: Path) -> tuple[Path, Path]:
-    lambda_root, runpod_root = tmp_path / "lambda", tmp_path / "runpod"
+def _roots(tmp_path: Path) -> tuple[Path, Path, Path]:
+    lambda_root = tmp_path / "lambda"
+    runpod_aux_root = tmp_path / "runpod_aux"
+    runpod_root = tmp_path / "runpod"
+    roots = {"lambda": lambda_root, "runpod_aux": runpod_aux_root, "runpod": runpod_root}
     for cell in requested_cells():
-        root = lambda_root if cell.provider == "lambda" else runpod_root
-        _write_cell(root, cell.eval_id, cell.arm)
-    return lambda_root, runpod_root
+        _write_cell(roots[cell.provider], cell.eval_id, cell.arm)
+    return lambda_root, runpod_aux_root, runpod_root
 
 
 def _digests(root: Path) -> dict[str, str]:
@@ -82,7 +84,7 @@ def test_requested_cells_match_the_provider_workload_partition() -> None:
     expected = {
         *(("lambda", eval_id, NATIVE_ARM) for eval_id in LAMBDA_NATIVE_EVALS),
         *(
-            ("lambda", eval_id, arm)
+            ("runpod_aux", eval_id, arm)
             for eval_id in LAMBDA_NATIVE_EVALS
             for arm in GENERIC_TASK_MAPPED_ARMS
         ),
@@ -96,16 +98,35 @@ def test_requested_cells_match_the_provider_workload_partition() -> None:
     }
     assert len(cells) == len(selected) == len(expected) == 52
     assert selected == expected
+    assert {
+        provider: sum(cell.provider == provider for cell in cells)
+        for provider in ("lambda", "runpod_aux", "runpod")
+    } == {
+        "lambda": 11,
+        "runpod_aux": 22,
+        "runpod": 19,
+    }
 
 
 def test_curates_exact_provider_cells_deterministically_and_read_only(tmp_path: Path) -> None:
-    lambda_root, runpod_root = _roots(tmp_path)
-    before = {"lambda": _digests(lambda_root), "runpod": _digests(runpod_root)}
+    lambda_root, runpod_aux_root, runpod_root = _roots(tmp_path)
+    before = {
+        "lambda": _digests(lambda_root),
+        "runpod_aux": _digests(runpod_aux_root),
+        "runpod": _digests(runpod_root),
+    }
     manifests = []
 
     for name in ("first", "second"):
         destination = tmp_path / name
-        manifests.append(curate(lambda_root=lambda_root, runpod_root=runpod_root, destination=destination))
+        manifests.append(
+            curate(
+                lambda_root=lambda_root,
+                runpod_aux_root=runpod_aux_root,
+                runpod_root=runpod_root,
+                destination=destination,
+            )
+        )
         assert len(manifests[-1]["cells"]) == len(requested_cells())
         assert (destination / "curation-manifest.json").is_file()
         for cell in manifests[-1]["cells"]:
@@ -114,55 +135,84 @@ def test_curates_exact_provider_cells_deterministically_and_read_only(tmp_path: 
                 assert (destination / artifact["path"]).is_file()
 
     assert manifests[0] == manifests[1]
-    assert before == {"lambda": _digests(lambda_root), "runpod": _digests(runpod_root)}
+    assert before == {
+        "lambda": _digests(lambda_root),
+        "runpod_aux": _digests(runpod_aux_root),
+        "runpod": _digests(runpod_root),
+    }
 
 
 def test_ignores_valid_overlapping_cells_from_unowned_provider(tmp_path: Path) -> None:
-    lambda_root, runpod_root = _roots(tmp_path)
+    lambda_root, runpod_aux_root, runpod_root = _roots(tmp_path)
     lambda_cell = requested_cells()[0]
+    runpod_aux_cell = next(cell for cell in requested_cells() if cell.provider == "runpod_aux")
     runpod_cell = next(cell for cell in requested_cells() if cell.provider == "runpod")
     _write_cell(runpod_root, lambda_cell.eval_id, lambda_cell.arm, suffix="-cached")
+    _write_cell(lambda_root, runpod_aux_cell.eval_id, runpod_aux_cell.arm, suffix="-cached")
+    _write_cell(runpod_root, runpod_aux_cell.eval_id, runpod_aux_cell.arm, suffix="-cached")
     _write_cell(lambda_root, runpod_cell.eval_id, runpod_cell.arm, suffix="-cached")
+    _write_cell(runpod_aux_root, runpod_cell.eval_id, runpod_cell.arm, suffix="-cached")
 
     destination = tmp_path / "curated"
-    manifest = curate(lambda_root=lambda_root, runpod_root=runpod_root, destination=destination)
+    manifest = curate(
+        lambda_root=lambda_root,
+        runpod_aux_root=runpod_aux_root,
+        runpod_root=runpod_root,
+        destination=destination,
+    )
 
     assert len(manifest["cells"]) == len(requested_cells())
     selected = {(cell["provider"], cell["eval_id"], cell["arm"]) for cell in manifest["cells"]}
     assert ("lambda", lambda_cell.eval_id, lambda_cell.arm) in selected
+    assert ("runpod_aux", runpod_aux_cell.eval_id, runpod_aux_cell.arm) in selected
     assert ("runpod", runpod_cell.eval_id, runpod_cell.arm) in selected
 
 
 def test_rejects_duplicate_requested_cell_without_publishing(tmp_path: Path) -> None:
-    lambda_root, runpod_root = _roots(tmp_path)
+    lambda_root, runpod_aux_root, runpod_root = _roots(tmp_path)
     cell = requested_cells()[0]
     _write_cell(lambda_root, cell.eval_id, cell.arm, suffix="-duplicate")
     destination = tmp_path / "curated"
 
     with pytest.raises(CurationError, match="duplicate requested cell"):
-        curate(lambda_root=lambda_root, runpod_root=runpod_root, destination=destination)
+        curate(
+            lambda_root=lambda_root,
+            runpod_aux_root=runpod_aux_root,
+            runpod_root=runpod_root,
+            destination=destination,
+        )
     assert not destination.exists()
 
 
 def test_rejects_missing_requested_cell_without_publishing(tmp_path: Path) -> None:
-    lambda_root, runpod_root = _roots(tmp_path)
+    lambda_root, runpod_aux_root, runpod_root = _roots(tmp_path)
     first = requested_cells()[0]
     base = lambda_root / "results" / first.eval_id.replace("@", "-") / "native-receiver.jsonl"
     base.unlink()
     destination = tmp_path / "curated"
 
     with pytest.raises(CurationError, match="missing requested cells"):
-        curate(lambda_root=lambda_root, runpod_root=runpod_root, destination=destination)
+        curate(
+            lambda_root=lambda_root,
+            runpod_aux_root=runpod_aux_root,
+            runpod_root=runpod_root,
+            destination=destination,
+        )
     assert not destination.exists()
 
 
 def test_rejects_symlink_and_torn_rowlog_without_publishing(tmp_path: Path) -> None:
-    lambda_root, runpod_root = _roots(tmp_path)
+    lambda_root, runpod_aux_root, runpod_root = _roots(tmp_path)
     linked = lambda_root / "results" / "linked.jsonl"
     linked.symlink_to(next((lambda_root / "results").rglob("*.jsonl")))
     destination = tmp_path / "curated-link"
     with pytest.raises(CurationError, match="refusing symlink"):
-        curate(lambda_root=lambda_root, runpod_root=runpod_root, destination=destination)
+        curate(
+            lambda_root=lambda_root,
+            runpod_aux_root=runpod_aux_root,
+            runpod_root=runpod_root,
+            destination=destination,
+        )
     assert not destination.exists()
 
     linked.unlink()
@@ -170,18 +220,33 @@ def test_rejects_symlink_and_torn_rowlog_without_publishing(tmp_path: Path) -> N
     base.write_bytes(base.read_bytes().rstrip(b"\n"))
     destination = tmp_path / "curated-torn"
     with pytest.raises(CurationError, match="incomplete KVT RowLog"):
-        curate(lambda_root=lambda_root, runpod_root=runpod_root, destination=destination)
+        curate(
+            lambda_root=lambda_root,
+            runpod_aux_root=runpod_aux_root,
+            runpod_root=runpod_root,
+            destination=destination,
+        )
     assert not destination.exists()
 
 
 def test_rejects_score_key_mismatch_and_existing_destination(tmp_path: Path) -> None:
-    lambda_root, runpod_root = _roots(tmp_path)
+    lambda_root, runpod_aux_root, runpod_root = _roots(tmp_path)
     score = next((runpod_root / "results").rglob("*.scores/*.jsonl"))
     score.write_bytes(_line({"header": {"format": "kvt-scores-v1", "result_key": "wrong"}}))
     with pytest.raises(CurationError, match="score/result key mismatch"):
-        curate(lambda_root=lambda_root, runpod_root=runpod_root, destination=tmp_path / "curated")
+        curate(
+            lambda_root=lambda_root,
+            runpod_aux_root=runpod_aux_root,
+            runpod_root=runpod_root,
+            destination=tmp_path / "curated",
+        )
 
     destination = tmp_path / "existing"
     destination.mkdir()
     with pytest.raises(CurationError, match="destination already exists"):
-        curate(lambda_root=lambda_root, runpod_root=runpod_root, destination=destination)
+        curate(
+            lambda_root=lambda_root,
+            runpod_aux_root=runpod_aux_root,
+            runpod_root=runpod_root,
+            destination=destination,
+        )
