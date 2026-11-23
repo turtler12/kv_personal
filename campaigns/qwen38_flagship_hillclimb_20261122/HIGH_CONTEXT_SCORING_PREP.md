@@ -12,6 +12,29 @@ and result keys, regular non-torn base/shard RowLogs, and locked-ID membership. 
 then writes a new directory containing a shard-overlay spec, six exact scorer
 commands, and a deterministic SHA-256 inventory.
 
+## Assemble recovery lanes
+
+When TP1 and TP2 recovery artifacts are delivered as shard-only KVT roots, first
+combine them with the immutable canonical bases. The assembler validates all six
+fixed cell identities, rejects bases in shard inputs, preserved undeclared shards,
+symlinks, torn RowLogs, and duplicate/conflicting RIDs, then publishes A/B/C only
+after all three lanes stage successfully:
+
+```bash
+uv run python -m campaigns.qwen38_flagship_hillclimb_20261122.assemble_high_context_lanes \
+  --preserved-root "$RUNPOD_PRESERVED_BASES" \
+  --tp1-root "$RUNPOD_TP1_SHARDS" \
+  --tp2-root "$RUNPOD_TP2_SHARDS" \
+  --recovery-a "$RUNPOD_RECOVERY_A" \
+  --recovery-b "$RUNPOD_RECOVERY_B" \
+  --recovery-c "$RUNPOD_RECOVERY_C"
+```
+
+Each output retains the canonical result path and key, contains one deterministic
+merged shard per assigned cell, and includes `high-context-lane-manifest.json` plus
+`high-context-lane.sha256`. All six output base-plus-shard unions are directly
+accepted by the preparation step below.
+
 ## Prepare only
 
 ```bash
