@@ -1,0 +1,26 @@
+# Receiver-native residual for the two frozen populations whose longest items
+# need TP2 at approximately 200k tokens. The other eleven native populations
+# run independently on the idle single-H100 Lambda host.
+gpus = 2
+evals = ["parity_mrcr200", "parity_longbench2_200"]
+think = ["off"]
+pass = "full"
+screen_n = 200
+allow_paid = false
+retries = 2
+retry_backoff_s = [0, 30]
+
+[speed]
+tensor_parallel = 2
+allow_slow = ["kernel triton paged decode*", "eager decode"]
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+arms = ["native:receiver"]
+natives = { "qwen3.8-27b" = "hf" }
+
+[[plots]]
+name = "qwen38-27b-native-frozen-parity-residual-runpod-20261123"
+pairs = ["qwen3.5-4b__qwen3.8-27b"]
+arms = ["natives"]
+common = true

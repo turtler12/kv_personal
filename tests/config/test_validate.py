@@ -184,13 +184,13 @@ def test_qwen38_frozen_parity_splits_partition_only_the_canonical_evals() -> Non
         assert R(split.plots[0], name=canonical.plots[0].name) == canonical.plots[0]
 
 
-def test_qwen38_frozen_native_and_mapped_pipelines_partition_only_arms() -> None:
+def test_qwen38_frozen_native_and_mapped_pipelines_partition_only_eval_arm_cells() -> None:
     canonical = L.load_pipeline(L.pipeline_path("qwen3.5-4b-q38-taskmaps-frozen-parity-20261122"))
     native = L.load_pipeline(L.pipeline_path("qwen3.8-27b-native-frozen-parity-lambda-20261123"))
+    residual = L.load_pipeline(L.pipeline_path("qwen3.8-27b-native-frozen-parity-residual-runpod-20261123"))
     mapped = L.load_pipeline(L.pipeline_path("qwen3.5-4b-q38-taskmaps-frozen-parity-mapped-20261123"))
 
-    assert native.evals == mapped.evals == canonical.evals
-    for pipeline in (native, mapped):
+    for pipeline in (native, residual, mapped):
         assert pipeline.allow_paid is False
         assert pipeline.think == canonical.think
         assert pipeline.pass_ == canonical.pass_
@@ -199,16 +199,31 @@ def test_qwen38_frozen_native_and_mapped_pipelines_partition_only_arms() -> None
         assert pipeline.retry_backoff_s == canonical.retry_backoff_s
         assert pipeline.speed.allow_slow == canonical.speed.allow_slow
 
-    canonical_job, native_job, mapped_job = canonical.jobs[0], native.jobs[0], mapped.jobs[0]
-    assert native_job.maps == ()
-    assert native_job.arms == ("native:receiver",)
+    canonical_job = canonical.jobs[0]
+    native_job, residual_job, mapped_job = native.jobs[0], residual.jobs[0], mapped.jobs[0]
+    assert native_job.maps == residual_job.maps == ()
+    assert native_job.arms == residual_job.arms == ("native:receiver",)
+    assert set(native.evals).isdisjoint(residual.evals)
+    assert set(native.evals) | set(residual.evals) == set(canonical.evals)
+    assert native.evals == tuple(eval_id for eval_id in canonical.evals if eval_id not in residual.evals)
+    assert residual.evals == ("parity_mrcr200", "parity_longbench2_200")
+
+    assert mapped.evals == canonical.evals
     assert mapped_job.maps == canonical_job.maps
-    assert set(native_job.arms).isdisjoint(mapped_job.arms)
-    assert set(native_job.arms) | set(mapped_job.arms) == set(canonical_job.arms)
     assert tuple(arm for arm in canonical_job.arms if arm != "native:receiver") == mapped_job.arms
-    assert native_job.natives == canonical_job.natives
+    assert native_job.natives == residual_job.natives == mapped_job.natives == canonical_job.natives
     assert mapped_job.mapped == canonical_job.mapped
     assert mapped_job.source_backend == canonical_job.source_backend
+
+    canonical_cells = {(eval_id, arm) for eval_id in canonical.evals for arm in canonical_job.arms}
+    pieces = [
+        {(eval_id, arm) for eval_id in pipeline.evals for arm in pipeline.jobs[0].arms}
+        for pipeline in (native, residual, mapped)
+    ]
+    assert not pieces[0] & pieces[1]
+    assert not pieces[0] & pieces[2]
+    assert not pieces[1] & pieces[2]
+    assert set().union(*pieces) == canonical_cells
 
 
 def test_qwen38_mixed_code_candidate_changes_only_stage2_data(tree: dict[str, object]) -> None:

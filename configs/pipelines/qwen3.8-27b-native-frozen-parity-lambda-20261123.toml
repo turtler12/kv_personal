@@ -1,13 +1,13 @@
-# Receiver-native arm of the final frozen scoring-parity corpus. This isolates
-# the artifact-independent baseline so it can run on one idle Lambda H100 while
-# the three mapped arms wait for their final task-map artifacts.
+# Receiver-native arm of the final frozen scoring-parity corpus that fits one
+# H100. The two approximately 200k-token populations run in the separate TP2
+# residual pipeline on RunPod.
 gpus = 1
 evals = [
   "parity_mbpp257", "parity_humaneval164", "parity_bcb100",
   "parity_math500", "parity_arc_chat", "parity_contractnli300",
   "parity_longhealth200", "parity_bamboo84",
-  "parity_ruler200", "parity_mrcr200", "parity_locomo200",
-  "parity_quality200", "parity_longbench2_200",
+  "parity_ruler200", "parity_locomo200",
+  "parity_quality200",
 ]
 think = ["off"]
 pass = "full"
