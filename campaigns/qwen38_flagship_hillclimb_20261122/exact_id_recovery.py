@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -162,11 +163,42 @@ def select_explicit_missing_ids(
     return pending, missing
 
 
-def _split_placement(arm_kind: str) -> dict[str, tuple[str, ...]]:
-    """Exact mapped recovery spills source/map to CPU; native/control arms keep their normal local placement."""
+def _split_placement(
+    arm_kind: str,
+    gpus: Gpus,
+    *,
+    receiver_device_count: int | None = None,
+    receiver_devices: str | None = None,
+) -> dict[str, tuple[str, ...]]:
+    """Resolve the opt-in mapped recovery split without changing normal pipeline placement."""
+    explicit = receiver_device_count is not None or receiver_devices is not None
+    if receiver_device_count is not None and receiver_devices is not None:
+        raise RecoveryError("choose only one of --receiver-device-count and --receiver-devices")
     if arm_kind != "mapped":
+        if explicit:
+            raise RecoveryError("receiver device overrides are supported only for mapped arms")
         return {}
-    return {"source_devices": ("cpu",), "receiver_devices": ("cuda:0",)}
+
+    if receiver_device_count is not None:
+        if receiver_device_count < 1:
+            raise RecoveryError("--receiver-device-count must be positive")
+        devices = tuple(f"cuda:{index}" for index in range(receiver_device_count))
+    elif receiver_devices is not None:
+        devices = tuple(device.strip() for device in receiver_devices.split(","))
+        if not devices or any(not device for device in devices):
+            raise RecoveryError("--receiver-devices must be a comma-separated CUDA device list")
+    else:
+        devices = ("cuda:0",)
+
+    if len(set(devices)) != len(devices):
+        raise RecoveryError("receiver devices must be unique")
+    invalid = [device for device in devices if re.fullmatch(r"cuda:(0|[1-9]\d*)", device) is None]
+    if invalid:
+        raise RecoveryError(f"receiver devices must use cuda:<index>: {invalid}")
+    outside = [device for device in devices if int(device.removeprefix("cuda:")) >= gpus.count]
+    if outside:
+        raise RecoveryError(f"receiver devices exceed --gpus count {gpus.count}: {outside}")
+    return {"source_devices": ("cpu",), "receiver_devices": devices}
 
 
 def _validate_execution_base(selected: Path, canonical: Path | None) -> None:
@@ -183,6 +215,11 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--step-key", required=True)
     parser.add_argument("--item-lock", type=Path, required=True)
     parser.add_argument("--gpus", required=True, help="planner GPU shape, for example 1x80")
+    receiver = parser.add_mutually_exclusive_group()
+    receiver.add_argument("--receiver-device-count", type=int,
+                          help="mapped recovery receiver CUDA devices, starting at cuda:0")
+    receiver.add_argument("--receiver-devices",
+                          help="mapped recovery receiver CUDA devices, for example cuda:0,cuda:1")
     parser.add_argument("--chunk-max-items", type=int)
     parser.add_argument("--max-tokens", type=int, help="hard per-item feasibility ceiling")
     parser.add_argument("--tokenizer-cache", type=Path,
@@ -224,7 +261,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.execute and not (0 <= args.shard < args.n_shards):
         raise RecoveryError("invalid shard index")
 
-    planned_step = planned(args.pipeline, gpus=Gpus.parse(args.gpus))
+    gpus = Gpus.parse(args.gpus)
+    planned_step = planned(args.pipeline, gpus=gpus)
     ctx, dag = planned_step.ctx, planned_step.dag
     if args.tokenizer_cache is not None:
         from kvt.maps.tokfeat import hidden_size
@@ -255,6 +293,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         arm = body.arm()
     if arm is None:
         raise RecoveryError(f"arm did not resolve: {key}")
+    placement = _split_placement(
+        arm.kind,
+        gpus,
+        receiver_device_count=args.receiver_device_count,
+        receiver_devices=args.receiver_devices,
+    )
 
     locked_ids, locked_digests = load_locked_ids(args.item_lock, body.spec.id)
     every = eval_items_of(body.ctx, body.spec, body.items)
@@ -305,6 +349,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "eval_id": body.spec.id,
         "arm_label": arm.label,
         "arm_kind": arm.kind,
+        "placement": {name: list(devices) for name, devices in placement.items()} or {"pipeline": "normal"},
         "result": str(base),
         "result_key": base.stem,
         "lock": str(args.item_lock),
@@ -330,7 +375,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise RecoveryError(f"chunk index {args.chunk} is out of range 0..{len(chunks) - 1}")
     chunk = chunks[args.chunk]
     speed = node_speed(ctx, node, ctx.pipeline)
-    loaded = body.loaded(arm, speed, chunk.max_tokens, **_split_placement(arm.kind))
+    loaded = body.loaded(arm, speed, chunk.max_tokens, **placement)
     if args.probe_load:
         release_arm()
         print(json.dumps({"loaded": True, "chunk": chunk.index, "max_tokens": chunk.max_tokens}, sort_keys=True))

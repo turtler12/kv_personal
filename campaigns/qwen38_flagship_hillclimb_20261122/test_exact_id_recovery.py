@@ -16,6 +16,7 @@ from campaigns.qwen38_flagship_hillclimb_20261122.exact_id_recovery import (
     select_explicit_missing_ids,
     select_pending_ids,
 )
+from kvt.models.placement import Gpus
 from kvt.pipeline import steps
 from kvt.pipeline.steps import EvalBody
 
@@ -150,12 +151,47 @@ def test_execution_requires_selected_canonical_result_path(tmp_path: Path) -> No
 
 
 def test_exact_recovery_splits_only_mapped_arms() -> None:
-    assert _split_placement("mapped") == {
+    assert _split_placement("mapped", Gpus.parse("2x80")) == {
         "source_devices": ("cpu",),
         "receiver_devices": ("cuda:0",),
     }
-    assert _split_placement("native") == {}
-    assert _split_placement("control") == {}
+    assert _split_placement("mapped", Gpus.parse("2x80"), receiver_device_count=2) == {
+        "source_devices": ("cpu",),
+        "receiver_devices": ("cuda:0", "cuda:1"),
+    }
+    assert _split_placement("mapped", Gpus.parse("2x80"), receiver_devices="cuda:0, cuda:1") == {
+        "source_devices": ("cpu",),
+        "receiver_devices": ("cuda:0", "cuda:1"),
+    }
+    assert _split_placement("native", Gpus.parse("2x80")) == {}
+    assert _split_placement("control", Gpus.parse("2x80")) == {}
+
+
+@pytest.mark.parametrize(
+    ("arm_kind", "count", "devices"),
+    [
+        ("mapped", 0, None),
+        ("mapped", 3, None),
+        ("mapped", 2, "cuda:0,cuda:1"),
+        ("mapped", None, ""),
+        ("mapped", None, "cuda:0,"),
+        ("mapped", None, "cuda:0,cuda:0"),
+        ("mapped", None, "cpu,cuda:0"),
+        ("mapped", None, "cuda:2"),
+        ("native", 2, None),
+        ("control", None, "cuda:0"),
+    ],
+)
+def test_exact_recovery_receiver_placement_fails_closed(
+    arm_kind: str, count: int | None, devices: str | None,
+) -> None:
+    with pytest.raises(RecoveryError):
+        _split_placement(
+            arm_kind,
+            Gpus.parse("2x80"),
+            receiver_device_count=count,
+            receiver_devices=devices,
+        )
 
 
 def test_exact_recovery_split_load_keeps_normal_pipeline_placement(monkeypatch: pytest.MonkeyPatch) -> None:
