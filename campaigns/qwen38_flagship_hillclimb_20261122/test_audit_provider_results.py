@@ -109,18 +109,31 @@ def test_rejects_non_executable_lock(tmp_path: Path, schema: int, selection: str
         _audit(roots, lock)
 
 
-def test_rejects_nonexact_finished_ids_and_retry_completion(tmp_path: Path) -> None:
+def test_accepts_completed_retry_and_scores_final_row(tmp_path: Path) -> None:
     roots, lock, files = _fixture(tmp_path)
     cell = requested_cells()[0]
-    base, _ = files[(cell.eval_id, cell.arm)]
+    base, score = files[(cell.eval_id, cell.arm)]
     lines = base.read_text().splitlines()
-    row = json.loads(lines[1])
-    row["pass"] = "retry"
-    row["rid"] = f"{row['id']}|retry"
-    base.write_text(lines[0] + "\n" + _line(row) + lines[2] + "\n")
+    first = json.loads(lines[1])
+    first["finish"] = "length"
+    retry = dict(first)
+    retry.update({
+        "rid": f"{first['id']}|retry", "pass": "retry", "finish": "stop",
+        "text": f"retry-answer-{first['id']}",
+    })
+    base.write_text(lines[0] + "\n" + _line(first) + _line(retry) + lines[2] + "\n")
 
-    with pytest.raises(tool.AuditError, match="retry rows are forbidden"):
-        _audit(roots, lock)
+    score_lines = score.read_text().splitlines()
+    retry_score = json.loads(score_lines[1])
+    retry_score.update({
+        "rid": f"{retry['id']}|retry|{text_sha(str(retry['text']))}",
+        "pass": "retry", "text_sha": text_sha(str(retry["text"])),
+    })
+    score.write_text(score_lines[0] + "\n" + _line(retry_score) + score_lines[2] + "\n")
+
+    report = _audit(roots, lock)
+    assert report["status"] == "ok"
+    assert report["finished_ids"] == report["scores"] == 104
 
 
 def test_rejects_pending_retry_first_pass(tmp_path: Path) -> None:

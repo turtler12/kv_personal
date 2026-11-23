@@ -3,8 +3,8 @@
 
 The command is read-only. It discovers the campaign-owned cell in each provider
 root, validates every result against the executable schema-v2 item lock, and
-requires one finite score for every canonical item with no retry rows or pending
-out-of-budget first passes.
+requires one finite score for every canonical item's final merged row, with no
+pending out-of-budget first passes.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from campaigns.qwen38_flagship_hillclimb_20261122.curate_provider_results import
     discover,
     requested_cells,
 )
-from kvt.analysis.results import read_result, read_scores
+from kvt.analysis.results import merge_retry, read_result, read_scores
 from kvt.scoring.common import text_sha
 
 FORMAT = "qwen38-provider-cell-audit-v1"
@@ -90,32 +90,31 @@ def audit_cell(candidate: Candidate, locked_ids: tuple[str, ...]) -> dict[str, A
     if header.get("result_key") != candidate.result_key or header.get("eval_id") != candidate.eval_id:
         raise AuditError(f"{candidate.base}: result header changed during discovery")
 
+    merged, firsts, retry_pending = merge_retry(rows)
     expected = set(locked_ids)
-    ids = [row.id for row in rows.values()]
-    counts = Counter(ids)
+    first_ids = [row.id for row in firsts.values()]
+    counts = Counter(first_ids)
     duplicates = sorted(item_id for item_id, count in counts.items() if count != 1)
     missing = [item_id for item_id in locked_ids if item_id not in counts]
-    unknown = sorted(set(ids) - expected)
-    if duplicates or missing or unknown or len(rows) != len(locked_ids):
+    unknown = sorted(set(row.id for row in rows.values()) - expected)
+    selected_rids = {row.rid for row in firsts.values()} | {
+        row.rid for item_id, row in merged.items() if row is not firsts[item_id]
+    }
+    extra_rows = sorted(set(rows) - selected_rids)
+    if duplicates or missing or unknown or extra_rows or len(merged) != len(locked_ids):
         raise AuditError(
             f"{candidate.eval_id} {candidate.arm}: finished IDs are not exact: "
-            f"expected={len(locked_ids)}, rows={len(rows)}, missing={missing[:3]}, "
-            f"unknown={unknown[:3]}, repeated={duplicates[:3]}"
+            f"expected={len(locked_ids)}, merged={len(merged)}, missing={missing[:3]}, "
+            f"unknown={unknown[:3]}, repeated={duplicates[:3]}, extra_rows={extra_rows[:3]}"
         )
 
-    by_id = {row.id: row for row in rows.values()}
+    by_id = {item_id: merged[item_id] for item_id in locked_ids}
     unfinished = [item_id for item_id in locked_ids if by_id[item_id].text is None or by_id[item_id].finish is None]
-    retries = [item_id for item_id in locked_ids if by_id[item_id].pass_ != "first"]
-    retry_pending = [
-        item_id for item_id in locked_ids
-        if not by_id[item_id].looped and by_id[item_id].finish not in ("stop", None)
-    ]
     if unfinished:
         raise AuditError(f"{candidate.eval_id} {candidate.arm}: unfinished canonical IDs {unfinished[:3]}")
-    if retries:
-        raise AuditError(f"{candidate.eval_id} {candidate.arm}: retry rows are forbidden: {retries[:3]}")
     if retry_pending:
-        raise AuditError(f"{candidate.eval_id} {candidate.arm}: first-pass rows still require retry: {retry_pending[:3]}")
+        pending = [item_id for item_id in locked_ids if item_id in retry_pending]
+        raise AuditError(f"{candidate.eval_id} {candidate.arm}: first-pass rows still require retry: {pending[:3]}")
 
     score_dir = candidate.base.parent / f"{candidate.base.stem}.scores"
     score_paths = sorted(score_dir.glob("*.jsonl")) if score_dir.is_dir() and not score_dir.is_symlink() else []
