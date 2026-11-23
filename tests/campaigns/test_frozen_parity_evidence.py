@@ -9,6 +9,7 @@ from campaigns.frozen_scoring_parity_20261122.extract_evidence import (
     ARMS,
     EVAL_VIEWS,
     _bucket,
+    _require_complete,
     artifact_eval_id,
     discover,
     paired_bootstrap,
@@ -89,3 +90,21 @@ def test_ruler_and_mrcr_length_buckets_are_stable() -> None:
     assert _bucket("parity_mrcr200@off", {"bin": "0"}) == "4k-8k"
     assert _bucket("parity_mrcr200@off", {"bin": "3"}) == "32k-64k"
     assert _bucket("parity_math500@off", {}) is None
+
+
+def test_incomplete_locked_rows_are_rejected_before_summary() -> None:
+    complete = {"score": 1.0, "scored": True, "retry_pending": False}
+    row = {
+        "eval_id": "parity_fake@off",
+        "item_id": "item-1",
+        "arms": {arm: dict(complete) for arm in ARMS},
+    }
+    _require_complete([row])
+
+    row["arms"][ARMS[0]]["scored"] = False
+    with pytest.raises(ValueError, match=r"incomplete frozen-parity rows:.*item-1.*map:sup1k_s2_tok"):
+        _require_complete([row])
+
+    row["arms"][ARMS[0]] = None
+    with pytest.raises(ValueError, match="incomplete frozen-parity rows"):
+        _require_complete([row])

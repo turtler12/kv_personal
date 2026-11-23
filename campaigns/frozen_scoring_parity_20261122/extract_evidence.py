@@ -119,6 +119,29 @@ def _mean(values: Sequence[float]) -> float | None:
     return sum(values) / len(values) if values else None
 
 
+def _require_complete(inventory: Sequence[Mapping[str, Any]]) -> None:
+    """Refuse to summarize a locked population until every arm has a final score."""
+    incomplete: list[str] = []
+    for item in inventory:
+        arms = item.get("arms")
+        for arm in ARMS:
+            row = arms.get(arm) if isinstance(arms, Mapping) else None
+            score = row.get("score") if isinstance(row, Mapping) else None
+            if (
+                not isinstance(row, Mapping)
+                or row.get("scored") is not True
+                or row.get("retry_pending") is not False
+                or isinstance(score, bool)
+                or not isinstance(score, (int, float))
+                or not math.isfinite(float(score))
+            ):
+                incomplete.append(f"{item.get('eval_id')} {item.get('item_id')} {arm}")
+    if incomplete:
+        preview = ", ".join(incomplete[:10])
+        suffix = f" (and {len(incomplete) - 10} more)" if len(incomplete) > 10 else ""
+        raise ValueError(f"incomplete frozen-parity rows: {preview}{suffix}")
+
+
 def paired_bootstrap(rows: Sequence[Mapping[str, Any]], *, mapped_key: str = "mapped_score",
                      replicates: int = 10_000) -> dict[str, Any]:
     """Cluster-paired percentile CI, seeded from the canonical paired observations."""
@@ -221,6 +244,7 @@ def extract(root: Path, item_lock: Path, *, eval_ids: Sequence[str] | None = Non
                               "mapped_score": scores_by_arm[MAP_ARMS[0]],
                               "native_score": scores_by_arm[NATIVE_ARM]})
 
+    _require_complete(inventory)
     comparisons = []
     for eval_id in selected:
         rows = [row for row in inventory if row["eval_id"] == eval_id]
