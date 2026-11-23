@@ -163,8 +163,23 @@ def test_exact_recovery_splits_only_mapped_arms() -> None:
         "source_devices": ("cpu",),
         "receiver_devices": ("cuda:0", "cuda:1"),
     }
+    assert _split_placement("mapped", Gpus.parse("1x80"), receiver_cpu_offload=True) == {
+        "source_devices": ("cpu",),
+        "receiver_devices": ("cuda:0", "cpu"),
+    }
     assert _split_placement("native", Gpus.parse("2x80")) == {}
     assert _split_placement("control", Gpus.parse("2x80")) == {}
+
+
+def test_exact_recovery_cpu_offload_is_explicit_and_mutually_exclusive() -> None:
+    with pytest.raises(RecoveryError, match="explicit --receiver-cpu-offload"):
+        _split_placement("mapped", Gpus.parse("1x80"), receiver_devices="cuda:0,cpu")
+    with pytest.raises(RecoveryError, match="choose only one"):
+        _split_placement(
+            "mapped", Gpus.parse("2x80"), receiver_devices="cuda:0,cuda:1", receiver_cpu_offload=True
+        )
+    with pytest.raises(RecoveryError, match="mapped arms"):
+        _split_placement("native", Gpus.parse("1x80"), receiver_cpu_offload=True)
 
 
 @pytest.mark.parametrize(

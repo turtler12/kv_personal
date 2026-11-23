@@ -169,17 +169,23 @@ def _split_placement(
     *,
     receiver_device_count: int | None = None,
     receiver_devices: str | None = None,
+    receiver_cpu_offload: bool = False,
 ) -> dict[str, tuple[str, ...]]:
     """Resolve the opt-in mapped recovery split without changing normal pipeline placement."""
-    explicit = receiver_device_count is not None or receiver_devices is not None
-    if receiver_device_count is not None and receiver_devices is not None:
-        raise RecoveryError("choose only one of --receiver-device-count and --receiver-devices")
+    explicit = receiver_device_count is not None or receiver_devices is not None or receiver_cpu_offload
+    selected = sum(value is not None for value in (receiver_device_count, receiver_devices)) + int(receiver_cpu_offload)
+    if selected > 1:
+        raise RecoveryError(
+            "choose only one of --receiver-device-count, --receiver-devices, and --receiver-cpu-offload"
+        )
     if arm_kind != "mapped":
         if explicit:
             raise RecoveryError("receiver device overrides are supported only for mapped arms")
         return {}
 
-    if receiver_device_count is not None:
+    if receiver_cpu_offload:
+        devices = ("cuda:0", "cpu")
+    elif receiver_device_count is not None:
         if receiver_device_count < 1:
             raise RecoveryError("--receiver-device-count must be positive")
         devices = tuple(f"cuda:{index}" for index in range(receiver_device_count))
@@ -190,12 +196,18 @@ def _split_placement(
     else:
         devices = ("cuda:0",)
 
+    cuda_devices = tuple(device for device in devices if device != "cpu")
     if len(set(devices)) != len(devices):
         raise RecoveryError("receiver devices must be unique")
-    invalid = [device for device in devices if re.fullmatch(r"cuda:(0|[1-9]\d*)", device) is None]
+    invalid = [
+        device for device in devices
+        if device != "cpu" and re.fullmatch(r"cuda:(0|[1-9]\d*)", device) is None
+    ]
     if invalid:
         raise RecoveryError(f"receiver devices must use cuda:<index>: {invalid}")
-    outside = [device for device in devices if int(device.removeprefix("cuda:")) >= gpus.count]
+    if "cpu" in devices and not receiver_cpu_offload:
+        raise RecoveryError("CPU placement requires the explicit --receiver-cpu-offload mode")
+    outside = [device for device in cuda_devices if int(device.removeprefix("cuda:")) >= gpus.count]
     if outside:
         raise RecoveryError(f"receiver devices exceed --gpus count {gpus.count}: {outside}")
     return {"source_devices": ("cpu",), "receiver_devices": devices}
@@ -220,6 +232,10 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
                           help="mapped recovery receiver CUDA devices, starting at cuda:0")
     receiver.add_argument("--receiver-devices",
                           help="mapped recovery receiver CUDA devices, for example cuda:0,cuda:1")
+    receiver.add_argument(
+        "--receiver-cpu-offload", action="store_true",
+        help="exact mapped recovery on cuda:0 with byte-balanced whole-layer CPU offload",
+    )
     parser.add_argument("--chunk-max-items", type=int)
     parser.add_argument("--max-tokens", type=int, help="hard per-item feasibility ceiling")
     parser.add_argument("--tokenizer-cache", type=Path,
@@ -298,6 +314,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         gpus,
         receiver_device_count=args.receiver_device_count,
         receiver_devices=args.receiver_devices,
+        receiver_cpu_offload=args.receiver_cpu_offload,
     )
 
     locked_ids, locked_digests = load_locked_ids(args.item_lock, body.spec.id)
