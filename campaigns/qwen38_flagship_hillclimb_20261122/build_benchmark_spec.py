@@ -25,6 +25,8 @@ MAP_ARMS = (
     "map:task_deveval_qwen38_frozen",
     "map:task_bcb_t1024_qwen38_frozen",
 )
+EXTERNAL_INVENTORY_SCHEMA = "kvt-campaign-external-objects-v1"
+EXTERNAL_MARKER = "preverified"
 NATIVE_ARM = "native:receiver"
 ARMS = (*MAP_ARMS, NATIVE_ARM)
 PENDING_TEXT = {"", "pending", "unknown", "tbd", "todo", "n/a", "null", "none"}
@@ -103,6 +105,57 @@ def _verify_declared_artifact(root: Path, item: Mapping[str, Any], where: str) -
     if actual_digest != digest:
         raise ValidationError(f"{where}: SHA-256 mismatch for {item['path']}")
     return {"path": item["path"], "bytes": size, "sha256": digest}
+
+
+def load_external_inventory(path: Path) -> tuple[str, dict[str, dict[str, Any]], str]:
+    """Load the publication inventory without accessing any external object bytes."""
+    try:
+        raw = path.read_bytes()
+        inventory = json.loads(raw)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValidationError(f"external inventory is not readable valid JSON: {path}") from exc
+    if not isinstance(inventory, dict) or set(inventory) != {"schema", "source", "files"}:
+        raise ValidationError("external inventory must contain exactly schema, source, and files")
+    if inventory["schema"] != EXTERNAL_INVENTORY_SCHEMA or not isinstance(inventory["source"], str) or not inventory["source"]:
+        raise ValidationError(f"external inventory must use schema {EXTERNAL_INVENTORY_SCHEMA} and a non-empty string source")
+    if not isinstance(inventory["files"], list) or not inventory["files"]:
+        raise ValidationError("external inventory must contain at least one file")
+    files: dict[str, dict[str, Any]] = {}
+    for item in inventory["files"]:
+        if not isinstance(item, dict) or set(item) != {"path", "sha256", "size"}:
+            raise ValidationError("external inventory file entries require exactly path, sha256, and size")
+        relative = item.get("path")
+        pure = PurePosixPath(relative) if isinstance(relative, str) else PurePosixPath()
+        if (not isinstance(relative, str) or not relative or relative.startswith("/") or pure.is_absolute()
+                or any(part in {"", ".", ".."} for part in pure.parts)):
+            raise ValidationError(f"external inventory has unsafe path: {relative!r}")
+        digest, size = item.get("sha256"), item.get("size")
+        if not isinstance(digest, str) or len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+            raise ValidationError(f"external inventory has invalid SHA-256 for {relative}")
+        if isinstance(size, bool) or not isinstance(size, int) or size < 0:
+            raise ValidationError(f"external inventory has invalid size for {relative}")
+        if relative in files:
+            raise ValidationError(f"external inventory has duplicate path: {relative}")
+        files[relative] = {"path": relative, "bytes": size, "sha256": digest}
+    return inventory["source"], files, hashlib.sha256(raw).hexdigest()
+
+
+def _verify_external_artifact(item: Mapping[str, Any], inventory: Mapping[str, Mapping[str, Any]],
+                              inventory_sha256: str, where: str) -> dict[str, Any]:
+    if set(item) != {"path", "bytes", "sha256", "external", "external_inventory_sha256"}:
+        raise ValidationError(
+            f"{where}: external artifact requires exactly path, bytes, sha256, external, and external_inventory_sha256"
+        )
+    _required(item, ("path", "bytes", "sha256", "external", "external_inventory_sha256"), where)
+    if item["external"] != EXTERNAL_MARKER:
+        raise ValidationError(f"{where}: external marker must be {EXTERNAL_MARKER}")
+    if item["external_inventory_sha256"] != inventory_sha256:
+        raise ValidationError(f"{where}: external inventory SHA-256 mismatch")
+    expected = inventory.get(str(item["path"]))
+    declared = {"path": item["path"], "bytes": item["bytes"], "sha256": item["sha256"]}
+    if expected != declared:
+        raise ValidationError(f"{where}: path/bytes/SHA-256 do not exactly match external inventory")
+    return {**declared, "external": EXTERNAL_MARKER, "external_inventory_sha256": inventory_sha256}
 
 
 def _read_items(path: Path) -> list[dict[str, Any]]:
@@ -266,7 +319,8 @@ def _parse_time(value: Any, where: str) -> datetime:
     return parsed
 
 
-def _validate_metadata(metadata: Mapping[str, Any], *, repo_root: Path, kvt_root: Path) -> dict[str, Any]:
+def _validate_metadata(metadata: Mapping[str, Any], *, repo_root: Path, kvt_root: Path,
+                       external_inventory: Path | None = None) -> dict[str, Any]:
     _required(metadata, ("campaign", "status", "started_utc", "completed_utc", "public_base", "commits", "hardware", "pipeline", "maps", "task_pins"), "campaign metadata")
     if metadata["status"] != "completed":
         raise ValidationError("campaign metadata: status must be completed")
@@ -299,7 +353,13 @@ def _validate_metadata(metadata: Mapping[str, Any], *, repo_root: Path, kvt_root
     maps = metadata["maps"]
     if not isinstance(maps, Mapping) or set(maps) != set(MAP_ARMS):
         raise ValidationError(f"campaign metadata.maps must be exactly {', '.join(MAP_ARMS)}")
+    external_files: dict[str, dict[str, Any]] = {}
+    external_inventory_sha256 = ""
+    if external_inventory is not None:
+        _source, external_files, external_inventory_sha256 = load_external_inventory(external_inventory)
     verified_maps: dict[str, Any] = {}
+    external_paths: set[str] = set()
+    map_ids: set[str] = set()
     for arm in MAP_ARMS:
         entry = maps[arm]
         if not isinstance(entry, Mapping):
@@ -309,11 +369,30 @@ def _validate_metadata(metadata: Mapping[str, Any], *, repo_root: Path, kvt_root
         record = entry["record"]
         if not isinstance(artifact, Mapping) or not isinstance(record, Mapping):
             raise ValidationError(f"campaign metadata.maps.{arm}: artifact and record must be objects")
+        map_id = entry["map_id"]
+        if not isinstance(map_id, str) or not map_id or map_id in map_ids:
+            raise ValidationError(f"campaign metadata.maps.{arm}: map_id must be a unique non-empty string")
+        map_ids.add(map_id)
+        is_external = artifact.get("external") is not None
+        if is_external and external_inventory is None:
+            raise ValidationError(f"campaign metadata.maps.{arm}.artifact: external inventory is required")
+        if not is_external and external_inventory is not None:
+            raise ValidationError(f"campaign metadata.maps.{arm}.artifact: all three map artifacts must be external")
+        verified_artifact = (
+            _verify_external_artifact(artifact, external_files, external_inventory_sha256,
+                                      f"campaign metadata.maps.{arm}.artifact")
+            if is_external else
+            _verify_declared_artifact(kvt_root, artifact, f"campaign metadata.maps.{arm}.artifact")
+        )
+        if is_external:
+            external_paths.add(str(artifact["path"]))
         verified_maps[arm] = {
-            "map_id": entry["map_id"],
-            "artifact": _verify_declared_artifact(kvt_root, artifact, f"campaign metadata.maps.{arm}.artifact"),
+            "map_id": map_id,
+            "artifact": verified_artifact,
             "record": _verify_declared_artifact(kvt_root, record, f"campaign metadata.maps.{arm}.record"),
         }
+    if external_inventory is not None and (len(external_paths) != 3 or set(external_files) != external_paths):
+        raise ValidationError("external inventory must contain exactly the three declared map artifacts")
 
     task_pins = metadata["task_pins"]
     if not isinstance(task_pins, Mapping) or not task_pins:
@@ -356,8 +435,9 @@ def _per_eval(evidence: Mapping[str, Any]) -> list[dict[str, Any]]:
 
 
 def build_spec(*, evidence_dir: Path, metadata_path: Path, manifest_path: Path, item_lock_path: Path,
-               repo_root: Path, kvt_root: Path) -> dict[str, Any]:
-    metadata = _validate_metadata(_load_object(metadata_path), repo_root=repo_root, kvt_root=kvt_root)
+               repo_root: Path, kvt_root: Path, external_inventory: Path | None = None) -> dict[str, Any]:
+    metadata = _validate_metadata(_load_object(metadata_path), repo_root=repo_root, kvt_root=kvt_root,
+                                  external_inventory=external_inventory)
     manifest = _load_object(manifest_path)
     evidence, artifacts = _validate_evidence(evidence_dir, item_lock_path, kvt_root)
     if manifest.get("campaign_base_commit") != metadata["commits"]["base"]:
@@ -471,11 +551,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--item-lock", type=Path, default=frozen_dir / "item-lock.json")
     parser.add_argument("--repo-root", type=Path, required=True)
     parser.add_argument("--kvt-root", type=Path, required=True)
+    parser.add_argument("--external-inventory", type=Path)
     parser.add_argument("--output", type=Path, default=campaign_dir / "benchmark_spec.yaml")
     args = parser.parse_args(argv)
     try:
         spec = build_spec(evidence_dir=args.evidence_dir, metadata_path=args.metadata, manifest_path=args.manifest,
-                          item_lock_path=args.item_lock, repo_root=args.repo_root, kvt_root=args.kvt_root)
+                          item_lock_path=args.item_lock, repo_root=args.repo_root, kvt_root=args.kvt_root,
+                          external_inventory=args.external_inventory)
         write_spec(spec, args.output)
     except ValidationError as exc:
         parser.error(str(exc))

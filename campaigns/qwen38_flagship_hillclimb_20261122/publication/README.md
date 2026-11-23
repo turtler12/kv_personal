@@ -55,4 +55,10 @@ uploaded normally. `publication-manifest.json`, containing both local and extern
 last. The inventory SHA-256 values must come from the prior byte-for-byte verification record. Final credential-free public
 verification remains the end-to-end digest check.
 
+For the flagship benchmark's map-only external metadata mode, this must be the exact same inventory file supplied to
+`assemble_results.py --external-inventory` and `build_benchmark_spec.py --external-inventory`. Those tools require exactly
+the three expected map paths, unique map IDs, exact path/size/SHA-256 matches, and an `external: "preverified"` declaration
+that pins the SHA-256 of this inventory file. They never open or fabricate absent map bytes. Map records, task pins, result
+artifacts, and scores remain local and are verified normally.
+
 Use a new destination prefix when artifact contents intentionally change. Do not repoint an already published prefix.

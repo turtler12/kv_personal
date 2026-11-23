@@ -32,6 +32,7 @@ export POST_TP2_WORKSPACE="$WORK/post-tp2-prepared"
 export RUNPOD_FINAL_KVT="$WORK/runpod-final-kvt"
 export R2_DEST='r2:BUCKET/PUBLIC_PREFIX'            # new immutable prefix, no trailing slash
 export PUBLIC_BASE='https://PUBLIC_HOST/PUBLIC_PREFIX' # same prefix, public and credential-free
+export EXTERNAL_MAP_INVENTORY="$WORK/external-map-objects.json" # exact three-map publication inventory
 
 # Real campaign metadata, obtained from provider/job records rather than placeholders.
 export CAMPAIGN_COMMIT='9ca27a70b15a5349c7be55c3c5801588727074a4'
@@ -404,6 +405,25 @@ PY
 
 The provider fields record all three result owners and all four RunPod pod IDs while retaining the schema's required aggregate hardware keys. Do not collapse `runpod_aux` into the main `runpod` provenance or mislabel Lambda work as RunPod-only.
 
+When the three `map.safetensors` objects cannot be staged safely, create `EXTERNAL_MAP_INVENTORY` in the exact
+`kvt-campaign-external-objects-v1` format documented in `publication/README.md`. It must contain exactly those three map
+paths and no other files. Convert each metadata `artifact` to the following strict declaration using the matching inventory
+entry and the SHA-256 of the inventory file itself:
+
+```json
+{
+  "path": "maps/PAIR/RUN_KEY/map.safetensors",
+  "bytes": 123456789,
+  "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "external": "preverified",
+  "external_inventory_sha256": "lowercase_sha256_of_the_exact_inventory_file"
+}
+```
+
+The external mode is map-only and all-or-nothing. Records, task pins, results, scores, and pipeline metadata remain local
+and are byte-verified. Assembly rejects extra inventory entries, mixed local/external maps, duplicate map IDs, mismatched
+paths/sizes/digests, or a changed inventory checksum. It deliberately omits map bytes even if an input root contains them.
+
 ## 7. Assemble, extract evidence, and build the benchmark spec
 
 ```bash
@@ -417,7 +437,8 @@ uv run python campaigns/qwen38_flagship_hillclimb_20261122/assemble_results.py \
   --output-root "$WORK/final-kvt" \
   --metadata-template "$WORK/metadata-template.json" \
   --metadata-output "$WORK/campaign-metadata.json" \
-  --repo-root "$REPO"
+  --repo-root "$REPO" \
+  --external-inventory "$EXTERNAL_MAP_INVENTORY"
 
 CUDA_VISIBLE_DEVICES='' uv run python campaigns/frozen_scoring_parity_20261122/extract_evidence.py \
   --root "$WORK/final-kvt" \
@@ -432,6 +453,7 @@ uv run python campaigns/qwen38_flagship_hillclimb_20261122/build_benchmark_spec.
   --item-lock "$FINAL_ITEM_LOCK" \
   --repo-root "$REPO" \
   --kvt-root "$WORK/final-kvt" \
+  --external-inventory "$EXTERNAL_MAP_INVENTORY" \
   --output "$WORK/benchmark_spec.yaml"
 
 sha256sum --check "$WORK/benchmark_spec.yaml.sha256"
@@ -463,14 +485,16 @@ cp -p "$WORK/campaign-metadata.json" "$WORK/benchmark_spec.yaml" \
 uv run python - <<'PY' > "$WORK/publication-manifest.1.json"
 import json, os
 from pathlib import Path
-from campaigns.qwen38_flagship_hillclimb_20261122.publication.tool import build_manifest
-print(json.dumps(build_manifest(Path(os.environ["WORK"]) / "publication"), indent=2, sort_keys=True))
+from campaigns.qwen38_flagship_hillclimb_20261122.publication.tool import build_manifest, _load_external_inventory
+_, external = _load_external_inventory(Path(os.environ["EXTERNAL_MAP_INVENTORY"]))
+print(json.dumps(build_manifest(Path(os.environ["WORK"]) / "publication", external), indent=2, sort_keys=True))
 PY
 uv run python - <<'PY' > "$WORK/publication-manifest.2.json"
 import json, os
 from pathlib import Path
-from campaigns.qwen38_flagship_hillclimb_20261122.publication.tool import build_manifest
-print(json.dumps(build_manifest(Path(os.environ["WORK"]) / "publication"), indent=2, sort_keys=True))
+from campaigns.qwen38_flagship_hillclimb_20261122.publication.tool import build_manifest, _load_external_inventory
+_, external = _load_external_inventory(Path(os.environ["EXTERNAL_MAP_INVENTORY"]))
+print(json.dumps(build_manifest(Path(os.environ["WORK"]) / "publication", external), indent=2, sort_keys=True))
 PY
 cmp "$WORK/publication-manifest.1.json" "$WORK/publication-manifest.2.json"
 sha256sum "$WORK/publication-manifest.1.json" > "$WORK/publication-manifest.sha256"
@@ -482,16 +506,8 @@ Do not put `publication-manifest.json` inside the source tree. The publication t
 
 ```bash
 uv run python campaigns/qwen38_flagship_hillclimb_20261122/publication/tool.py publish \
-  "$WORK/publication" "$R2_DEST"
-
-# If the exact preverified maps already exist under one R2 prefix and staging all
-# map bytes locally would be unsafe, keep only small payloads in $WORK/publication.
-# Create the strict kvt-campaign-external-objects-v1 inventory described in
-# publication/README.md, using the recorded exact byte sizes and lowercase
-# SHA-256 digests, then publish to a brand-new empty prefix:
-uv run python campaigns/qwen38_flagship_hillclimb_20261122/publication/tool.py publish \
   "$WORK/publication" "$R2_DEST" \
-  --external-inventory "$WORK/external-map-objects.json"
+  --external-inventory "$EXTERNAL_MAP_INVENTORY"
 
 # Run in a clean environment so cloud credentials cannot affect verification.
 # This verifier requires HTTPS, refuses redirects, pins the public manifest to

@@ -141,7 +141,7 @@ def fixture(tmp_path: Path) -> dict[str, Path]:
     }
 
 
-def build(paths: dict[str, Path]) -> dict[str, object]:
+def build(paths: dict[str, Path], *, external_inventory: Path | None = None) -> dict[str, object]:
     return build_spec(
         evidence_dir=paths["evidence"],
         metadata_path=paths["metadata"],
@@ -149,7 +149,27 @@ def build(paths: dict[str, Path]) -> dict[str, object]:
         item_lock_path=paths["item_lock"],
         repo_root=paths["repo"],
         kvt_root=paths["kvt"],
+        external_inventory=external_inventory,
     )
+
+
+def externalize_maps(paths: dict[str, Path]) -> Path:
+    metadata = json.loads(paths["metadata"].read_text())
+    files = []
+    for arm in MAP_ARMS:
+        artifact = metadata["maps"][arm]["artifact"]
+        files.append({"path": artifact["path"], "size": artifact["bytes"], "sha256": artifact["sha256"]})
+        (paths["kvt"] / artifact["path"]).unlink()
+    inventory = paths["repo"] / "external-maps.json"
+    inventory.write_text(json.dumps({"schema": "kvt-campaign-external-objects-v1",
+                                     "source": "r2:bucket/preverified", "files": files}, sort_keys=True) + "\n")
+    inventory_sha256 = hashlib.sha256(inventory.read_bytes()).hexdigest()
+    for arm in MAP_ARMS:
+        metadata["maps"][arm]["artifact"].update(
+            {"external": "preverified", "external_inventory_sha256": inventory_sha256}
+        )
+    paths["metadata"].write_text(json.dumps(metadata, sort_keys=True) + "\n")
+    return inventory
 
 
 def test_builds_from_real_evidence_and_writes_deterministic_checksum(tmp_path: Path) -> None:
@@ -197,3 +217,31 @@ def test_rejects_pending_or_non_https_metadata(tmp_path: Path) -> None:
     paths["metadata"].write_text(json.dumps(metadata) + "\n")
     with pytest.raises(ValidationError, match="HTTPS"):
         build(paths)
+
+
+def test_builds_with_exact_external_map_inventory_without_map_bytes(tmp_path: Path) -> None:
+    paths = fixture(tmp_path)
+    inventory = externalize_maps(paths)
+
+    spec = build(paths, external_inventory=inventory)
+
+    for arm in MAP_ARMS:
+        artifact = spec["maps"][arm]["artifact"]  # type: ignore[index]
+        assert artifact["external"] == "preverified"
+        assert not (paths["kvt"] / artifact["path"]).exists()
+
+
+def test_rejects_external_inventory_with_extra_or_wrong_map(tmp_path: Path) -> None:
+    paths = fixture(tmp_path)
+    inventory = externalize_maps(paths)
+    value = json.loads(inventory.read_text())
+    value["files"].append({"path": "maps/extra/map.safetensors", "size": 1, "sha256": "0" * 64})
+    inventory.write_text(json.dumps(value, sort_keys=True) + "\n")
+    metadata = json.loads(paths["metadata"].read_text())
+    digest = hashlib.sha256(inventory.read_bytes()).hexdigest()
+    for arm in MAP_ARMS:
+        metadata["maps"][arm]["artifact"]["external_inventory_sha256"] = digest
+    paths["metadata"].write_text(json.dumps(metadata) + "\n")
+
+    with pytest.raises(ValidationError, match="exactly the three"):
+        build(paths, external_inventory=inventory)

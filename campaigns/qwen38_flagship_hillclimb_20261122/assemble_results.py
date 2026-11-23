@@ -17,9 +17,11 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from campaigns.qwen38_flagship_hillclimb_20261122.build_benchmark_spec import (
+    EXTERNAL_MARKER,
     MAP_ARMS,
     ValidationError,
     _validate_metadata,
+    load_external_inventory,
 )
 from kvt.store.rowlog import RowLogError, read_rowlog, read_with_shards
 
@@ -74,13 +76,17 @@ def _source_files(root: Path) -> list[tuple[PurePosixPath, Path]]:
     return files
 
 
-def _copy_roots(roots: Sequence[Path], staging: Path) -> list[dict[str, Any]]:
+def _copy_roots(roots: Sequence[Path], staging: Path,
+                *, excluded: set[PurePosixPath] | None = None) -> list[dict[str, Any]]:
+    excluded = excluded or set()
     seen: dict[PurePosixPath, tuple[int, str, Path]] = {}
     inventory: list[dict[str, Any]] = []
     for root in roots:
         root = root.resolve()
         source_count = 0
         for relative, source in _source_files(root):
+            if relative in excluded:
+                continue
             size, digest = source.stat().st_size, sha256(source)
             previous = seen.get(relative)
             if previous is not None:
@@ -151,7 +157,48 @@ def _materialize_artifact(value: Any, root: Path, where: str) -> dict[str, Any]:
     return declared
 
 
-def materialize_metadata(template: Mapping[str, Any], *, repo_root: Path, kvt_root: Path) -> dict[str, Any]:
+def _external_map_paths(template: Mapping[str, Any], inventory_path: Path) -> set[PurePosixPath]:
+    try:
+        _source, inventory, inventory_sha256 = load_external_inventory(inventory_path)
+    except ValidationError as exc:
+        raise AssemblyError(str(exc)) from exc
+    maps = template.get("maps")
+    if not isinstance(maps, Mapping) or set(maps) != set(MAP_ARMS):
+        raise AssemblyError(f"campaign metadata.maps must be exactly {', '.join(MAP_ARMS)}")
+    paths: set[PurePosixPath] = set()
+    map_ids: set[str] = set()
+    for arm in MAP_ARMS:
+        entry = maps[arm]
+        if not isinstance(entry, Mapping):
+            raise AssemblyError(f"campaign metadata.maps.{arm}: expected an object")
+        map_id, declared = entry.get("map_id"), entry.get("artifact")
+        if not isinstance(map_id, str) or not map_id or map_id in map_ids:
+            raise AssemblyError(f"campaign metadata.maps.{arm}: map_id must be a unique non-empty string")
+        map_ids.add(map_id)
+        if not isinstance(declared, Mapping):
+            raise AssemblyError(f"campaign metadata.maps.{arm}.artifact: expected an object")
+        expected_fields = {"path", "bytes", "sha256", "external", "external_inventory_sha256"}
+        if set(declared) != expected_fields or declared.get("external") != EXTERNAL_MARKER:
+            raise AssemblyError(
+                f"campaign metadata.maps.{arm}.artifact: external artifact requires exactly "
+                "path, bytes, sha256, external=preverified, and external_inventory_sha256"
+            )
+        if declared.get("external_inventory_sha256") != inventory_sha256:
+            raise AssemblyError(f"campaign metadata.maps.{arm}.artifact: external inventory SHA-256 mismatch")
+        expected = inventory.get(str(declared.get("path")))
+        compact = {field: declared.get(field) for field in ("path", "bytes", "sha256")}
+        if expected != compact:
+            raise AssemblyError(
+                f"campaign metadata.maps.{arm}.artifact: path/bytes/SHA-256 do not exactly match external inventory"
+            )
+        paths.add(_safe_relative(declared["path"], f"campaign metadata.maps.{arm}.artifact"))
+    if len(paths) != 3 or set(inventory) != {path.as_posix() for path in paths}:
+        raise AssemblyError("external inventory must contain exactly the three declared map artifacts")
+    return paths
+
+
+def materialize_metadata(template: Mapping[str, Any], *, repo_root: Path, kvt_root: Path,
+                         external_inventory: Path | None = None) -> dict[str, Any]:
     metadata = dict(template)
     pipeline = metadata.get("pipeline")
     if not isinstance(pipeline, Mapping):
@@ -169,9 +216,17 @@ def materialize_metadata(template: Mapping[str, Any], *, repo_root: Path, kvt_ro
         entry = maps[arm]
         if not isinstance(entry, Mapping) or "map_id" not in entry:
             raise AssemblyError(f"campaign metadata.maps.{arm}: expected map_id and artifacts")
+        artifact_value = entry.get("artifact")
+        is_external = isinstance(artifact_value, Mapping) and artifact_value.get("external") is not None
+        if is_external and external_inventory is None:
+            raise AssemblyError(f"campaign metadata.maps.{arm}.artifact: external inventory is required")
+        if external_inventory is not None and not is_external:
+            raise AssemblyError(f"campaign metadata.maps.{arm}.artifact: all three map artifacts must be external")
         materialized_maps[arm] = {
             "map_id": entry["map_id"],
-            "artifact": _materialize_artifact(entry.get("artifact"), kvt_root, f"campaign metadata.maps.{arm}.artifact"),
+            "artifact": dict(artifact_value) if is_external else _materialize_artifact(
+                artifact_value, kvt_root, f"campaign metadata.maps.{arm}.artifact"
+            ),
             "record": _materialize_artifact(entry.get("record"), kvt_root, f"campaign metadata.maps.{arm}.record"),
         }
     metadata["maps"] = materialized_maps
@@ -184,13 +239,14 @@ def materialize_metadata(template: Mapping[str, Any], *, repo_root: Path, kvt_ro
         for name, value in sorted(pins.items())
     }
     try:
-        return _validate_metadata(metadata, repo_root=repo_root, kvt_root=kvt_root)
+        return _validate_metadata(metadata, repo_root=repo_root, kvt_root=kvt_root,
+                                  external_inventory=external_inventory)
     except ValidationError as exc:
         raise AssemblyError(str(exc)) from exc
 
 
 def assemble(*, roots: Sequence[Path], output_root: Path, metadata_template: Path,
-             metadata_output: Path, repo_root: Path) -> dict[str, Any]:
+             metadata_output: Path, repo_root: Path, external_inventory: Path | None = None) -> dict[str, Any]:
     """Create a verified KVT root and builder-ready metadata without mutating inputs."""
     if not roots:
         raise AssemblyError("at least one KVT root is required")
@@ -215,12 +271,14 @@ def assemble(*, roots: Sequence[Path], output_root: Path, metadata_template: Pat
         raise AssemblyError(f"staging path already exists: {staging}")
     if metadata_staging.exists():
         raise AssemblyError(f"metadata staging path already exists: {metadata_staging}")
+    template = _load_object(metadata_template, "metadata template")
+    excluded = _external_map_paths(template, external_inventory) if external_inventory is not None else set()
     staging.mkdir(parents=True)
     try:
-        source_inventory = _copy_roots(resolved_roots, staging)
+        source_inventory = _copy_roots(resolved_roots, staging, excluded=excluded)
         _validate_result_rowlogs(staging)
         metadata = materialize_metadata(
-            _load_object(metadata_template, "metadata template"), repo_root=repo_root, kvt_root=staging
+            template, repo_root=repo_root, kvt_root=staging, external_inventory=external_inventory
         )
         files = [artifact(path, staging) for path in sorted(staging.rglob("*")) if path.is_file()]
         manifest = {"format": ASSEMBLY_FORMAT, "sources": source_inventory, "files": files}
@@ -252,11 +310,13 @@ def main() -> int:
     parser.add_argument("--metadata-template", type=Path, required=True)
     parser.add_argument("--metadata-output", type=Path, required=True)
     parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--external-inventory", type=Path)
     args = parser.parse_args()
     try:
         manifest = assemble(roots=args.roots, output_root=args.output_root,
                             metadata_template=args.metadata_template,
-                            metadata_output=args.metadata_output, repo_root=args.repo_root)
+                            metadata_output=args.metadata_output, repo_root=args.repo_root,
+                            external_inventory=args.external_inventory)
     except AssemblyError as exc:
         parser.error(str(exc))
     print(json.dumps({"output_root": str(args.output_root), "files": len(manifest["files"]),

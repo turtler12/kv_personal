@@ -58,6 +58,25 @@ def _root(path: Path, *, result: bytes | None = None) -> Path:
     return path
 
 
+def _externalize(template: dict[str, object], root: Path, inventory: Path) -> None:
+    files = []
+    maps = template["maps"]
+    assert isinstance(maps, dict)
+    for entry in maps.values():
+        assert isinstance(entry, dict)
+        relative = entry["artifact"]
+        assert isinstance(relative, str)
+        payload = (root / relative).read_bytes()
+        files.append({"path": relative, "size": len(payload), "sha256": hashlib.sha256(payload).hexdigest()})
+    inventory.write_text(json.dumps({"schema": "kvt-campaign-external-objects-v1",
+                                     "source": "r2:bucket/preverified", "files": files}, sort_keys=True) + "\n")
+    inventory_sha256 = hashlib.sha256(inventory.read_bytes()).hexdigest()
+    for entry, item in zip(maps.values(), files, strict=True):
+        assert isinstance(entry, dict)
+        entry["artifact"] = {"path": item["path"], "bytes": item["size"], "sha256": item["sha256"],
+                             "external": "preverified", "external_inventory_sha256": inventory_sha256}
+
+
 def test_assembles_deterministically_without_mutating_sources(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -145,3 +164,42 @@ def test_rejects_existing_destinations(tmp_path: Path) -> None:
     with pytest.raises(AssemblyError, match="already exists"):
         assemble(roots=[root], output_root=output, metadata_template=template,
                  metadata_output=tmp_path / "metadata.json", repo_root=repo)
+
+
+def test_external_maps_are_declared_but_never_copied_or_opened(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    root = _root(tmp_path / "root")
+    value = _template(repo)
+    inventory = tmp_path / "external.json"
+    _externalize(value, root, inventory)
+    template = tmp_path / "template.json"
+    template.write_text(json.dumps(value) + "\n")
+    output, metadata_path = tmp_path / "assembled", tmp_path / "metadata.json"
+
+    assemble(roots=[root], output_root=output, metadata_template=template,
+             metadata_output=metadata_path, repo_root=repo, external_inventory=inventory)
+
+    metadata = json.loads(metadata_path.read_text())
+    for arm in MAP_ARMS:
+        artifact = metadata["maps"][arm]["artifact"]
+        assert artifact["external"] == "preverified"
+        assert not (output / artifact["path"]).exists()
+        assert (output / metadata["maps"][arm]["record"]["path"]).is_file()
+
+
+def test_external_maps_fail_closed_on_inventory_mismatch(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    root = _root(tmp_path / "root")
+    value = _template(repo)
+    inventory = tmp_path / "external.json"
+    _externalize(value, root, inventory)
+    value["maps"][MAP_ARMS[0]]["artifact"]["bytes"] += 1  # type: ignore[index,operator]
+    template = tmp_path / "template.json"
+    template.write_text(json.dumps(value) + "\n")
+
+    with pytest.raises(AssemblyError, match="exactly match external inventory"):
+        assemble(roots=[root], output_root=tmp_path / "assembled", metadata_template=template,
+                 metadata_output=tmp_path / "metadata.json", repo_root=repo, external_inventory=inventory)
+    assert not (tmp_path / "assembled").exists()
