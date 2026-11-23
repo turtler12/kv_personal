@@ -46,9 +46,11 @@ def _now() -> str:
 
 def score_result(spec: EvalSpec, base: Path, *, items: Mapping[str, BenchItem], rules: GlobalsConfig,
                  harness: Path | None = None, ids: Collection[str] | None = None, lenient: bool = False,
+                 rids: Collection[str] | None = None,
                  **options: object) -> ScoreSummary:
     """Score the result file ``base`` (+ shards) of eval ``spec``; ``ids`` restricts to those items, ``lenient``
-    writes the scorer's format-lenient side score instead, ``options`` = run-time scorer objects (never settings)."""
+    writes the scorer's format-lenient side score instead, and ``rids`` can restrict exact result rows within those
+    items. ``options`` = run-time scorer objects (never settings)."""
     if spec.scorer is None:
         raise ValueError(f"{spec.id}: no scorer (choice rows are scored in run; traces are never scored)")
     info = scorer_info(spec.scorer)
@@ -72,7 +74,7 @@ def score_result(spec: EvalSpec, base: Path, *, items: Mapping[str, BenchItem], 
     lock = module.harness_lock(harness)
     reply = Reply.of(header, spec)
     wanted = [r for r in rows.values() if r.text is not None and r.finish is not None
-              and (ids is None or r.id in ids)]
+              and (ids is None or r.id in ids) and (rids is None or r.rid in rids)]
     out = score_path(base, name)
     head = {"format": SCORES_FORMAT, "result_key": header["result_key"], "scorer": name, "harness_lock": lock,
             "settings": settings, "created": _now()}

@@ -51,6 +51,18 @@ def test_incremental_and_retry(tmp_path: Path) -> None:
     assert (s3.rows, s3.new) == (2, 2)
 
 
+def test_exact_row_selector_scores_only_selected_retry(tmp_path: Path) -> None:
+    rows = _rows(2) + [row("q0", pass_="retry", doc="d0", text="<think>r</think>\n\nAnswer: B<|im_end|>")]
+    base = write_result(tmp_path, SPEC, ARM, MODELS, rows)
+
+    summary = score_result(SPEC, base, items=_items(2), rules=RULES, rids={"q0|retry", "q1|first"})
+
+    assert (summary.rows, summary.new, summary.pending) == (2, 2, 0)
+    _, scores = read_scores(summary.path)
+    assert {row["pass"] for row in scores.values()} == {"first", "retry"}
+    assert all(not key.startswith("q0|first|") for key in scores)
+
+
 def test_shards_are_scored(tmp_path: Path) -> None:
     base = write_result(tmp_path, SPEC, ARM, MODELS, _rows(2), shard=0, n_shards=2)
     write_result(tmp_path, SPEC, ARM, MODELS, _rows(4, 2), shard=1, n_shards=2)

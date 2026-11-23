@@ -14,7 +14,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from kvt.analysis.results import read_result, read_scores
+from kvt.analysis.results import merge_retry, read_result, read_scores
+from kvt.evals.base import ResultRow
 from kvt.pipeline.base import StepKey
 from kvt.pipeline.dag import load_context, nodes
 from kvt.pipeline.steps import ScoreBody
@@ -93,7 +94,7 @@ def resolve_target(pipeline: Path, score_key: str, lock: Path, base: Path) -> Ex
     return ExactScoreTarget(body, canonical_base, canonical_score, locked_ids)
 
 
-def validate_base(target: ExactScoreTarget) -> int:
+def validate_base(target: ExactScoreTarget) -> dict[str, ResultRow]:
     """Validate result provenance and exact canonical item completion before scoring."""
     header, rows = read_result(target.base)
     if not header:
@@ -107,31 +108,41 @@ def validate_base(target: ExactScoreTarget) -> int:
         raise ExactScoringError(
             f"{target.base}: header eval_id {header.get('eval_id')!r} != {target.body.spec.id!r}"
         )
+    merged, firsts, retry_pending = merge_retry(rows)
     locked = set(target.locked_ids)
-    counts = Counter(row.id for row in rows.values())
-    unknown = sorted(set(counts) - locked)
-    missing = [item_id for item_id in target.locked_ids if item_id not in counts]
-    repeated = sorted(item_id for item_id, count in counts.items() if count != 1)
-    if unknown or missing or repeated or len(rows) != len(target.locked_ids):
+    first_counts = Counter(row.id for row in rows.values() if row.pass_ == "first")
+    unknown = sorted({row.id for row in rows.values()} - locked)
+    missing = [item_id for item_id in target.locked_ids if item_id not in first_counts]
+    repeated = sorted(item_id for item_id, count in first_counts.items() if count != 1)
+    selected_rids = {row.rid for row in firsts.values()} | {
+        row.rid for item_id, row in merged.items() if row is not firsts[item_id]
+    }
+    extra_rows = sorted(set(rows) - selected_rids)
+    if unknown or missing or repeated or extra_rows or len(merged) != len(target.locked_ids):
         raise ExactScoringError(
-            f"{target.base}: finished IDs are not exact: expected={len(target.locked_ids)}, rows={len(rows)}, "
-            f"missing={missing[:3]}, unknown={unknown[:3]}, repeated={repeated[:3]}"
+            f"{target.base}: finished IDs are not exact: expected={len(target.locked_ids)}, merged={len(merged)}, "
+            f"missing={missing[:3]}, unknown={unknown[:3]}, repeated={repeated[:3]}, extra_rows={extra_rows[:3]}"
         )
-    incomplete = sorted({row.id for row in rows.values() if row.text is None or row.finish is None})
+    final_rows = {item_id: merged[item_id] for item_id in target.locked_ids}
+    incomplete = [item_id for item_id, row in final_rows.items() if row.text is None or row.finish is None]
     if incomplete:
         raise ExactScoringError(f"{target.base}: pending result rows for canonical IDs {incomplete[:3]}")
-    return len(rows)
+    if retry_pending:
+        pending = [item_id for item_id in target.locked_ids if item_id in retry_pending]
+        raise ExactScoringError(f"{target.base}: first-pass rows still require retry for canonical IDs {pending[:3]}")
+    return final_rows
 
 
-def validate_score_ids(target: ExactScoreTarget, *, require_complete: bool) -> None:
+def validate_score_ids(
+    target: ExactScoreTarget, final_rows: Mapping[str, ResultRow], *, require_complete: bool,
+) -> None:
     """Forbid score rows outside the exact locked result rows, before and after scoring."""
     header, scores = read_scores(target.score)
     if not header and not scores and not require_complete:
         return
     if header.get("result_key") != target.base.stem or header.get("scorer") != target.body.scorer:
         raise ExactScoringError(f"{target.score}: score header does not preserve canonical result/scorer names")
-    _, rows = read_result(target.base)
-    wanted = {f"{row.id}|{row.pass_}|{text_sha(row.text or '')}" for row in rows.values()}
+    wanted = {f"{row.id}|{row.pass_}|{text_sha(row.text or '')}" for row in final_rows.values()}
     missing = sorted(wanted - scores.keys()) if require_complete else []
     extra = sorted(scores.keys() - wanted)
     if missing or extra or (require_complete and len(scores) != len(target.locked_ids)):
@@ -141,31 +152,35 @@ def validate_score_ids(target: ExactScoreTarget, *, require_complete: bool) -> N
         )
 
 
-def validate_scores(target: ExactScoreTarget, summary: ScoreSummary, expected_rows: int) -> None:
+def validate_scores(
+    target: ExactScoreTarget, summary: ScoreSummary, final_rows: Mapping[str, ResultRow],
+) -> None:
     """Require the incremental scorer to leave every exact result row scored."""
     if summary.path.resolve() != target.score or summary.scorer != target.body.scorer:
         raise ExactScoringError(
             f"scorer changed canonical output: {summary.path} / {summary.scorer}, "
             f"expected {target.score} / {target.body.scorer}"
         )
+    expected_rows = len(final_rows)
     if summary.rows != expected_rows or summary.pending:
         raise ExactScoringError(
             f"{target.score}: unscored results remain: rows={summary.rows}/{expected_rows}, pending={summary.pending}"
         )
-    validate_score_ids(target, require_complete=True)
+    validate_score_ids(target, final_rows, require_complete=True)
 
 
 def run_exact_score(target: ExactScoreTarget) -> ScoreSummary:
-    expected_rows = validate_base(target)
-    validate_score_ids(target, require_complete=False)
+    final_rows = validate_base(target)
+    validate_score_ids(target, final_rows, require_complete=False)
     summary = score_result(
         target.body.spec,
         target.base,
         items=target.body.items_by_id(),
         rules=target.body.ctx.rules,
         ids=target.locked_ids,
+        rids={row.rid for row in final_rows.values()},
     )
-    validate_scores(target, summary, expected_rows)
+    validate_scores(target, summary, final_rows)
     return summary
 
 
