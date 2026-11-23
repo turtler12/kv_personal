@@ -9,7 +9,7 @@ Set these values explicitly. Do not guess map run keys, pod IDs, commits, timest
 ```bash
 set -euo pipefail
 
-export REPO=/root/kvc-finalize-0377d9d-git          # isolated hardened tooling checkout
+export REPO=/root/kvc-finalize-f938efa-git-v6          # isolated final-contract tooling checkout
 export RUNPOD_KVT=/workspace/kvt                   # main RunPod durable root, pod ir9vyw84cpfqia
 export RUNPOD_AUX_KVT='/workspace/qwen38-finalization-20261123/runpod-aux-root-v2' # verified merge of three aux shards
 export LAMBDA_HOST='ubuntu@68.209.74.213'           # SSH target, no credentials embedded
@@ -20,7 +20,7 @@ export PUBLIC_BASE='https://PUBLIC_HOST/PUBLIC_PREFIX' # same prefix, public and
 
 # Real campaign metadata, obtained from provider/job records rather than placeholders.
 export CAMPAIGN_COMMIT='9ca27a70b15a5349c7be55c3c5801588727074a4'
-export TOOLING_COMMIT='0377d9d'
+export TOOLING_COMMIT='f938efac8f286f9b1b9d045078c185f8254e9aa2'
 export BASE_COMMIT='FULL_40_HEX_COMMIT'
 export ULTRA_COMMIT='FULL_40_HEX_COMMIT'
 export STARTED_UTC='2026-11-22T00:00:00Z'
