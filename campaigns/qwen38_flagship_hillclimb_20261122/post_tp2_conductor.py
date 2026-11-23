@@ -2,10 +2,11 @@
 """Prepare the complete local post-TP2 preservation and finalization workflow.
 
 This conductor never executes scoring, audits, publication, or remote workloads. It
-fails closed while inventorying immutable inputs, assembling the three high-context
-lanes, preparing exact scoring, merging the fixed 16-cell RunPod overlay, and writing
-one operator-reviewable script that materializes, scores, inventories, and exactly
-audits the final 52-cell provider partition.
+fails closed while inventorying immutable inputs, building the stripped 19-cell
+RunPod base, assembling the three high-context lanes, preparing exact scoring,
+merging the fixed 16-cell RunPod overlay, and writing one operator-reviewable script
+that materializes, scores, inventories, and exactly audits the final 52-cell provider
+partition.
 """
 from __future__ import annotations
 
@@ -21,6 +22,8 @@ from typing import Any
 
 from campaigns.qwen38_flagship_hillclimb_20261122 import (
     assemble_high_context_lanes,
+    assemble_runpod_recovery,
+    build_stripped_runpod_root,
     merge_overlay_specs,
     prepare_high_context_scoring,
 )
@@ -30,9 +33,11 @@ INPUT_LABELS = (
     "item_lock",
     "lambda_root",
     "runpod_aux_root",
-    "runpod_root",
-    "tp1_root",
-    "tp2_root",
+    "recovery_a",
+    "recovery_b",
+    "recovery_c",
+    "tp2_base_root",
+    "tp2_shard_root",
     "preliminary_exact_spec",
 )
 
@@ -147,17 +152,20 @@ def _render_execution_script(*, workspace: Path, destination: Path, plan: Mappin
     return "\n".join(lines)
 
 
-def prepare(*, item_lock: Path, lambda_root: Path, runpod_aux_root: Path, runpod_root: Path,
-            tp1_root: Path, tp2_root: Path, preliminary_exact_spec: Path,
+def prepare(*, item_lock: Path, lambda_root: Path, runpod_aux_root: Path,
+            recovery_a: Path, recovery_b: Path, recovery_c: Path,
+            tp2_base_root: Path, tp2_shard_root: Path, preliminary_exact_spec: Path,
             workspace: Path, destination: Path) -> dict[str, Any]:
     """Prepare all local post-TP2 artifacts, deleting the workspace on any failure."""
     inputs = {
         "item_lock": item_lock,
         "lambda_root": lambda_root,
         "runpod_aux_root": runpod_aux_root,
-        "runpod_root": runpod_root,
-        "tp1_root": tp1_root,
-        "tp2_root": tp2_root,
+        "recovery_a": recovery_a,
+        "recovery_b": recovery_b,
+        "recovery_c": recovery_c,
+        "tp2_base_root": tp2_base_root,
+        "tp2_shard_root": tp2_shard_root,
         "preliminary_exact_spec": preliminary_exact_spec,
     }
     workspace = workspace.resolve()
@@ -178,18 +186,26 @@ def prepare(*, item_lock: Path, lambda_root: Path, runpod_aux_root: Path, runpod
         }
         (workspace / "preservation.json").write_text(json.dumps(preservation, indent=2, sort_keys=True) + "\n")
 
+        stripped_root = workspace / "stripped-runpod-base"
+        legacy_shards = workspace / "legacy-high-context-shards"
+        stripped = build_stripped_runpod_root.build(
+            root_a=recovery_a, root_b=recovery_b, root_c=recovery_c,
+            tp2_base_root=tp2_base_root, destination=stripped_root,
+            legacy_shard_destination=legacy_shards,
+        )
+        validated_tp2_shards = build_stripped_runpod_root.validate_tp2_shards(tp2_shard_root)
         recovery = {lane: workspace / f"recovery-{lane}" for lane in "abc"}
         assembly = assemble_high_context_lanes.assemble(
-            preserved_root=runpod_root,
-            tp1_root=tp1_root,
-            tp2_root=tp2_root,
+            preserved_root=stripped_root,
+            tp1_root=legacy_shards,
+            tp2_root=validated_tp2_shards,
             recovery_a=recovery["a"],
             recovery_b=recovery["b"],
             recovery_c=recovery["c"],
         )
         plan = prepare_high_context_scoring.build_plan(
             item_lock=item_lock,
-            preserved_root=runpod_root,
+            preserved_root=stripped_root,
             recovery_roots=recovery,
             destination=destination,
         )
@@ -221,6 +237,9 @@ def prepare(*, item_lock: Path, lambda_root: Path, runpod_aux_root: Path, runpod
             "destination": str(destination),
             "preservation": "preservation.json",
             "assembly_format": assembly["format"],
+            "stripped_root_format": stripped["format"],
+            "runpod_owned_cells": stripped["owned_cells"],
+            "replaced_high_context_cells": stripped["replaced_high_context_cells"],
             "high_context_cells": len(plan["cells"]),
             "merged_overlay_cells": len(merged["cells"]),
             "execution_script": script.name,
@@ -245,9 +264,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--item-lock", type=Path, required=True)
     parser.add_argument("--lambda-root", type=Path, required=True)
     parser.add_argument("--runpod-aux-root", type=Path, required=True)
-    parser.add_argument("--runpod-root", type=Path, required=True)
-    parser.add_argument("--tp1-root", type=Path, required=True)
-    parser.add_argument("--tp2-root", type=Path, required=True)
+    parser.add_argument("--recovery-a", type=Path, required=True)
+    parser.add_argument("--recovery-b", type=Path, required=True)
+    parser.add_argument("--recovery-c", type=Path, required=True)
+    parser.add_argument("--tp2-base-root", type=Path, required=True)
+    parser.add_argument("--tp2-shard-root", type=Path, required=True)
     parser.add_argument("--preliminary-exact-spec", type=Path, required=True)
     parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument("--destination", type=Path, required=True)
@@ -258,7 +279,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     try:
         report = prepare(**vars(args))
-    except (ConductorError, assemble_high_context_lanes.LaneAssemblyError,
+    except (ConductorError, build_stripped_runpod_root.StrippedRootError,
+            assemble_runpod_recovery.RecoveryAssemblyError,
+            assemble_high_context_lanes.LaneAssemblyError,
             prepare_high_context_scoring.PreparationError, merge_overlay_specs.MergeError,
             OSError) as exc:
         print(f"error: {exc}")

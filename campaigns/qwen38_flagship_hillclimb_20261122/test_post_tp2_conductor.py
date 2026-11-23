@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from campaigns.qwen38_flagship_hillclimb_20261122 import merge_overlay_specs
+from campaigns.qwen38_flagship_hillclimb_20261122 import assemble_runpod_recovery, merge_overlay_specs
 from campaigns.qwen38_flagship_hillclimb_20261122 import post_tp2_conductor as tool
 from campaigns.qwen38_flagship_hillclimb_20261122.prepare_high_context_scoring import (
     CELLS,
@@ -19,7 +19,12 @@ def _line(value: object) -> bytes:
 
 
 def _header(eval_id: str, arm: str, result_key: str) -> dict[str, object]:
-    return {"format": "kvt-result-v1", "eval_id": eval_id, "arm_label": arm, "result_key": result_key}
+    header: dict[str, object] = {"format": "kvt-result-v1", "eval_id": eval_id,
+                                 "arm_label": arm if arm != "native:receiver" else "native:qwen3.8-27b",
+                                 "result_key": result_key}
+    if arm == "native:receiver":
+        header["arm"] = {"kind": "native", "model": {"hf_id": "Qwen/Qwen3.8-27B"}}
+    return header
 
 
 def _lock(path: Path) -> Path:
@@ -27,39 +32,42 @@ def _lock(path: Path) -> Path:
         "schema_version": 2,
         "selection": {"kind": "pair_items_of", "pipeline": "pipeline.toml", "pair": "flagship"},
         "evals": {
-            "parity_mrcr200@off": {"n": 2, "items": [{"id": "m1"}, {"id": "m2"}]},
-            "parity_longbench2_200@off": {"n": 2, "items": [{"id": "l1"}, {"id": "l2"}]},
+            "parity_mrcr200@off": {"n": 3, "items": [{"id": "m1"}, {"id": "m2"}, {"id": "m3"}]},
+            "parity_longbench2_200@off": {"n": 3, "items": [{"id": "l1"}, {"id": "l2"}, {"id": "l3"}]},
         },
     }))
     return path
 
 
 def _inputs(tmp_path: Path) -> dict[str, Path]:
-    runpod = tmp_path / "runpod"
-    tp1 = tmp_path / "tp1"
-    tp2 = tmp_path / "tp2"
-    for root in (runpod, tp1, tp2):
-        (root / "results").mkdir(parents=True)
-    for index, (eval_id, arm, result_key, _scorer, _lane) in enumerate(CELLS):
+    recovery = {name: tmp_path / f"recovery-{name.lower()}" for name in "ABC"}
+    tp2_base = tmp_path / "tp2-base"
+    tp2_shards = tmp_path / "tp2-shards"
+    high = {(eval_id, arm): result_key for eval_id, arm, result_key, _scorer, _lane in CELLS}
+    for index, (root_name, eval_id, arm) in enumerate(assemble_runpod_recovery.owned_cells()):
+        result_key = high.get((eval_id, arm), f"{index + 1:016x}")
         relative = _result_relative(eval_id, arm, result_key)
-        base = runpod / relative
+        base = recovery[root_name] / relative
         base.parent.mkdir(parents=True, exist_ok=True)
+        item_prefix = "m" if eval_id.startswith("parity_mrcr") else "l"
         base.write_bytes(
             _line({"header": _header(eval_id, arm, result_key)})
-            + _line({"rid": f"base-{index}", "id": "m1" if eval_id.startswith("parity_mrcr") else "l1", "pass": "first"})
+            + _line({"rid": f"base-{index}", "id": f"{item_prefix}1", "pass": "first"})
         )
-        for source, item in ((tp1, "m2" if eval_id.startswith("parity_mrcr") else "l2"), (tp2, None)):
-            if item is None:
-                continue
-            shard = source / relative
-            shard.parent.mkdir(parents=True, exist_ok=True)
-            shard = shard.with_name(f"{result_key}.shard{index}.jsonl")
-            shard.write_bytes(
-                _line({"header": {**_header(eval_id, arm, result_key), "shard": index}})
-                + _line({"rid": f"recovery-{index}", "id": item, "pass": "first"})
-            )
-    # TP2 must be a non-empty regular result tree, while recovery rows may all be in TP1.
-    (tp2 / "results" / "delivery.json").write_text("{}\n")
+        shard = base.with_name(f"{result_key}.shard2.jsonl")
+        shard.write_bytes(_line({"header": {**_header(eval_id, arm, result_key), "shard": 2}})
+                          + _line({"rid": f"legacy-{index}", "id": f"{item_prefix}2", "pass": "first"}))
+        score = base.parent / f"{result_key}.scores" / "exact@v1.jsonl"
+        score.parent.mkdir()
+        score.write_bytes(_line({"header": {"format": "kvt-scores-v1", "result_key": result_key}}))
+        if (eval_id, arm) in high:
+            replacement = tp2_base / relative
+            replacement.parent.mkdir(parents=True, exist_ok=True)
+            replacement.write_bytes(_line({"header": _header(eval_id, arm, result_key)}))
+            tp2_shard = (tp2_shards / relative).with_name(f"{result_key}.shard0.jsonl")
+            tp2_shard.parent.mkdir(parents=True, exist_ok=True)
+            tp2_shard.write_bytes(_line({"header": {**_header(eval_id, arm, result_key), "shard": 0}})
+                                  + _line({"rid": f"tp2-{index}", "id": f"{item_prefix}3", "pass": "first"}))
 
     lambda_root = tmp_path / "lambda"
     aux_root = tmp_path / "runpod-aux"
@@ -86,9 +94,11 @@ def _inputs(tmp_path: Path) -> dict[str, Path]:
         "item_lock": _lock(tmp_path / "item-lock.json"),
         "lambda_root": lambda_root,
         "runpod_aux_root": aux_root,
-        "runpod_root": runpod,
-        "tp1_root": tp1,
-        "tp2_root": tp2,
+        "recovery_a": recovery["A"],
+        "recovery_b": recovery["B"],
+        "recovery_c": recovery["C"],
+        "tp2_base_root": tp2_base,
+        "tp2_shard_root": tp2_shards,
         "preliminary_exact_spec": preliminary,
     }
 
@@ -103,6 +113,8 @@ def test_prepares_preservation_assembly_merge_scoring_and_exact_audit(tmp_path: 
     assert report["status"] == "prepared"
     assert report["remote_actions"] == 0
     assert report["published"] is False
+    assert report["runpod_owned_cells"] == 19
+    assert report["replaced_high_context_cells"] == 6
     assert report["high_context_cells"] == 6
     assert report["merged_overlay_cells"] == 16
     assert not destination.exists()
@@ -167,6 +179,7 @@ def test_inventory_is_deterministic_and_source_roots_remain_unchanged(tmp_path: 
 @pytest.mark.parametrize("mutation,match", [
     ("bad_overlay", "invalid result key"),
     ("symlink", "refusing symlink"),
+    ("extra_tp2_shard", "exactly the six canonical shard0"),
     ("existing_destination", "final destination must not exist"),
 ])
 def test_fails_closed_without_partial_workspace_or_destination(
@@ -180,11 +193,16 @@ def test_fails_closed_without_partial_workspace_or_destination(
         payload["cells"][0]["result_key"] = "bad"
         inputs["preliminary_exact_spec"].write_text(json.dumps(payload))
     elif mutation == "symlink":
-        (inputs["tp2_root"] / "results" / "link").symlink_to(inputs["item_lock"])
+        (inputs["tp2_shard_root"] / "results" / "link").symlink_to(inputs["item_lock"])
+    elif mutation == "extra_tp2_shard":
+        (inputs["tp2_shard_root"] / "results" / "extra.jsonl").write_bytes(
+            _line({"header": {"format": "kvt-result-v1", "result_key": "extra"}})
+        )
     else:
         destination.mkdir()
 
-    with pytest.raises((tool.ConductorError, merge_overlay_specs.MergeError), match=match):
+    with pytest.raises((tool.ConductorError, tool.build_stripped_runpod_root.StrippedRootError,
+                        merge_overlay_specs.MergeError), match=match):
         tool.prepare(**inputs, workspace=workspace, destination=destination)
 
     assert not workspace.exists()
