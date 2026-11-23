@@ -24,11 +24,13 @@ def _item(name: str) -> dict[str, str]:
     return {"doc": f"doc:{name}", "id": f"item:{name}", "prompt_sha256": hashlib.sha256(name.encode()).hexdigest()}
 
 
-def _entry(items: list[dict[str, str]]) -> dict[str, object]:
+def _entry(items: list[dict[str, str]], *, requested_n: int | None = None, skipped: int = 0) -> dict[str, object]:
     return {
         "items": items,
         "items_sha256": hashlib.sha256(json.dumps(items, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
         "n": len(items),
+        "requested_n": len(items) if requested_n is None else requested_n,
+        "skipped": skipped,
     }
 
 
@@ -48,8 +50,13 @@ def _source(tmp_path: Path) -> tuple[Path, Path]:
     manifest_path = tmp_path / "manifest.json"
     manifest_path.write_bytes(_bytes(manifest))
     item_lock = {
-        "schema_version": 1,
+        "schema_version": 2,
         "manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+        "selection": {
+            "kind": "pair_items_of",
+            "pipeline": "configs/pipelines/qwen3.5-4b-q38-taskmaps-frozen-parity-20261122.toml",
+            "pair": "qwen3.5-4b__qwen3.8-27b",
+        },
         "evals": lock_evals,
     }
     item_lock_path = tmp_path / "item-lock.json"
@@ -131,12 +138,6 @@ def test_real_frozen_contract_has_verified_math_prefix(tmp_path: Path) -> None:
 def test_schema_v2_preserves_executable_selection_and_counts(tmp_path: Path) -> None:
     manifest_path, item_lock_path = _source(tmp_path)
     lock = json.loads(item_lock_path.read_text())
-    lock["schema_version"] = 2
-    lock["selection"] = {
-        "kind": "pair_items_of",
-        "pipeline": "configs/pipelines/frozen.toml",
-        "pair": "source__receiver",
-    }
     for entry in lock["evals"].values():
         entry["requested_n"] = entry["n"] + 2
         entry["skipped"] = 2
@@ -155,10 +156,23 @@ def test_schema_v2_preserves_executable_selection_and_counts(tmp_path: Path) -> 
     assert derived["evals"][SUPERSET_EVAL]["items_sha256"] == expected_hash
 
 
+def test_rejects_legacy_schema_v1_lock(tmp_path: Path) -> None:
+    manifest_path, item_lock_path = _source(tmp_path)
+    lock = json.loads(item_lock_path.read_text())
+    lock["schema_version"] = 1
+    lock.pop("selection")
+    for entry in lock["evals"].values():
+        entry.pop("requested_n")
+        entry.pop("skipped")
+    item_lock_path.write_bytes(_bytes(lock))
+    with pytest.raises(ContractError, match="schema_version must be 2"):
+        materialize(manifest_path, item_lock_path, tmp_path / "manifest.out", tmp_path / "lock.out")
+
+
 def test_schema_v2_rejects_missing_selection_provenance(tmp_path: Path) -> None:
     manifest_path, item_lock_path = _source(tmp_path)
     lock = json.loads(item_lock_path.read_text())
-    lock["schema_version"] = 2
+    lock.pop("selection")
     item_lock_path.write_bytes(_bytes(lock))
     with pytest.raises(ContractError, match="selection provenance"):
         materialize(manifest_path, item_lock_path, tmp_path / "manifest.out", tmp_path / "lock.out")

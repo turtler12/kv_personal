@@ -1,6 +1,6 @@
 # Finalization runbook
 
-This runbook is intentionally non-destructive. Run it on the main RunPod worker only after the three logical provider roots have completed and scored their assigned cells. The `runpod_aux` logical root is assembled from three independently verified H200 shard roots. It matches campaign compute commit `9ca27a70b15a5349c7be55c3c5801588727074a4` and hardened tooling commit `0377d9d`. It does not change pipeline configs, resume jobs, provider roots, pods, or remote objects. Every generated path must be new.
+This runbook is intentionally non-destructive. Run it on the main RunPod worker only after the three logical provider roots have completed and scored their assigned cells. The `runpod_aux` logical root is assembled from three independently verified H200 shard roots. It matches campaign compute commit `9ca27a70b15a5349c7be55c3c5801588727074a4` and schema-v2 executable-lock tooling commit `e52c6d755644f791eb0c63b2d9e3086a75cd8a98`. It does not change pipeline configs, resume jobs, provider roots, pods, or remote objects. Every generated path must be new.
 
 ## Required operator inputs
 
@@ -9,18 +9,20 @@ Set these values explicitly. Do not guess map run keys, pod IDs, commits, timest
 ```bash
 set -euo pipefail
 
-export REPO=/root/kvc-finalize-f938efa-git-v6          # isolated final-contract tooling checkout
+export REPO=/root/kvc-finalize-e52c6d7-git-v7          # isolated schema-v2 final-contract tooling checkout
 export RUNPOD_KVT=/workspace/kvt                   # main RunPod durable root, pod ir9vyw84cpfqia
 export RUNPOD_AUX_KVT='/workspace/qwen38-finalization-20261123/runpod-aux-root-v2' # verified merge of three aux shards
 export LAMBDA_HOST='ubuntu@68.209.74.213'           # SSH target, no credentials embedded
 export LAMBDA_KVT='/home/ubuntu/kvt-q38-frozen-native-durable'
 export WORK=/workspace/finalize-qwen38-20261123    # MUST NOT EXIST
+export FINAL_MANIFEST="$WORK/frozen/manifest.json" # materializer output; sole downstream manifest
+export FINAL_ITEM_LOCK="$WORK/frozen/item-lock.json" # materializer output; sole downstream executable lock
 export R2_DEST='r2:BUCKET/PUBLIC_PREFIX'            # new immutable prefix, no trailing slash
 export PUBLIC_BASE='https://PUBLIC_HOST/PUBLIC_PREFIX' # same prefix, public and credential-free
 
 # Real campaign metadata, obtained from provider/job records rather than placeholders.
 export CAMPAIGN_COMMIT='9ca27a70b15a5349c7be55c3c5801588727074a4'
-export TOOLING_COMMIT='f938efac8f286f9b1b9d045078c185f8254e9aa2'
+export TOOLING_COMMIT='e52c6d755644f791eb0c63b2d9e3086a75cd8a98'
 export BASE_COMMIT='FULL_40_HEX_COMMIT'
 export ULTRA_COMMIT='FULL_40_HEX_COMMIT'
 export STARTED_UTC='2026-11-22T00:00:00Z'
@@ -97,15 +99,20 @@ mkdir "$WORK/frozen"
 uv run python campaigns/qwen38_flagship_hillclimb_20261122/materialize_final_contract.py \
   --manifest "$REPO/campaigns/frozen_scoring_parity_20261122/manifest.json" \
   --item-lock "$REPO/campaigns/frozen_scoring_parity_20261122/item-lock.json" \
-  --output-manifest "$WORK/frozen/manifest.json" \
-  --output-item-lock "$WORK/frozen/item-lock.json"
+  --output-manifest "$FINAL_MANIFEST" \
+  --output-item-lock "$FINAL_ITEM_LOCK"
 
-uv run python - "$WORK/frozen/manifest.json" "$WORK/frozen/item-lock.json" <<'PY'
+uv run python - "$FINAL_MANIFEST" "$FINAL_ITEM_LOCK" <<'PY'
 import json, sys
 from campaigns.qwen38_flagship_hillclimb_20261122.curate_provider_results import ALL_EVALS
 manifest, lock = (json.load(open(path)) for path in sys.argv[1:])
 if list(manifest.get("datasets", {})) != [eval_id.removesuffix("@off") for eval_id in ALL_EVALS]:
     raise SystemExit("derived manifest is not in canonical 13-eval order")
+if lock.get("schema_version") != 2:
+    raise SystemExit("derived item lock is not schema-v2 executable")
+selection = lock.get("selection")
+if not isinstance(selection, dict) or selection.get("kind") != "pair_items_of":
+    raise SystemExit("derived item lock lacks executable pair_items_of provenance")
 if list(lock.get("evals", {})) != list(ALL_EVALS):
     raise SystemExit("derived item lock is not in canonical 13-eval order")
 exclusions = lock.get("derivation", {}).get("exclusions")
@@ -114,7 +121,7 @@ if not isinstance(exclusions, list) or len(exclusions) != 1 or exclusions[0].get
 PY
 ```
 
-The materializer refuses malformed or unbound source files, unexpected eval membership, invalid item digests, a non-prefix Math-200 population, symlink inputs, or existing output paths. Never substitute the original 14-eval files later in this runbook.
+The materializer refuses legacy schema-v1 locks, malformed or unbound source files, unexpected eval membership, invalid executable selection counts or item digests, a non-prefix Math-200 population, symlink inputs, or existing output paths. `FINAL_MANIFEST` and `FINAL_ITEM_LOCK` are the only contract paths accepted by evidence extraction, spec construction, and publication below. Never substitute the original 14-eval files later in this runbook.
 
 ## 3. Curate the exact provider-owned result cells
 
@@ -279,15 +286,15 @@ uv run python campaigns/qwen38_flagship_hillclimb_20261122/assemble_results.py \
 
 CUDA_VISIBLE_DEVICES='' uv run python campaigns/frozen_scoring_parity_20261122/extract_evidence.py \
   --root "$WORK/final-kvt" \
-  --item-lock "$WORK/frozen/item-lock.json" \
+  --item-lock "$FINAL_ITEM_LOCK" \
   --output-dir "$WORK/evidence" \
   --bootstrap-replicates 10000
 
 uv run python campaigns/qwen38_flagship_hillclimb_20261122/build_benchmark_spec.py \
   --evidence-dir "$WORK/evidence" \
   --metadata "$WORK/campaign-metadata.json" \
-  --manifest "$WORK/frozen/manifest.json" \
-  --item-lock "$WORK/frozen/item-lock.json" \
+  --manifest "$FINAL_MANIFEST" \
+  --item-lock "$FINAL_ITEM_LOCK" \
   --repo-root "$REPO" \
   --kvt-root "$WORK/final-kvt" \
   --output "$WORK/benchmark_spec.yaml"
@@ -306,8 +313,8 @@ mkdir "$WORK/publication"
 cp -a "$WORK/final-kvt/." "$WORK/publication/"
 mkdir -p "$WORK/publication/evidence" "$WORK/publication/frozen" "$WORK/publication/campaign"
 cp -p "$WORK/evidence/evidence.json" "$WORK/evidence/items.jsonl" "$WORK/publication/evidence/"
-cp -p "$WORK/frozen/item-lock.json" "$WORK/frozen/manifest.json" \
-      "$WORK/publication/frozen/"
+cp -p "$FINAL_ITEM_LOCK" "$WORK/publication/frozen/item-lock.json"
+cp -p "$FINAL_MANIFEST" "$WORK/publication/frozen/manifest.json"
 cp -p "$WORK/campaign-metadata.json" "$WORK/benchmark_spec.yaml" \
       "$WORK/benchmark_spec.yaml.sha256" "$WORK/publication/campaign/"
 
