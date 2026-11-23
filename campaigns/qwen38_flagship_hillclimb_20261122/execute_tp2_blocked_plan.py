@@ -319,6 +319,25 @@ def require_exact_new_rows(result: Path, before: set[str], expected: set[str]) -
         )
 
 
+def validate_first_execution_rows(unit: Unit, result: Path, before: set[str]) -> bool:
+    """Accept exactly the first row, plus its canonical automatic retry when configured."""
+    after = {row["rid"] for row in _physical_rows(result)}
+    added = after - before
+    removed = before - after
+    first_rid = f"{unit.item_id}|first"
+    retry_rid = f"{unit.item_id}|retry"
+    if removed or added not in ({first_rid}, {first_rid, retry_rid}):
+        raise ExecutorError(
+            f"first-pass execution changed unexpected physical rows: "
+            f"added={sorted(added)} removed={sorted(removed)}"
+        )
+    automatic_retry = retry_rid in added
+    state = canonical_retry_state(unit, result)
+    if automatic_retry and state != "complete":
+        raise ExecutorError(f"automatic retry row is not canonical for {unit.item_id}")
+    return automatic_retry
+
+
 def materialize_argv(cell: Mapping[str, Any], *, item_lock: Path, kvt_root: Path) -> list[str]:
     out = []
     for value in cell["plan_argv"]:
@@ -458,12 +477,18 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
         # Frozen chunk numbers are unstable after append. Always verify and execute current chunk zero.
         verify_current_chunk_zero(argv, unit, run=run)
         _run_checked([*argv, "--execute", "--chunk", "0", "--shard", "0", "--n-shards", "1"], run=run)
-        require_exact_new_rows(results[unit.cell_index], before, {f"{unit.item_id}|{unit.pass_name}"})
+        if unit.pass_name == "first":
+            automatic_retry = validate_first_execution_rows(unit, results[unit.cell_index], before)
+        else:
+            require_exact_new_rows(results[unit.cell_index], before, {f"{unit.item_id}|{unit.pass_name}"})
+            automatic_retry = False
         now = completed_units(units, results)
         key = (unit.cell_index, unit.item_id, unit.pass_name)
         if key not in now or len(now) != len(completed) + 1:
             raise ExecutorError(f"execution did not add exactly expected row: {key}")
         completed = now
+        if automatic_retry:
+            emergent_retries.add((unit.cell_index, unit.item_id))
         if canonical_retry_state(unit, results[unit.cell_index]) == "pending":
             retry_unit = Unit(unit.cell_index, 0, unit.item_id, "retry", EMERGENT_RETRY_MAX_NEW)
             retry_argv = emergent_retry_argv(argv, unit.item_id)

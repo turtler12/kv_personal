@@ -20,6 +20,7 @@ from campaigns.qwen38_flagship_hillclimb_20261122.execute_tp2_blocked_plan impor
     parse_plan_output,
     require_exact_new_rows,
     sha256_file,
+    validate_first_execution_rows,
     validate_plan,
     verify_current_chunk_zero,
     write_outputs,
@@ -278,3 +279,38 @@ def test_exact_row_delta_rejects_extras_and_summary_separates_logical_retry_rows
     assert summary["completed_logical"] == 0
     assert not summary["logical_coverage_exact"]
     assert summary["emergent_retry_rows"] == 1
+
+
+def test_first_execution_accepts_first_only_or_canonical_automatic_retry(tmp_path: Path) -> None:
+    header = {"format": "test", "result_key": "result"}
+    unit = Unit(0, 0, "a", "first", 4096)
+
+    first_only = tmp_path / "result.jsonl"
+    with RowLog(shard_path(first_only, 0), header) as log:
+        log.append({"rid": "a|first", "id": "a", "pass": "first", "finish": "stop", "looped": False})
+    assert not validate_first_execution_rows(unit, first_only, set())
+
+    automatic = tmp_path / "automatic.jsonl"
+    automatic_header = {"format": "test", "result_key": "automatic"}
+    with RowLog(shard_path(automatic, 0), automatic_header) as log:
+        log.append({"rid": "a|first", "id": "a", "pass": "first", "finish": "length", "looped": False})
+        log.append({"rid": "a|retry", "id": "a", "pass": "retry", "finish": "stop", "looped": False})
+    assert validate_first_execution_rows(unit, automatic, set())
+
+
+def test_first_execution_rejects_noncanonical_retry_and_all_other_deltas(tmp_path: Path) -> None:
+    unit = Unit(0, 0, "a", "first", 4096)
+    noncanonical = tmp_path / "noncanonical.jsonl"
+    with RowLog(shard_path(noncanonical, 0), {"format": "test", "result_key": "noncanonical"}) as log:
+        log.append({"rid": "a|first", "id": "a", "pass": "first", "finish": "stop", "looped": False})
+        log.append({"rid": "a|retry", "id": "a", "pass": "retry"})
+    with pytest.raises(ExecutorError, match="unexpected retry row"):
+        validate_first_execution_rows(unit, noncanonical, set())
+
+    extra = tmp_path / "extra.jsonl"
+    with RowLog(shard_path(extra, 0), {"format": "test", "result_key": "extra"}) as log:
+        log.append({"rid": "a|first", "id": "a", "pass": "first", "finish": "length", "looped": False})
+        log.append({"rid": "a|retry", "id": "a", "pass": "retry"})
+        log.append({"rid": "b|first", "id": "b", "pass": "first"})
+    with pytest.raises(ExecutorError, match="unexpected physical rows"):
+        validate_first_execution_rows(unit, extra, set())
