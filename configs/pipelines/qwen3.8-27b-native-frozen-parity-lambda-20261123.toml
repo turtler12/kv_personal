@@ -1,0 +1,33 @@
+# Receiver-native arm of the final frozen scoring-parity corpus. This isolates
+# the artifact-independent baseline so it can run on one idle Lambda H100 while
+# the three mapped arms wait for their final task-map artifacts.
+gpus = 1
+evals = [
+  "parity_mbpp257", "parity_humaneval164", "parity_bcb100",
+  "parity_math500", "parity_arc_chat", "parity_contractnli300",
+  "parity_longhealth200", "parity_bamboo84",
+  "parity_ruler200", "parity_mrcr200", "parity_locomo200",
+  "parity_quality200", "parity_longbench2_200",
+]
+think = ["off"]
+pass = "full"
+screen_n = 200
+allow_paid = false
+retries = 2
+retry_backoff_s = [0, 30]
+
+[speed]
+tensor_parallel = 1
+allow_slow = ["kernel triton paged decode*", "eager decode"]
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok"]
+arms = ["native:receiver"]
+natives = { "qwen3.8-27b" = "hf" }
+
+[[plots]]
+name = "qwen38-27b-native-frozen-parity-lambda-20261123"
+pairs = ["qwen3.5-4b__qwen3.8-27b"]
+arms = ["natives"]
+common = true
