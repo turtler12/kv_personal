@@ -133,8 +133,8 @@ def test_idle_gpu_and_operator_checks_fail_closed_without_process_actions() -> N
 
     def fake_run(argv, **kwargs):
         calls.append(list(argv))
-        if "--query-gpu=index,memory.total,memory.used" in argv:
-            return subprocess.CompletedProcess(argv, 0, "0, 81920, 12\n1, 81920, 13\n", "")
+        if "--query-gpu=index,uuid,memory.total,memory.used" in argv:
+            return subprocess.CompletedProcess(argv, 0, "0, GPU-a, 81559, 12\n1, GPU-b, 81559, 13\n", "")
         if "--query-compute-apps=gpu_uuid,pid,process_name" in argv:
             return subprocess.CompletedProcess(argv, 0, "", "")
         return subprocess.CompletedProcess(argv, 0, "", "")
@@ -148,6 +148,42 @@ def test_idle_gpu_and_operator_checks_fail_closed_without_process_actions() -> N
         check_two_idle_gpus([0], max_used_mib=100, run=fake_run)
     with pytest.raises(ExecutorError, match="operator-supplied"):
         check_protected_workloads([], run=fake_run)
+
+
+def test_idle_gpu_check_allows_unrelated_gpus_and_processes_by_uuid() -> None:
+    def fake_run(argv, **kwargs):
+        if "--query-gpu=index,uuid,memory.total,memory.used" in argv:
+            output = (
+                "0, GPU-busy-0, 81559, 70000\n"
+                "1, GPU-authorized-1, 81559, 100\n"
+                "2, GPU-authorized-2, 81559, 200\n"
+                "3, GPU-busy-3, 81559, 65000\n"
+            )
+            return subprocess.CompletedProcess(argv, 0, output, "")
+        if "--query-compute-apps=gpu_uuid,pid,process_name" in argv:
+            output = "GPU-busy-0, 111, protected-a\nGPU-busy-3, 333, protected-b\n"
+            return subprocess.CompletedProcess(argv, 0, output, "")
+        raise AssertionError(argv)
+
+    check_two_idle_gpus([1, 2], max_used_mib=1024, run=fake_run)
+
+
+def test_idle_gpu_check_rejects_process_on_authorized_uuid() -> None:
+    def fake_run(argv, **kwargs):
+        if "--query-gpu=index,uuid,memory.total,memory.used" in argv:
+            output = (
+                "0, GPU-other, 81559, 70000\n"
+                "4, GPU-authorized-4, 81559, 100\n"
+                "7, GPU-authorized-7, 81559, 200\n"
+            )
+            return subprocess.CompletedProcess(argv, 0, output, "")
+        if "--query-compute-apps=gpu_uuid,pid,process_name" in argv:
+            output = "GPU-other, 111, unrelated\nGPU-authorized-7, 777, must-block\n"
+            return subprocess.CompletedProcess(argv, 0, output, "")
+        raise AssertionError(argv)
+
+    with pytest.raises(ExecutorError, match="authorized GPUs have active compute processes"):
+        check_two_idle_gpus([4, 7], max_used_mib=1024, run=fake_run)
 
 
 def test_dynamic_chunk_zero_must_match_next_frozen_id_and_tokens() -> None:

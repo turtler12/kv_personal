@@ -28,6 +28,7 @@ from kvt.store.rowlog import shard_path
 
 EXPECTED_FORMAT = "qwen38-tp2-blocked-plan-v1"
 EXPECTED_IDS = 391
+MIN_80GB_GPU_MIB = 80_000
 
 
 class ExecutorError(RuntimeError):
@@ -184,23 +185,43 @@ def check_two_idle_gpus(gpus: Sequence[int], *, max_used_mib: int, run: Run = su
     if len(gpus) != 2 or len(set(gpus)) != 2 or any(gpu < 0 for gpu in gpus):
         raise ExecutorError("exactly two distinct non-negative --authorized-gpu values are required")
     query = _run_checked([
-        "nvidia-smi", "--query-gpu=index,memory.total,memory.used", "--format=csv,noheader,nounits"
+        "nvidia-smi", "--query-gpu=index,uuid,memory.total,memory.used", "--format=csv,noheader,nounits"
     ], run=run).stdout
-    observed: dict[int, tuple[int, int]] = {}
+    observed: dict[int, tuple[str, int, int]] = {}
     for line in query.splitlines():
         fields = [part.strip() for part in line.split(",")]
-        if len(fields) == 3:
-            observed[int(fields[0])] = (int(fields[1]), int(fields[2]))
-    if set(observed) != set(gpus):
-        raise ExecutorError(f"visible GPUs {sorted(observed)} are not exactly authorized GPUs {sorted(gpus)}")
+        if len(fields) != 4:
+            raise ExecutorError(f"malformed nvidia-smi GPU row: {line!r}")
+        try:
+            index, total, used = int(fields[0]), int(fields[2]), int(fields[3])
+        except ValueError as exc:
+            raise ExecutorError(f"malformed nvidia-smi GPU row: {line!r}") from exc
+        uuid = fields[1]
+        if not uuid or index in observed:
+            raise ExecutorError(f"ambiguous nvidia-smi GPU row: {line!r}")
+        observed[index] = (uuid, total, used)
+    missing = sorted(set(gpus) - set(observed))
+    if missing:
+        raise ExecutorError(f"authorized GPU indices are not visible: {missing}")
+    authorized_uuids: set[str] = set()
     for gpu in gpus:
-        total, used = observed[gpu]
-        if total < 80 * 1024 or used > max_used_mib:
-            raise ExecutorError(f"GPU {gpu} is not an idle 80-GiB-class device: total={total} MiB used={used} MiB")
+        uuid, total, used = observed[gpu]
+        if uuid in authorized_uuids:
+            raise ExecutorError(f"authorized GPU UUID is duplicated: {uuid}")
+        authorized_uuids.add(uuid)
+        if total < MIN_80GB_GPU_MIB or used > max_used_mib:
+            raise ExecutorError(f"GPU {gpu} is not an idle 80GB-class device: total={total} MiB used={used} MiB")
     apps = _run_checked([
         "nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name", "--format=csv,noheader,nounits"
-    ], run=run).stdout.strip()
-    if apps:
+    ], run=run).stdout
+    authorized_apps: list[str] = []
+    for line in apps.splitlines():
+        fields = [part.strip() for part in line.split(",", 2)]
+        if len(fields) != 3 or not all(fields):
+            raise ExecutorError(f"malformed nvidia-smi compute-app row: {line!r}")
+        if fields[0] in authorized_uuids:
+            authorized_apps.append(line)
+    if authorized_apps:
         raise ExecutorError("authorized GPUs have active compute processes; executor will not touch them")
 
 
