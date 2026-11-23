@@ -1,6 +1,6 @@
 # Finalization runbook
 
-This runbook is intentionally non-destructive. Run it on the main RunPod worker only after the three logical provider roots have completed and scored their assigned cells. The `runpod_aux` logical root is the independently verified H200 auxiliary result root. The main `runpod` logical root is assembled fail-closed from the three preserved recovery roots A, B, and C before the 52-cell audit or curation runs. It matches campaign compute commit `9ca27a70b15a5349c7be55c3c5801588727074a4` and requires finalization integration commit `f5ef4e1481a3656ba80fc4ddaf7c1f88c0197d6e` or a descendant. It does not change pipeline configs, resume jobs, provider roots, pods, or remote objects. Every generated path must be new.
+This runbook is intentionally non-destructive. Run it only after the TP2 host executor has returned successfully. The corrected tooling pin is `3156c86a95e33363c232c3ff494a9ddb40940eb6` (`Fix post-TP2 TP1 shard wiring`), which contains campaign compute commit `9ca27a70b15a5349c7be55c3c5801588727074a4` in its ancestry. Do not substitute the pre-fix conductor. The sequence below preserves the actual completed TP2 execution root, splits it into immutable base-only and shard-only roots containing exactly six canonical files each, prepares the complete post-TP2 workflow, executes only the generated and reviewed local scoring/audit script, and then continues to deterministic publication. It does not resume jobs, start remote work, alter provider roots, stop pods, or mutate remote objects. Every generated path must be new.
 
 ## Required operator inputs
 
@@ -9,27 +9,34 @@ Set these values explicitly. Do not guess map run keys, pod IDs, commits, timest
 ```bash
 set -euo pipefail
 
-export REPO=/root/kvc-finalize-CURRENT_FULL_COMMIT-git-v8 # isolated finalization checkout at TOOLING_COMMIT
-export RUNPOD_KVT=/workspace/kvt                   # main RunPod durable root for maps/task pins, pod ir9vyw84cpfqia
+export REPO=/Users/medha/.jcode/scratch/qwen38-flagship-hillclimb
+export RUNPOD_KVT=/workspace/kvt                   # durable root for maps/task pins, pod ir9vyw84cpfqia
 export RUNPOD_RECOVERY_A=/workspace/qwen38-recovery/main/kvt-recovery-a
 export RUNPOD_RECOVERY_B=/workspace/qwen38-recovery/auxb/kvt-recovery-b
 export RUNPOD_RECOVERY_C=/workspace/qwen38-recovery/main/kvt-recovery-c
 export RUNPOD_AUX_KVT='/workspace/qwen38-finalization-20261123/runpod-aux-root-v2' # verified auxiliary result root
-export LAMBDA_HOST='ubuntu@68.209.74.213'           # SSH target, no credentials embedded
-export LAMBDA_KVT='/home/ubuntu/kvt-q38-frozen-native-durable'
+export LAMBDA_KVT='/workspace/qwen38-finalization-20261123/lambda-root-v1' # verified local immutable Lambda root
+export TP2_EXECUTOR_OUTPUT='/workspace/qwen38-tp2-executor-output-20261123' # actual successful executor --output-dir
+export TP2_EXECUTION_ROOT='/workspace/qwen38-tp2-execution-root-20261123' # actual completed executor --kvt-root; do not rebuild
+export TP2_PRESERVED_ROOT='/workspace/qwen38-tp2-execution-preserved-20261123-v1'
+export TP2_BASE_ROOT='/workspace/qwen38-tp2-base-only-20261123-v1'
+export TP2_SHARD_ROOT='/workspace/qwen38-tp2-shard-only-20261123-v1'
+export TP2_PRESERVATION_RECORD='/workspace/qwen38-tp2-preservation-record-20261123-v1'
+export TP1_ROOT='/Users/medha/.jcode/scratch/qwen38-highctx-tp1-preserved-20261123-v1'
+export TP2_PLAN="$REPO/campaigns/qwen38_flagship_hillclimb_20261122/tp2-blocked-plan-20261123.json"
 export WORK=/workspace/finalize-qwen38-20261123    # MUST NOT EXIST
-export FINAL_MANIFEST="$WORK/frozen/manifest.json" # materializer output; sole downstream manifest
-export FINAL_ITEM_LOCK="$WORK/frozen/item-lock.json" # materializer output; sole downstream executable lock
-export PRELIMINARY_EXACT_OVERLAY_SPEC='/workspace/qwen38-preliminary-exact-overlays.json' # reviewed fixed 10-cell exact spec
-export HIGH_CONTEXT_SHARD_OVERLAY_SPEC="$WORK/highctx-scoring-prepared/overlay-spec.json" # generated fixed six-cell shard spec
-export PROVIDER_OVERLAY_SPEC="$WORK/qwen38-provider-overlays.json" # merger output; exact intended 16 cells
+export FINAL_MANIFEST='/Users/medha/.jcode/scratch/qwen38-final-contract-v2-20261123/manifest-v2.json'
+export FINAL_ITEM_LOCK='/Users/medha/.jcode/scratch/qwen38-final-contract-v2-20261123/item-lock-v2.json'
+export PRELIMINARY_EXACT_OVERLAY_SPEC='/workspace/qwen38-preliminary-exact-overlays.json' # reviewed fixed ten-cell exact spec
+export POST_TP2_WORKSPACE="$WORK/post-tp2-prepared"
+export RUNPOD_FINAL_KVT="$WORK/runpod-final-kvt"
 export R2_DEST='r2:BUCKET/PUBLIC_PREFIX'            # new immutable prefix, no trailing slash
 export PUBLIC_BASE='https://PUBLIC_HOST/PUBLIC_PREFIX' # same prefix, public and credential-free
 
 # Real campaign metadata, obtained from provider/job records rather than placeholders.
 export CAMPAIGN_COMMIT='9ca27a70b15a5349c7be55c3c5801588727074a4'
-export REQUIRED_TOOLING_COMMIT='f5ef4e1481a3656ba80fc4ddaf7c1f88c0197d6e'
-export TOOLING_COMMIT='FULL_40_HEX_COMMIT' # exact deployed checkout, REQUIRED_TOOLING_COMMIT or a reviewed descendant
+export REQUIRED_TOOLING_COMMIT='3156c86a95e33363c232c3ff494a9ddb40940eb6'
+export TOOLING_COMMIT='3156c86a95e33363c232c3ff494a9ddb40940eb6'
 export BASE_COMMIT='FULL_40_HEX_COMMIT'
 export ULTRA_COMMIT='FULL_40_HEX_COMMIT'
 export STARTED_UTC='2026-11-22T00:00:00Z'
@@ -56,7 +63,7 @@ export BCB_PIN='data/BCB_PIN/MANIFEST.json'
 
 The final metadata requires real values for `campaign`, `status`, timezone-aware start/completion times, a credential-free HTTPS `public_base`, commits `campaign`/`base`/`ultra`, hardware `provider`/`pod_id`/`gpus`/`gpu_model`/`gpu_memory_gib`, both exact RunPod pod IDs, one repository pipeline artifact, exactly all three map arms with `map_id`, map artifact, and map record, and a non-empty task-pin object. Pending, unknown, TBD, or fabricated values are rejected. The fixed pod IDs above identify the actual main and auxiliary RunPod executions; stop if provider records disagree.
 
-## 1. Preflight and transfer the two remote provider roots to main RunPod
+## 1. Pin ancestry and verify the completed TP2 executor state
 
 ```bash
 cd "$REPO"
@@ -65,159 +72,166 @@ test "$(git rev-parse "$TOOLING_COMMIT")" = "$TOOLING_COMMIT"
 git merge-base --is-ancestor "$REQUIRED_TOOLING_COMMIT" "$TOOLING_COMMIT"
 git merge-base --is-ancestor "$CAMPAIGN_COMMIT" "$TOOLING_COMMIT"
 test "$CAMPAIGN_COMMIT" = 9ca27a70b15a5349c7be55c3c5801588727074a4
+test "$REQUIRED_TOOLING_COMMIT" = 3156c86a95e33363c232c3ff494a9ddb40940eb6
 test ! -e "$WORK"
-mkdir -p "$WORK/lambda-transfer" "$WORK/runpod-aux-transfer"
-
-# Copy only durable files. No --delete, sync, move, remote mutation, or hot state.
-rsync -a --partial --append-verify --protect-args --exclude '/_hot/' \
-  "$LAMBDA_HOST:$LAMBDA_KVT/" "$WORK/lambda-transfer/"
-
-# Produce inventories independently on Lambda and RunPod, then compare them.
-# The remote command only reads regular files and emits sorted SHA-256 lines.
-ssh "$LAMBDA_HOST" \
-  "cd '$LAMBDA_KVT' && find . -type f -not -path './_hot/*' -print0 | sort -z | xargs -0 sha256sum" \
-  > "$WORK/lambda.remote.sha256"
-(
-  cd "$WORK/lambda-transfer"
-  find . -type f -not -path './_hot/*' -print0 | sort -z | xargs -0 sha256sum
-) > "$WORK/lambda.local.sha256"
-cmp "$WORK/lambda.remote.sha256" "$WORK/lambda.local.sha256"
-
-# Copy the already quiescent, checksum-verified merge of the three auxiliary shards.
+test -f "$TP2_EXECUTOR_OUTPUT/summary.json"
+test -f "$TP2_EXECUTOR_OUTPUT/sha256-inventory.json"
+test -d "$TP2_EXECUTION_ROOT/results"
+test -f "$TP2_PLAN"
+test -f "$FINAL_ITEM_LOCK"
+test -f "$FINAL_MANIFEST"
+test -d "$TP1_ROOT/results"
+test -d "$LAMBDA_KVT/results"
 test -d "$RUNPOD_AUX_KVT/results"
-cp -a "$RUNPOD_AUX_KVT/." "$WORK/runpod-aux-transfer/"
-(
-  cd "$RUNPOD_AUX_KVT"
-  find . -type f -not -path './_hot/*' -print0 | sort -z | xargs -0 sha256sum
-) > "$WORK/runpod-aux.remote.sha256"
-(
-  cd "$WORK/runpod-aux-transfer"
-  find . -type f -not -path './_hot/*' -print0 | sort -z | xargs -0 sha256sum
-) > "$WORK/runpod-aux.local.sha256"
-cmp "$WORK/runpod-aux.remote.sha256" "$WORK/runpod-aux.local.sha256"
-```
+for root in "$RUNPOD_RECOVERY_A" "$RUNPOD_RECOVERY_B" "$RUNPOD_RECOVERY_C"; do
+  test -d "$root/results"
+done
+test -f "$PRELIMINARY_EXACT_OVERLAY_SPEC"
 
-If either source changes during transfer, stop and repeat into a new `WORK` directory after that provider root is quiescent. Do not continue from a mismatched inventory. Never source provider environment files or copy SSH keys, cloud credentials, `_hot`, shell history, or other secret-bearing files into `WORK`.
-
-## 2. Materialize the exact final frozen contract
-
-The original frozen manifest and item lock intentionally remain unchanged and contain both `parity_math200@off` and `parity_math500@off`. Final compute and provider ownership cover the curator's canonical 13 evaluations only. Derive new frozen files after verifying that every ordered Math-200 item has the same item ID and prompt digest as the corresponding prefix item in Math-500. The derived files record the source digests and exclusion provenance, retain full Math-500, and exclude only the redundant Math-200 prefix.
-
-```bash
-mkdir "$WORK/frozen"
-uv run python campaigns/qwen38_flagship_hillclimb_20261122/materialize_final_contract.py \
-  --manifest "$REPO/campaigns/frozen_scoring_parity_20261122/manifest.json" \
-  --item-lock "$REPO/campaigns/frozen_scoring_parity_20261122/item-lock.json" \
-  --output-manifest "$FINAL_MANIFEST" \
-  --output-item-lock "$FINAL_ITEM_LOCK"
+uv run python - "$TP2_EXECUTOR_OUTPUT/summary.json" <<'PY'
+import json, sys
+summary = json.load(open(sys.argv[1]))
+if summary.get("format") != "qwen38-tp2-host-execution-summary-v1":
+    raise SystemExit("wrong TP2 executor summary format")
+if summary.get("planned_logical") != 391 or summary.get("completed_logical") != 391:
+    raise SystemExit(f"TP2 logical coverage is not exactly 391/391: {summary}")
+if summary.get("logical_coverage_exact") is not True:
+    raise SystemExit("TP2 executor did not report exact logical coverage")
+if not isinstance(summary.get("emergent_retry_rows"), int) or summary["emergent_retry_rows"] < 0:
+    raise SystemExit("TP2 executor emergent retry count is malformed")
+PY
 
 uv run python - "$FINAL_MANIFEST" "$FINAL_ITEM_LOCK" <<'PY'
 import json, sys
 from campaigns.qwen38_flagship_hillclimb_20261122.curate_provider_results import ALL_EVALS
 manifest, lock = (json.load(open(path)) for path in sys.argv[1:])
 if list(manifest.get("datasets", {})) != [eval_id.removesuffix("@off") for eval_id in ALL_EVALS]:
-    raise SystemExit("derived manifest is not in canonical 13-eval order")
-if lock.get("schema_version") != 2:
-    raise SystemExit("derived item lock is not schema-v2 executable")
+    raise SystemExit("exact manifest is not in canonical 13-eval order")
+if lock.get("schema_version") != 2 or list(lock.get("evals", {})) != list(ALL_EVALS):
+    raise SystemExit("exact item lock is not the canonical executable schema-v2 lock")
 selection = lock.get("selection")
 if not isinstance(selection, dict) or selection.get("kind") != "pair_items_of":
-    raise SystemExit("derived item lock lacks executable pair_items_of provenance")
-if list(lock.get("evals", {})) != list(ALL_EVALS):
-    raise SystemExit("derived item lock is not in canonical 13-eval order")
+    raise SystemExit("exact item lock lacks executable pair_items_of provenance")
 exclusions = lock.get("derivation", {}).get("exclusions")
 if not isinstance(exclusions, list) or len(exclusions) != 1 or exclusions[0].get("eval_id") != "parity_math200@off":
-    raise SystemExit("derived item lock lacks exact Math-200 exclusion provenance")
+    raise SystemExit("exact item lock lacks the sole Math-200 exclusion")
 PY
+
+# A successful non-preflight executor writes summary.json only after its final
+# still_pending check is empty. Re-run the current executor in preflight-only
+# mode against the completed root if there is any doubt about provenance. Do
+# not infer completion from file counts alone and do not continue from a failed
+# or interrupted executor invocation.
 ```
 
-The materializer refuses legacy schema-v1 locks, malformed or unbound source files, unexpected eval membership, invalid executable selection counts or item digests, a non-prefix Math-200 population, symlink inputs, or existing output paths. `FINAL_MANIFEST` and `FINAL_ITEM_LOCK` are the only contract paths accepted by evidence extraction, spec construction, and publication below. Never substitute the original 14-eval files later in this runbook.
+The `391/391` summary gate and successful executor exit jointly prove that no planned logical unit and no emergent retry remains pending. `emergent_retry_rows` is a count of retry rows that were completed, not a pending count.
 
-## 3. Assemble, overlay, and audit the exact provider-owned result cells
-
-The three preserved recovery roots are separate KVT roots, not subdirectories of the main snapshot and not the `runpod_aux` provider. Assemble only their explicitly owned 19 main-RunPod cells into a new root. The assembler selects by validated RowLog headers, preserves KVT-relative paths, and fails on missing, duplicate, conflicting, torn, or symlinked artifacts.
-
-After assembly, materialize one new root per logical provider from the preserved root plus an explicit overlay allowlist. This is the only supported integration point for newly completed exact BCB cells and retry/high-context recovery roots. The JSON allowlist has format `qwen38-provider-overlay-spec-v1` and one entry per replaced cell:
-
-```json
-{
-  "format": "qwen38-provider-overlay-spec-v1",
-  "cells": [
-    {"provider": "runpod", "mode": "exact", "eval_id": "parity_bcb100@off", "arm": "map:task_bcb_t1024_qwen38_frozen", "root": "/immutable/exact-bcb-root", "result_key": "CANONICAL_KEY"},
-    {"provider": "runpod_aux", "mode": "shard", "eval_id": "parity_ruler200@off", "arm": "map:sup1k_s2_tok", "root": "/immutable/retry-root", "result_key": "CANONICAL_KEY"}
-  ]
-}
-```
-
-Use `exact` only for a complete cell replacement. Use `shard` for retry or high-context recovery: its base RowLog must be byte-identical to the preserved base, existing shards must be identical, new shards must use unused shard indices, and the canonical score RowLog may only be identical or an append-only extension. Every entry must retain provider ownership, canonical result key, and KVT-relative base path. Duplicate entries, changed keys or paths, mixed providers, ambiguous candidates, conflicting shards/scores, torn files, and symlinks fail closed. Use a separate provider-only spec file for each invocation below, even when a provider has zero overlays. Never point this command at a live root.
+## 2. Preserve the actual TP2 execution root and split exact base/shard inputs
 
 ```bash
-for root in "$RUNPOD_RECOVERY_A" "$RUNPOD_RECOVERY_B" "$RUNPOD_RECOVERY_C"; do
-  test -d "$root/results"
-done
+test ! -e "$TP2_PRESERVED_ROOT"
+test ! -e "$TP2_BASE_ROOT"
+test ! -e "$TP2_SHARD_ROOT"
+test ! -e "$TP2_PRESERVATION_RECORD"
+mkdir "$TP2_PRESERVATION_RECORD"
+
+# Preserve the actual completed root byte-for-byte. Never rebuild it from the
+# frozen plan and never point later steps back at a live executor root.
+cp -a "$TP2_EXECUTION_ROOT" "$TP2_PRESERVED_ROOT"
+(
+  cd "$TP2_EXECUTION_ROOT"
+  find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256
+) > "$TP2_PRESERVATION_RECORD/execution-root.source.sha256"
+(
+  cd "$TP2_PRESERVED_ROOT"
+  find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256
+) > "$TP2_PRESERVATION_RECORD/execution-root.preserved.sha256"
+cmp "$TP2_PRESERVATION_RECORD/execution-root.source.sha256" \
+    "$TP2_PRESERVATION_RECORD/execution-root.preserved.sha256"
+
+uv run python campaigns/qwen38_flagship_hillclimb_20261122/materialize_tp2_preserved_roots.py \
+  --execution-root "$TP2_PRESERVED_ROOT" \
+  --plan "$TP2_PLAN" \
+  --base-destination "$TP2_BASE_ROOT" \
+  --shard-destination "$TP2_SHARD_ROOT"
+
+test "$(find "$TP2_BASE_ROOT" -type f | wc -l | tr -d ' ')" = 6
+test "$(find "$TP2_SHARD_ROOT" -type f | wc -l | tr -d ' ')" = 6
+test "$(find "$TP2_BASE_ROOT" -type f -name '*.shard*.jsonl' | wc -l | tr -d ' ')" = 0
+test "$(find "$TP2_SHARD_ROOT" -type f ! -name '*.shard0.jsonl' | wc -l | tr -d ' ')" = 0
+```
+
+The materializer independently validates exact `391` logical completion, canonical headers, duplicate IDs, unexpected shards, symlinks, and the one permitted header-only DevEval LongBench2 base synthesis. It refuses existing destinations. The two output roots must contain exactly six regular files each.
+
+## 3. Prepare, review, execute, and audit the exact post-TP2 workflow
+
+```bash
 test "$RUNPOD_RECOVERY_A" != "$RUNPOD_RECOVERY_B"
 test "$RUNPOD_RECOVERY_A" != "$RUNPOD_RECOVERY_C"
 test "$RUNPOD_RECOVERY_B" != "$RUNPOD_RECOVERY_C"
+test ! -e "$POST_TP2_WORKSPACE"
+test ! -e "$RUNPOD_FINAL_KVT"
 
-uv run python campaigns/qwen38_flagship_hillclimb_20261122/assemble_runpod_recovery.py \
-  --root-a "$RUNPOD_RECOVERY_A" \
-  --root-b "$RUNPOD_RECOVERY_B" \
-  --root-c "$RUNPOD_RECOVERY_C" \
-  --destination "$WORK/runpod-recovered-kvt"
-
-test -f "$WORK/runpod-recovered-kvt/recovery-assembly-manifest.json"
-uv run python - "$WORK/runpod-recovered-kvt/recovery-assembly-manifest.json" <<'PY'
-import collections, json, sys
-manifest = json.load(open(sys.argv[1]))
-cells = manifest.get("cells")
-if manifest.get("format") != "qwen38-runpod-recovery-assembly-v1" or not isinstance(cells, list) or len(cells) != 19:
-    raise SystemExit("recovery assembly is not the exact 19-cell main RunPod root")
-counts = collections.Counter(cell.get("root") for cell in cells)
-if dict(counts) != {"A": 6, "B": 7, "C": 6}:
-    raise SystemExit(f"wrong recovery ownership split: {dict(counts)}")
-PY
-
-uv run python campaigns/qwen38_flagship_hillclimb_20261122/merge_overlay_specs.py \
-  --preliminary-exact-spec "$PRELIMINARY_EXACT_OVERLAY_SPEC" \
-  --high-context-shard-spec "$HIGH_CONTEXT_SHARD_OVERLAY_SPEC" \
-  --output "$PROVIDER_OVERLAY_SPEC"
-
-# Split the validated merged allowlist into provider-only specs. This refuses unknown providers.
-mkdir "$WORK/provider-overlay-specs"
-uv run python - "$PROVIDER_OVERLAY_SPEC" "$WORK/provider-overlay-specs" <<'PY'
-import json, pathlib, sys
-source, output = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-payload = json.loads(source.read_text())
-if payload.get("format") != "qwen38-provider-overlay-spec-v1" or not isinstance(payload.get("cells"), list):
-    raise SystemExit("invalid provider overlay spec")
-providers = ("lambda", "runpod_aux", "runpod")
-if any(cell.get("provider") not in providers for cell in payload["cells"] if isinstance(cell, dict)):
-    raise SystemExit("overlay spec contains an unknown provider")
-for provider in providers:
-    selected = [cell for cell in payload["cells"] if isinstance(cell, dict) and cell.get("provider") == provider]
-    (output / f"{provider}.json").write_text(json.dumps({"format": payload["format"], "cells": selected}, indent=2, sort_keys=True) + "\n")
-PY
-
-for provider in lambda runpod_aux runpod; do
-  case "$provider" in
-    lambda) base="$WORK/lambda-transfer" ;;
-    runpod_aux) base="$WORK/runpod-aux-transfer" ;;
-    runpod) base="$WORK/runpod-recovered-kvt" ;;
-  esac
-  uv run python campaigns/qwen38_flagship_hillclimb_20261122/overlay_provider_results.py \
-    --provider "$provider" \
-    --base-root "$base" \
-    --overlay-spec "$WORK/provider-overlay-specs/$provider.json" \
-    --destination "$WORK/$provider-final-kvt"
-done
-
-uv run python campaigns/qwen38_flagship_hillclimb_20261122/audit_provider_results.py \
-  --lambda-root "$WORK/lambda-final-kvt" \
-  --runpod-aux-root "$WORK/runpod_aux-final-kvt" \
-  --runpod-root "$WORK/runpod-final-kvt" \
+mkdir "$WORK"
+uv run python campaigns/qwen38_flagship_hillclimb_20261122/post_tp2_conductor.py \
   --item-lock "$FINAL_ITEM_LOCK" \
-  --output "$WORK/provider-cell-audit.json"
+  --lambda-root "$LAMBDA_KVT" \
+  --runpod-aux-root "$RUNPOD_AUX_KVT" \
+  --recovery-a "$RUNPOD_RECOVERY_A" \
+  --recovery-b "$RUNPOD_RECOVERY_B" \
+  --recovery-c "$RUNPOD_RECOVERY_C" \
+  --tp2-base-root "$TP2_BASE_ROOT" \
+  --tp1-root /Users/medha/.jcode/scratch/qwen38-highctx-tp1-preserved-20261123-v1 \
+  --tp2-shard-root "$TP2_SHARD_ROOT" \
+  --preliminary-exact-spec "$PRELIMINARY_EXACT_OVERLAY_SPEC" \
+  --workspace "$POST_TP2_WORKSPACE" \
+  --destination "$RUNPOD_FINAL_KVT"
 
-uv run python - "$WORK/provider-cell-audit.json" <<'PY'
+test -f "$POST_TP2_WORKSPACE/conductor.json"
+test -f "$POST_TP2_WORKSPACE/preservation.json"
+test -f "$POST_TP2_WORKSPACE/prepared.sha256"
+test -x "$POST_TP2_WORKSPACE/run-reviewed-post-tp2.sh"
+test ! -e "$POST_TP2_WORKSPACE/exact-audit.json"
+test ! -e "$RUNPOD_FINAL_KVT"
+
+uv run python - "$POST_TP2_WORKSPACE/conductor.json" "$POST_TP2_WORKSPACE/merged-overlay-spec.json" <<'PY'
+import json, sys
+conductor, overlays = (json.load(open(path)) for path in sys.argv[1:])
+expected = {
+    "status": "prepared", "remote_actions": 0, "published": False,
+    "runpod_owned_cells": 19, "replaced_high_context_cells": 6,
+    "high_context_cells": 6, "merged_overlay_cells": 16,
+}
+for key, value in expected.items():
+    if conductor.get(key) != value:
+        raise SystemExit(f"wrong conductor {key}: {conductor.get(key)!r} != {value!r}")
+cells = overlays.get("cells")
+if overlays.get("format") != "qwen38-provider-overlay-spec-v1" or not isinstance(cells, list) or len(cells) != 16:
+    raise SystemExit("merged overlay is not the exact 16-cell allowlist")
+if [cell.get("mode") for cell in cells] != ["exact"] * 10 + ["shard"] * 6:
+    raise SystemExit("merged overlay is not exact ten exact plus six shard cells")
+if any(cell.get("provider") != "runpod" for cell in cells):
+    raise SystemExit("merged overlay contains non-runpod ownership")
+PY
+
+# Stop here for operator review. The generated script is local-only and contains
+# the exact overlay, six exact scoring calls, deterministic scored inventory,
+# and the final provider audit. Inspect it in full before execution.
+cat "$POST_TP2_WORKSPACE/run-reviewed-post-tp2.sh"
+sh -n "$POST_TP2_WORKSPACE/run-reviewed-post-tp2.sh"
+
+# Execute exactly the reviewed generated script. Do not copy commands out,
+# insert --execute elsewhere, or point it at different roots.
+bash "$POST_TP2_WORKSPACE/run-reviewed-post-tp2.sh"
+
+test -d "$RUNPOD_FINAL_KVT/results"
+test -f "$POST_TP2_WORKSPACE/scored.sha256"
+test -f "$POST_TP2_WORKSPACE/scored.sha256.sha256"
+test -f "$POST_TP2_WORKSPACE/exact-audit.json"
+test -f "$POST_TP2_WORKSPACE/exact-audit.sha256"
+shasum -a 256 -c "$POST_TP2_WORKSPACE/exact-audit.sha256"
+
+uv run python - "$POST_TP2_WORKSPACE/exact-audit.json" <<'PY'
 import json, sys
 report = json.load(open(sys.argv[1]))
 if report.get("format") != "qwen38-provider-cell-audit-v1" or report.get("status") != "ok":
@@ -230,17 +244,18 @@ if report.get("provider_counts") != expected:
 PY
 ```
 
-The audit is read-only and validates exact canonical IDs, retry completion, and one finite configured score per item. The three `*-final-kvt` roots and their `provider-overlay-manifest.json` files are the sole provider inputs after this point. Do not curate, assemble final outputs, or publish if it fails.
+The conductor inventories every immutable input, assembles the corrected TP1+TP2 high-context lanes, strips and rebuilds the exact 19-cell main RunPod root, and emits the fixed 16-cell overlay. The audit validates exact canonical IDs, retry completion, one finite configured score per item, and the exact provider split `lambda=11`, `runpod_aux=22`, `runpod=19`. Do not curate, assemble final outputs, or publish if any gate fails.
 
 ## 4. Curate the exact provider-owned result cells
 
 The curator selects by validated RowLog headers, not filenames. At commit `9ca27a7` it requires exactly 52 cells: 11 Lambda receiver-native cells, 22 `runpod_aux` generic/frozen-DevEval mapped cells across those same short evaluations, and 19 main `runpod` cells consisting of BCB mapped on all 13 evaluations, generic/frozen-DevEval mapped on MRCR and LongBench v2, and receiver-native on those two long evaluations. Duplicate or missing requested cells, torn RowLogs, symlinks, shard errors, and score/result-key mismatches fail closed.
 
 ```bash
+test ! -e "$WORK/curated-kvt"
 uv run python campaigns/qwen38_flagship_hillclimb_20261122/curate_provider_results.py \
-  --lambda-root "$WORK/lambda-final-kvt" \
-  --runpod-aux-root "$WORK/runpod_aux-final-kvt" \
-  --runpod-root "$WORK/runpod-final-kvt" \
+  --lambda-root "$LAMBDA_KVT" \
+  --runpod-aux-root "$RUNPOD_AUX_KVT" \
+  --runpod-root "$RUNPOD_FINAL_KVT" \
   --destination "$WORK/curated-kvt"
 
 test -f "$WORK/curated-kvt/curation-manifest.json"
@@ -295,6 +310,7 @@ Record the real `map_id` from each `record.json`. The BigCodeBench task map is e
 ## 6. Create and validate real KVT metadata
 
 ```bash
+test ! -e "$WORK/metadata-template.json"
 export GENERIC_MAP_ID="$(uv run python -c 'import json,os; p=os.environ["WORK"]+"/curated-kvt/"+os.environ["GENERIC_MAP_DIR"]+"/record.json"; r=json.load(open(p)); print(r.get("map_id") or r.get("run_key") or "")')"
 export DEVEVAL_MAP_ID="$(uv run python -c 'import json,os; p=os.environ["WORK"]+"/curated-kvt/"+os.environ["DEVEVAL_MAP_DIR"]+"/record.json"; r=json.load(open(p)); print(r.get("map_id") or r.get("run_key") or "")')"
 export BCB_MAP_ID="$(uv run python -c 'import json,os; p=os.environ["WORK"]+"/curated-kvt/"+os.environ["BCB_MAP_DIR"]+"/record.json"; r=json.load(open(p)); print(r.get("map_id") or r.get("run_key") or "")')"
@@ -343,7 +359,7 @@ metadata = {
             },
             "runpod": {
                 "pod_id": os.environ["RUNPOD_POD_ID"],
-                "root": str(work / "runpod-recovered-kvt"),
+                "root": os.environ["RUNPOD_FINAL_KVT"],
                 "source_roots": {
                     "A": os.environ["RUNPOD_RECOVERY_A"],
                     "B": os.environ["RUNPOD_RECOVERY_B"],
@@ -391,6 +407,11 @@ The provider fields record all three result owners and all four RunPod pod IDs w
 ## 7. Assemble, extract evidence, and build the benchmark spec
 
 ```bash
+test ! -e "$WORK/final-kvt"
+test ! -e "$WORK/campaign-metadata.json"
+test ! -e "$WORK/evidence"
+test ! -e "$WORK/benchmark_spec.yaml"
+test ! -e "$WORK/benchmark_spec.yaml.sha256"
 uv run python campaigns/qwen38_flagship_hillclimb_20261122/assemble_results.py \
   --root "$WORK/curated-kvt" \
   --output-root "$WORK/final-kvt" \
@@ -423,6 +444,10 @@ The extractor must run without repeated `--eval`, so exactly the 13 derived froz
 The publication root keeps KVT-relative paths at its top level because the benchmark spec records those paths. It also includes evidence, frozen pins, metadata, assembly/curation manifests, and the deterministic spec checksum.
 
 ```bash
+test ! -e "$WORK/publication"
+test ! -e "$WORK/publication-manifest.1.json"
+test ! -e "$WORK/publication-manifest.2.json"
+test ! -e "$WORK/publication-manifest.sha256"
 mkdir "$WORK/publication"
 cp -a "$WORK/final-kvt/." "$WORK/publication/"
 mkdir -p "$WORK/publication/evidence" "$WORK/publication/frozen" "$WORK/publication/campaign"
@@ -430,8 +455,8 @@ cp -p "$WORK/evidence/evidence.json" "$WORK/evidence/items.jsonl" "$WORK/publica
 cp -p "$FINAL_ITEM_LOCK" "$WORK/publication/frozen/item-lock.json"
 cp -p "$FINAL_MANIFEST" "$WORK/publication/frozen/manifest.json"
 cp -p "$WORK/campaign-metadata.json" "$WORK/benchmark_spec.yaml" \
-      "$WORK/benchmark_spec.yaml.sha256" "$WORK/provider-cell-audit.json" \
-      "$WORK/runpod-recovered-kvt/recovery-assembly-manifest.json" \
+      "$WORK/benchmark_spec.yaml.sha256" "$POST_TP2_WORKSPACE/exact-audit.json" \
+      "$POST_TP2_WORKSPACE/conductor.json" "$POST_TP2_WORKSPACE/preservation.json" \
       "$WORK/publication/campaign/"
 
 # Generate the manifest twice and demand byte-identical output.
@@ -500,12 +525,14 @@ The destination must be a new prefix. Publication uses only immutable `copyto` o
 
 For an independent check, run the same credential-free verification block from a machine or network that has no R2 credentials. Any authentication prompt, 401/403, redirect, non-HTTPS URL, public-manifest mismatch, object-size mismatch, or object-digest mismatch is a blocker.
 
-## 9. Stop compute only after verification
+## 10. Stop compute only after verification
 
 Do **not** stop or terminate either RunPod pod or Lambda from this runbook. First retain:
 
-- matching Lambda and auxiliary RunPod remote/local transfer inventories;
-- derived frozen manifest/item-lock containing exactly the canonical 13 evaluations and recording the verified Math-200 exclusion;
+- the executor `391/391` summary, preserved-root matching inventories, and exact six-file base/shard roots;
+- `preservation.json`, `conductor.json`, the reviewed generated script, and its scored inventory;
+- exact frozen manifest/item-lock containing the canonical 13 evaluations and the verified Math-200 exclusion;
+- the merged overlay spec with exactly 16 cells and `exact-audit.json` with provider cells split 11/22/19;
 - `curation-manifest.json` with exactly 52 requested provider cells split 11/22/19;
 - `assembly-manifest.json` and materialized metadata;
 - complete evidence and item rows;
@@ -518,8 +545,12 @@ Only after all checks pass should an operator use each provider's normal stop co
 ## Blockers that must not be papered over
 
 - Any of the three provider roots is still writing results, scores, shards, maps, or pins.
-- The derived frozen manifest or item lock is not exactly the curator's canonical 13-eval order, lacks exclusion provenance, or includes `parity_math200@off`.
+- The executor summary is not exactly `391/391`, its invocation did not exit successfully, or an emergent retry remains pending.
+- The actual completed TP2 execution root was not preserved byte-for-byte, or either materialized root does not contain exactly six canonical files.
+- The corrected `3156c86a95e33363c232c3ff494a9ddb40940eb6` tooling or campaign ancestry is not pinned.
+- The exact frozen manifest or item lock is not exactly the curator's canonical 13-eval order, lacks exclusion provenance, or includes `parity_math200@off`.
 - The original Math-200 population is not an exact ordered item-ID/prompt-digest prefix of Math-500.
+- The conductor does not emit exactly 16 overlays ordered as ten exact plus six shard cells, or the generated local script was not reviewed intact before execution.
 - `curation-manifest.json` does not contain exactly 52 cells split `lambda=11`, `runpod_aux=22`, `runpod=19`.
 - A RowLog is torn, a shard is unreadable, or score/result keys differ.
 - Any of the three exact map artifacts or records is absent, ambiguous, or has an unverified ID.
