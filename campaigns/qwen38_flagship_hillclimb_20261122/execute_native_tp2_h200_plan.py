@@ -315,17 +315,19 @@ def native_batch_argv(
 def verify_native_batch(
     argv: Sequence[str], units: Sequence[Unit], *, run: Run = subprocess.run
 ) -> dict[str, Any]:
-    """Fail closed unless dry-run chunk zero exactly matches the selected native units."""
+    """Fail closed unless dry-run chunk zero has the exact selected native ID multiset."""
     payload = parse_plan_output(_run_checked(argv, run=run))
     chunks = payload.get("chunks")
     expected_ids = [unit.item_id for unit in units]
     expected_tokens = max(unit.tokens for unit in units)
+    observed_ids = chunks[0].get("ids") if isinstance(chunks, list) and len(chunks) == 1 else None
     if (
         not isinstance(chunks, list)
         or len(chunks) != 1
         or chunks[0].get("index") != 0
         or chunks[0].get("count") != len(units)
-        or chunks[0].get("ids") != expected_ids
+        or not isinstance(observed_ids, list)
+        or Counter(observed_ids) != Counter(expected_ids)
         or chunks[0].get("max_tokens") != expected_tokens
     ):
         raise ExecutorError("dry-run chunk content differs from selected frozen native units")

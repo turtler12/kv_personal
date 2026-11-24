@@ -351,7 +351,7 @@ def test_native_resume_argv_rejects_non_frozen_order() -> None:
         native_resume_argv(argv, ["b", "a"])
 
 
-def test_verify_native_batch_requires_frozen_order_tokens_and_native_placement() -> None:
+def test_verify_native_batch_requires_exact_ids_tokens_and_native_placement() -> None:
     units = [Unit(3, 2, "b", "first", 20), Unit(3, 5, "a", "retry", 8192)]
 
     def run_payload(ids=("b", "a"), count=2, max_tokens=8192, placement=None):
@@ -364,8 +364,11 @@ def test_verify_native_batch_requires_frozen_order_tokens_and_native_placement()
 
     payload = verify_native_batch(["recovery"], units, run=run_payload())
     assert payload["placement"] == {"pipeline": "normal"}
+    assert verify_native_batch(["recovery"], units, run=run_payload(ids=("a", "b")))
     for bad_run in (
-        run_payload(ids=("a", "b")),
+        run_payload(ids=("a", "a")),
+        run_payload(ids=("a",)),
+        run_payload(ids=("a", "b", "extra"), count=3),
         run_payload(max_tokens=20),
         run_payload(placement={"devices": ["cuda:0"]}),
         run_payload(placement={"pipeline": "normal", "devices": ["cuda:0"]}),
@@ -373,6 +376,42 @@ def test_verify_native_batch_requires_frozen_order_tokens_and_native_placement()
     ):
         with pytest.raises(ExecutorError):
             verify_native_batch(["recovery"], units, run=bad_run)
+
+
+def test_verify_native_batch_accepts_observed_mixed_retry_pending_planner_order() -> None:
+    retry_ids = [
+        "2needle_1-254",
+        "8needle_1-231",
+        "8needle_1-222",
+        "2needle_1-210",
+    ]
+    pending_ids = ["4needle_1-233", "4needle_1-241", "4needle_1-249"]
+    units = [
+        *(Unit(3, index, item_id, "retry", 8192) for index, item_id in enumerate(retry_ids)),
+        *(Unit(3, index, item_id, "first", 4096) for index, item_id in enumerate(pending_ids)),
+    ]
+    planner_ids = [
+        retry_ids[0],
+        retry_ids[1],
+        pending_ids[0],
+        retry_ids[2],
+        retry_ids[3],
+        pending_ids[1],
+        pending_ids[2],
+    ]
+    payload = {
+        "format": "kvt-exact-id-continuation-plan-v1",
+        "chunks": [{
+            "index": 0,
+            "count": len(units),
+            "ids": planner_ids,
+            "max_tokens": 8192,
+        }],
+        "placement": {"pipeline": "normal"},
+    }
+    run = lambda argv, **kwargs: subprocess.CompletedProcess(argv, 0, json.dumps(payload), "")
+
+    assert verify_native_batch(["recovery"], units, run=run) == payload
 
 
 def test_validate_native_batch_rows_preserves_prefix_and_accepts_reordered_selected_rows(
