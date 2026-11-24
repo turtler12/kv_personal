@@ -262,6 +262,7 @@ def test_execute_resume_filters_completed_id_before_dry_run_and_batches(
     h200_executor.execute(args, run=run)
 
     assert dry_run_ids[0] == [unit.item_id for unit in native[1:]]
+    assert dry_run_ids.count([native[1].item_id, native[2].item_id]) == 1
     assert executed_ids == [native[1].item_id, native[2].item_id]
     assert all(completed_id not in item_ids for item_ids in dry_run_ids)
     summary = json.loads((args.output_dir / "summary.json").read_text())
@@ -304,7 +305,7 @@ def test_validate_native_batch_rows_preserves_existing_resume_rows_and_accepts_a
 ) -> None:
     missing = [Unit(3, 0, "new-a", "first", 10), Unit(3, 1, "new-b", "first", 20)]
     retries = [Unit(3, 0, "old-c", "retry", 8192)]
-    before = {"existing-1|first", "existing-2|first"}
+    before = ["existing-1|first", "existing-2|first"]
     rows = [
         {"rid": "existing-1|first"},
         {"rid": "existing-2|first"},
@@ -318,6 +319,40 @@ def test_validate_native_batch_rows_preserves_existing_resume_rows_and_accepts_a
     assert validate_native_batch_rows(missing, retries, tmp_path / "result", before) == {"new-b"}
     rows.append({"rid": "unselected|retry"})
     with pytest.raises(ExecutorError, match="unexpected physical rows"):
+        validate_native_batch_rows(missing, retries, tmp_path / "result", before)
+
+    rows[:] = [
+        {"rid": "existing-1|first"},
+        {"rid": "existing-2|first"},
+        {"rid": "new-b|first"},
+        {"rid": "new-a|first"},
+        {"rid": "new-b|retry"},
+        {"rid": "old-c|retry"},
+    ]
+    with pytest.raises(ExecutorError, match="unexpected physical rows"):
+        validate_native_batch_rows(missing, retries, tmp_path / "result", before)
+
+    rows[:] = [
+        {"rid": "existing-1|first"},
+        {"rid": "existing-2|first"},
+        {"rid": "new-a|first"},
+        {"rid": "new-b|first"},
+        {"rid": "new-b|retry"},
+        {"rid": "new-a|retry"},
+        {"rid": "old-c|retry"},
+    ]
+    with pytest.raises(ExecutorError, match="unexpected physical rows"):
+        validate_native_batch_rows(missing, retries, tmp_path / "result", before)
+
+    rows[:] = [
+        {"rid": "existing-2|first"},
+        {"rid": "existing-1|first"},
+        {"rid": "new-a|first"},
+        {"rid": "new-b|first"},
+        {"rid": "new-b|retry"},
+        {"rid": "old-c|retry"},
+    ]
+    with pytest.raises(ExecutorError, match="changed existing physical rows"):
         validate_native_batch_rows(missing, retries, tmp_path / "result", before)
 
 

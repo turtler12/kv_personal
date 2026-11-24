@@ -295,21 +295,33 @@ def verify_native_batch(
 
 
 def validate_native_batch_rows(
-    missing_units: Sequence[Unit], retry_units: Sequence[Unit], result: Path, before: set[str]
+    missing_units: Sequence[Unit], retry_units: Sequence[Unit], result: Path, before: Sequence[str]
 ) -> set[str]:
-    """Require selected first/retry rows, allowing only canonical automatic retries."""
-    after = {row["rid"] for row in _physical_rows(result)}
-    added = after - before
-    removed = before - after
-    required = {f"{unit.item_id}|first" for unit in missing_units}
-    required |= {f"{unit.item_id}|retry" for unit in retry_units}
-    allowed_retries = {f"{unit.item_id}|retry" for unit in missing_units}
-    if removed or not required <= added or not added <= required | allowed_retries:
+    """Require the exact ordered append for the frozen selected first/retry units."""
+    after = [row["rid"] for row in _physical_rows(result)]
+    before = list(before)
+    if after[:len(before)] != before:
         raise ExecutorError(
-            "native batch changed unexpected physical rows: "
-            f"added={sorted(added)} removed={sorted(removed)}"
+            "native batch changed existing physical rows: "
+            f"before={before} after_prefix={after[:len(before)]}"
         )
-    return {rid.removesuffix("|retry") for rid in (added - required) & allowed_retries}
+    added = after[len(before):]
+    first_rows = [f"{unit.item_id}|first" for unit in missing_units]
+    explicit_retry_rows = [f"{unit.item_id}|retry" for unit in retry_units]
+    allowed_automatic = {f"{unit.item_id}|retry" for unit in missing_units}
+    observed_automatic = [rid for rid in added if rid in allowed_automatic]
+    automatic_rows = [
+        f"{unit.item_id}|retry"
+        for unit in missing_units
+        if f"{unit.item_id}|retry" in observed_automatic
+    ]
+    expected = [*first_rows, *automatic_rows, *explicit_retry_rows]
+    if added != expected or len(observed_automatic) != len(set(observed_automatic)):
+        raise ExecutorError(
+            "native batch appended unexpected physical rows: "
+            f"expected={expected} added={added}"
+        )
+    return {rid.removesuffix("|retry") for rid in automatic_rows}
 
 
 def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
@@ -423,8 +435,7 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
         check_protected_workloads(checks, run=run)
         check_single_h200(expected_uuid=args.gpu_uuid, max_used_mib=args.max_used_mib,
                           max_utilization=args.max_utilization, run=run)
-        verify_native_batch(batch_argv, selected, run=run)
-        before = {row["rid"] for row in _physical_rows(result)}
+        before = [row["rid"] for row in _physical_rows(result)]
         _run_checked(
             [*batch_argv, "--execute", "--chunk", "0", "--shard", "0", "--n-shards", "1"],
             run=run,
