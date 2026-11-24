@@ -17,7 +17,7 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-PLAN_FORMAT = "qwen38-lambda-quiesce-plan-v1"
+PLAN_FORMAT = "qwen38-lambda-quiesce-plan-v2"
 RECEIPT_FORMAT = "qwen38-lambda-campaign-quiesce-receipt-v1"
 APPROVAL = "APPROVE-LAMBDA-MAPPED-QUIESCE"
 Run = Callable[..., subprocess.CompletedProcess[str]]
@@ -74,12 +74,16 @@ def _remote_sha(host: str, port: int, path: str, run: Run) -> str:
 
 def _state(host: str, port: int, parent: int, child: int, protected: int, run: Run) -> Mapping[str, Any]:
     script = (
-        "import json,os,socket,subprocess,sys;ps=[int(x) for x in sys.argv[1:]];"
+        "import json,os,socket,subprocess,sys;root=int(sys.argv[1]);wanted={int(x) for x in sys.argv[1:]};"
         "gs=subprocess.check_output(['nvidia-smi','--query-gpu=uuid','--format=csv,noheader'],text=True).splitlines();"
         "aa=subprocess.check_output(['nvidia-smi','--query-compute-apps=pid,gpu_uuid','--format=csv,noheader'],text=True).splitlines();"
-        "gm={int(x.split(',',1)[0]):x.split(',',1)[1].strip() for x in aa if ',' in x};p={};"
-        "[(p.update({str(i):{'ppid':int(open(f'/proc/{i}/stat').read().split()[3]),'argv':[x.decode(errors='surrogateescape') for x in open(f'/proc/{i}/cmdline','rb').read().split(b'\\0') if x],'gpu_uuid':gm.get(i)}}) if os.path.exists(f'/proc/{i}') else None) for i in ps];"
-        "print(json.dumps({'hostname':socket.gethostname(),'gpu_uuids':[x.strip() for x in gs if x.strip()],'processes':p}))"
+        "gm={int(x.split(',',1)[0]):x.split(',',1)[1].strip() for x in aa if ',' in x};allp={};"
+        "[(allp.update({i:open(f'/proc/{i}/stat').read().rsplit(')',1)[1].split()})) if i.isdigit() else None for i in os.listdir('/proc')];"
+        "desc=set();changed=True;"
+        "exec('while changed:\n changed=False\n for i,s in allp.items():\n  n=int(i)\n  if int(s[1])==root or int(s[1]) in desc:\n   if n not in desc: desc.add(n);changed=True');"
+        "wanted.update(desc);p={};"
+        "[(p.update({str(i):{'ppid':int(allp[str(i)][1]),'state':allp[str(i)][0],'starttime':int(allp[str(i)][19]),'argv':[x.decode(errors='surrogateescape') for x in open(f'/proc/{i}/cmdline','rb').read().split(b'\\0') if x],'gpu_uuid':gm.get(i)}}) if str(i) in allp else None) for i in wanted];"
+        "print(json.dumps({'hostname':socket.gethostname(),'gpu_uuids':[x.strip() for x in gs if x.strip()],'processes':p,'descendants':sorted(desc),'gpu_processes':{str(k):v for k,v in gm.items()}}))"
     )
     try:
         value = json.loads(_ssh(host, port, f"python3 -c {shlex.quote(script)} {parent} {child} {protected}", run))
@@ -113,6 +117,25 @@ def _verify(state: Mapping[str, Any], plan: Mapping[str, Any], require_tree: boo
         raise QuiesceError("parent argv drift")
     if _argv_sha(child.get("argv", [])) != plan["child_argv_sha256"]:
         raise QuiesceError("child argv drift")
+    if parent.get("starttime") != plan["parent_starttime"] or child.get("starttime") != plan["child_starttime"]:
+        raise QuiesceError("PID identity drift")
+
+
+def _inventory(state: Mapping[str, Any], plan: Mapping[str, Any], *, quiesced: bool) -> None:
+    descendants = state.get("descendants")
+    gpu_processes = state.get("gpu_processes")
+    if not isinstance(descendants, list) or not isinstance(gpu_processes, Mapping):
+        raise QuiesceError("invalid process inventory")
+    expected_descendants = set() if quiesced else {plan["child_pid"]}
+    if set(descendants) != expected_descendants:
+        raise QuiesceError("unexpected campaign descendants")
+    gpu0 = {int(pid) for pid, uuid in gpu_processes.items() if uuid == plan["gpu_uuids"][0]}
+    expected_gpu0 = set() if quiesced else {plan["parent_pid"], plan["child_pid"]}
+    if gpu0 != expected_gpu0:
+        raise QuiesceError("unexpected GPU0 compute processes")
+    protected = {int(pid) for pid, uuid in gpu_processes.items() if uuid == plan["protected_uuid"]}
+    if plan["protected_pid"] not in protected:
+        raise QuiesceError("protected PID/UUID drift")
 
 
 def prepare(args: argparse.Namespace, run: Run = subprocess.run) -> dict[str, Any]:
@@ -127,6 +150,8 @@ def prepare(args: argparse.Namespace, run: Run = subprocess.run) -> dict[str, An
         "protected_uuid": args.protected_uuid,
         "parent_argv_sha256": "",
         "child_argv_sha256": "",
+        "parent_starttime": 0,
+        "child_starttime": 0,
     }
     state = _state(args.host, args.port, args.parent_pid, args.child_pid, args.protected_pid, run)
     processes = state.get("processes", {})
@@ -135,7 +160,10 @@ def prepare(args: argparse.Namespace, run: Run = subprocess.run) -> dict[str, An
         raise QuiesceError("PID drift or parent/child relationship drift")
     seed["parent_argv_sha256"] = _argv_sha(parent.get("argv", []))
     seed["child_argv_sha256"] = _argv_sha(child.get("argv", []))
+    seed["parent_starttime"] = parent.get("starttime")
+    seed["child_starttime"] = child.get("starttime")
     _verify(state, seed)
+    _inventory(state, seed, quiesced=False)
     remotes = [args.base, args.shard]
     before = {path: _remote_sha(args.host, args.port, path, run) for path in remotes}
     args.snapshot_dir.mkdir()
@@ -190,6 +218,31 @@ def _wait(plan: Mapping[str, Any], pid: int, timeout: float, run: Run) -> bool:
     return True
 
 
+def _signal_exact(plan: Mapping[str, Any], pid: int, starttime: int, signal: str, run: Run) -> None:
+    script = (
+        "import os,signal,sys;"
+        "p=int(sys.argv[1]);expected=int(sys.argv[2]);name=sys.argv[3];"
+        "s=open(f'/proc/{p}/stat').read().rsplit(')',1)[1].split();"
+        "assert int(s[19])==expected,'PID identity drift';"
+        "os.kill(p,getattr(signal,'SIG'+name)) # exact-signal"
+    )
+    _ssh(plan["host"], plan["port"], f"python3 -c {shlex.quote(script)} {pid} {starttime} {signal}", run)
+
+
+def _final_state(plan: Mapping[str, Any], timeout: float, run: Run) -> Mapping[str, Any]:
+    deadline = time.monotonic() + timeout
+    while True:
+        state = _state(plan["host"], plan["port"], plan["parent_pid"], plan["child_pid"], plan["protected_pid"], run)
+        _verify(state, plan, False)
+        try:
+            _inventory(state, plan, quiesced=True)
+            return state
+        except QuiesceError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.1)
+
+
 def execute(args: argparse.Namespace, run: Run = subprocess.run) -> dict[str, Any]:
     if args.approve != APPROVAL:
         raise QuiesceError(f"execute requires --approve {APPROVAL}")
@@ -206,23 +259,30 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> dict[str, An
             raise QuiesceError("snapshot drift")
         if _remote_sha(plan["host"], plan["port"], artifact["remote"], run) != artifact["sha256"]:
             raise QuiesceError("snapshot drift")
-    _verify(_state(plan["host"], plan["port"], plan["parent_pid"], plan["child_pid"], plan["protected_pid"], run), plan)
-    _ssh(plan["host"], plan["port"], f"kill -TERM {plan['child_pid']}", run)
-    if not _wait(plan, plan["child_pid"], args.timeout, run):
-        raise QuiesceError("child did not exit; refusing KILL and leaving parent")
-    _verify(
-        _state(plan["host"], plan["port"], plan["parent_pid"], plan["child_pid"], plan["protected_pid"], run),
-        plan,
-        False,
-    )
-    _ssh(plan["host"], plan["port"], f"kill -TERM {plan['parent_pid']}", run)
-    if not _wait(plan, plan["parent_pid"], args.timeout, run):
-        raise QuiesceError("parent did not exit; refusing KILL")
-    _verify(
-        _state(plan["host"], plan["port"], plan["parent_pid"], plan["child_pid"], plan["protected_pid"], run),
-        plan,
-        False,
-    )
+    state = _state(plan["host"], plan["port"], plan["parent_pid"], plan["child_pid"], plan["protected_pid"], run)
+    _verify(state, plan)
+    _inventory(state, plan, quiesced=False)
+    parent_stopped = False
+    try:
+        _signal_exact(plan, plan["parent_pid"], plan["parent_starttime"], "STOP", run)
+        parent_stopped = True
+        stopped = _state(plan["host"], plan["port"], plan["parent_pid"], plan["child_pid"], plan["protected_pid"], run)
+        _verify(stopped, plan)
+        _inventory(stopped, plan, quiesced=False)
+        if stopped["processes"][str(plan["parent_pid"])].get("state") not in {"T", "t"}:
+            raise QuiesceError("parent did not stop")
+        _signal_exact(plan, plan["child_pid"], plan["child_starttime"], "TERM", run)
+        if not _wait(plan, plan["child_pid"], args.timeout, run):
+            raise QuiesceError("child did not exit; refusing KILL")
+        _signal_exact(plan, plan["parent_pid"], plan["parent_starttime"], "TERM", run)
+        _signal_exact(plan, plan["parent_pid"], plan["parent_starttime"], "CONT", run)
+        parent_stopped = False
+        if not _wait(plan, plan["parent_pid"], args.timeout, run):
+            raise QuiesceError("parent did not exit; refusing KILL")
+        _final_state(plan, args.timeout, run)
+    finally:
+        if parent_stopped and _alive(plan, plan["parent_pid"], run):
+            _signal_exact(plan, plan["parent_pid"], plan["parent_starttime"], "CONT", run)
     receipt = {
         "format": RECEIPT_FORMAT,
         "outcome": "quiesced",

@@ -17,13 +17,17 @@ class Fake:
         self.files = {"/r/base.jsonl": b"base\n", "/r/base.shard0.jsonl": b"shard\n"}
         self.alive = {100, 101, 20268}
         self.terms: list[int] = []
+        self.signals: list[tuple[int, str]] = []
+        self.pending_term: set[int] = set()
+        self.respawn_on_child_term = False
+        self.spawn_gpu0_on_parent_exit = False
         self.state = {
             "hostname": "lambda-box",
             "gpu_uuids": ["GPU-0", "GPU-1"],
             "processes": {
-                "100": {"ppid": 1, "argv": ["python", "parent.py"], "gpu_uuid": "GPU-0"},
-                "101": {"ppid": 100, "argv": ["python", "child.py"], "gpu_uuid": "GPU-0"},
-                "20268": {"ppid": 1, "argv": ["python", "protected.py"], "gpu_uuid": "GPU-1"},
+                "100": {"ppid": 1, "state": "S", "starttime": 1000, "argv": ["python", "parent.py"], "gpu_uuid": "GPU-0"},
+                "101": {"ppid": 100, "state": "S", "starttime": 1010, "argv": ["python", "child.py"], "gpu_uuid": "GPU-0"},
+                "20268": {"ppid": 1, "state": "S", "starttime": 202680, "argv": ["python", "protected.py"], "gpu_uuid": "GPU-1"},
             },
         }
         self.sha_calls = 0
@@ -41,9 +45,47 @@ class Fake:
                 self.files["/r/base.jsonl"] = b"drift\n"
             path = command.split("-- ", 1)[1].strip("'")
             return subprocess.CompletedProcess(argv, 0, f"{hashlib.sha256(self.files[path]).hexdigest()} {path}\n", "")
+        if command.startswith("python3 -c") and "exact-signal" in command:
+            pid = int(command.split()[-3])
+            signal = command.split()[-1]
+            expected = int(command.split()[-2])
+            assert self.state["processes"][str(pid)]["starttime"] == expected
+            self.signals.append((pid, signal))
+            if signal == "STOP":
+                self.state["processes"][str(pid)]["state"] = "T"
+            elif signal == "TERM":
+                self.terms.append(pid)
+                if self.state["processes"][str(pid)]["state"] == "T":
+                    self.pending_term.add(pid)
+                else:
+                    self.alive.discard(pid)
+                    if (
+                        pid == 101
+                        and self.respawn_on_child_term
+                        and self.state["processes"]["100"]["state"] != "T"
+                    ):
+                        self._spawn(102, 100, "GPU-0")
+            elif signal == "CONT":
+                self.state["processes"][str(pid)]["state"] = "S"
+                if pid in self.pending_term:
+                    self.pending_term.remove(pid)
+                    self.alive.discard(pid)
+                    if pid == 100 and self.spawn_gpu0_on_parent_exit:
+                        self._spawn(103, 1, "GPU-0")
+            return subprocess.CompletedProcess(argv, 0, "", "")
         if command.startswith("python3 -c"):
             state = deepcopy(self.state)
             state["processes"] = {p: v for p, v in state["processes"].items() if int(p) in self.alive}
+            descendants = []
+            frontier = {100}
+            while frontier:
+                found = {int(p) for p, v in state["processes"].items() if v["ppid"] in frontier}
+                descendants.extend(found)
+                frontier = found
+            state["descendants"] = sorted(descendants)
+            state["gpu_processes"] = {
+                p: v["gpu_uuid"] for p, v in state["processes"].items() if v.get("gpu_uuid") is not None
+            }
             return subprocess.CompletedProcess(argv, 0, json.dumps(state), "")
         if command.startswith("kill -TERM"):
             pid = int(command.rsplit(" ", 1)[1])
@@ -54,6 +96,16 @@ class Fake:
             pid = int(command.rsplit(" ", 1)[1])
             return subprocess.CompletedProcess(argv, 0 if pid in self.alive else 1, "", "")
         raise AssertionError(argv)
+
+    def _spawn(self, pid: int, ppid: int, gpu_uuid: str) -> None:
+        self.alive.add(pid)
+        self.state["processes"][str(pid)] = {
+            "ppid": ppid,
+            "state": "S",
+            "starttime": pid * 10,
+            "argv": ["python", "respawn.py"],
+            "gpu_uuid": gpu_uuid,
+        }
 
 
 def prep(tmp: Path) -> argparse.Namespace:
@@ -126,10 +178,13 @@ def test_protected_pid_drift(tmp_path: Path) -> None:
     assert fake.terms == []
 
 
-def test_success_child_then_parent_no_kill_receipt_restart(tmp_path: Path) -> None:
+def test_success_stops_parent_then_terms_child_and_parent_no_kill(tmp_path: Path) -> None:
     fake, args = ready(tmp_path)
+    fake.respawn_on_child_term = True
     receipt = tool.execute(args, fake.run)
     assert fake.terms == [101, 100] and 20268 in fake.alive
+    assert fake.signals == [(100, "STOP"), (101, "TERM"), (100, "TERM"), (100, "CONT")]
+    assert 102 not in fake.alive
     assert receipt["kill_sent"] is False and receipt["restart_command"] == "python parent.py"
     assert json.loads(args.receipt.read_text()) == receipt
     with pytest.raises(tool.QuiesceError, match="receipt already exists"):
@@ -146,3 +201,20 @@ def test_explicit_approval_and_kill_refusal(tmp_path: Path) -> None:
     with pytest.raises(tool.QuiesceError, match="KILL is refused"):
         tool.execute(args, fake.run)
     assert fake.terms == []
+
+
+def test_rejects_unexpected_descendant_before_signaling(tmp_path: Path) -> None:
+    fake, args = ready(tmp_path)
+    fake._spawn(102, 100, "GPU-0")
+    with pytest.raises(tool.QuiesceError, match="unexpected campaign descendants"):
+        tool.execute(args, fake.run)
+    assert fake.signals == []
+
+
+def test_rejects_gpu0_process_spawned_during_shutdown(tmp_path: Path) -> None:
+    fake, args = ready(tmp_path)
+    fake.spawn_gpu0_on_parent_exit = True
+    with pytest.raises(tool.QuiesceError, match="unexpected GPU0 compute processes"):
+        tool.execute(args, fake.run)
+    assert 20268 in fake.alive
+    assert args.receipt.exists() is False
