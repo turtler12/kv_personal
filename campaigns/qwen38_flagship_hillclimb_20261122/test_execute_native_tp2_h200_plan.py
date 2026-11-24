@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import json
 import subprocess
 from copy import deepcopy
@@ -19,6 +20,7 @@ from campaigns.qwen38_flagship_hillclimb_20261122.execute_native_tp2_h200_plan i
     check_single_h200,
     immutable_inputs,
     native_batch_argv,
+    native_resume_argv,
     select_native_units,
     single_h200_argv,
     validate_native_batch_rows,
@@ -179,6 +181,98 @@ def test_native_batch_argv_coalesces_bounded_missing_and_retry_ids(tmp_path: Pat
     assert argv[argv.index("--gpus") + 1] == "1x141"
     with pytest.raises(ExecutorError, match="maximum size 32"):
         native_batch_argv(base, missing_ids=[f"id-{index}" for index in range(33)])
+
+
+def test_execute_resume_filters_completed_id_before_dry_run_and_batches(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plan, units, results, plan_path, item_lock, blocked, kvt_root = _validated(tmp_path)
+    native = select_native_units(plan, units)
+    result = results[EXPECTED_NATIVE_CELL]
+    completed_id = native[0].item_id
+    with RowLog(shard_path(result, 0), {"result_key": EXPECTED_NATIVE_RESULT_KEY}) as log:
+        log.append({"rid": f"{completed_id}|first", "id": completed_id, "pass": "first"})
+
+    monkeypatch.setattr(h200_executor, "verify_source_commit", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(h200_executor, "check_protected_workloads", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(h200_executor, "check_single_h200", lambda **_kwargs: {})
+
+    token_by_id = {unit.item_id: unit.tokens for unit in native}
+    dry_run_ids: list[list[str]] = []
+    executed_ids: list[str] = []
+
+    def selected_ids(argv: list[str], flag: str) -> list[str]:
+        return [argv[index + 1] for index, value in enumerate(argv) if value == flag]
+
+    def run(argv, **_kwargs):
+        command = list(argv)
+        missing_ids = selected_ids(command, "--missing-id")
+        retry_ids = selected_ids(command, "--retry-id")
+        if completed_id in missing_ids:
+            raise AssertionError("unfiltered frozen base dry-run was called")
+        if "--probe-load" in command:
+            return subprocess.CompletedProcess(command, 0, "", "")
+        if "--execute" in command:
+            with RowLog(shard_path(result, 0), {"result_key": EXPECTED_NATIVE_RESULT_KEY}) as log:
+                for item_id in missing_ids:
+                    log.append({"rid": f"{item_id}|first", "id": item_id, "pass": "first"})
+                    executed_ids.append(item_id)
+                for item_id in retry_ids:
+                    log.append({"rid": f"{item_id}|retry", "id": item_id, "pass": "retry"})
+                    executed_ids.append(item_id)
+            return subprocess.CompletedProcess(command, 0, "", "")
+
+        ids = [*missing_ids, *retry_ids]
+        dry_run_ids.append(ids)
+        chunk_max = int(command[command.index("--chunk-max-items") + 1])
+        chunks = []
+        for index in range(0, len(ids), chunk_max):
+            chunk_ids = ids[index:index + chunk_max]
+            chunks.append({
+                "index": len(chunks),
+                "count": len(chunk_ids),
+                "ids": chunk_ids,
+                "max_tokens": max(
+                    8192 if item_id in retry_ids else token_by_id[item_id]
+                    for item_id in chunk_ids
+                ),
+            })
+        payload = {
+            "format": "kvt-exact-id-continuation-plan-v1",
+            "chunks": chunks,
+            "placement": {"devices": ["cuda:0"]},
+        }
+        return subprocess.CompletedProcess(command, 0, json.dumps(payload), "")
+
+    args = argparse.Namespace(
+        plan=plan_path,
+        expected_plan_sha256=sha256_file(plan_path),
+        expected_source_commit=plan["source_commit"],
+        item_lock=item_lock,
+        blocked_manifest=blocked,
+        kvt_root=kvt_root,
+        gpu_uuid="GPU-exact",
+        protected_check_json=["[]"],
+        max_used_mib=1024,
+        max_utilization=1,
+        max_units=2,
+        output_dir=tmp_path / "output",
+        preflight_only=False,
+    )
+    h200_executor.execute(args, run=run)
+
+    assert dry_run_ids[0] == [unit.item_id for unit in native[1:]]
+    assert executed_ids == [native[1].item_id, native[2].item_id]
+    assert all(completed_id not in item_ids for item_ids in dry_run_ids)
+    summary = json.loads((args.output_dir / "summary.json").read_text())
+    assert summary["completed_logical"] == 3
+
+
+def test_native_resume_argv_rejects_non_frozen_order() -> None:
+    argv = ["recover", "--missing-id", "a", "--missing-id", "b"]
+    assert native_resume_argv(argv, ["b"]) == ["recover", "--missing-id", "b"]
+    with pytest.raises(ExecutorError, match="frozen order"):
+        native_resume_argv(argv, ["b", "a"])
 
 
 def test_verify_native_batch_requires_frozen_order_tokens_and_full_gpu_placement() -> None:

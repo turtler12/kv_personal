@@ -205,6 +205,32 @@ def bounded_resume(
     return selected_retries, selected_pending
 
 
+def native_resume_argv(argv: Sequence[str], pending_ids: Sequence[str]) -> list[str]:
+    """Filter frozen missing IDs to the exact ordered pending suffix/subsequence."""
+    if len(set(pending_ids)) != len(pending_ids):
+        raise ExecutorError("native resume selection repeats an ID")
+    pending = set(pending_ids)
+    out: list[str] = []
+    observed: list[str] = []
+    index = 0
+    while index < len(argv):
+        value = argv[index]
+        if value == "--missing-id":
+            if index + 1 >= len(argv):
+                raise ExecutorError("malformed frozen --missing-id argument")
+            item_id = argv[index + 1]
+            if item_id in pending:
+                out.extend([value, item_id])
+                observed.append(item_id)
+            index += 2
+            continue
+        out.append(value)
+        index += 1
+    if observed != list(pending_ids):
+        raise ExecutorError("native resume pending IDs differ from frozen order")
+    return out
+
+
 def native_batch_argv(
     argv: Sequence[str], *, missing_ids: Sequence[str] = (), retry_ids: Sequence[str] = ()
 ) -> list[str]:
@@ -328,12 +354,14 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
     ]
 
     base = single_h200_argv(cell, item_lock=args.item_lock, kvt_root=args.kvt_root)
-    payload = parse_plan_output(_run_checked(base, run=run))
-    observed = [item for chunk in payload.get("chunks", []) for item in chunk.get("ids", [])]
-    if observed != [unit.item_id for unit in pending] or any(
-        chunk.get("count") != 1 for chunk in payload.get("chunks", [])
-    ):
-        raise ExecutorError("native dry-run pending units differ from frozen plan")
+    resume_base = native_resume_argv(base, [unit.item_id for unit in pending])
+    if pending:
+        payload = parse_plan_output(_run_checked(resume_base, run=run))
+        observed = [item for chunk in payload.get("chunks", []) for item in chunk.get("ids", [])]
+        if observed != [unit.item_id for unit in pending] or any(
+            chunk.get("count") != 1 for chunk in payload.get("chunks", [])
+        ):
+            raise ExecutorError("native dry-run pending units differ from frozen plan")
 
     retry_commands = [
         (
@@ -354,7 +382,7 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
     batch_argv = None
     if selected:
         batch_argv = native_batch_argv(
-            base,
+            resume_base,
             missing_ids=[unit.item_id for unit in selected_pending],
             retry_ids=[unit.item_id for unit in selected_retry_units],
         )
@@ -365,7 +393,7 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
         check_single_h200(expected_uuid=args.gpu_uuid, max_used_mib=args.max_used_mib,
                           max_utilization=args.max_utilization, run=run)
         maximum = max(pending, key=lambda unit: (unit.tokens, unit.chunk))
-        probe_argv = native_batch_argv(base, missing_ids=[maximum.item_id])
+        probe_argv = native_batch_argv(resume_base, missing_ids=[maximum.item_id])
         verify_native_batch(probe_argv, [maximum], run=run)
         _run_checked([*probe_argv, "--probe-load", "--chunk", "0"], run=run)
     elif batch_argv is not None:
@@ -423,7 +451,7 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
                 for unit in newly_pending
             ]
             retry_argv = native_batch_argv(
-                base, retry_ids=[unit.item_id for unit in emergent_units]
+                resume_base, retry_ids=[unit.item_id for unit in emergent_units]
             )
             verify_native_batch(retry_argv, emergent_units, run=run)
             check_protected_workloads(checks, run=run)
