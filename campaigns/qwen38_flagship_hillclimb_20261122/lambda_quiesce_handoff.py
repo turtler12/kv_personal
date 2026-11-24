@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -72,21 +73,84 @@ def _remote_sha(host: str, port: int, path: str, run: Run) -> str:
     return fields[0]
 
 
-def _state(host: str, port: int, parent: int, child: int, protected: int, run: Run) -> Mapping[str, Any]:
-    script = (
-        "import json,os,socket,subprocess,sys;root=int(sys.argv[1]);wanted={int(x) for x in sys.argv[1:]};"
-        "gs=subprocess.check_output(['nvidia-smi','--query-gpu=uuid','--format=csv,noheader'],text=True).splitlines();"
-        "aa=subprocess.check_output(['nvidia-smi','--query-compute-apps=pid,gpu_uuid','--format=csv,noheader'],text=True).splitlines();"
-        "gm={int(x.split(',',1)[0]):x.split(',',1)[1].strip() for x in aa if ',' in x};allp={};"
-        "[(allp.update({i:open(f'/proc/{i}/stat').read().rsplit(')',1)[1].split()})) if i.isdigit() else None for i in os.listdir('/proc')];"
-        "desc=set();changed=True;"
-        "exec('while changed:\n changed=False\n for i,s in allp.items():\n  n=int(i)\n  if int(s[1])==root or int(s[1]) in desc:\n   if n not in desc: desc.add(n);changed=True');"
-        "wanted.update(desc);p={};"
-        "[(p.update({str(i):{'ppid':int(allp[str(i)][1]),'state':allp[str(i)][0],'starttime':int(allp[str(i)][19]),'argv':[x.decode(errors='surrogateescape') for x in open(f'/proc/{i}/cmdline','rb').read().split(b'\\0') if x],'gpu_uuid':gm.get(i)}}) if str(i) in allp else None) for i in wanted];"
-        "print(json.dumps({'hostname':socket.gethostname(),'gpu_uuids':[x.strip() for x in gs if x.strip()],'processes':p,'descendants':sorted(desc),'gpu_processes':{str(k):v for k,v in gm.items()}}))"
-    )
+def _state_command(parent: int, child: int, protected: int) -> str:
+    script = """import json
+import os
+import socket
+import subprocess
+import sys
+
+root = int(sys.argv[1])
+wanted = {int(value) for value in sys.argv[1:]}
+gpu_uuids = subprocess.check_output(
+    ["nvidia-smi", "--query-gpu=uuid", "--format=csv,noheader"], text=True
+).splitlines()
+compute_apps = subprocess.check_output(
+    ["nvidia-smi", "--query-compute-apps=pid,gpu_uuid", "--format=csv,noheader"], text=True
+).splitlines()
+gpu_processes = {
+    int(line.split(",", 1)[0]): line.split(",", 1)[1].strip()
+    for line in compute_apps
+    if "," in line
+}
+
+all_processes = {}
+for name in os.listdir("/proc"):
+    if not name.isdigit():
+        continue
     try:
-        value = json.loads(_ssh(host, port, f"python3 -c {shlex.quote(script)} {parent} {child} {protected}", run))
+        fields = open(f"/proc/{name}/stat").read().rsplit(")", 1)[1].split()
+        argv = [
+            value.decode(errors="surrogateescape")
+            for value in open(f"/proc/{name}/cmdline", "rb").read().split(b"\\0")
+            if value
+        ]
+        all_processes[int(name)] = {
+            "ppid": int(fields[1]),
+            "state": fields[0],
+            "starttime": int(fields[19]),
+            "argv": argv,
+        }
+    except (OSError, IndexError, ValueError):
+        continue
+
+descendants = set()
+changed = True
+while changed:
+    changed = False
+    for pid, process in all_processes.items():
+        if process["ppid"] == root or process["ppid"] in descendants:
+            if pid not in descendants:
+                descendants.add(pid)
+                changed = True
+
+wanted.update(descendants)
+processes = {}
+for pid in wanted:
+    if pid not in all_processes:
+        continue
+    processes[str(pid)] = {**all_processes[pid], "gpu_uuid": gpu_processes.get(pid)}
+
+print(
+    json.dumps(
+        {
+            "hostname": socket.gethostname(),
+            "gpu_uuids": [value.strip() for value in gpu_uuids if value.strip()],
+            "processes": processes,
+            "descendants": sorted(descendants),
+            "gpu_processes": {str(pid): uuid for pid, uuid in gpu_processes.items()},
+        }
+    )
+)
+"""
+    payload = base64.b64encode(script.encode()).decode("ascii")
+    launcher = f"import base64;exec(base64.b64decode({payload!r}))"
+    return f"python3 -c {shlex.quote(launcher)} {parent} {child} {protected}"
+
+
+def _state(host: str, port: int, parent: int, child: int, protected: int, run: Run) -> Mapping[str, Any]:
+    try:
+        value = json.loads(_ssh(host, port, _state_command(parent, child, protected), run))
     except json.JSONDecodeError as exc:
         raise QuiesceError("invalid remote process inspection") from exc
     if not isinstance(value, Mapping):

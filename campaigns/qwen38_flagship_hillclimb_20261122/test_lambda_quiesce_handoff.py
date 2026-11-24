@@ -3,6 +3,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import shlex
 import subprocess
 from copy import deepcopy
 from pathlib import Path
@@ -136,6 +138,38 @@ def ready(tmp: Path) -> tuple[Fake, argparse.Namespace]:
     fake = Fake()
     tool.prepare(prep(tmp), fake.run)
     return fake, exe(tmp)
+
+
+def test_state_payload_decodes_and_executes_without_literal_newlines(tmp_path: Path) -> None:
+    nvidia_smi = tmp_path / "nvidia-smi"
+    nvidia_smi.write_text(
+        "#!/bin/sh\n"
+        "case \"$1\" in\n"
+        "  --query-gpu=uuid) printf 'GPU-0\\nGPU-1\\n' ;;\n"
+        "  --query-compute-apps=pid,gpu_uuid) printf '%s, GPU-0\\n%s, GPU-1\\n' \"$PPID\" \"$$\" ;;\n"
+        "esac\n"
+    )
+    nvidia_smi.chmod(0o755)
+    command = tool._state_command(os.getpid(), os.getpid(), os.getpid())
+    argv = shlex.split(command)
+    assert argv[:2] == ["python3", "-c"]
+    assert "\n" not in argv[2]
+    result = subprocess.run(
+        argv,
+        text=True,
+        capture_output=True,
+        check=False,
+        env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"},
+    )
+    if Path("/proc").exists():
+        assert result.returncode == 0, result.stderr
+        state = json.loads(result.stdout)
+        assert state["gpu_uuids"] == ["GPU-0", "GPU-1"]
+        assert str(os.getpid()) in state["processes"]
+    else:
+        assert result.returncode != 0
+        assert "No such file or directory: '/proc'" in result.stderr
+        assert "SyntaxError" not in result.stderr
 
 
 def test_prepare_pins_child_only_gpu0_compute_inventory(tmp_path: Path) -> None:
