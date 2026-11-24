@@ -11,12 +11,13 @@ Created for offline transfer and execution in an isolated scratch checkout. This
 - Receiver CPU offload is not exposed.
 - The explicit JSON ID array must be nonempty, unique, present in the schema-v2 item lock, and in canonical lock order.
 - Exactly one declared `/usr/local/bin/python /usr/local/bin/jupyter-lab ...` supervisor is allowed. Its PID and complete argv are read from a strict protected-check JSON file and revalidated before and after child execution. Any ipykernel, any other Jupyter process, a dead PID, or argv drift causes a fail-closed refusal.
-- Explicit IDs are partitioned with `--chunk-max-items` (default 16, hard maximum 32). Probe-load and execute reject a selected `--chunk` that does not exist.
+- Explicit IDs are filtered against exact pre-existing `ID|first` RowLog RIDs before `--missing-id` arguments are built. The remaining IDs retain canonical item-lock order.
+- Remaining IDs are partitioned with `--chunk-max-items` (default 16, hard maximum 32). Repeating `--chunk 0` advances through bounded canonical batches because completed first-pass IDs are removed on every invocation. Probe-load and execute reject a selected chunk that does not exist.
 - A nonblocking `flock` protects the recovery item set.
 - Output hot/durable roots must be isolated from every declared source root.
 - The result must be under isolated `KVT_HOT` and have filename `640dc53e1d51a76b.jsonl`.
 - Reports are create-only. Existing reports are never overwritten.
-- RowLog state is hashed before and after. Existing RIDs may not disappear, and only requested `ID|first` rows may be added.
+- RowLog state is hashed before and after. Existing RIDs may not disappear, and only the selected chunk's `ID|first` rows may be added. Any row outside that exact delta fails closed.
 - `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1` are forced for probe and execution.
 
 ## Files
@@ -94,7 +95,7 @@ python "$BUNDLE/runner.py" execute "${COMMON[@]}" --chunk 0 --shard 0 --n-shards
   --report "$HOT/reports/execute.json"
 ```
 
-Use a fresh report path for every attempt. For a multi-chunk ID list, invoke each existing zero-based `--chunk` separately and use a distinct lock/report for each invocation. The same bounded `--chunk-max-items` value must be retained across those invocations.
+Use a fresh report path for every attempt. For bounded continuation, repeat `--chunk 0`: each invocation removes already-completed `ID|first` rows before rebuilding `--missing-id`, then selects the next bounded canonical batch. A nonzero existing `--chunk` may still be selected explicitly. Retain the same `--chunk-max-items` value across invocations.
 
 ## Verification
 

@@ -88,6 +88,40 @@ def test_chunk_size_is_bounded_and_selected_chunk_must_exist() -> None:
         runner.assert_chunk_exists("execute", 0, 33, 200)
 
 
+def test_preexisting_first_pass_row_is_filtered_in_canonical_order() -> None:
+    requested = ("id-1", "id-2", "id-3")
+    before = {"rids": ["id-2|first"]}
+    pending = runner.pending_first_pass_ids(requested, before)
+    assert pending == ("id-1", "id-3")
+    assert runner.selected_chunk_ids(pending, 0, 16) == pending
+
+
+def test_repeated_chunk_zero_continues_in_bounded_canonical_batches() -> None:
+    requested = tuple(f"id-{i}" for i in range(7))
+    before = {"rids": []}
+    batches = []
+    for _ in range(3):
+        pending = runner.pending_first_pass_ids(requested, before)
+        selected = runner.selected_chunk_ids(pending, 0, 3)
+        batches.append(selected)
+        after = {"rids": before["rids"] + [f"{item_id}|first" for item_id in selected]}
+        assert runner.assert_rowlog_delta(before, after, selected) == (
+            [f"{item_id}|first" for item_id in selected], [])
+        before = after
+    assert batches == [
+        ("id-0", "id-1", "id-2"),
+        ("id-3", "id-4", "id-5"),
+        ("id-6",),
+    ]
+
+
+def test_rowlog_delta_fails_closed_on_rows_outside_selected_chunk() -> None:
+    before = {"rids": ["id-0|first"]}
+    after = {"rids": ["id-0|first", "id-1|first", "id-2|first"]}
+    with pytest.raises(runner.GuardError, match="unrequested rows"):
+        runner.assert_rowlog_delta(before, after, ("id-1",))
+
+
 def test_generated_contract_is_full_gpu() -> None:
     text = Path(runner.__file__).read_text()
     assert '"--mapped-source-device", "cuda:0"' in text

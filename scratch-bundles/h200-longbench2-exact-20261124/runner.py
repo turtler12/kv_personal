@@ -81,6 +81,27 @@ def assert_chunk_exists(mode: str, chunk: int, chunk_max_items: int, item_count:
         raise GuardError(f"--chunk {chunk} does not exist; {item_count} IDs produce {chunk_count} chunks")
     return chunk_count
 
+def pending_first_pass_ids(requested: Sequence[str], rowlog: dict[str, Any]) -> tuple[str, ...]:
+    completed = set(rowlog["rids"])
+    return tuple(item_id for item_id in requested if f"{item_id}|first" not in completed)
+
+def selected_chunk_ids(pending: Sequence[str], chunk: int, chunk_max_items: int) -> tuple[str, ...]:
+    start = chunk * chunk_max_items
+    return tuple(pending[start:start + chunk_max_items])
+
+def assert_rowlog_delta(before: dict[str, Any], after: dict[str, Any],
+                        allowed_ids: Sequence[str]) -> tuple[list[str], list[str]]:
+    before_rids, after_rids = set(before["rids"]), set(after["rids"])
+    removed = sorted(before_rids - after_rids)
+    added = [rid for rid in after["rids"] if rid not in before_rids]
+    if removed:
+        raise GuardError(f"RowLog lost pre-existing rows: {removed[:3]}")
+    allowed = {f"{item_id}|first" for item_id in allowed_ids}
+    unexpected = [rid for rid in added if rid not in allowed]
+    if unexpected:
+        raise GuardError(f"RowLog delta contains unrequested rows: {unexpected[:3]}")
+    return added, removed
+
 def assert_roots(source_roots: Sequence[Path], hot: Path, durable: Path, result: Path) -> None:
     hot, durable, result = resolved(hot), resolved(durable), resolved(result)
     if hot == durable:
@@ -250,7 +271,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     repo = resolved(args.repo)
     head = assert_pin(repo)
     requested = load_ids(args.ids)
-    chunk_count = assert_chunk_exists(args.mode, args.chunk, args.chunk_max_items, len(requested))
     canonical = lock_ids(args.item_lock, args.eval_id)
     assert_ordered_subset(requested, canonical)
     assert_roots(args.source_root, args.hot_root, args.durable_root, args.result)
@@ -264,12 +284,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     except BlockingIOError as exc:
         raise GuardError(f"item lock is held: {args.lock_file}") from exc
     before = rowlog_state(args.result)
+    pending = pending_first_pass_ids(requested, before)
+    chunk_count = assert_chunk_exists(args.mode, args.chunk, args.chunk_max_items, len(pending))
+    selected = selected_chunk_ids(pending, args.chunk, args.chunk_max_items)
     command = [sys.executable, "-m", RECOVERY_MODULE, "--pipeline", str(args.pipeline),
                "--step-key", args.step_key, "--item-lock", str(args.item_lock), "--gpus", "1x141",
                "--mapped-source-device", "cuda:0", "--receiver-devices", "cuda:0",
                "--result", str(args.result), "--explicit-missing-only",
                "--chunk-max-items", str(args.chunk_max_items), "--chunk", str(args.chunk)]
-    for item_id in requested:
+    for item_id in pending:
         command += ["--missing-id", item_id]
     if args.mode == "probe-load":
         command += ["--probe-load"]
@@ -277,6 +300,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         command += ["--execute", "--shard", str(args.shard), "--n-shards", str(args.n_shards)]
     report: dict[str, Any] = {"format": "h200-longbench2-exact-recovery-v1", "mode": args.mode,
         "pin": PIN, "head": head, "gpu": gpu, "requested_ids": list(requested),
+        "pending_ids": list(pending), "selected_chunk_ids": list(selected),
         "result_key": RESULT_KEY, "result": str(resolved(args.result)), "before": before,
         "command": command, "full_gpu": True, "receiver_cpu_offload": False,
         "protected_process_before": process_before, "chunk_count": chunk_count,
@@ -293,15 +317,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             write_new(args.report, report)
             raise GuardError(f"recovery subprocess failed with {completed.returncode}; see {args.report}")
     after = rowlog_state(args.result)
-    before_rids, after_rids = set(before["rids"]), set(after["rids"])
-    removed = sorted(before_rids - after_rids)
-    added = [rid for rid in after["rids"] if rid not in before_rids]
-    if removed:
-        raise GuardError(f"RowLog lost pre-existing rows: {removed[:3]}")
-    allowed = {f"{item_id}|first" for item_id in requested}
-    unexpected = [rid for rid in added if rid not in allowed]
-    if unexpected:
-        raise GuardError(f"RowLog delta contains unrequested rows: {unexpected[:3]}")
+    added, removed = assert_rowlog_delta(before, after, selected if args.mode == "execute" else ())
     report.update({"after": after, "rowlog_delta": {"added": added, "removed": removed}})
     write_new(args.report, report)
     print(json.dumps({"report": str(args.report), "mode": args.mode, "added": added}, sort_keys=True))
