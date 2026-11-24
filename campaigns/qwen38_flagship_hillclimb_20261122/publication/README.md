@@ -62,3 +62,39 @@ that pins the SHA-256 of this inventory file. They never open or fabricate absen
 artifacts, and scores remain local and are verified normally.
 
 Use a new destination prefix when artifact contents intentionally change. Do not repoint an already published prefix.
+
+## Direct fail-closed R2 publisher
+
+`r2_publisher.py` is the prepared direct S3-compatible publisher. It does not read rclone configuration, command-line
+credentials, dotenv files, or checked-in configuration. Remote configuration is accepted only through these environment
+variables:
+
+- `R2_ENDPOINT_URL`: HTTPS R2 S3 endpoint without embedded credentials
+- `R2_ACCESS_KEY_ID`: R2 access key ID
+- `R2_SECRET_ACCESS_KEY`: R2 secret access key
+- `R2_BUCKET`: destination bucket name
+- `R2_BASE_PREFIX`: safe base prefix such as `flagship/releases`
+
+The runtime also needs `boto3`; it is imported only when a real client is created. Do not put credentials in shell history.
+Set them through the deployment secret manager, then run:
+
+```bash
+python campaigns/qwen38_flagship_hillclimb_20261122/publication/r2_publisher.py \
+  /path/to/final-artifacts qwen38-final
+```
+
+The publisher computes a deterministic manifest, allocates
+`R2_BASE_PREFIX/<release-id>-<manifest-sha-prefix>-<random-nonce>`, confirms that prefix is empty, and uploads every object
+with the S3 `If-None-Match: *` precondition. It sends the SHA-256 through the S3 checksum field and object metadata, then
+checks the reported size, metadata checksum, object checksum, and a freshly downloaded byte stream. The manifest is uploaded
+and verified last. Any missing configuration, existing key, failed precondition, missing checksum, size mismatch, metadata
+mismatch, or content mismatch stops publication. Provider exception text is not printed, so credential-bearing diagnostics
+cannot leak through this tool.
+
+The tool never lists or deletes outside the newly generated prefix and has no overwrite, sync, purge, or delete path. A failed
+attempt may leave an incomplete unique prefix. Treat it as abandoned and run again to allocate a different prefix. Local tests
+use an in-memory fake client and do not access Cloudflare or credentials:
+
+```bash
+python -m pytest tests/campaigns/test_qwen38_flagship_r2_publisher.py
+```
