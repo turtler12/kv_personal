@@ -240,7 +240,7 @@ def test_execute_resume_filters_completed_id_before_dry_run_and_batches(
         payload = {
             "format": "kvt-exact-id-continuation-plan-v1",
             "chunks": chunks,
-            "placement": {"devices": ["cuda:0"]},
+            "placement": {"pipeline": "normal"},
         }
         return subprocess.CompletedProcess(command, 0, json.dumps(payload), "")
 
@@ -275,22 +275,25 @@ def test_native_resume_argv_rejects_non_frozen_order() -> None:
         native_resume_argv(argv, ["b", "a"])
 
 
-def test_verify_native_batch_requires_frozen_order_tokens_and_full_gpu_placement() -> None:
+def test_verify_native_batch_requires_frozen_order_tokens_and_native_placement() -> None:
     units = [Unit(3, 2, "b", "first", 20), Unit(3, 5, "a", "retry", 8192)]
 
-    def run_payload(ids=("b", "a"), count=2, max_tokens=8192, devices=("cuda:0",)):
+    def run_payload(ids=("b", "a"), count=2, max_tokens=8192, placement=None):
         payload = {
             "format": "kvt-exact-id-continuation-plan-v1",
             "chunks": [{"index": 0, "count": count, "ids": list(ids), "max_tokens": max_tokens}],
-            "placement": {"devices": list(devices)},
+            "placement": {"pipeline": "normal"} if placement is None else placement,
         }
         return lambda argv, **kwargs: subprocess.CompletedProcess(argv, 0, json.dumps(payload), "")
 
-    verify_native_batch(["recovery"], units, run=run_payload())
+    payload = verify_native_batch(["recovery"], units, run=run_payload())
+    assert payload["placement"] == {"pipeline": "normal"}
     for bad_run in (
         run_payload(ids=("a", "b")),
         run_payload(max_tokens=20),
-        run_payload(devices=("cuda:0", "cpu")),
+        run_payload(placement={"devices": ["cuda:0"]}),
+        run_payload(placement={"pipeline": "normal", "devices": ["cuda:0"]}),
+        run_payload(placement={"pipeline": "offload"}),
     ):
         with pytest.raises(ExecutorError):
             verify_native_batch(["recovery"], units, run=bad_run)

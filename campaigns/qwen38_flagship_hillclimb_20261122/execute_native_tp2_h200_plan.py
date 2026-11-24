@@ -289,8 +289,8 @@ def verify_native_batch(
         or chunks[0].get("max_tokens") != expected_tokens
     ):
         raise ExecutorError("dry-run chunk content differs from selected frozen native units")
-    if payload.get("placement") != {"devices": ["cuda:0"]}:
-        raise ExecutorError("native recovery did not select exact full-GPU cuda:0 placement")
+    if payload.get("placement") != {"pipeline": "normal"}:
+        raise ExecutorError("native recovery did not select exact full-GPU normal pipeline placement")
     return payload
 
 
