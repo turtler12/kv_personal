@@ -284,12 +284,11 @@ def test_execute_resume_filters_completed_id_before_dry_run_and_batches(
             return subprocess.CompletedProcess(command, 0, "", "")
         if "--execute" in command:
             with RowLog(shard_path(result, 0), {"result_key": EXPECTED_NATIVE_RESULT_KEY}) as log:
-                for item_id in missing_ids:
+                for item_id in reversed(missing_ids):
                     log.append({"rid": f"{item_id}|first", "id": item_id, "pass": "first"})
-                    executed_ids.append(item_id)
                 for item_id in retry_ids:
                     log.append({"rid": f"{item_id}|retry", "id": item_id, "pass": "retry"})
-                    executed_ids.append(item_id)
+            executed_ids.extend([*missing_ids, *retry_ids])
             return subprocess.CompletedProcess(command, 0, "", "")
 
         # The underlying continuation tool applies live resume filtering on every
@@ -376,7 +375,7 @@ def test_verify_native_batch_requires_frozen_order_tokens_and_native_placement()
             verify_native_batch(["recovery"], units, run=bad_run)
 
 
-def test_validate_native_batch_rows_preserves_existing_resume_rows_and_accepts_automatic_retry(
+def test_validate_native_batch_rows_preserves_prefix_and_accepts_reordered_selected_rows(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     missing = [Unit(3, 0, "new-a", "first", 10), Unit(3, 1, "new-b", "first", 20)]
@@ -385,14 +384,13 @@ def test_validate_native_batch_rows_preserves_existing_resume_rows_and_accepts_a
     rows = [
         {"rid": "existing-1|first"},
         {"rid": "existing-2|first"},
-        {"rid": "new-a|first"},
         {"rid": "new-b|first"},
-        {"rid": "new-b|retry"},
         {"rid": "old-c|retry"},
+        {"rid": "new-a|first"},
     ]
     monkeypatch.setattr(h200_executor, "_physical_rows", lambda _result: rows)
 
-    assert validate_native_batch_rows(missing, retries, tmp_path / "result", before) == {"new-b"}
+    assert validate_native_batch_rows(missing, retries, tmp_path / "result", before) == set()
     rows.append({"rid": "unselected|retry"})
     with pytest.raises(ExecutorError, match="unexpected physical rows"):
         validate_native_batch_rows(missing, retries, tmp_path / "result", before)
@@ -402,8 +400,8 @@ def test_validate_native_batch_rows_preserves_existing_resume_rows_and_accepts_a
         {"rid": "existing-2|first"},
         {"rid": "new-b|first"},
         {"rid": "new-a|first"},
-        {"rid": "new-b|retry"},
         {"rid": "old-c|retry"},
+        {"rid": "new-a|first"},
     ]
     with pytest.raises(ExecutorError, match="unexpected physical rows"):
         validate_native_batch_rows(missing, retries, tmp_path / "result", before)
@@ -425,7 +423,6 @@ def test_validate_native_batch_rows_preserves_existing_resume_rows_and_accepts_a
         {"rid": "existing-1|first"},
         {"rid": "new-a|first"},
         {"rid": "new-b|first"},
-        {"rid": "new-b|retry"},
         {"rid": "old-c|retry"},
     ]
     with pytest.raises(ExecutorError, match="changed existing physical rows"):

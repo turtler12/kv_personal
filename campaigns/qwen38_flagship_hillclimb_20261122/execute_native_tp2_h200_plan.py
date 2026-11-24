@@ -14,6 +14,7 @@ import json
 import subprocess
 import sys
 import time
+from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -336,7 +337,7 @@ def verify_native_batch(
 def validate_native_batch_rows(
     missing_units: Sequence[Unit], retry_units: Sequence[Unit], result: Path, before: Sequence[str]
 ) -> set[str]:
-    """Require the exact ordered append for the frozen selected first/retry units."""
+    """Require an exact selected-RID multiset append after the unchanged prefix."""
     after = [row["rid"] for row in _physical_rows(result)]
     before = list(before)
     if after[:len(before)] != before:
@@ -345,22 +346,16 @@ def validate_native_batch_rows(
             f"before={before} after_prefix={after[:len(before)]}"
         )
     added = after[len(before):]
-    first_rows = [f"{unit.item_id}|first" for unit in missing_units]
-    explicit_retry_rows = [f"{unit.item_id}|retry" for unit in retry_units]
-    allowed_automatic = {f"{unit.item_id}|retry" for unit in missing_units}
-    observed_automatic = [rid for rid in added if rid in allowed_automatic]
-    automatic_rows = [
-        f"{unit.item_id}|retry"
-        for unit in missing_units
-        if f"{unit.item_id}|retry" in observed_automatic
+    expected = [
+        *(f"{unit.item_id}|first" for unit in missing_units),
+        *(f"{unit.item_id}|retry" for unit in retry_units),
     ]
-    expected = [*first_rows, *automatic_rows, *explicit_retry_rows]
-    if added != expected or len(observed_automatic) != len(set(observed_automatic)):
+    if Counter(added) != Counter(expected):
         raise ExecutorError(
             "native batch appended unexpected physical rows: "
             f"expected={expected} added={added}"
         )
-    return {rid.removesuffix("|retry") for rid in automatic_rows}
+    return set()
 
 
 def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
