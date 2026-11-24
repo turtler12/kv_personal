@@ -15,7 +15,7 @@ import shutil
 import stat
 import tempfile
 from collections.abc import Sequence
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 
@@ -112,7 +112,7 @@ def preserve(source: Path, destination: Path, audit: Path, expected_sha256: str)
         raise PreservationError(f"final destination checksum mismatch: expected {expected}, got {final_digest}")
     receipt: dict[str, object] = {
         "format": "kvt-h200-longbench2-preservation-v1",
-        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "created_at_utc": datetime.now(UTC).isoformat(),
         "source": str(source),
         "destination": str(destination),
         "sha256": expected,
