@@ -1,0 +1,29 @@
+{
+  "correct": 435,
+  "eval_id": "parity_math500@off",
+  "extraction_sources": {
+    "boxed": 109,
+    "math": 4,
+    "none": 1,
+    "number": 383,
+    "phrase": 3
+  },
+  "format": "math500-format-arm-report-v1",
+  "gold_labels_sha256": "30917d9f9b043ed85a5c0b5cd371f685b54f992431a28b5d496d5a248651d5c1",
+  "harness_lock": "9899c2d7a885",
+  "invariants": {
+    "gold_labels_unchanged": true,
+    "non_text_fields_unchanged": true,
+    "order_unchanged": true,
+    "population_unchanged": true,
+    "reasoning_content_byte_preserved": true
+  },
+  "ordered_ids_sha256": "13dfa32c8227e8d28f5c0a2b353e801aab1bae95b51c5c9149dc6b1dbf5d914c",
+  "population": 500,
+  "reasoning_text_sha256": "87c6014756c3afdcbe8054ec004a7030f7659a36e71e24571b9d1c290b8988ab",
+  "result_key": "math500-format-37154c117fb37608",
+  "score": 0.87,
+  "source_result_key": "1eff1906a0b1f5d0",
+  "strict_boxed_finished_rows": 499,
+  "strict_scorer": "math500@v1"
+}

@@ -1,0 +1,8 @@
+{
+  "format": "math500-format-arm-checksums-v1",
+  "formatted_result_sha256": "8a8d5c5f77742aee81a59e1797eda1c017c793746227a0e33e6e4b6a59cc0d73",
+  "item_lock_sha256": "783c3387b01f072def85078d9faa9575a26642ed338301b9bdea3183f67747a1",
+  "report_sha256": "ecb1b899b31d0aa18aa9c53dcc58f59448ce1111dc947a38bcea0b3d887b12ef",
+  "source_result_sha256": "a1d053115ceecd088cd61b1186181f5a595180b10b08a0999333a8032e25da18",
+  "strict_score_sha256": "485891c85a2b5d2d93ef709d7f455f3ab925ae7dce882552a260ba0a56b6674d"
+}
