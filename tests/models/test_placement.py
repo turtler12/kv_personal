@@ -53,6 +53,14 @@ def test_errors() -> None:
         P.balanced_map([1.0], ["cuda:0"], first_share=0.0)
 
 
+def test_balanced_map_can_bias_first_device_for_opt_in_cpu_offload() -> None:
+    equal = P.balanced_map([1.0] * 8, ["cuda:0", "cpu"])
+    biased = P.balanced_map([1.0] * 8, ["cuda:0", "cpu"], first_share=3.0)
+    assert sum(device == "cuda:0" for device in equal.values()) < sum(
+        device == "cuda:0" for device in biased.values()
+    )
+
+
 def test_layout_roles_to_placement() -> None:
     mistral = P.Layout(gpus=3, source=(0,), receiver=(0, 1, 2), first_share=0.6, note="")
     assert mistral.placement("receiver") == Placement(("cuda:0", "cuda:1", "cuda:2"), 0.6)

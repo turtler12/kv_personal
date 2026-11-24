@@ -82,6 +82,18 @@ def test_native_argv_rejects_mapped_arm_and_frozen_placement_drift(tmp_path: Pat
         native_offload_argv(changed, item_lock=item_lock, kvt_root=tmp_path / "kvt")
 
 
+def test_native_argv_can_opt_into_gpu_biased_cpu_offload(tmp_path: Path) -> None:
+    plan, _units, _results, item_lock = _validated(tmp_path)
+    argv = native_offload_argv(
+        plan["cells"][3], item_lock=item_lock, kvt_root=tmp_path / "kvt", cpu_offload_gpu_weight=3.0,
+    )
+    assert argv[argv.index("--cpu-offload-gpu-weight") + 1] == "3.0"
+    with pytest.raises(ExecutorError, match="must be positive"):
+        native_offload_argv(
+            plan["cells"][3], item_lock=item_lock, kvt_root=tmp_path / "kvt", cpu_offload_gpu_weight=0.0,
+        )
+
+
 def test_native_chunk_argv_coalesces_explicit_missing_and_retry_selection(tmp_path: Path) -> None:
     plan, _units, _results, item_lock = _validated(tmp_path)
     base = native_offload_argv(plan["cells"][3], item_lock=item_lock, kvt_root=tmp_path / "kvt")

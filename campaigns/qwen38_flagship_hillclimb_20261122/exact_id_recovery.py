@@ -256,6 +256,10 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--native-cpu-offload", action="store_true",
         help="exact native recovery on cuda:0 with byte-balanced whole-layer CPU offload",
     )
+    parser.add_argument(
+        "--cpu-offload-gpu-weight", type=float, default=1.0,
+        help="opt-in relative cuda:0 layer-placement weight for CPU offload (default: 1, equal byte budgets)",
+    )
     parser.add_argument("--chunk-max-items", type=int)
     parser.add_argument("--max-tokens", type=int, help="hard per-item feasibility ceiling")
     parser.add_argument("--tokenizer-cache", type=Path,
@@ -296,6 +300,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise RecoveryError("--explicit-missing-only requires --missing-id or --retry-id")
     if args.execute and not (0 <= args.shard < args.n_shards):
         raise RecoveryError("invalid shard index")
+    cpu_offload = args.receiver_cpu_offload or args.native_cpu_offload
+    if args.cpu_offload_gpu_weight <= 0:
+        raise RecoveryError("--cpu-offload-gpu-weight must be positive")
+    if args.cpu_offload_gpu_weight != 1.0 and not cpu_offload:
+        raise RecoveryError("--cpu-offload-gpu-weight requires a CPU-offload mode")
 
     gpus = Gpus.parse(args.gpus)
     planned_step = planned(args.pipeline, gpus=gpus)
@@ -337,6 +346,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         receiver_cpu_offload=args.receiver_cpu_offload,
         native_cpu_offload=args.native_cpu_offload,
     )
+    placement_weight = args.cpu_offload_gpu_weight
 
     locked_ids, locked_digests = load_locked_ids(args.item_lock, body.spec.id)
     every = eval_items_of(body.ctx, body.spec, body.items)
@@ -388,6 +398,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "arm_label": arm.label,
         "arm_kind": arm.kind,
         "placement": {name: list(devices) for name, devices in placement.items()} or {"pipeline": "normal"},
+        "cpu_offload_gpu_weight": placement_weight if cpu_offload else None,
         "result": str(base),
         "result_key": base.stem,
         "lock": str(args.item_lock),
@@ -413,7 +424,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise RecoveryError(f"chunk index {args.chunk} is out of range 0..{len(chunks) - 1}")
     chunk = chunks[args.chunk]
     speed = node_speed(ctx, node, ctx.pipeline)
-    loaded = body.loaded(arm, speed, chunk.max_tokens, **placement)
+    weight_arg = (
+        {"receiver_first_share": placement_weight} if args.receiver_cpu_offload
+        else {"device_first_share": placement_weight} if args.native_cpu_offload
+        else {}
+    )
+    loaded = body.loaded(arm, speed, chunk.max_tokens, **placement, **weight_arg)
     if args.probe_load:
         release_arm()
         print(json.dumps({"loaded": True, "chunk": chunk.index, "max_tokens": chunk.max_tokens}, sort_keys=True))

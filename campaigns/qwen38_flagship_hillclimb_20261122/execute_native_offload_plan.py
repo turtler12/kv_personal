@@ -40,7 +40,7 @@ MIN_80GB_GPU_MIB = 80_000
 
 
 def native_offload_argv(
-    cell: Mapping[str, Any], *, item_lock: Path, kvt_root: Path
+    cell: Mapping[str, Any], *, item_lock: Path, kvt_root: Path, cpu_offload_gpu_weight: float = 1.0
 ) -> list[str]:
     """Replace only the frozen native TP2 placement with explicit cuda:0,cpu placement."""
     if not str(cell.get("arm", "")).startswith("native:"):
@@ -70,6 +70,10 @@ def native_offload_argv(
         index += 1
     if not saw_gpus or out.count("--native-cpu-offload") != 1:
         raise ExecutorError(f"cell {cell.get('index')}: incomplete native offload rewrite")
+    if cpu_offload_gpu_weight <= 0:
+        raise ExecutorError("--cpu-offload-gpu-weight must be positive")
+    if cpu_offload_gpu_weight != 1.0:
+        out.extend(["--cpu-offload-gpu-weight", str(cpu_offload_gpu_weight)])
     return out
 
 
@@ -265,7 +269,10 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
     }
 
     cell = cells[3]
-    base = native_offload_argv(cell, item_lock=args.item_lock, kvt_root=args.kvt_root)
+    base = native_offload_argv(
+        cell, item_lock=args.item_lock, kvt_root=args.kvt_root,
+        cpu_offload_gpu_weight=args.cpu_offload_gpu_weight,
+    )
     retry_units = [
         Unit(unit.cell_index, 0, unit.item_id, "retry", EMERGENT_RETRY_MAX_NEW)
         for unit in retry_pending
@@ -374,6 +381,7 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--protected-gpu1-pid", type=int, required=True)
     parser.add_argument("--protected-check-json", action="append", required=True)
     parser.add_argument("--max-used-mib", type=int, default=1024)
+    parser.add_argument("--cpu-offload-gpu-weight", type=float, default=1.0)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true")
     return parser.parse_args(argv)

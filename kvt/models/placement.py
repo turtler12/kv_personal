@@ -640,12 +640,12 @@ def balanced_map(sizes: Sequence[float], devices: Sequence[str], *, first_share:
                  first_modules: Sequence[str] = ("model.embed_tokens", "model.rotary_emb"),
                  last_modules: Sequence[str] = ("model.norm", "lm_head")) -> dict[str, str]:
     """Module -> device: layer ``j`` goes to the first device whose cumulative byte budget its midpoint does not
-    exceed (device 0 weighted by ``first_share``); first / last modules on the first / last device.
+    exceed (device 0 relatively weighted by positive ``first_share``); first / last modules on the first / last device.
     """
     if not devices:
         raise ValueError("no devices")
-    if not 0 < first_share <= 1:
-        raise ValueError(f"first_share must be in (0, 1], got {first_share}")
+    if first_share <= 0:
+        raise ValueError(f"first_share must be positive, got {first_share}")
     n = len(devices)
     weights = [first_share if (i == 0 and n > 1) else 1.0 for i in range(n)]
     total = first_bytes + float(sum(sizes)) + last_bytes

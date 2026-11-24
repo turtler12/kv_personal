@@ -764,7 +764,9 @@ class EvalBody(_Body):
     def loaded(self, arm, speed: SpeedConfig, tokens: int | None = None, *,
                devices: tuple[str, ...] | None = None,
                source_devices: tuple[str, ...] | None = None,
-               receiver_devices: tuple[str, ...] | None = None) -> Loaded:  # noqa: ANN001 - an ArmId
+               receiver_devices: tuple[str, ...] | None = None,
+               device_first_share: float = 1.0,
+               receiver_first_share: float = 1.0) -> Loaded:  # noqa: ANN001 - an ArmId
         """The arm's models: those this process holds for the same arm and knobs, else a fresh load; plus a
         generator when this eval generates."""
         from kvt.evals.run import load_arm
@@ -775,7 +777,8 @@ class EvalBody(_Body):
         if size is not None:   # one load serves every later node of the arm in this process
             size = max([size, *(t for a, t in _HELD.get("batch", ()) if a == arm)])   # type: ignore[attr-defined]
         files = self.exported()
-        load_key = (arm, speed, files, devices, source_devices, receiver_devices)
+        load_key = (arm, speed, files, devices, source_devices, receiver_devices,
+                    device_first_share, receiver_first_share)
         if held is None or held[0] != load_key or (size or 0) > (_HELD.get("tokens") or 0):
             release_arm()
             selected_devices = (
@@ -787,6 +790,7 @@ class EvalBody(_Body):
                 self.spec, arm, self.pair, models=self.models(), speed=speed, rules=self.ctx.rules,
                 devices=selected_devices,
                 source_devices=source_devices, receiver_devices=receiver_devices, tokens=size, exported=files,
+                device_first_share=device_first_share, receiver_first_share=receiver_first_share,
             ))
             _HELD["tokens"] = size     # a held load serves any later eval of the arm needing no more tokens
         loaded: Loaded = _HELD["arm"][1]   # type: ignore[index]

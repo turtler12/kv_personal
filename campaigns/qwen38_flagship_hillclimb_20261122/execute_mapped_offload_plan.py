@@ -106,7 +106,7 @@ def check_one_idle_gpu(gpu: int, *, max_used_mib: int, run: Run = subprocess.run
 
 
 def mapped_offload_argv(
-    cell: Mapping[str, Any], *, item_lock: Path, kvt_root: Path
+    cell: Mapping[str, Any], *, item_lock: Path, kvt_root: Path, cpu_offload_gpu_weight: float = 1.0
 ) -> list[str]:
     """Materialize one frozen mapped argv and replace only its placement contract."""
     raw = cell.get("plan_argv")
@@ -139,6 +139,10 @@ def mapped_offload_argv(
         index += 1
     if not saw_gpus or not saw_receiver or out.count("--receiver-cpu-offload") != 1:
         raise ExecutorError(f"cell {cell.get('index')}: incomplete mapped offload rewrite")
+    if cpu_offload_gpu_weight <= 0:
+        raise ExecutorError("--cpu-offload-gpu-weight must be positive")
+    if cpu_offload_gpu_weight != 1.0:
+        out.extend(["--cpu-offload-gpu-weight", str(cpu_offload_gpu_weight)])
     return out
 
 
@@ -311,7 +315,10 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
         selected_by_id = {unit.item_id: unit for unit in [*cell_missing, *cell_retries]}
         selected = [unit for unit in mapped if unit.cell_index == index and unit.item_id in selected_by_id]
         selected = [selected_by_id[unit.item_id] for unit in selected]
-        base = mapped_offload_argv(cells[index], item_lock=args.item_lock, kvt_root=args.kvt_root)
+        base = mapped_offload_argv(
+            cells[index], item_lock=args.item_lock, kvt_root=args.kvt_root,
+            cpu_offload_gpu_weight=args.cpu_offload_gpu_weight,
+        )
         argv = mapped_chunk_argv(
             base,
             missing_ids=[unit.item_id for unit in cell_missing],
@@ -359,7 +366,10 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
                     for unit in newly_pending
                 ]
                 retry_argv = mapped_chunk_argv(
-                    mapped_offload_argv(cells[index], item_lock=args.item_lock, kvt_root=args.kvt_root),
+                    mapped_offload_argv(
+                        cells[index], item_lock=args.item_lock, kvt_root=args.kvt_root,
+                        cpu_offload_gpu_weight=args.cpu_offload_gpu_weight,
+                    ),
                     retry_ids=[unit.item_id for unit in retry_units],
                 )
                 verify_mapped_chunk(retry_argv, retry_units, run=run)
@@ -425,6 +435,7 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--authorized-gpu", type=int, required=True)
     parser.add_argument("--protected-check-json", action="append", required=True)
     parser.add_argument("--max-used-mib", type=int, default=1024)
+    parser.add_argument("--cpu-offload-gpu-weight", type=float, default=1.0)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true")
     return parser.parse_args(argv)

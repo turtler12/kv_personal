@@ -132,8 +132,8 @@ class CacheSpec:
 
 @dataclass(frozen=True)
 class Placement:
-    """Devices of one loaded model, absolute inside CUDA_VISIBLE_DEVICES; ``first_share`` = devices[0]'s share when it
-    also holds the source and map."""
+    """Devices of one loaded model, absolute inside CUDA_VISIBLE_DEVICES; ``first_share`` is device 0's relative
+    byte-budget weight (normally <= 1 when it also holds the source and map; exact CPU offload may opt into > 1)."""
 
     devices: tuple[str, ...]
     first_share: float = 1.0

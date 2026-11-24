@@ -354,6 +354,7 @@ def _reused(spec: EvalSpec, base: Path, missing: Collection[str], key_of: Callab
 def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, ModelSpec],
              speed: SpeedConfig, rules: GlobalsConfig, devices: tuple[str, ...] | None = None,
              source_devices: tuple[str, ...] | None = None, receiver_devices: tuple[str, ...] | None = None,
+             device_first_share: float = 1.0, receiver_first_share: float = 1.0,
              tokens: int | None = None, exported: Path | None = None) -> Loaded:
     """Load the arm's models on their layout (or the OpenRouter generator); mapped: source + receiver + map; control:
     source with control weights. ``devices`` overrides placement; ``tokens`` = sequence size the layout is planned for;
@@ -399,7 +400,8 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
         if not served_src:
             source_place = Placement(source_devices or devices) if lay is None else lay.placement("source")
             source = registry.load(models[arm.source], source_place, speed=speed)
-        receiver_place = Placement(receiver_devices or devices) if lay is None else lay.placement("receiver")
+        receiver_place = (Placement(receiver_devices or devices, receiver_first_share)
+                          if lay is None else lay.placement("receiver"))
         decoder = registry.load(model, receiver_place, speed=speed)
         slot_map = SlotMap.load(paths.hot(rel))
         if slot_map.digest() != arm.map_digest:
@@ -418,8 +420,8 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
         src = source   # cast once to the eval's map dtype
         slot_map = slot_map.to(lambda m: src.layer_devices[m.inputs[0][0]], MAP_DTYPES[arm.map_dtype])
     else:
-        place = Placement(devices) if devices else step_layout(None, model, size,
-                                                               train=False).placement("receiver")
+        place = Placement(devices, device_first_share) if devices else step_layout(None, model, size,
+                                                                                   train=False).placement("receiver")
         decoder = registry.load(model, place, speed=speed)
         if arm.kind == "control":
             if pair is None or arm.control_key is None:
