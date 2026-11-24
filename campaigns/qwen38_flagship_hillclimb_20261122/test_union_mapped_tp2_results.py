@@ -35,18 +35,19 @@ def _fixture(tmp_path: Path, plan_path: Path) -> tuple[Path, Path]:
     lambda_root, h200_root = tmp_path / "lambda", tmp_path / "h200"
     inventory = _inventory(plan_path, LOCK)
     for relative, (result_key, rids) in inventory.items():
-        header = _line({"header": {"format": "kvt-result-v1", "result_key": result_key}})
+        base_header = _line({"header": {"format": "kvt-result-v1", "result_key": result_key}})
+        shard_header = _line({"header": {"format": "kvt-result-v1", "result_key": result_key, "shard": 0}})
         split = max(1, len(rids) // 2)
         for root, selected in ((lambda_root, rids[:split]), (h200_root, rids[split:])):
-            if not selected:
-                continue
-            path = root / _shard(relative)
-            path.parent.mkdir(parents=True, exist_ok=True)
+            base = root / relative
+            shard = root / _shard(relative)
+            shard.parent.mkdir(parents=True, exist_ok=True)
+            base.write_bytes(base_header)
             rows = []
             for rid in selected:
                 item_id, pass_name = rid.rsplit("|", 1)
                 rows.append(_line({"rid": rid, "id": item_id, "pass": pass_name, "text": rid}))
-            path.write_bytes(header + b"".join(rows))
+            shard.write_bytes(shard_header + b"".join(rows))
     lambda_root.mkdir(exist_ok=True)
     h200_root.mkdir(exist_ok=True)
     return lambda_root, h200_root
@@ -59,6 +60,8 @@ def _snapshot(*roots: Path) -> dict[Path, bytes]:
 def test_unions_exact_mapped_rows_deterministically_and_preserves_sources(tmp_path: Path) -> None:
     plan_path = _pinned_plan(tmp_path)
     lambda_root, h200_root = _fixture(tmp_path, plan_path)
+    lambda_before = {path.relative_to(lambda_root): path.read_bytes()
+                     for path in lambda_root.rglob("*") if path.is_file()}
     before = _snapshot(lambda_root, h200_root)
     reports = []
     outputs = []
@@ -76,7 +79,15 @@ def test_unions_exact_mapped_rows_deterministically_and_preserves_sources(tmp_pa
         data = (tmp_path / "out-a" / artifact["path"]).read_bytes()
         assert hashlib.sha256(data).hexdigest() == artifact["sha256"]
         assert artifact["rows"] == len(data.splitlines()) - 1
+        assert artifact["appended_rows"] >= 0
+    assert reports[0]["appended_unit_count"] > 0
     assert json.loads((tmp_path / "out-a" / "union-manifest.json").read_text()) == reports[0]
+    for relative, original in lambda_before.items():
+        merged = (tmp_path / "out-a" / relative).read_bytes()
+        if ".shard" in relative.name:
+            assert merged.startswith(original)
+        else:
+            assert merged == original
     assert before == _snapshot(lambda_root, h200_root)
 
 
@@ -113,9 +124,9 @@ def test_rejects_missing_unknown_bad_key_duplicate_and_conflict(tmp_path: Path) 
     target = h200_root / _shard(relative)
     duplicate = source.read_bytes().splitlines(keepends=True)[1]
     target.write_bytes(target.read_bytes() + duplicate)
-    with pytest.raises(UnionError, match="duplicate mapped TP2 row"):
-        union_mapped(lambda_root=lambda_root, h200_root=h200_root, plan_path=plan_path, item_lock=LOCK,
-                     destination=tmp_path / "duplicate-out")
+    report = union_mapped(lambda_root=lambda_root, h200_root=h200_root, plan_path=plan_path, item_lock=LOCK,
+                          destination=tmp_path / "duplicate-out")
+    assert report["duplicate_policy"] == "byte-identical-only"
     row = json.loads(duplicate)
     row["text"] = "conflict"
     target.write_bytes(b"".join(target.read_bytes().splitlines(keepends=True)[:-1]) + _line(row))

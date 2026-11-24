@@ -20,7 +20,7 @@ if __package__ in {None, ""}:
 
 from campaigns.qwen38_flagship_hillclimb_20261122 import build_tp2_execution_root as builder
 
-FORMAT = "qwen38-mapped-tp2-union-v1"
+FORMAT = "qwen38-mapped-tp2-union-v2"
 
 
 class UnionError(ValueError):
@@ -126,7 +126,7 @@ def _shard(relative: Path) -> Path:
     return relative.with_name(f"{relative.stem}.shard0.jsonl")
 
 
-def _read_rowlog(path: Path, result_key: str) -> tuple[dict[str, Any], list[dict[str, Any]], bytes]:
+def _read_rowlog(path: Path, result_key: str) -> tuple[dict[str, Any], list[tuple[dict[str, Any], bytes]], bytes]:
     if path.is_symlink() or not path.is_file():
         raise UnionError(f"source RowLog is non-regular: {path}")
     data = path.read_bytes()
@@ -144,7 +144,8 @@ def _read_rowlog(path: Path, result_key: str) -> tuple[dict[str, Any], list[dict
     header = first["header"]
     if header.get("result_key") != result_key or not isinstance(header.get("format"), str):
         raise UnionError(f"RowLog has wrong result key or format: {path}")
-    rows: list[dict[str, Any]] = []
+    rows: list[tuple[dict[str, Any], bytes]] = []
+    raw_lines = data.splitlines()
     for number, row in enumerate(values[1:], 2):
         if not isinstance(row, dict) or not isinstance(row.get("rid"), str):
             raise UnionError(f"invalid RowLog row at {path}:{number}")
@@ -152,11 +153,37 @@ def _read_rowlog(path: Path, result_key: str) -> tuple[dict[str, Any], list[dict
         item_id, separator, pass_name = rid.rpartition("|")
         if not separator or row.get("id") != item_id or row.get("pass") != pass_name or pass_name not in {"first", "retry"}:
             raise UnionError(f"row identity does not match rid at {path}:{number}")
-        rows.append(row)
-    duplicates = sorted(rid for rid, count in Counter(row["rid"] for row in rows).items() if count != 1)
+        rows.append((row, raw_lines[number - 1]))
+    duplicates = sorted(rid for rid, count in Counter(row["rid"] for row, _ in rows).items() if count != 1)
     if duplicates:
         raise UnionError(f"duplicate rows within {path}: {duplicates[:3]}")
     return header, rows, data
+
+
+def _family(root: Path, relative: Path, result_key: str, label: str) -> list[tuple[Path, dict[str, Any], list[tuple[dict[str, Any], bytes]], bytes]]:
+    """Read one canonical base/shard family in deterministic base-then-shard order."""
+    base = root / relative
+    directory = base.parent
+    if directory.exists() and (directory.is_symlink() or not directory.is_dir()):
+        raise UnionError(f"invalid result directory in {label}: {directory}")
+    candidates = ([base] if base.exists() else []) + sorted(directory.glob(f"{relative.stem}.shard*.jsonl"))
+    if not candidates:
+        return []
+    if not base.exists():
+        raise UnionError(f"orphan shards without canonical base in {label}: {relative}")
+    if any(path.is_symlink() or not path.is_file() for path in candidates):
+        raise UnionError(f"non-regular RowLog in {label} family: {relative}")
+    return [(path, *_read_rowlog(path, result_key)) for path in candidates]
+
+
+def _tree_inventory(root: Path, *, exclude: frozenset[Path] = frozenset()) -> list[dict[str, Any]]:
+    artifacts = []
+    for path in sorted((value for value in root.rglob("*") if value.is_file()), key=lambda value: value.relative_to(root).as_posix()):
+        if path.relative_to(root) in exclude:
+            continue
+        data = path.read_bytes()
+        artifacts.append({"path": path.relative_to(root).as_posix(), "sha256": _sha256(data), "bytes": len(data)})
+    return artifacts
 
 
 def _rename_noreplace(source: Path, destination: Path) -> None:
@@ -194,52 +221,44 @@ def union_mapped(*, lambda_root: Path, h200_root: Path, plan_path: Path, item_lo
         raise UnionError("destination must not be nested under an immutable source root")
     inventory = _inventory(plan_path, item_lock)
     snapshots: dict[Path, str] = {}
-    prepared: list[tuple[Path, bytes, list[str]]] = []
+    additions: list[tuple[Path, bytes, list[str]]] = []
     source_report: list[dict[str, Any]] = []
 
     for relative, (result_key, expected_rids) in inventory.items():
         expected = set(expected_rids)
-        found: dict[str, tuple[dict[str, Any], str]] = {}
-        header: dict[str, Any] | None = None
+        found: dict[str, tuple[bytes, str, Path]] = {}
         contributors: list[str] = []
-        for label, root in roots.items():
-            result_dir = root / relative.parent
-            if result_dir.exists() and (result_dir.is_symlink() or not result_dir.is_dir()):
-                raise UnionError(f"invalid result directory in {label}: {result_dir}")
-            path = root / _shard(relative)
-            if not path.exists():
-                continue
-            extras = sorted(result_dir.glob(f"{relative.stem}.shard*.jsonl"))
-            if extras != [path]:
-                raise UnionError(f"unexpected shards for {relative} in {label}: {extras}")
-            observed_header, rows, data = _read_rowlog(path, result_key)
-            snapshots[path] = _sha256(data)
-            if header is None:
-                header = observed_header
-            elif observed_header != header:
-                raise UnionError(f"source headers disagree for {relative}")
-            contributors.append(label)
-            source_report.append({"provider": label, "path": path.relative_to(root).as_posix(), "sha256": _sha256(data)})
-            for row in rows:
-                rid = row["rid"]
-                if rid not in expected:
-                    raise UnionError(f"unexpected mapped TP2 row {rid} in {path}")
-                canonical = json.dumps(row, sort_keys=True, separators=(",", ":"))
-                if rid in found:
-                    if not allow_identical_duplicates:
-                        raise UnionError(f"duplicate mapped TP2 row across sources: {rid}")
-                    if found[rid][1] != canonical:
-                        raise UnionError(f"conflicting duplicate mapped TP2 row across sources: {rid}")
-                else:
-                    found[rid] = (row, canonical)
-        if header is None:
-            raise UnionError(f"both sources lack required RowLog: {_shard(relative)}")
+        lambda_family = _family(roots["lambda"], relative, result_key, "lambda")
+        if not lambda_family:
+            raise UnionError(f"Lambda root lacks required canonical base/shard family: {relative}")
+        lambda_shards = [entry for entry in lambda_family if ".shard" in entry[0].name]
+        if not lambda_shards:
+            raise UnionError(f"Lambda family lacks a canonical shard: {relative}")
+        canonical_shard = _shard(relative)
+        if not any(path.relative_to(roots["lambda"]) == canonical_shard for path, *_ in lambda_shards):
+            raise UnionError(f"Lambda family lacks canonical shard0: {relative}")
+
+        for label, family in (("lambda", lambda_family), ("h200", _family(roots["h200"], relative, result_key, "h200"))):
+            if family:
+                contributors.append(label)
+            for path, _header, rows, data in family:
+                snapshots[path] = _sha256(data)
+                source_report.append({"provider": label, "path": path.relative_to(roots[label]).as_posix(),
+                                      "sha256": _sha256(data), "bytes": len(data)})
+                for row, raw in rows:
+                    rid = row["rid"]
+                    if rid not in expected:
+                        raise UnionError(f"unexpected mapped TP2 row {rid} in {path}")
+                    if rid in found:
+                        if found[rid][0] != raw:
+                            raise UnionError(f"conflicting duplicate mapped TP2 row across sources: {rid}")
+                    else:
+                        found[rid] = (raw, label, path)
         missing = [rid for rid in expected_rids if rid not in found]
         if missing or len(found) != len(expected_rids):
             raise UnionError(f"mapped TP2 coverage is not exact for {relative}: missing={missing[:3]}")
-        output = json.dumps({"header": header}, sort_keys=True, separators=(",", ":")) + "\n"
-        output += "".join(found[rid][1] + "\n" for rid in expected_rids)
-        prepared.append((_shard(relative), output.encode(), contributors))
+        ordered_missing = [found[rid][0] for rid in expected_rids if found[rid][1] == "h200"]
+        additions.append((canonical_shard, b"".join(line + b"\n" for line in ordered_missing), contributors))
 
     for path, digest in snapshots.items():
         if _sha256(path.read_bytes()) != digest:
@@ -248,16 +267,32 @@ def union_mapped(*, lambda_root: Path, h200_root: Path, plan_path: Path, item_lo
     temp = destination.parent / f".{destination.name}.tmp-{uuid.uuid4().hex}"
     temp.mkdir(parents=False)
     try:
+        shutil.copytree(roots["lambda"], temp, dirs_exist_ok=True, copy_function=shutil.copy2)
         artifacts: list[dict[str, Any]] = []
-        for relative, data, contributors in prepared:
+        for relative, data, contributors in additions:
             target = temp / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(data)
-            artifacts.append({"path": relative.as_posix(), "sha256": _sha256(data), "rows": len(data.splitlines()) - 1,
-                              "sources": contributors})
+            before = target.read_bytes()
+            if data:
+                with target.open("ab") as handle:
+                    handle.write(data)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+            after = target.read_bytes()
+            if not after.startswith(before):
+                raise UnionError(f"Lambda shard prefix was not preserved: {relative}")
+            artifacts.append({"path": relative.as_posix(), "sha256": _sha256(after),
+                              "lambda_sha256": _sha256(before), "appended_rows": len(data.splitlines()),
+                              "rows": len(after.splitlines()) - 1, "sources": contributors})
         report = {"format": FORMAT, "allow_identical_duplicates": allow_identical_duplicates,
-                  "mapped_unit_count": sum(item["rows"] for item in artifacts),
+                  "duplicate_policy": "byte-identical-only",
+                  "mapped_unit_count": sum(len(expected) for _, expected in inventory.values()),
+                  "appended_unit_count": sum(item["appended_rows"] for item in artifacts),
+                  "lambda_root_sha256": _sha256((json.dumps(_tree_inventory(roots["lambda"]), sort_keys=True,
+                                                              separators=(",", ":")) + "\n").encode()),
                   "artifacts": artifacts, "sources": sorted(source_report, key=lambda x: (x["path"], x["provider"]))}
+        report["destination_inventory_sha256"] = _sha256((json.dumps(
+            _tree_inventory(temp, exclude=frozenset({Path("union-manifest.json")})),
+            sort_keys=True, separators=(",", ":")) + "\n").encode())
         manifest = (json.dumps(report, sort_keys=True, indent=2) + "\n").encode()
         (temp / "union-manifest.json").write_bytes(manifest)
         for path, digest in snapshots.items():
