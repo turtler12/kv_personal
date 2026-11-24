@@ -203,10 +203,6 @@ def _split_placement(
             raise RecoveryError("receiver device overrides are supported only for mapped arms")
         return {}
 
-    if mapped_source_device is not None and not receiver_cpu_offload:
-        raise RecoveryError(
-            "--mapped-source-device requires mapped --receiver-cpu-offload mode"
-        )
     if mapped_source_device is not None and mapped_source_device != "cuda:0":
         raise RecoveryError("--mapped-source-device must be exactly cuda:0")
 
@@ -270,7 +266,8 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--mapped-source-device",
-        help="explicit mapped source device; only cuda:0 with --receiver-cpu-offload is supported",
+        help=("explicit mapped source device; cuda:0 supports either full-GPU receiver placement "
+              "or --receiver-cpu-offload"),
     )
     parser.add_argument(
         "--cpu-offload-gpu-weight", type=float, default=1.0,

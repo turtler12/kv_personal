@@ -189,8 +189,12 @@ def test_exact_recovery_cpu_offload_is_explicit_and_mutually_exclusive() -> None
         )
     with pytest.raises(RecoveryError, match="mapped arms"):
         _split_placement("native", Gpus.parse("1x80"), receiver_cpu_offload=True)
-    with pytest.raises(RecoveryError, match="requires mapped --receiver-cpu-offload"):
-        _split_placement("mapped", Gpus.parse("1x80"), mapped_source_device="cuda:0")
+    assert _split_placement(
+        "mapped", Gpus.parse("1x80"), mapped_source_device="cuda:0",
+    ) == {
+        "source_devices": ("cuda:0",),
+        "receiver_devices": ("cuda:0",),
+    }
     with pytest.raises(RecoveryError, match="must be exactly cuda:0"):
         _split_placement(
             "mapped", Gpus.parse("2x80"), receiver_cpu_offload=True, mapped_source_device="cuda:1",
