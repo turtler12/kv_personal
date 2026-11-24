@@ -143,13 +143,15 @@ def _layer_classes() -> tuple[type, type]:
         def begin(self) -> None:
             c = self.call
             self.conv_states[0] = c.get(self.conv).clone()
-            # HF's one-token path reads this state directly and passes it to causal_conv1d_update before calling
-            # update_conv_state. Accelerate can keep the canonical slot rows on CPU while executing the layer on CUDA,
-            # so stage the active decode copy where the layer executes. Prefill still follows update_conv_state's input
-            # device, and update_recurrent_state copies the final staged state back to canonical storage.
+            self.recurrent_states[0] = None if c.fresh else c.get(self.state)
+            # HF's one-token path bypasses update_conv_state: it reads conv_states[0] for causal_conv1d_update, then
+            # passes recurrent_states[0] as FLA's initial_state. In FLA 0.5.2 that value reaches the Triton forward
+            # kernel's h0 pointer (the 11th kernel parameter, after o), so both active decode pointers must live on the
+            # layer execution device. Prefill still stages them lazily from update_conv_state's projected-input device.
             if c.decode:
                 self.conv_states[0] = self.conv_states[0].to(device=self.execution_device)
-            self.recurrent_states[0] = None if c.fresh else c.get(self.state)
+                if self.recurrent_states[0] is not None:
+                    self.recurrent_states[0] = self.recurrent_states[0].to(device=self.execution_device)
             self.has_previous_state[0] = not c.fresh
 
         def lazy_initialization(self, *args: Any, **kwargs: Any) -> None:

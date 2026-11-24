@@ -323,14 +323,17 @@ def test_delta_slots_cpu_offload_stages_one_token_decode_conv_state_on_cuda() ->
 
     layer.begin()
 
-    # This is the state HF reads directly before update_conv_state in its one-token causal_conv1d_update path.
+    # These are the two states HF reads directly on its one-token path. The recurrent state is forwarded as FLA's
+    # initial_state and becomes the Triton kernel's h0 pointer.
     active = layer.conv_states[0]
-    assert active.device.type == "cuda"
+    recurrent = layer.recurrent_states[0]
+    assert active.device.type == recurrent.device.type == "cuda"
     assert layer.conv.device.type == layer.state.device.type == "cpu"
     assert torch.equal(active.cpu(), conv[:1])
+    assert torch.equal(recurrent.cpu(), state[:1])
 
     active.add_(10)
-    final = layer.recurrent_states[0].to("cuda") + 20
+    final = recurrent + 20
     layer.update_recurrent_state(final)
     assert layer.conv.device.type == layer.state.device.type == "cpu"
     assert torch.equal(layer.conv[0], conv[0] + 10)
