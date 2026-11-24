@@ -1,0 +1,87 @@
+{
+  "format": "qwen38-competitor-targets-v1",
+  "frozen_at": "2026-11-22T05:30:00Z",
+  "competitor": "Qwen3.5-4B -> Qwen3.8-27B",
+  "comparison": "mapped transfer score",
+  "strictly_beat": true,
+  "targets": {
+    "parity_mbpp257@off": {
+      "score": "0.8249027237354085",
+      "benchmark": "MBPP",
+      "n": 257,
+      "provenance": "frozen local competitor CSV"
+    },
+    "parity_humaneval164@off": {
+      "score": "0.900",
+      "benchmark": "HumanEval",
+      "n": 100,
+      "provenance": "frozen local competitor CSV; target retained pending full-164 rerun"
+    },
+    "parity_bcb100@off": {
+      "score": "0.550",
+      "benchmark": "BigCodeBench",
+      "n": 100,
+      "provenance": "frozen local competitor CSV"
+    },
+    "parity_math500@off": {
+      "score": "0.965",
+      "benchmark": "MATH-500",
+      "n": 200,
+      "provenance": "frozen expanded competitor run"
+    },
+    "parity_arc_chat@off": {
+      "score": "0.940",
+      "benchmark": "ARC-Challenge chat",
+      "n": 100,
+      "provenance": "frozen local competitor CSV"
+    },
+    "parity_contractnli300@off": {
+      "score": "0.610",
+      "benchmark": "ContractNLI",
+      "n": null,
+      "provenance": "published competitor value frozen in comparison scoreboard"
+    },
+    "parity_longhealth200@off": {
+      "score": "0.760",
+      "benchmark": "LongHealth",
+      "n": null,
+      "provenance": "published competitor value frozen in comparison scoreboard"
+    },
+    "parity_bamboo84@off": {
+      "score": "0.890",
+      "benchmark": "BAMBOO PaperQA",
+      "n": null,
+      "provenance": "published competitor value frozen in comparison scoreboard"
+    },
+    "parity_ruler200@off": {
+      "score": "0.846583",
+      "benchmark": "RULER 4K-16K",
+      "n": 200,
+      "provenance": "frozen expanded competitor run"
+    },
+    "parity_mrcr200@off": {
+      "score": "0.353561",
+      "benchmark": "MRCR",
+      "n": 200,
+      "provenance": "frozen expanded competitor run"
+    },
+    "parity_locomo200@off": {
+      "score": "0.480421",
+      "benchmark": "LoCoMo QA F1",
+      "n": 200,
+      "provenance": "frozen expanded competitor run"
+    },
+    "parity_quality200@off": {
+      "score": "0.800",
+      "benchmark": "QuALITY",
+      "n": 200,
+      "provenance": "frozen expanded competitor run"
+    },
+    "parity_longbench2_200@off": {
+      "score": "0.445",
+      "benchmark": "LongBench v2",
+      "n": 200,
+      "provenance": "frozen expanded competitor run"
+    }
+  }
+}
