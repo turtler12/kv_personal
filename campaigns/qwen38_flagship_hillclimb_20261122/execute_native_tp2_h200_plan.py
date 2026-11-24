@@ -13,7 +13,8 @@ import hashlib
 import json
 import subprocess
 import sys
-from collections.abc import Mapping, Sequence
+import time
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -49,6 +50,8 @@ EXPECTED_NATIVE_RESULT_RELATIVE = (
 )
 SINGLE_H200_GPU_SHAPE = "1x141"
 MIN_H200_MEMORY_MIB = 140_000
+POST_PROBE_IDLE_ATTEMPTS = 12
+POST_PROBE_IDLE_SLEEP_SECONDS = 5.0
 
 
 def select_native_units(plan: Mapping[str, Any], units: Sequence[Unit]) -> list[Unit]:
@@ -182,6 +185,42 @@ def check_single_h200(
         raise ExecutorError(f"GPU has active compute processes: {apps.splitlines()[:3]}")
     return {"uuid": uuid, "name": name, "memory_total_mib": total,
             "memory_used_mib": used, "utilization_pct": utilization}
+
+
+def wait_single_h200_idle(
+    *,
+    expected_uuid: str,
+    max_used_mib: int,
+    max_utilization: int,
+    attempts: int = POST_PROBE_IDLE_ATTEMPTS,
+    sleep_seconds: float = POST_PROBE_IDLE_SLEEP_SECONDS,
+    run: Run = subprocess.run,
+    sleep: Callable[[float], None] = time.sleep,
+) -> dict[str, Any]:
+    """Wait boundedly for probe-load telemetry and compute processes to clear."""
+    if attempts < 1:
+        raise ExecutorError("post-probe idle attempts must be positive")
+    for attempt in range(attempts):
+        try:
+            return check_single_h200(
+                expected_uuid=expected_uuid,
+                max_used_mib=max_used_mib,
+                max_utilization=max_utilization,
+                run=run,
+            )
+        except ExecutorError as exc:
+            transient = str(exc).startswith((
+                "GPU is not idle:",
+                "GPU has active compute processes:",
+            ))
+            if not transient or attempt + 1 == attempts:
+                if transient:
+                    raise ExecutorError(
+                        f"GPU did not settle after probe in {attempts} attempts: {exc}"
+                    ) from exc
+                raise
+            sleep(sleep_seconds)
+    raise AssertionError("unreachable post-probe idle loop")
 
 
 def immutable_inputs(paths: Sequence[Path]) -> dict[str, str]:
@@ -433,8 +472,12 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
 
     if batch_argv is not None:
         check_protected_workloads(checks, run=run)
-        check_single_h200(expected_uuid=args.gpu_uuid, max_used_mib=args.max_used_mib,
-                          max_utilization=args.max_utilization, run=run)
+        wait_single_h200_idle(
+            expected_uuid=args.gpu_uuid,
+            max_used_mib=args.max_used_mib,
+            max_utilization=args.max_utilization,
+            run=run,
+        )
         before = [row["rid"] for row in _physical_rows(result)]
         _run_checked(
             [*batch_argv, "--execute", "--chunk", "0", "--shard", "0", "--n-shards", "1"],
@@ -469,7 +512,13 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
             check_single_h200(expected_uuid=args.gpu_uuid, max_used_mib=args.max_used_mib,
                               max_utilization=args.max_utilization, run=run)
             _run_checked([*retry_argv, "--probe-load", "--chunk", "0"], run=run)
-            verify_native_batch(retry_argv, emergent_units, run=run)
+            check_protected_workloads(checks, run=run)
+            wait_single_h200_idle(
+                expected_uuid=args.gpu_uuid,
+                max_used_mib=args.max_used_mib,
+                max_utilization=args.max_utilization,
+                run=run,
+            )
             retry_before = {row["rid"] for row in _physical_rows(result)}
             _run_checked(
                 [*retry_argv, "--execute", "--chunk", "0", "--shard", "0", "--n-shards", "1"],

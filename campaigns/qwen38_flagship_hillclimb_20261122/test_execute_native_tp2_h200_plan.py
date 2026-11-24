@@ -25,6 +25,7 @@ from campaigns.qwen38_flagship_hillclimb_20261122.execute_native_tp2_h200_plan i
     single_h200_argv,
     validate_native_batch_rows,
     verify_native_batch,
+    wait_single_h200_idle,
 )
 from campaigns.qwen38_flagship_hillclimb_20261122.execute_tp2_blocked_plan import (
     ExecutorError,
@@ -132,6 +133,75 @@ def test_single_h200_guard_pins_uuid_capacity_idle_and_no_processes() -> None:
     with pytest.raises(ExecutorError, match="active compute"):
         check_single_h200(
             expected_uuid="GPU-exact", max_used_mib=1024, max_utilization=1, run=busy
+        )
+
+
+def test_post_probe_idle_wait_retries_transient_utilization_without_relaxing_limit() -> None:
+    gpu_rows = iter([
+        "GPU-exact, NVIDIA H200 NVL, 143771, 0, 3\n",
+        "GPU-exact, NVIDIA H200 NVL, 143771, 0, 0\n",
+    ])
+    sleeps: list[float] = []
+
+    def run(argv, **_kwargs):
+        if "--query-gpu=uuid,name,memory.total,memory.used,utilization.gpu" in argv:
+            return subprocess.CompletedProcess(argv, 0, next(gpu_rows), "")
+        return subprocess.CompletedProcess(argv, 0, "", "")
+
+    state = wait_single_h200_idle(
+        expected_uuid="GPU-exact",
+        max_used_mib=1024,
+        max_utilization=1,
+        attempts=2,
+        sleep_seconds=0.25,
+        run=run,
+        sleep=sleeps.append,
+    )
+    assert state["utilization_pct"] == 0
+    assert sleeps == [0.25]
+
+
+def test_post_probe_idle_wait_retries_transient_compute_process() -> None:
+    app_rows = iter(["GPU-exact, 42, python\n", ""])
+    sleeps: list[float] = []
+
+    def run(argv, **_kwargs):
+        if "--query-gpu=uuid,name,memory.total,memory.used,utilization.gpu" in argv:
+            return subprocess.CompletedProcess(
+                argv, 0, "GPU-exact, NVIDIA H200 NVL, 143771, 0, 0\n", ""
+            )
+        return subprocess.CompletedProcess(argv, 0, next(app_rows), "")
+
+    state = wait_single_h200_idle(
+        expected_uuid="GPU-exact",
+        max_used_mib=1024,
+        max_utilization=1,
+        attempts=2,
+        sleep_seconds=0.5,
+        run=run,
+        sleep=sleeps.append,
+    )
+    assert state["memory_used_mib"] == 0
+    assert sleeps == [0.5]
+
+
+def test_post_probe_idle_wait_fails_closed_when_transient_never_settles() -> None:
+    def run(argv, **_kwargs):
+        if "--query-gpu=uuid,name,memory.total,memory.used,utilization.gpu" in argv:
+            return subprocess.CompletedProcess(
+                argv, 0, "GPU-exact, NVIDIA H200 NVL, 143771, 0, 3\n", ""
+            )
+        return subprocess.CompletedProcess(argv, 0, "", "")
+
+    with pytest.raises(ExecutorError, match="did not settle after probe in 3 attempts"):
+        wait_single_h200_idle(
+            expected_uuid="GPU-exact",
+            max_used_mib=1024,
+            max_utilization=1,
+            attempts=3,
+            sleep_seconds=0,
+            run=run,
+            sleep=lambda _seconds: None,
         )
 
 
