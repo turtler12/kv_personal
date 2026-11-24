@@ -31,3 +31,17 @@ The gate's comparison remains strictly `source > target`. Equality still fails. 
 BCB hybrid, a completed MRCR arm, or a new MATH arm may replace the corresponding single benchmark route only through an explicit manifest edit. Set `source_kind` to `explicit_substitution` and provide the full arm identity, absolute source root, relative paths, exact score string, result key, physical eval ID, total, every artifact SHA-256, primary row count, ordered item-ID population SHA-256, and item-schema SHA-256. The substitution must still be a complete exact arm and must not introduce item-level selection. Re-run `--verify-only` before materialization.
 
 An explicit substitution is intentionally not inferred from directory contents or selected because it scores better. The manifest entry is the routing decision and all source bytes are immutable inputs.
+
+## Verified routed result, 2026-11-24
+
+`BENCHMARK_ROUTING_MANIFEST_IMPROVED_20261124.json` starts byte-for-byte from the `0991646` routing choices and changes exactly two route objects:
+
+- `parity_bcb100@off` uses `source_kind: explicit_substitution` with the complete `hybrid:bcb_ast_validity_a_then_b` result `5d85bec52d19e9e0` from `$JCODE_SCRATCH_DIR/bcb-ast-hybrid-20261124`, scoring `0.56`.
+- `parity_math500@off` uses `source_kind: explicit_substitution` with the complete `format:native:qwen3.8-27b` result `math500-format-37154c117fb37608` from `$JCODE_SCRATCH_DIR/math500-format-arm-20261124`, scoring `0.870`.
+
+All 13 routes passed manifest verification of source checksums, exact ordered item populations, stable item schemas, header identity, and artifact membership. The routes were materialized at `$JCODE_SCRATCH_DIR/qwen38-benchmark-routes-improved-20261124` with checksum-bound `scorecard.json` and `provenance.json`.
+
+The unchanged frozen-target gate remains strict (`source > target`) and reports 11 of 13 targets beaten. `COMPETITOR_GAP_REPORT_ROUTED_20261124.json` records the two remaining failures:
+
+- MATH-500: source `0.870`, target `0.965`, deficit `0.095`. This route does **not** pass the `0.965` target.
+- MRCR: source `0.06687799897961035042`, target `0.353561`, deficit `0.28668300102038964958`.

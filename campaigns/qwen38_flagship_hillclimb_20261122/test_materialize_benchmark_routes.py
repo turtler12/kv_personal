@@ -81,6 +81,52 @@ def test_rejects_item_oracle_checksum_and_population_tampering(tmp_path: Path,
         routing.validate_manifest(manifest)
 
 
+def test_explicit_substitution_does_not_require_envelope_membership(tmp_path: Path,
+                                                                    monkeypatch: pytest.MonkeyPatch) -> None:
+    manifest = _fixture(tmp_path, monkeypatch)
+    payload = json.loads(manifest.read_text())
+    payload["routes"][0]["source_kind"] = "explicit_substitution"
+    envelope_path = tmp_path / payload["envelope"]["path"]
+    _write(envelope_path, {"candidates": []})
+    payload["envelope"]["sha256"] = _sha(envelope_path)
+    _write(manifest, payload)
+
+    _, routes = routing.validate_manifest(manifest)
+    assert routes[0]["source_kind"] == "explicit_substitution"
+
+
+def test_improved_manifest_changes_only_verified_bcb_and_math_routes() -> None:
+    directory = Path(__file__).parent
+    baseline = json.loads((directory / "BENCHMARK_ROUTING_MANIFEST_20261124.json").read_text())
+    improved = json.loads((directory / "BENCHMARK_ROUTING_MANIFEST_IMPROVED_20261124.json").read_text())
+
+    assert improved["format"] == baseline["format"]
+    assert improved["envelope"] == baseline["envelope"]
+    assert len(improved["routes"]) == 13
+    changed = [new for old, new in zip(baseline["routes"], improved["routes"], strict=True) if old != new]
+    assert [route["eval_id"] for route in changed] == ["parity_bcb100@off", "parity_math500@off"]
+
+    bcb, math = changed
+    assert (bcb["source_kind"], bcb["result_key"], bcb["score"]) == (
+        "explicit_substitution", "5d85bec52d19e9e0", "0.56"
+    )
+    assert bcb["sha256"] == "ea24019d0d4f3aea934c962b93a4b53144c9bd209e047869915aca207bd7a64a"
+    assert (bcb["row_count"], bcb["item_population_sha256"], bcb["item_schema_sha256"]) == (
+        100,
+        "8403d8fbf12e61712f15242a8bd729884a6498b45c627455352d70de8a53fc7a",
+        "d2155f8a1d41fba5246535a204df642f1dddaa7a0be37d04ae0643695add07c7",
+    )
+    assert (math["source_kind"], math["result_key"], math["score"]) == (
+        "explicit_substitution", "math500-format-37154c117fb37608", "0.870"
+    )
+    assert math["sha256"] == "8a8d5c5f77742aee81a59e1797eda1c017c793746227a0e33e6e4b6a59cc0d73"
+    assert (math["row_count"], math["item_population_sha256"], math["item_schema_sha256"]) == (
+        500,
+        "1a277b209f497292da53bd1fcfbabe5a77fb4fdb409a5289792b72bc1856ee09",
+        "4d1bd0d50bf0142b06a5b8d0360ecb467b31d3a767654f30d100677385352579",
+    )
+
+
 def test_gate_provenance_binding_rejects_scorecard_change(tmp_path: Path) -> None:
     scorecard = _write(tmp_path / "scorecard.json", {
         "format": routing.SCORECARD_FORMAT, "scores": {"eval-a": {"score": "0.6"}}

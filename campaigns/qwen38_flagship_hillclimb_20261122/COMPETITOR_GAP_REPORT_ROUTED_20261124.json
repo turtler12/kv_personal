@@ -1,0 +1,125 @@
+{
+  "format": "qwen38-competitor-gap-report-v1",
+  "status": "fail",
+  "passed": 11,
+  "required": 13,
+  "gaps": [
+    {
+      "eval_id": "parity_mbpp257@off",
+      "benchmark": "MBPP",
+      "status": "pass",
+      "source": "0.8949416342412451361867704280",
+      "target": "0.8249027237354085",
+      "delta": "0.0700389105058366361867704280",
+      "deficit": "0"
+    },
+    {
+      "eval_id": "parity_humaneval164@off",
+      "benchmark": "HumanEval",
+      "status": "pass",
+      "source": "0.9512195121951219512195121951",
+      "target": "0.900",
+      "delta": "0.0512195121951219512195121951",
+      "deficit": "0"
+    },
+    {
+      "eval_id": "parity_bcb100@off",
+      "benchmark": "BigCodeBench",
+      "status": "pass",
+      "source": "0.56",
+      "target": "0.550",
+      "delta": "0.010",
+      "deficit": "0"
+    },
+    {
+      "eval_id": "parity_math500@off",
+      "benchmark": "MATH-500",
+      "status": "fail",
+      "source": "0.870",
+      "target": "0.965",
+      "delta": "-0.095",
+      "deficit": "0.095"
+    },
+    {
+      "eval_id": "parity_arc_chat@off",
+      "benchmark": "ARC-Challenge chat",
+      "status": "pass",
+      "source": "0.9733333333333333333333333333",
+      "target": "0.940",
+      "delta": "0.0333333333333333333333333333",
+      "deficit": "0"
+    },
+    {
+      "eval_id": "parity_contractnli300@off",
+      "benchmark": "ContractNLI",
+      "status": "pass",
+      "source": "0.6366666666666666666666666667",
+      "target": "0.610",
+      "delta": "0.0266666666666666666666666667",
+      "deficit": "0"
+    },
+    {
+      "eval_id": "parity_longhealth200@off",
+      "benchmark": "LongHealth",
+      "status": "pass",
+      "source": "0.86",
+      "target": "0.760",
+      "delta": "0.100",
+      "deficit": "0"
+    },
+    {
+      "eval_id": "parity_bamboo84@off",
+      "benchmark": "BAMBOO PaperQA",
+      "status": "pass",
+      "source": "0.8928571428571428571428571429",
+      "target": "0.890",
+      "delta": "0.0028571428571428571428571429",
+      "deficit": "0"
+    },
+    {
+      "eval_id": "parity_ruler200@off",
+      "benchmark": "RULER 4K-16K",
+      "status": "pass",
+      "source": "0.94",
+      "target": "0.846583",
+      "delta": "0.093417",
+      "deficit": "0"
+    },
+    {
+      "eval_id": "parity_mrcr200@off",
+      "benchmark": "MRCR",
+      "status": "fail",
+      "source": "0.06687799897961035042",
+      "target": "0.353561",
+      "delta": "-0.28668300102038964958",
+      "deficit": "0.28668300102038964958"
+    },
+    {
+      "eval_id": "parity_locomo200@off",
+      "benchmark": "LoCoMo QA F1",
+      "status": "pass",
+      "source": "0.50525935029166521052",
+      "target": "0.480421",
+      "delta": "0.02483835029166521052",
+      "deficit": "0"
+    },
+    {
+      "eval_id": "parity_quality200@off",
+      "benchmark": "QuALITY",
+      "status": "pass",
+      "source": "0.905",
+      "target": "0.800",
+      "delta": "0.105",
+      "deficit": "0"
+    },
+    {
+      "eval_id": "parity_longbench2_200@off",
+      "benchmark": "LongBench v2",
+      "status": "pass",
+      "source": "0.62",
+      "target": "0.445",
+      "delta": "0.175",
+      "deficit": "0"
+    }
+  ]
+}
