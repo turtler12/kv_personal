@@ -165,6 +165,67 @@ def test_inserted_prefixes_native_and_rebuilt(ad) -> None:  # noqa: ANN001
         ds.fill([0], [tails[0]], start=25)
 
 
+def test_attention_pages_cpu_write_and_decode_are_zero_copy() -> None:
+    from kvt.models.paged import PAGE
+    from kvt.models.qwen3_5_decode import _Call, _layer_classes
+
+    call = _Call()
+    rows = torch.tensor([0])
+    page = torch.tensor([[1, 1]])
+    off = torch.tensor([[0, 1]])
+    call.set(rows, slice(0, 1), page, off, start=0, fresh=True)
+    keys = torch.zeros(3, 2, PAGE, 3)
+    values = torch.zeros_like(keys)
+    layer = _layer_classes()[0](keys, values, torch.tensor([[1, 2]]), call)
+    incoming_k = torch.arange(12, dtype=torch.float64).reshape(1, 2, 2, 3)
+    incoming_v = incoming_k + 100
+
+    out_k, out_v = layer.update(incoming_k, incoming_v)
+
+    expected_k, expected_v = incoming_k.float(), incoming_v.float()
+    assert torch.equal(out_k, expected_k) and torch.equal(out_v, expected_v)
+    assert torch.equal(keys[1, :, :2], expected_k[0])
+    assert torch.equal(values[1, :, :2], expected_v[0])
+
+    call.set(rows, slice(0, 1), torch.tensor([[1]]), torch.tensor([[2]]), start=0, fresh=False, dest=rows)
+    decoded_k, decoded_v = layer.update(expected_k[:, :, :1], expected_v[:, :, :1])
+    assert decoded_k.data_ptr() == keys.data_ptr()
+    assert decoded_v.data_ptr() == values.data_ptr()
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="mixed CPU/CUDA cache placement requires CUDA")
+def test_attention_pages_cpu_offload_keeps_storage_cpu_and_returns_cuda() -> None:
+    from kvt.models.paged import PAGE
+    from kvt.models.qwen3_5_decode import _Call, _layer_classes
+
+    call = _Call()
+    rows = torch.tensor([0])
+    keys = torch.zeros(3, 2, PAGE, 3, dtype=torch.bfloat16)
+    values = torch.zeros_like(keys)
+    layer = _layer_classes()[0](keys, values, torch.tensor([[1, 2]]), call)
+
+    first_k = torch.arange(12, dtype=torch.bfloat16, device="cuda").reshape(1, 2, 2, 3)
+    first_v = first_k + 100
+    call.set(rows, slice(0, 1), torch.tensor([[1, 1]]), torch.tensor([[0, 1]]), start=0, fresh=True)
+    out_k, out_v = layer.update(first_k, first_v)
+    assert out_k.device.type == out_v.device.type == "cuda"
+    assert torch.equal(keys[1, :, :2], first_k.cpu()[0])
+    assert torch.equal(values[1, :, :2], first_v.cpu()[0])
+
+    next_k, next_v = first_k[:, :, :1] + 20, first_v[:, :, :1] + 20
+    call.set(rows, slice(0, 1), torch.tensor([[1]]), torch.tensor([[2]]), start=2, fresh=False)
+    joined_k, joined_v = layer.update(next_k, next_v)
+    assert joined_k.device.type == joined_v.device.type == "cuda"
+    assert torch.equal(joined_k, torch.cat([first_k, next_k], dim=2))
+    assert torch.equal(joined_v, torch.cat([first_v, next_v], dim=2))
+
+    call.set(rows, slice(0, 1), torch.tensor([[1]]), torch.tensor([[3]]), start=0, fresh=False, dest=rows)
+    decoded_k, decoded_v = layer.update(next_k, next_v)
+    assert decoded_k.device.type == decoded_v.device.type == "cuda"
+    assert keys.device.type == values.device.type == "cpu"
+    assert torch.equal(decoded_k.cpu(), keys) and torch.equal(decoded_v.cpu(), values)
+
+
 def test_delta_slots_mixed_device_conv_update() -> None:
     if not torch.cuda.is_available():
         pytest.skip("mixed CPU/CUDA cache placement requires CUDA")

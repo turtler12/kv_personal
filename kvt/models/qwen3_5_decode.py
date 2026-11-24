@@ -98,10 +98,14 @@ def _layer_classes() -> tuple[type, type]:
         def update(self, key_states: Tensor, value_states: Tensor, *args: Any, **kwargs: Any) -> tuple[Tensor, Tensor]:
             c = self.call
             rows, page, off, _dest = c.on(self.device)
-            key_states, value_states = key_states.to(self.dtype), value_states.to(self.dtype)
-            write_tokens(self.keys, self.values, key_states, value_states, page, off)
+            key_states = key_states.to(dtype=self.dtype)
+            value_states = value_states.to(dtype=self.dtype)
+            # Accelerate can materialize an offloaded attention layer on CUDA while its canonical decode storage stays
+            # on CPU. Copy only the values written into the pools, then return/cache-gather on the layer's compute
+            # device; same-device decode remains zero-copy.
+            write_tokens(self.keys, self.values, key_states.to(self.keys), value_states.to(self.values), page, off)
             if c.decode:
-                return self.keys, self.values
+                return self.keys.to(key_states), self.values.to(value_states)
             if not c.start:
                 return key_states, value_states
             pages = self.table.index_select(0, rows)[:, :_pages(c.start)]
@@ -109,7 +113,7 @@ def _layer_classes() -> tuple[type, type]:
             for pool, new in ((self.keys, key_states), (self.values, value_states)):
                 g = pool[pages]                                              # [k, p, n_kv, PAGE, hd]
                 k, p, h, _, d = g.shape
-                old = g.transpose(1, 2).reshape(k, h, p * PAGE, d)[:, :, :c.start]
+                old = g.transpose(1, 2).reshape(k, h, p * PAGE, d)[:, :, :c.start].to(new)
                 out.append(torch.cat([old, new], dim=2))
             return out[0], out[1]
 
