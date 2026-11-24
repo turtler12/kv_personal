@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Fail-closed, no-launch staging for the post-native mapped handoff.
 
-The tool verifies frozen local H200 evidence, snapshots exactly one Lambda base and
-shard with matching remote checksums before and after SCP, seeds a new partial
-mapped root, and assembles a separate acceleration root using physical copies.
-It then transfers the preserved native root to a new remote canonical path and
-regenerates its checksum record there. It never starts recovery or stops Lambda.
+The tool verifies frozen local evidence, snapshots exactly one Lambda base and
+shard with matching remote checksums before and after SCP, and seeds a new partial
+mapped root. It transfers only that seed and the preserved native artifacts from
+the coordinator to H200. H200 assembles the acceleration root by copying its own
+data and tokcache server-side and generates all remote checksum records. It never
+starts recovery or stops Lambda.
 """
 from __future__ import annotations
 
@@ -14,7 +15,6 @@ import hashlib
 import json
 import os
 import shlex
-import shutil
 import stat
 import subprocess
 import sys
@@ -51,8 +51,19 @@ def _run(argv: Sequence[str], *, run: Run) -> str:
     return result.stdout
 
 
-def _remote(host: str, command: str, *, run: Run) -> str:
-    return _run(["ssh", "--", host, command], run=run)
+def _ssh_argv(host: str, port: int, command: str) -> list[str]:
+    return ["ssh", "-p", str(port), "--", host, command]
+
+
+def _scp_argv(host: str, port: int, source: str, destination: str, *, recursive: bool = False) -> list[str]:
+    argv = ["scp", "-P", str(port)]
+    if recursive:
+        argv.append("-r")
+    return [*argv, "--", source, destination]
+
+
+def _remote(host: str, command: str, *, run: Run, port: int = 22) -> str:
+    return _run(_ssh_argv(host, port, command), run=run)
 
 
 def _remote_sha256(host: str, path: str, *, run: Run) -> str:
@@ -97,13 +108,6 @@ def _require_new(*paths: Path) -> None:
             raise StagingError(f"output parent must be a real directory: {path.parent}")
 
 
-def _copy_tree(source: Path, destination: Path) -> None:
-    _inventory(source)
-    shutil.copytree(source, destination, symlinks=False, copy_function=shutil.copy2)
-    if _inventory(destination) != _inventory(source):
-        raise StagingError(f"copied tree checksum mismatch: {source}")
-
-
 def _snapshot_lambda(host: str, base: str, shard: str, destination: Path, *, run: Run) -> dict[str, Any]:
     before = {path: _remote_sha256(host, path, run=run) for path in (base, shard)}
     destination.mkdir()
@@ -131,20 +135,20 @@ def _snapshot_lambda(host: str, base: str, shard: str, destination: Path, *, run
 
 
 def _transfer_native(
-    host: str, source: Path, remote_root: str, remote_record: str, checksum_tool: Path, *, run: Run
+    host: str, port: int, source: Path, remote_root: str, remote_record: str, checksum_tool: Path, *, run: Run
 ) -> Mapping[str, Any]:
     parent = str(PurePosixPath(remote_root).parent)
     name = PurePosixPath(remote_root).name
     staging = f"{parent}/.{name}.staging"
     tool_remote = f"{parent}/.{name}.write-checksums.py"
     q = shlex.quote
-    _remote(host, f"test ! -e {q(remote_root)} && test ! -e {q(remote_record)} && test ! -e {q(staging)} && mkdir -p -- {q(staging)}", run=run)
-    _run(["scp", "-r", "--", f"{source}/.", f"{host}:{staging}/"], run=run)
-    _run(["scp", "--", str(checksum_tool), f"{host}:{tool_remote}"], run=run)
-    _remote(host, f"mv -- {q(staging)} {q(remote_root)} && python3 {q(tool_remote)} {q(remote_root)} {q(remote_record)} && rm -- {q(tool_remote)}", run=run)
+    _remote(host, f"test ! -e {q(remote_root)} && test ! -e {q(remote_record)} && test ! -e {q(staging)} && mkdir -p -- {q(staging)}", port=port, run=run)
+    _run(_scp_argv(host, port, f"{source}/.", f"{host}:{staging}/", recursive=True), run=run)
+    _run(_scp_argv(host, port, str(checksum_tool), f"{host}:{tool_remote}"), run=run)
+    _remote(host, f"mv -- {q(staging)} {q(remote_root)} && python3 {q(tool_remote)} {q(remote_root)} {q(remote_record)} && rm -- {q(tool_remote)}", port=port, run=run)
     with tempfile.TemporaryDirectory(prefix="qwen38-remote-record-") as temporary:
         local_record = Path(temporary) / "record.json"
-        _run(["scp", "--", f"{host}:{remote_record}", str(local_record)], run=run)
+        _run(_scp_argv(host, port, f"{host}:{remote_record}", str(local_record)), run=run)
         try:
             record = json.loads(local_record.read_text())
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -158,8 +162,37 @@ def _transfer_native(
     return record
 
 
+def _stage_acceleration(
+    host: str, port: int, partial_root: Path, data_root: str, tokcache_root: str,
+    remote_root: str, remote_record: str, checksum_tool: Path, *, run: Run,
+) -> Mapping[str, Any]:
+    parent = str(PurePosixPath(remote_root).parent)
+    name = PurePosixPath(remote_root).name
+    staging = f"{parent}/.{name}.staging"
+    tool_remote = f"{parent}/.{name}.write-checksums.py"
+    q = shlex.quote
+    prepare = (
+        f"test -d {q(data_root)} && test -d {q(tokcache_root)} && "
+        f"test ! -e {q(remote_root)} && test ! -e {q(remote_record)} && test ! -e {q(staging)} && "
+        f"mkdir -p -- {q(staging)} && cp -a -- {q(data_root)} {q(staging + '/data')} && "
+        f"cp -a -- {q(tokcache_root)} {q(staging + '/tokcache')}"
+    )
+    _remote(host, prepare, port=port, run=run)
+    _run(_scp_argv(host, port, str(partial_root / "results"), f"{host}:{staging}/", recursive=True), run=run)
+    _run(_scp_argv(host, port, str(partial_root / "partial-mapped-seed-manifest.json"), f"{host}:{staging}/"), run=run)
+    _run(_scp_argv(host, port, str(checksum_tool), f"{host}:{tool_remote}"), run=run)
+    _remote(host, f"mv -- {q(staging)} {q(remote_root)} && python3 {q(tool_remote)} {q(remote_root)} {q(remote_record)} && rm -- {q(tool_remote)}", port=port, run=run)
+    with tempfile.TemporaryDirectory(prefix="qwen38-acceleration-record-") as temporary:
+        local_record = Path(temporary) / "record.json"
+        _run(_scp_argv(host, port, f"{host}:{remote_record}", str(local_record)), run=run)
+        try:
+            return json.loads(local_record.read_text())
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise StagingError(f"invalid remote acceleration checksum record: {exc}") from exc
+
+
 def stage(args: argparse.Namespace, *, run: Run = subprocess.run) -> dict[str, Any]:
-    _require_new(args.lambda_snapshot_root, args.partial_mapped_root, args.acceleration_root, args.report)
+    _require_new(args.lambda_snapshot_root, args.partial_mapped_root, args.report)
     try:
         native_verified = verify_preservation(args.native_root, args.native_record, "H200 native")
         h200_verified = verify_preservation(args.h200_evidence_root, args.h200_evidence_record, "H200 mapped evidence")
@@ -169,29 +202,23 @@ def stage(args: argparse.Namespace, *, run: Run = subprocess.run) -> dict[str, A
     immutable = {
         "native": _inventory(args.native_root),
         "h200_evidence": _inventory(args.h200_evidence_root),
-        "data": _inventory(args.data_root),
-        "tokcache": _inventory(args.tokcache_root),
     }
     snapshot = _snapshot_lambda(args.lambda_host, args.lambda_base, args.lambda_shard, args.lambda_snapshot_root, run=run)
     seed_manifest = seed_partial(args.lambda_snapshot_root, args.h200_evidence_root, args.partial_mapped_root)
 
-    args.acceleration_root.mkdir()
-    _copy_tree(args.data_root, args.acceleration_root / "data")
-    _copy_tree(args.tokcache_root, args.acceleration_root / "tokcache")
-    _copy_tree(args.partial_mapped_root / "results", args.acceleration_root / "results")
-    shutil.copy2(args.partial_mapped_root / "partial-mapped-seed-manifest.json", args.acceleration_root)
-    acceleration_inventory = _inventory(args.acceleration_root)
-
     checksum_tool = Path(__file__).with_name("write_preserved_root_checksums.py").resolve()
     remote_record = _transfer_native(
-        args.lambda_host, args.native_root, args.remote_native_root, args.remote_native_record,
+        args.h200_host, args.h200_port, args.native_root, args.remote_native_root, args.remote_native_record,
+        checksum_tool, run=run,
+    )
+    acceleration_record = _stage_acceleration(
+        args.h200_host, args.h200_port, args.partial_mapped_root, args.h200_data_root,
+        args.h200_tokcache_root, args.acceleration_root, args.acceleration_record,
         checksum_tool, run=run,
     )
     current = {
         "native": _inventory(args.native_root),
         "h200_evidence": _inventory(args.h200_evidence_root),
-        "data": _inventory(args.data_root),
-        "tokcache": _inventory(args.tokcache_root),
     }
     if current != immutable:
         raise StagingError("a source tree changed during staging")
@@ -204,8 +231,11 @@ def stage(args: argparse.Namespace, *, run: Run = subprocess.run) -> dict[str, A
         "native_preservation": native_verified,
         "h200_evidence_preservation": h200_verified,
         "partial_mapped_manifest": seed_manifest,
-        "acceleration_root": str(args.acceleration_root.resolve()),
-        "acceleration_inventory": acceleration_inventory,
+        "h200_host": args.h200_host,
+        "h200_port": args.h200_port,
+        "acceleration_root": args.acceleration_root,
+        "acceleration_record": args.acceleration_record,
+        "acceleration_inventory_sha256": acceleration_record["inventory_sha256"],
         "remote_native_root": args.remote_native_root,
         "remote_native_record": args.remote_native_record,
         "remote_native_inventory_sha256": remote_record["inventory_sha256"],
@@ -222,14 +252,17 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--lambda-base", required=True)
     parser.add_argument("--lambda-shard", required=True)
     parser.add_argument("--lambda-snapshot-root", type=Path, required=True)
+    parser.add_argument("--h200-host", required=True)
+    parser.add_argument("--h200-port", type=int, default=22)
     parser.add_argument("--h200-evidence-root", type=Path, required=True)
     parser.add_argument("--h200-evidence-record", type=Path, required=True)
     parser.add_argument("--native-root", type=Path, required=True)
     parser.add_argument("--native-record", type=Path, required=True)
-    parser.add_argument("--data-root", type=Path, required=True)
-    parser.add_argument("--tokcache-root", type=Path, required=True)
+    parser.add_argument("--h200-data-root", required=True)
+    parser.add_argument("--h200-tokcache-root", required=True)
     parser.add_argument("--partial-mapped-root", type=Path, required=True)
-    parser.add_argument("--acceleration-root", type=Path, required=True)
+    parser.add_argument("--acceleration-root", required=True)
+    parser.add_argument("--acceleration-record", required=True)
     parser.add_argument("--remote-native-root", required=True)
     parser.add_argument("--remote-native-record", required=True)
     parser.add_argument("--report", type=Path, required=True)
