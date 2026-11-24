@@ -138,6 +138,24 @@ def ready(tmp: Path) -> tuple[Fake, argparse.Namespace]:
     return fake, exe(tmp)
 
 
+def test_prepare_pins_child_only_gpu0_compute_inventory(tmp_path: Path) -> None:
+    fake = Fake()
+    fake.state["processes"]["100"]["gpu_uuid"] = None
+    plan = tool.prepare(prep(tmp_path), fake.run)
+    assert plan["observed_gpu0_pids"] == [101]
+    receipt = tool.execute(exe(tmp_path), fake.run)
+    assert receipt["outcome"] == "quiesced"
+    assert 20268 in fake.alive
+
+
+def test_prepare_rejects_unrelated_gpu0_compute_process(tmp_path: Path) -> None:
+    fake = Fake()
+    fake._spawn(999, 1, "GPU-0")
+    with pytest.raises(tool.QuiesceError, match="unexpected GPU0 compute processes"):
+        tool.prepare(prep(tmp_path), fake.run)
+    assert fake.signals == []
+
+
 def test_pid_drift(tmp_path: Path) -> None:
     fake, args = ready(tmp_path)
     fake.alive.remove(101)

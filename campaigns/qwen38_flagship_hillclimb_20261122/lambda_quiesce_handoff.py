@@ -130,7 +130,10 @@ def _inventory(state: Mapping[str, Any], plan: Mapping[str, Any], *, quiesced: b
     if set(descendants) != expected_descendants:
         raise QuiesceError("unexpected campaign descendants")
     gpu0 = {int(pid) for pid, uuid in gpu_processes.items() if uuid == plan["gpu_uuids"][0]}
-    expected_gpu0 = set() if quiesced else {plan["parent_pid"], plan["child_pid"]}
+    observed_gpu0_pids = plan.get("observed_gpu0_pids")
+    if not isinstance(observed_gpu0_pids, list) or any(not isinstance(pid, int) for pid in observed_gpu0_pids):
+        raise QuiesceError("invalid pinned GPU0 compute inventory")
+    expected_gpu0 = set() if quiesced else set(observed_gpu0_pids)
     if gpu0 != expected_gpu0:
         raise QuiesceError("unexpected GPU0 compute processes")
     protected = {int(pid) for pid, uuid in gpu_processes.items() if uuid == plan["protected_uuid"]}
@@ -152,6 +155,7 @@ def prepare(args: argparse.Namespace, run: Run = subprocess.run) -> dict[str, An
         "child_argv_sha256": "",
         "parent_starttime": 0,
         "child_starttime": 0,
+        "observed_gpu0_pids": [],
     }
     state = _state(args.host, args.port, args.parent_pid, args.child_pid, args.protected_pid, run)
     processes = state.get("processes", {})
@@ -162,6 +166,13 @@ def prepare(args: argparse.Namespace, run: Run = subprocess.run) -> dict[str, An
     seed["child_argv_sha256"] = _argv_sha(child.get("argv", []))
     seed["parent_starttime"] = parent.get("starttime")
     seed["child_starttime"] = child.get("starttime")
+    gpu_processes = state.get("gpu_processes")
+    if not isinstance(gpu_processes, Mapping):
+        raise QuiesceError("invalid process inventory")
+    observed_gpu0 = sorted(int(pid) for pid, uuid in gpu_processes.items() if uuid == args.gpu_uuid[0])
+    if not observed_gpu0 or not set(observed_gpu0).issubset({args.parent_pid, args.child_pid}):
+        raise QuiesceError("unexpected GPU0 compute processes")
+    seed["observed_gpu0_pids"] = observed_gpu0
     _verify(state, seed)
     _inventory(state, seed, quiesced=False)
     remotes = [args.base, args.shard]
