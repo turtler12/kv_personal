@@ -75,3 +75,71 @@ def test_rejects_invalid_pin_and_overlapping_paths(tmp_path: Path) -> None:
         preserver.preserve(source, tmp_path / "copy", tmp_path / "audit", "not-a-digest")
     with pytest.raises(preserver.PreservationError, match="must be distinct"):
         preserver.preserve(source, source, tmp_path / "audit", digest(source))
+
+
+def test_guarded_writes_stay_below_root_and_away_from_canonical_paths(tmp_path: Path) -> None:
+    source = tmp_path / "native.shard0.jsonl"
+    source.write_text("native evidence")
+    root = tmp_path / "preserved"
+    root.mkdir()
+    canonical = tmp_path / "results" / "mapped.shard0.jsonl"
+    outside = tmp_path / "outside.jsonl"
+    with pytest.raises(preserver.PreservationError, match="must be below preservation root"):
+        preserver.preserve(
+            source,
+            outside,
+            root / "audit.json",
+            digest(source),
+            preservation_root=root,
+            protected_paths=[canonical],
+        )
+    with pytest.raises(preserver.PreservationError, match="overlaps protected canonical path"):
+        preserver.preserve(
+            source,
+            root / "evidence.jsonl",
+            root / "audit.json",
+            digest(source),
+            preservation_root=root,
+            protected_paths=[root],
+        )
+    assert not outside.exists()
+    assert list(root.iterdir()) == []
+
+
+def test_guarded_writes_reject_symlink_parent_before_copy(tmp_path: Path) -> None:
+    source = tmp_path / "mapped-noncanonical.jsonl"
+    source.write_text("mapped evidence")
+    root = tmp_path / "preserved"
+    root.mkdir()
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (root / "escape").symlink_to(elsewhere, target_is_directory=True)
+    with pytest.raises(preserver.PreservationError, match="parent must not be a symlink"):
+        preserver.preserve(
+            source,
+            root / "escape" / "copy.jsonl",
+            root / "audit.json",
+            digest(source),
+            preservation_root=root,
+            protected_paths=[tmp_path / "canonical-mapped"],
+        )
+    assert list(elsewhere.iterdir()) == []
+    assert not (root / "audit.json").exists()
+
+
+def test_guarded_preservation_records_root_and_protected_paths(tmp_path: Path) -> None:
+    source = tmp_path / "native.shard0.jsonl"
+    source.write_text("complete native shard")
+    root = tmp_path / "preserved"
+    root.mkdir()
+    canonical = tmp_path / "canonical" / "mapped.shard0.jsonl"
+    receipt = preserver.preserve(
+        source,
+        root / "native" / source.name,
+        root / "audit" / "native.json",
+        digest(source),
+        preservation_root=root,
+        protected_paths=[canonical],
+    )
+    assert receipt["preservation_root"] == str(root.resolve())
+    assert receipt["protected_paths"] == [str(canonical.absolute())]
