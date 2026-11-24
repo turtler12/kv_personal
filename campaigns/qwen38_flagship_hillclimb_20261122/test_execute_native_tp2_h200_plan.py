@@ -222,7 +222,13 @@ def test_execute_resume_filters_completed_id_before_dry_run_and_batches(
                     executed_ids.append(item_id)
             return subprocess.CompletedProcess(command, 0, "", "")
 
-        ids = [*missing_ids, *retry_ids]
+        # The underlying continuation tool applies live resume filtering on every
+        # dry-run. After an execution succeeds, a second dry-run of the same
+        # frozen argv therefore reports no chunks for the newly completed IDs.
+        ids = [
+            item_id for item_id in [*missing_ids, *retry_ids]
+            if item_id not in executed_ids
+        ]
         dry_run_ids.append(ids)
         chunk_max = int(command[command.index("--chunk-max-items") + 1])
         chunks = []
