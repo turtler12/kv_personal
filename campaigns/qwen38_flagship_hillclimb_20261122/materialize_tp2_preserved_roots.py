@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Split one completed frozen TP2 root into immutable base-only and shard-only roots.
+"""Materialize immutable TP2 base-only and shard-only roots from split providers.
 
-Five canonical bases must already exist. The only base this tool may synthesize is the
-absent DevEval LongBench2 base, and it is synthesized as the exact header line from
-its validated canonical shard. No result rows are merged or rewritten.
+Mapped cells are read only from an exact preserved Lambda root. The receiver-native
+cell is read only from a separately preserved H200 root. Five canonical bases must
+already exist. The only base this tool may synthesize is the absent DevEval
+LongBench2 base, and it is synthesized as the exact header line from its validated
+canonical shard. No result rows are merged or rewritten.
 """
 from __future__ import annotations
 
@@ -23,7 +25,7 @@ if __package__ in {None, ""}:
 
 from campaigns.qwen38_flagship_hillclimb_20261122 import build_tp2_execution_root as builder
 
-FORMAT = "qwen38-tp2-preserved-roots-v1"
+FORMAT = "qwen38-tp2-preserved-roots-v2"
 
 
 class MaterializeError(ValueError):
@@ -106,44 +108,71 @@ def _cell_inventory(plan: Mapping[str, Any]) -> tuple[list[Path], dict[Path, set
     return bases, expected
 
 
-def materialize(*, execution_root: Path, plan_path: Path, base_destination: Path,
+def _source_kind(relative: Path) -> str:
+    parts = relative.parts
+    if "mapped" in parts and "native" not in parts:
+        return "mapped"
+    if "native" in parts and "mapped" not in parts:
+        return "native"
+    raise MaterializeError(f"canonical result path has ambiguous provider kind: {relative}")
+
+
+def _resolved_new_path(path: Path) -> Path:
+    """Resolve a not-yet-created path through its existing parent."""
+    return path.parent.resolve() / path.name
+
+
+def materialize(*, mapped_root: Path, native_root: Path, plan_path: Path, base_destination: Path,
                 shard_destination: Path) -> dict[str, Any]:
     """Atomically materialize exact six-file base-only and shard-only roots."""
-    if base_destination.resolve() == shard_destination.resolve():
+    if _resolved_new_path(base_destination) == _resolved_new_path(shard_destination):
         raise MaterializeError("base and shard destinations must be distinct")
     for destination in (base_destination, shard_destination):
         if destination.exists() or destination.is_symlink():
             raise MaterializeError(f"destination already exists: {destination}")
-    if execution_root.is_symlink() or not execution_root.is_dir():
-        raise MaterializeError(f"execution root is missing, symlinked, or non-directory: {execution_root}")
-    execution_root = execution_root.resolve()
-    if base_destination.resolve().is_relative_to(execution_root) or shard_destination.resolve().is_relative_to(execution_root):
-        raise MaterializeError("destinations must not be nested under the immutable execution root")
+    roots = {"mapped": mapped_root, "native": native_root}
+    for kind, root in roots.items():
+        if root.is_symlink() or not root.is_dir():
+            raise MaterializeError(f"{kind} root is missing, symlinked, or non-directory: {root}")
+        roots[kind] = root.resolve()
+    if roots["mapped"] == roots["native"]:
+        raise MaterializeError("mapped and native roots must be distinct")
+    destinations = (_resolved_new_path(base_destination), _resolved_new_path(shard_destination))
+    for destination in destinations:
+        if any(destination.is_relative_to(root) for root in roots.values()):
+            raise MaterializeError("destinations must not be nested under immutable source roots")
 
     plan = _load_plan(plan_path)
     bases, expected_rids = _cell_inventory(plan)
     prepared: list[tuple[Path, bytes, Path, bytes]] = []
     completed: set[tuple[Path, str]] = set()
+    sources: list[dict[str, Any]] = []
+    source_snapshots: dict[Path, str] = {}
 
     for relative in bases:
         shard_relative = _shard_relative(relative)
-        result_dir = execution_root / relative.parent
+        source_kind = _source_kind(relative)
+        source_root = roots[source_kind]
+        result_dir = source_root / relative.parent
         if result_dir.is_symlink() or not result_dir.is_dir():
             raise MaterializeError(f"missing, symlinked, or non-directory result directory: {result_dir}")
-        shard = _regular_file(execution_root, shard_relative)
+        shard = _regular_file(source_root, shard_relative)
         observed_shards = sorted(result_dir.glob(f"{relative.stem}.shard*.jsonl"))
         unexpected_shards = [path for path in observed_shards if path != shard]
         if unexpected_shards:
             raise MaterializeError(f"unexpected non-canonical shards for {relative}: {unexpected_shards}")
         shard_header, shard_rows = _read_rowlog(shard, relative.stem)
-        base = execution_root / relative
+        shard_data = shard.read_bytes()
+        source_snapshots[shard] = _sha256(shard_data)
+        base = source_root / relative
         if relative == builder.DEV_LB2_RELATIVE:
             if base.exists() or base.is_symlink():
                 raise MaterializeError(f"DevEval LongBench2 base must be absent, not synthesized over: {base}")
             base_data = shard_header
         else:
-            base = _regular_file(execution_root, relative)
+            base = _regular_file(source_root, relative)
             base_data = base.read_bytes()
+            source_snapshots[base] = _sha256(base_data)
             base_header, base_rows = _read_rowlog(base, relative.stem)
             if base_header != shard_header:
                 raise MaterializeError(f"base/shard headers disagree for {relative}")
@@ -156,7 +185,16 @@ def materialize(*, execution_root: Path, plan_path: Path, base_destination: Path
         duplicates = sorted(rid for rid, count in Counter(all_rids).items() if count != 1)
         if duplicates:
             raise MaterializeError(f"ambiguous duplicate physical rows for {relative}: {duplicates[:3]}")
-        prepared.append((relative, base_data, shard_relative, shard.read_bytes()))
+        prepared.append((relative, base_data, shard_relative, shard_data))
+        sources.append({
+            "provider_kind": source_kind,
+            "root": str(source_root),
+            "base_path": relative.as_posix(),
+            "base_present": relative != builder.DEV_LB2_RELATIVE,
+            "base_sha256": None if relative == builder.DEV_LB2_RELATIVE else _sha256(base_data),
+            "shard_path": shard_relative.as_posix(),
+            "shard_sha256": _sha256(shard_data),
+        })
 
     missing = sorted(
         f"{relative.as_posix()}:{rid}"
@@ -193,6 +231,10 @@ def materialize(*, execution_root: Path, plan_path: Path, base_destination: Path
             expected = sorted(item["path"] for item in artifacts[label])
             if actual != expected or len(actual) != 6:
                 raise MaterializeError(f"{label} output inventory mismatch: actual={actual}, expected={expected}")
+        changed_sources = [str(path) for path, digest in source_snapshots.items()
+                           if not path.is_file() or path.is_symlink() or _sha256(path.read_bytes()) != digest]
+        if changed_sources:
+            raise MaterializeError(f"immutable source changed during materialization: {changed_sources[:3]}")
         base_destination.parent.mkdir(parents=True, exist_ok=True)
         shard_destination.parent.mkdir(parents=True, exist_ok=True)
         stages[0].rename(base_destination)
@@ -207,18 +249,24 @@ def materialize(*, execution_root: Path, plan_path: Path, base_destination: Path
 
     return {
         "format": FORMAT,
-        "schema_version": 1,
+        "schema_version": 2,
         "completed_logical": expected_count,
+        "mapped_root": str(roots["mapped"]),
+        "native_root": str(roots["native"]),
         "base_destination": str(base_destination),
         "shard_destination": str(shard_destination),
         "synthesized_header_only_base": builder.DEV_LB2_RELATIVE.as_posix(),
+        "sources": sources,
         "artifacts": artifacts,
     }
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--execution-root", required=True, type=Path)
+    parser.add_argument("--mapped-root", required=True, type=Path,
+                        help="exact preserved Lambda mapped-output root")
+    parser.add_argument("--native-root", required=True, type=Path,
+                        help="exact separately preserved H200 native-output root")
     parser.add_argument("--plan", required=True, type=Path)
     parser.add_argument("--base-destination", required=True, type=Path)
     parser.add_argument("--shard-destination", required=True, type=Path)
@@ -229,7 +277,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     try:
         report = materialize(
-            execution_root=args.execution_root,
+            mapped_root=args.mapped_root,
+            native_root=args.native_root,
             plan_path=args.plan,
             base_destination=args.base_destination,
             shard_destination=args.shard_destination,
