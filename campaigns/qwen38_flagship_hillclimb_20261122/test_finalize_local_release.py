@@ -30,7 +30,7 @@ def _preserve(root: Path, record: Path) -> Path:
 
 def _inputs(tmp_path: Path) -> dict[str, Path]:
     roots = {}
-    for name in ("lambda_root", "h200_root", "native_root", "runpod_aux_root", "recovery_a",
+    for name in ("lambda_root", "h200_root", "runpod_aux_root", "recovery_a",
                  "recovery_b", "recovery_c", "tp1_root"):
         root = tmp_path / name
         root.mkdir()
@@ -45,7 +45,6 @@ def _inputs(tmp_path: Path) -> dict[str, Path]:
         path.write_text("{}\n")
         roots[name] = path
     roots.update({
-        "mapped_union": tmp_path / "mapped-union",
         "tp2_base_root": tmp_path / "tp2-base",
         "tp2_shard_root": tmp_path / "tp2-shards",
         "workspace": tmp_path / "workspace",
@@ -60,16 +59,13 @@ def test_runs_exact_local_chain_in_order_and_reverifies_preserved_roots(
     inputs = _inputs(tmp_path)
     calls: list[str] = []
 
-    def union(**kwargs: object) -> dict[str, object]:
-        calls.append("union")
-        Path(kwargs["destination"]).mkdir()
-        return {"mapped_unit_count": 293}
-
     def materialize(**kwargs: object) -> dict[str, object]:
         calls.append("split")
+        assert kwargs["mapped_root"] == inputs["lambda_root"]
+        assert kwargs["native_root"] == inputs["h200_root"]
         Path(kwargs["base_destination"]).mkdir()
         Path(kwargs["shard_destination"]).mkdir()
-        return {"completed_logical": 391}
+        return {"completed_logical": 391, "artifacts": {"bases": [{}] * 6, "shards": [{}] * 6}}
 
     def prepare(**kwargs: object) -> dict[str, object]:
         calls.append("prepare")
@@ -90,18 +86,20 @@ def test_runs_exact_local_chain_in_order_and_reverifies_preserved_roots(
         inputs["destination"].mkdir()
         return subprocess.CompletedProcess(argv, 0)
 
-    monkeypatch.setattr(tool.union_mapped_tp2_results, "union_mapped", union)
     monkeypatch.setattr(tool.materialize_tp2_preserved_roots, "materialize", materialize)
     monkeypatch.setattr(tool.post_tp2_conductor, "prepare", prepare)
 
     report = tool.orchestrate(**inputs, run=run)
 
-    assert calls == ["union", "split", "prepare", "score-audit"]
+    assert calls == ["split", "prepare", "score-audit"]
     assert report["status"] == "audited"
     assert report["network_contact"] is False
     assert report["published"] is False
-    assert report["mapped_units"] == 293
     assert report["completed_logical"] == 391
+    assert report["base_files"] == 6
+    assert report["shard_files"] == 6
+    assert report["order"] == ["verify-preserved", "split-tp2", "prepare-high-context",
+                               "score-high-context", "exact-release-audit", "reverify-preserved"]
     assert json.loads((inputs["workspace"] / "local-release-orchestration.json").read_text()) == report
 
 
@@ -135,16 +133,16 @@ def test_preservation_record_is_exact_and_fails_before_any_stage(
     (inputs["lambda_root"] / "preserved.jsonl").write_text("changed\n")
     called = False
 
-    def union(**_kwargs: object) -> dict[str, object]:
+    def materialize(**_kwargs: object) -> dict[str, object]:
         nonlocal called
         called = True
         return {}
 
-    monkeypatch.setattr(tool.union_mapped_tp2_results, "union_mapped", union)
+    monkeypatch.setattr(tool.materialize_tp2_preserved_roots, "materialize", materialize)
     with pytest.raises(tool.OrchestrationError, match="no longer matches"):
         tool.orchestrate(**inputs)
     assert called is False
-    assert not inputs["mapped_union"].exists()
+    assert not inputs["tp2_base_root"].exists()
     assert not inputs["workspace"].exists()
 
 
@@ -160,18 +158,14 @@ def test_fails_closed_on_no_clobber_remote_audit_and_immutable_source_guards(
 ) -> None:
     inputs = _inputs(tmp_path)
     if mutation == "existing_output":
-        inputs["mapped_union"].mkdir()
+        inputs["tp2_base_root"].mkdir()
     elif mutation == "nested_output":
-        inputs["mapped_union"] = inputs["lambda_root"] / "union"
-
-    def union(**kwargs: object) -> dict[str, object]:
-        Path(kwargs["destination"]).mkdir()
-        return {"mapped_unit_count": 293}
+        inputs["tp2_base_root"] = inputs["lambda_root"] / "base"
 
     def materialize(**kwargs: object) -> dict[str, object]:
         Path(kwargs["base_destination"]).mkdir()
         Path(kwargs["shard_destination"]).mkdir()
-        return {"completed_logical": 391}
+        return {"completed_logical": 391, "artifacts": {"bases": [{}] * 6, "shards": [{}] * 6}}
 
     def prepare(**kwargs: object) -> dict[str, object]:
         workspace = Path(kwargs["workspace"])
@@ -188,7 +182,6 @@ def test_fails_closed_on_no_clobber_remote_audit_and_immutable_source_guards(
             (inputs["h200_root"] / "preserved.jsonl").write_text("changed\n")
         return subprocess.CompletedProcess(argv, 0)
 
-    monkeypatch.setattr(tool.union_mapped_tp2_results, "union_mapped", union)
     monkeypatch.setattr(tool.materialize_tp2_preserved_roots, "materialize", materialize)
     monkeypatch.setattr(tool.post_tp2_conductor, "prepare", prepare)
 
@@ -208,3 +201,15 @@ def test_cli_returns_two_without_touching_existing_output(tmp_path: Path, capsys
     assert tool.main(argv) == 2
     assert marker.read_text() == "keep"
     assert "must not exist" in capsys.readouterr().err
+
+
+def test_cli_has_no_mapped_union_or_third_native_root(tmp_path: Path) -> None:
+    inputs = _inputs(tmp_path)
+    argv = []
+    for name, value in inputs.items():
+        argv.extend((f"--{name.replace('_', '-')}", str(value)))
+
+    args = tool.parse_args(argv)
+
+    assert not hasattr(args, "mapped_union")
+    assert not hasattr(args, "native_root")

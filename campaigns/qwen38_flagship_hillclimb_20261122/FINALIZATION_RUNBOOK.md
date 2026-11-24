@@ -1,6 +1,6 @@
 # Finalization runbook
 
-This runbook is intentionally non-destructive. Run it only after the TP2 host executor has returned successfully. The required corrected tooling ancestry is `3156c86a95e33363c232c3ff494a9ddb40940eb6` (`Fix post-TP2 TP1 shard wiring`), which contains campaign compute commit `9ca27a70b15a5349c7be55c3c5801588727074a4` in its ancestry. The deployed `TOOLING_COMMIT` must be the repository's current full `HEAD` and must descend from both required commits. Do not substitute the pre-fix conductor. The sequence below preserves the actual completed TP2 execution root, splits it into immutable base-only and shard-only roots containing exactly six canonical files each, prepares the complete post-TP2 workflow, executes only the generated and reviewed local scoring/audit script, and then continues to deterministic publication. It does not resume jobs, start remote work, alter provider roots, stop pods, or mutate remote objects. Every generated path must be new.
+This runbook is intentionally non-destructive. Run it only after the TP2 host executor has returned successfully. The required corrected tooling ancestry is `3156c86a95e33363c232c3ff494a9ddb40940eb6` (`Fix post-TP2 TP1 shard wiring`), which contains campaign compute commit `9ca27a70b15a5349c7be55c3c5801588727074a4` in its ancestry. The deployed `TOOLING_COMMIT` must be the repository's current full `HEAD` and must descend from both required commits. Do not substitute the pre-fix conductor. The finalization path verifies the preserved Lambda mapped root and preserved H200 root, uses the H200 root directly as the native root, and splits those two immutable provider roots into base-only and shard-only roots containing exactly six canonical files each. It does not build a mapped union or require a distinct third native root. It then prepares the complete post-TP2 workflow, executes only the generated and reviewed local scoring/audit script, and continues to deterministic publication. It does not resume jobs, start remote work, alter provider roots, stop pods, or mutate remote objects. Every generated path must be new.
 
 ## Required operator inputs
 
@@ -16,12 +16,13 @@ export RUNPOD_RECOVERY_B=/workspace/qwen38-recovery/auxb/kvt-recovery-b
 export RUNPOD_RECOVERY_C=/workspace/qwen38-recovery/main/kvt-recovery-c
 export RUNPOD_AUX_KVT='/workspace/qwen38-finalization-20261123/runpod-aux-root-v2' # verified auxiliary result root
 export LAMBDA_KVT='/workspace/qwen38-finalization-20261123/lambda-root-v1' # verified local immutable Lambda root
+export LAMBDA_PRESERVATION='PATH_TO_LAMBDA_PRESERVATION_JSON'
+export H200_KVT='/workspace/qwen38-tp2-execution-preserved-20261123-v1' # verified immutable H200 native root
+export H200_PRESERVATION='PATH_TO_H200_PRESERVATION_JSON'
 export TP2_EXECUTOR_OUTPUT='/workspace/qwen38-tp2-executor-output-20261123' # actual successful executor --output-dir
 export TP2_EXECUTION_ROOT='/workspace/qwen38-tp2-execution-root-20261123' # actual completed executor --kvt-root; do not rebuild
-export TP2_PRESERVED_ROOT='/workspace/qwen38-tp2-execution-preserved-20261123-v1'
 export TP2_BASE_ROOT='/workspace/qwen38-tp2-base-only-20261123-v1'
 export TP2_SHARD_ROOT='/workspace/qwen38-tp2-shard-only-20261123-v1'
-export TP2_PRESERVATION_RECORD='/workspace/qwen38-tp2-preservation-record-20261123-v1'
 export TP1_ROOT='/Users/medha/.jcode/scratch/qwen38-highctx-tp1-preserved-20261123-v1'
 export TP2_PLAN="$REPO/campaigns/qwen38_flagship_hillclimb_20261122/tp2-blocked-plan-20261123.json"
 export WORK=/workspace/finalize-qwen38-20261123    # MUST NOT EXIST
@@ -83,6 +84,9 @@ test -f "$FINAL_ITEM_LOCK"
 test -f "$FINAL_MANIFEST"
 test -d "$TP1_ROOT/results"
 test -d "$LAMBDA_KVT/results"
+test -f "$LAMBDA_PRESERVATION"
+test -d "$H200_KVT/results"
+test -f "$H200_PRESERVATION"
 test -d "$RUNPOD_AUX_KVT/results"
 for root in "$RUNPOD_RECOVERY_A" "$RUNPOD_RECOVERY_B" "$RUNPOD_RECOVERY_C"; do
   test -d "$root/results"
@@ -127,31 +131,15 @@ PY
 
 The `391/391` summary gate and successful executor exit jointly prove that no planned logical unit and no emergent retry remains pending. `emergent_retry_rows` is a count of retry rows that were completed, not a pending count.
 
-## 2. Preserve the actual TP2 execution root and split exact base/shard inputs
+## 2. Split the verified Lambda mapped and H200 native roots
 
 ```bash
-test ! -e "$TP2_PRESERVED_ROOT"
 test ! -e "$TP2_BASE_ROOT"
 test ! -e "$TP2_SHARD_ROOT"
-test ! -e "$TP2_PRESERVATION_RECORD"
-mkdir "$TP2_PRESERVATION_RECORD"
-
-# Preserve the actual completed root byte-for-byte. Never rebuild it from the
-# frozen plan and never point later steps back at a live executor root.
-cp -a "$TP2_EXECUTION_ROOT" "$TP2_PRESERVED_ROOT"
-(
-  cd "$TP2_EXECUTION_ROOT"
-  find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256
-) > "$TP2_PRESERVATION_RECORD/execution-root.source.sha256"
-(
-  cd "$TP2_PRESERVED_ROOT"
-  find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256
-) > "$TP2_PRESERVATION_RECORD/execution-root.preserved.sha256"
-cmp "$TP2_PRESERVATION_RECORD/execution-root.source.sha256" \
-    "$TP2_PRESERVATION_RECORD/execution-root.preserved.sha256"
 
 uv run python campaigns/qwen38_flagship_hillclimb_20261122/materialize_tp2_preserved_roots.py \
-  --execution-root "$TP2_PRESERVED_ROOT" \
+  --mapped-root "$LAMBDA_KVT" \
+  --native-root "$H200_KVT" \
   --plan "$TP2_PLAN" \
   --base-destination "$TP2_BASE_ROOT" \
   --shard-destination "$TP2_SHARD_ROOT"
@@ -162,7 +150,7 @@ test "$(find "$TP2_BASE_ROOT" -type f -name '*.shard*.jsonl' | wc -l | tr -d ' '
 test "$(find "$TP2_SHARD_ROOT" -type f ! -name '*.shard0.jsonl' | wc -l | tr -d ' ')" = 0
 ```
 
-The materializer independently validates exact `391` logical completion, canonical headers, duplicate IDs, unexpected shards, symlinks, and the one permitted header-only DevEval LongBench2 base synthesis. It refuses existing destinations. The two output roots must contain exactly six regular files each.
+The H200 preserved root is the native root. Do not create or require a third native root, and do not construct a mapped union. `finalize_local_release.py` verifies both preservation records before this direct materialization and verifies them again after the exact audit. The materializer independently validates exact `391` logical completion, canonical headers, duplicate IDs, unexpected shards, symlinks, and the one permitted header-only DevEval LongBench2 base synthesis. It refuses existing destinations. The two output roots must contain exactly six regular files each.
 
 ## 3. Prepare, review, execute, and audit the exact post-TP2 workflow
 

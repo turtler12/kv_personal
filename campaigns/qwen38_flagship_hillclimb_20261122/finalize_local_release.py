@@ -22,7 +22,6 @@ from typing import Any
 from campaigns.qwen38_flagship_hillclimb_20261122 import (
     materialize_tp2_preserved_roots,
     post_tp2_conductor,
-    union_mapped_tp2_results,
 )
 
 FORMAT = "qwen38-local-release-orchestration-v1"
@@ -170,15 +169,14 @@ def _run_local_script(script: Path, *, run: Callable[..., subprocess.CompletedPr
 
 
 def orchestrate(*, lambda_root: Path, lambda_preservation: Path, h200_root: Path,
-                h200_preservation: Path, native_root: Path, plan: Path, item_lock: Path,
-                mapped_union: Path, tp2_base_root: Path, tp2_shard_root: Path,
+                h200_preservation: Path, plan: Path, item_lock: Path,
+                tp2_base_root: Path, tp2_shard_root: Path,
                 runpod_aux_root: Path, recovery_a: Path, recovery_b: Path,
                 recovery_c: Path, tp1_root: Path, preliminary_exact_spec: Path,
                 workspace: Path, destination: Path,
                 run: Callable[..., subprocess.CompletedProcess[Any]] = subprocess.run) -> dict[str, Any]:
     """Execute the exact local release chain in strict no-clobber order."""
     outputs = {
-        "mapped union": mapped_union,
         "TP2 base root": tp2_base_root,
         "TP2 shard root": tp2_shard_root,
         "workspace": workspace,
@@ -187,8 +185,7 @@ def orchestrate(*, lambda_root: Path, lambda_preservation: Path, h200_root: Path
     _new_outputs(outputs)
     output_targets = {path.parent.resolve() / path.name for path in outputs.values()}
     immutable_roots = {
-        "lambda": lambda_root.resolve(), "h200 mapped": h200_root.resolve(),
-        "native TP2": native_root.resolve(),
+        "lambda mapped": lambda_root.resolve(), "h200 native": h200_root.resolve(),
         "runpod auxiliary": runpod_aux_root.resolve(), "recovery A": recovery_a.resolve(),
         "recovery B": recovery_b.resolve(), "recovery C": recovery_c.resolve(),
         "TP1": tp1_root.resolve(),
@@ -205,12 +202,8 @@ def orchestrate(*, lambda_root: Path, lambda_preservation: Path, h200_root: Path
         "h200": verify_preservation(h200_root, h200_preservation, "H200 LongBench2"),
     }
     try:
-        union = union_mapped_tp2_results.union_mapped(
-            lambda_root=lambda_root, h200_root=h200_root, plan_path=plan,
-            item_lock=item_lock, destination=mapped_union,
-        )
         split = materialize_tp2_preserved_roots.materialize(
-            mapped_root=mapped_union, native_root=native_root, plan_path=plan,
+            mapped_root=lambda_root, native_root=h200_root, plan_path=plan,
             base_destination=tp2_base_root, shard_destination=tp2_shard_root,
         )
         prepared = post_tp2_conductor.prepare(
@@ -241,11 +234,12 @@ def orchestrate(*, lambda_root: Path, lambda_preservation: Path, h200_root: Path
         "status": "audited",
         "network_contact": False,
         "published": False,
-        "order": ["verify-preserved", "mapped-union", "split-tp2", "prepare-high-context",
+        "order": ["verify-preserved", "split-tp2", "prepare-high-context",
                   "score-high-context", "exact-release-audit", "reverify-preserved"],
         "preserved": {label: value["inventory_sha256"] for label, value in frozen.items()},
-        "mapped_units": union["mapped_unit_count"],
         "completed_logical": split["completed_logical"],
+        "base_files": len(split["artifacts"]["bases"]),
+        "shard_files": len(split["artifacts"]["shards"]),
         "high_context_cells": prepared["high_context_cells"],
         "audit": str(audit.resolve()),
         "audit_sha256": _sha256(audit),
@@ -260,9 +254,8 @@ def orchestrate(*, lambda_root: Path, lambda_preservation: Path, h200_root: Path
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     for name in (
-        "lambda-root", "lambda-preservation", "h200-root", "h200-preservation", "native-root",
-        "plan",
-        "item-lock", "mapped-union", "tp2-base-root", "tp2-shard-root", "runpod-aux-root",
+        "lambda-root", "lambda-preservation", "h200-root", "h200-preservation", "plan",
+        "item-lock", "tp2-base-root", "tp2-shard-root", "runpod-aux-root",
         "recovery-a", "recovery-b", "recovery-c", "tp1-root", "preliminary-exact-spec",
         "workspace", "destination",
     ):
