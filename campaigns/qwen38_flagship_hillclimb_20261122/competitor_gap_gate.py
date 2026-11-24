@@ -25,6 +25,7 @@ from typing import Any
 
 TARGET_FORMAT = "qwen38-competitor-targets-v1"
 SCORECARD_FORMAT = "qwen38-source-scorecard-v1"
+ROUTING_PROVENANCE_FORMAT = "qwen38-benchmark-routing-provenance-v1"
 DEFAULT_TARGETS = Path(__file__).with_name("qwen38_competitor_targets_frozen_20261122.json")
 DEFAULT_TARGETS_SHA256 = "8d77ee6ee882593646a7a4b6d351d2e6a5835aceda846d067fd5efd7d5907f3c"
 
@@ -87,8 +88,36 @@ def _score(entry: Any, where: str) -> Decimal:
     return _decimal(entry, where)
 
 
-def compare(scorecard_path: Path, targets_path: Path = DEFAULT_TARGETS) -> tuple[Gap, ...]:
+def verify_routing_provenance(scorecard_path: Path, provenance_path: Path) -> None:
+    """Require provenance to bind exactly to this scorecard and benchmark set."""
+    provenance = _load_object(provenance_path, "routing provenance")
+    if provenance.get("format") != ROUTING_PROVENANCE_FORMAT:
+        raise GateError(f"routing provenance format must be {ROUTING_PROVENANCE_FORMAT}")
+    expected = provenance.get("scorecard_sha256")
+    if not isinstance(expected, str) or len(expected) != 64:
+        raise GateError("routing provenance scorecard_sha256 must be a SHA-256")
+    try:
+        actual = hashlib.sha256(scorecard_path.read_bytes()).hexdigest()
+    except OSError as exc:
+        raise GateError(f"cannot hash scorecard {scorecard_path}: {exc}") from exc
+    if actual != expected:
+        raise GateError("routing provenance scorecard checksum mismatch")
+    routes = provenance.get("routes")
+    if not isinstance(routes, list) or any(not isinstance(route, Mapping) for route in routes):
+        raise GateError("routing provenance routes must be an array of objects")
+    route_ids = [route.get("eval_id") for route in routes]
+    scorecard = _load_object(scorecard_path, "scorecard")
+    scores = scorecard.get("scores")
+    if (not isinstance(scores, Mapping) or len(route_ids) != len(scores)
+            or len(set(route_ids)) != len(route_ids) or set(route_ids) != set(scores)):
+        raise GateError("routing provenance must contain exactly one route per scorecard benchmark")
+
+
+def compare(scorecard_path: Path, targets_path: Path = DEFAULT_TARGETS,
+            provenance_path: Path | None = None) -> tuple[Gap, ...]:
     """Return canonical target-ordered comparisons, rejecting ambiguous input."""
+    if provenance_path is not None:
+        verify_routing_provenance(scorecard_path, provenance_path)
     if targets_path == DEFAULT_TARGETS:
         try:
             digest = hashlib.sha256(targets_path.read_bytes()).hexdigest()
@@ -173,9 +202,11 @@ def main(argv: Sequence[str] | None = None, *, targets_path: Path = DEFAULT_TARG
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scorecard", type=Path, help="final qwen38-source-scorecard-v1 JSON")
     parser.add_argument("--json-output", type=Path, help="write a deterministic JSON report")
+    parser.add_argument("--routing-provenance", type=Path,
+                        help="require checksum-bound benchmark routing provenance")
     args = parser.parse_args(argv)
     try:
-        gaps = compare(args.scorecard, targets_path)
+        gaps = compare(args.scorecard, targets_path, args.routing_provenance)
         sys.stdout.write(render(gaps))
         if args.json_output:
             if args.json_output.exists() or args.json_output.is_symlink():
