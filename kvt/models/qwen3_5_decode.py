@@ -130,9 +130,11 @@ def _layer_classes() -> tuple[type, type]:
         """One DeltaNet layer's row buffers (last row = scratch): hands the call's conv states / S to the layer forward
         and writes them back."""
 
-        def __init__(self, conv: Tensor, state: Tensor, call: _Call) -> None:
+        def __init__(self, conv: Tensor, state: Tensor, call: _Call,
+                     execution_device: torch.device | None = None) -> None:
             super().__init__()
             self.conv, self.state, self.call = conv, state, call
+            self.execution_device = conv.device if execution_device is None else execution_device
             self.kernel = int(conv.shape[-1])
             self.conv_kernel_size[0] = self.kernel
             self.is_conv_states_initialized[0] = self.is_recurrent_states_initialized[0] = True
@@ -141,6 +143,12 @@ def _layer_classes() -> tuple[type, type]:
         def begin(self) -> None:
             c = self.call
             self.conv_states[0] = c.get(self.conv).clone()
+            # HF's one-token path reads this state directly and passes it to causal_conv1d_update before calling
+            # update_conv_state. Accelerate can keep the canonical slot rows on CPU while executing the layer on CUDA,
+            # so stage the active decode copy where the layer executes. Prefill still follows update_conv_state's input
+            # device, and update_recurrent_state copies the final staged state back to canonical storage.
+            if c.decode:
+                self.conv_states[0] = self.conv_states[0].to(device=self.execution_device)
             self.recurrent_states[0] = None if c.fresh else c.get(self.state)
             self.has_previous_state[0] = not c.fresh
 
@@ -202,11 +210,15 @@ class Qwen35DecodeState:
                 layers.append(attn_cls(torch.zeros(shape, dtype=dt, device=d), torch.zeros(shape, dtype=dt, device=d),
                                        tab, self._call))
             else:
-                la = adapter.decoder_layers()[i].linear_attn
+                block = adapter.decoder_layers()[i]
+                la = block.linear_attn
                 conv = torch.zeros(self.n_slots + 1, la.conv_dim, la.conv_kernel_size, dtype=dt, device=d)
                 state = torch.zeros(self.n_slots + 1, la.num_v_heads, la.head_k_dim, la.head_v_dim,
                                     dtype=torch.float32, device=d)
-                layers.append(delta_cls(conv, state, self._call))
+                owner = la if hasattr(la, "_hf_hook") else block
+                hook = getattr(owner, "_hf_hook", None)
+                execution_device = torch.device(getattr(hook, "execution_device", None) or d)
+                layers.append(delta_cls(conv, state, self._call, execution_device))
         self._layers = layers
         self._delta = [layers[i] for i in adapter.delta_layers]
         self._cache = Cache(layers=layers)

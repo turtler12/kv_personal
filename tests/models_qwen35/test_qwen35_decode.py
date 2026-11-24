@@ -254,6 +254,34 @@ def test_delta_slots_mixed_device_conv_update() -> None:
     assert torch.equal(layer.state[0].cpu(), recurrent[0])
 
 
+def test_delta_slots_cpu_decode_and_prefill_keep_existing_device_behavior() -> None:
+    from kvt.models.qwen3_5_decode import _Call, _layer_classes
+
+    call = _Call()
+    rows = torch.tensor([0])
+    conv = torch.arange(16, dtype=torch.float32).reshape(2, 2, 4)
+    state = torch.arange(8, dtype=torch.float32).reshape(2, 1, 2, 2)
+    layer = _layer_classes()[1](conv.clone(), state.clone(), call)
+
+    # Prefill is not eagerly restaged by begin; update_conv_state continues to follow the projected input device.
+    call.set(rows, slice(0, 1), rows[:, None], rows[:, None], start=4, fresh=False)
+    layer.begin()
+    assert layer.conv_states[0].device.type == "cpu"
+    incoming = torch.tensor([[[20.0, 21.0], [22.0, 23.0]]])
+    full = layer.update_conv_state(incoming)
+    assert torch.equal(full, torch.cat([conv[:1], incoming], dim=-1))
+
+    # Same-device decode still uses a detached active copy and writes its final value back to the canonical row.
+    call.set(rows, slice(0, 1), rows[:, None], rows[:, None], start=0, fresh=False, dest=rows)
+    layer.begin()
+    active = layer.conv_states[0]
+    assert active.device.type == "cpu" and active.data_ptr() != layer.conv.data_ptr()
+    active.add_(100)
+    layer.update_recurrent_state(layer.recurrent_states[0] + 10)
+    assert torch.equal(layer.conv[0], conv[0] + 100)
+    assert torch.equal(layer.state[0], state[0] + 10)
+
+
 def test_delta_slots_cpu_offload_places_recurrent_state_for_kernel() -> None:
     if not torch.cuda.is_available():
         pytest.skip("mixed CPU/CUDA cache placement requires CUDA")
@@ -280,6 +308,33 @@ def test_delta_slots_cpu_offload_places_recurrent_state_for_kernel() -> None:
     layer.update_recurrent_state(final)
     assert layer.conv.device.type == "cpu" and layer.state.device.type == "cpu"
     assert torch.equal(layer.state[0], final[0].cpu())
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="mixed CPU/CUDA cache placement requires CUDA")
+def test_delta_slots_cpu_offload_stages_one_token_decode_conv_state_on_cuda() -> None:
+    from kvt.models.qwen3_5_decode import _Call, _layer_classes
+
+    call = _Call()
+    rows = torch.tensor([0])
+    call.set(rows, slice(0, 1), rows[:, None], rows[:, None], start=0, fresh=False, dest=rows)
+    conv = torch.arange(16, dtype=torch.bfloat16).reshape(2, 2, 4)
+    state = torch.arange(8, dtype=torch.float32).reshape(2, 1, 2, 2)
+    layer = _layer_classes()[1](conv.clone(), state.clone(), call, torch.device("cuda"))
+
+    layer.begin()
+
+    # This is the state HF reads directly before update_conv_state in its one-token causal_conv1d_update path.
+    active = layer.conv_states[0]
+    assert active.device.type == "cuda"
+    assert layer.conv.device.type == layer.state.device.type == "cpu"
+    assert torch.equal(active.cpu(), conv[:1])
+
+    active.add_(10)
+    final = layer.recurrent_states[0].to("cuda") + 20
+    layer.update_recurrent_state(final)
+    assert layer.conv.device.type == layer.state.device.type == "cpu"
+    assert torch.equal(layer.conv[0], conv[0] + 10)
+    assert torch.equal(layer.state[0], state[0] + 20)
 
 
 def test_decode_attention_without_mask_equals_masked() -> None:
