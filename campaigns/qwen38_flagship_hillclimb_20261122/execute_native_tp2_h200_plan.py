@@ -53,6 +53,8 @@ SINGLE_H200_GPU_SHAPE = "1x141"
 MIN_H200_MEMORY_MIB = 140_000
 POST_PROBE_IDLE_ATTEMPTS = 12
 POST_PROBE_IDLE_SLEEP_SECONDS = 5.0
+EXPECTED_NATIVE_BUDGET_FIRST = 2048
+EMERGENT_RETRY_TOKEN_DELTA = EMERGENT_RETRY_MAX_NEW - EXPECTED_NATIVE_BUDGET_FIRST
 
 
 def select_native_units(plan: Mapping[str, Any], units: Sequence[Unit]) -> list[Unit]:
@@ -234,6 +236,17 @@ def immutable_inputs(paths: Sequence[Path]) -> dict[str, str]:
     return inventory
 
 
+def retry_unit(unit: Unit) -> Unit:
+    """Represent the planner's exact prompt-plus-expanded-decode retry token need."""
+    return Unit(
+        unit.cell_index,
+        unit.chunk,
+        unit.item_id,
+        "retry",
+        unit.tokens + EMERGENT_RETRY_TOKEN_DELTA,
+    )
+
+
 def bounded_resume(
     retry_commands: Sequence[tuple[Unit, list[str]]], pending: Sequence[Unit], max_units: int,
 ) -> tuple[list[tuple[Unit, list[str]]], list[Unit]]:
@@ -412,10 +425,7 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
             raise ExecutorError("native dry-run pending units differ from frozen plan")
 
     retry_commands = [
-        (
-            Unit(unit.cell_index, 0, unit.item_id, "retry", EMERGENT_RETRY_MAX_NEW),
-            [unit.item_id],
-        )
+        (retry_unit(unit), [unit.item_id])
         for unit in retry_pending
     ]
     selected_retry_commands, selected_pending = bounded_resume(
@@ -497,10 +507,7 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> None:
             unit for unit in selected_pending if canonical_retry_state(unit, result) == "pending"
         ]
         if newly_pending:
-            emergent_units = [
-                Unit(3, 0, unit.item_id, "retry", EMERGENT_RETRY_MAX_NEW)
-                for unit in newly_pending
-            ]
+            emergent_units = [retry_unit(unit) for unit in newly_pending]
             retry_argv = native_batch_argv(
                 resume_base, retry_ids=[unit.item_id for unit in emergent_units]
             )

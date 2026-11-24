@@ -21,6 +21,7 @@ from campaigns.qwen38_flagship_hillclimb_20261122.execute_native_tp2_h200_plan i
     immutable_inputs,
     native_batch_argv,
     native_resume_argv,
+    retry_unit,
     select_native_units,
     single_h200_argv,
     validate_native_batch_rows,
@@ -308,7 +309,12 @@ def test_execute_resume_filters_completed_id_before_dry_run_and_batches(
                 "count": len(chunk_ids),
                 "ids": chunk_ids,
                 "max_tokens": max(
-                    8192 if item_id in retry_ids else token_by_id[item_id]
+                    (
+                        token_by_id[item_id]
+                        + h200_executor.EMERGENT_RETRY_TOKEN_DELTA
+                        if item_id in retry_ids
+                        else token_by_id[item_id]
+                    )
                     for item_id in chunk_ids
                 ),
             })
@@ -349,6 +355,14 @@ def test_native_resume_argv_rejects_non_frozen_order() -> None:
     assert native_resume_argv(argv, ["b"]) == ["recover", "--missing-id", "b"]
     with pytest.raises(ExecutorError, match="frozen order"):
         native_resume_argv(argv, ["b", "a"])
+
+
+def test_retry_unit_pins_prompt_plus_expanded_decode_token_need() -> None:
+    first = Unit(3, 17, "4needle_1-289", "first", 223243)
+    retry = retry_unit(first)
+
+    assert retry == Unit(3, 17, "4needle_1-289", "retry", 229387)
+    assert retry.tokens == first.tokens + 8192 - 2048
 
 
 def test_verify_native_batch_requires_exact_ids_tokens_and_native_placement() -> None:
