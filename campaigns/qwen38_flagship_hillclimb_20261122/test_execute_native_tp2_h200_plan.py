@@ -409,7 +409,8 @@ def test_verify_native_batch_accepts_observed_mixed_retry_pending_planner_order(
         }],
         "placement": {"pipeline": "normal"},
     }
-    run = lambda argv, **kwargs: subprocess.CompletedProcess(argv, 0, json.dumps(payload), "")
+    def run(argv, **kwargs):
+        return subprocess.CompletedProcess(argv, 0, json.dumps(payload), "")
 
     assert verify_native_batch(["recovery"], units, run=run) == payload
 
