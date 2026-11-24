@@ -1,0 +1,32 @@
+{
+  "blocked_manifest_canonical_sha256": "69c4eb840f23e96e280ec5a364e14ed3a5b8e6f9408c7e2c294d58a6eb0411b3",
+  "format": "qwen38-h200-longbench2-mapped-acceleration-v1",
+  "item_lock_sha256": "481a27b7abd1ca0091baf451fe3a6bc0bf4833db4b1e67435f5a4d657ad29928",
+  "native_preservation": {
+    "format": "qwen38-preserved-root-checksums-v1",
+    "required_relative": "results/parity_mrcr200@off/native/qwen3.8-27b/5513c3da75df92dd.shard0.jsonl"
+  },
+  "plan_sha256": "536365c1f2d2e5478947adb1494cb3446d2f628e8a421e30b368a9cb3f322d1f",
+  "source_commit": "1c17bc756256b4707995511bd5de5d75ef018488",
+  "targets": [
+    {
+      "arm": "map:sup1k_s2_tok",
+      "canonical_result_relative": "results/parity_longbench2_200@off/mapped/qwen3.5-4b__qwen3.8-27b/640dc53e1d51a76b.jsonl",
+      "cell_index": 1,
+      "eval_id": "parity_longbench2_200@off",
+      "id_count": 96,
+      "ordered_ids_sha256": "0dc3a36038fea4d92d47fa0592ac656568a1fd6c91278237137a54710f112fa8",
+      "result_key": "640dc53e1d51a76b"
+    },
+    {
+      "arm": "map:task_deveval_qwen38_frozen",
+      "canonical_result_relative": "results/parity_longbench2_200@off/mapped/qwen3.5-4b__qwen3.8-27b/65bbdeca3de943e1.jsonl",
+      "cell_index": 2,
+      "eval_id": "parity_longbench2_200@off",
+      "id_count": 149,
+      "ordered_ids_sha256": "87201e9318ed533ab984972c773ba6428847b2e2a7351463be8ed6ccc0bea3ef",
+      "result_key": "65bbdeca3de943e1"
+    }
+  ],
+  "total_id_count": 245
+}
