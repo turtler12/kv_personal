@@ -33,7 +33,7 @@ NATIVE_RELATIVE = Path(
 )
 MAPPED_CANONICAL_RELATIVE = Path(
     "results/parity_longbench2_200@off/mapped/"
-    "qwen3.5-4b__qwen3.8-27b/65bbdeca3de943e1.shard0.jsonl"
+    "qwen3.5-4b__qwen3.8-27b/640dc53e1d51a76b.shard0.jsonl"
 )
 MAPPED_EVIDENCE_RELATIVE = Path("evidence/h200-mapped-longbench2") / MAPPED_CANONICAL_RELATIVE
 
@@ -205,7 +205,7 @@ def preserve(*, source_root: Path, completion_summary: Path, destination: Path,
     native_source = _source_file(source_root, NATIVE_RELATIVE, "native source")
     mapped_source = _source_file(source_root, MAPPED_CANONICAL_RELATIVE, "mapped source")
     _validate_rowlog(native_source, "5513c3da75df92dd", exactly_one_row=False)
-    _validate_rowlog(mapped_source, "65bbdeca3de943e1", exactly_one_row=True)
+    _validate_rowlog(mapped_source, "640dc53e1d51a76b", exactly_one_row=True)
 
     stage = Path(tempfile.mkdtemp(prefix=f".{destination.name}.preserving-", dir=parent))
     committed = False

@@ -21,7 +21,7 @@ results/parity_mrcr200@off/native/qwen3.8-27b/5513c3da75df92dd.shard0.jsonl
 The single mapped LongBench2 H200 test row is deliberately absent from its canonical mapped result path. It is retained only as noncanonical evidence at:
 
 ```text
-evidence/h200-mapped-longbench2/results/parity_longbench2_200@off/mapped/qwen3.5-4b__qwen3.8-27b/65bbdeca3de943e1.shard0.jsonl
+evidence/h200-mapped-longbench2/results/parity_longbench2_200@off/mapped/qwen3.5-4b__qwen3.8-27b/640dc53e1d51a76b.shard0.jsonl
 ```
 
 This separation prevents `union_mapped_tp2_results.py` from treating the H200 test row as a canonical mapped contributor. The wrapper refuses symlinks, checksum drift, source mutation, existing destinations, and existing checksum records. It commits the root without replacement and invokes `write_preserved_root_checksums.py` through its `write_record` API. A checksum-record failure rolls back the newly committed root.

@@ -23,7 +23,7 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, str, str]:
     native.parent.mkdir(parents=True)
     mapped.parent.mkdir(parents=True)
     native.write_bytes(_rowlog("5513c3da75df92dd", 2))
-    mapped.write_bytes(_rowlog("65bbdeca3de943e1", 1))
+    mapped.write_bytes(_rowlog("640dc53e1d51a76b", 1))
     summary = tmp_path / "executor" / "summary.json"
     summary.parent.mkdir()
     summary.write_text(json.dumps({
