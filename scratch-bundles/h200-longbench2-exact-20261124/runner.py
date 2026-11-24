@@ -14,8 +14,9 @@ import json
 import os
 import subprocess
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 PIN = "96cbff08e0032b2264e8892048e6ca55e8e62ab0"
 RESULT_KEY = "640dc53e1d51a76b"
@@ -328,4 +329,4 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except GuardError as exc:
         print(f"error: {exc}", file=sys.stderr)
-        raise SystemExit(2)
+        raise SystemExit(2) from None
