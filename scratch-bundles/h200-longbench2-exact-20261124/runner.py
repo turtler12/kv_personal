@@ -20,6 +20,7 @@ from typing import Any, Sequence
 PIN = "96cbff08e0032b2264e8892048e6ca55e8e62ab0"
 RESULT_KEY = "640dc53e1d51a76b"
 RECOVERY_MODULE = "campaigns.qwen38_flagship_hillclimb_20261122.exact_id_recovery"
+SUPERVISOR_PREFIX = ("/usr/local/bin/python", "/usr/local/bin/jupyter-lab")
 
 class GuardError(RuntimeError):
     pass
@@ -70,6 +71,16 @@ def assert_ordered_subset(requested: Sequence[str], canonical: Sequence[str]) ->
     if list(requested) != sorted(requested, key=positions.__getitem__):
         raise GuardError("explicit ID list is not in canonical item-lock order")
 
+def assert_chunk_exists(mode: str, chunk: int, chunk_max_items: int, item_count: int) -> int:
+    if chunk_max_items < 1 or chunk_max_items > 32:
+        raise GuardError("--chunk-max-items must be between 1 and 32")
+    if chunk < 0:
+        raise GuardError("--chunk must be nonnegative")
+    chunk_count = (item_count + chunk_max_items - 1) // chunk_max_items
+    if mode != "preflight" and chunk >= chunk_count:
+        raise GuardError(f"--chunk {chunk} does not exist; {item_count} IDs produce {chunk_count} chunks")
+    return chunk_count
+
 def assert_roots(source_roots: Sequence[Path], hot: Path, durable: Path, result: Path) -> None:
     hot, durable, result = resolved(hot), resolved(durable), resolved(result)
     if hot == durable:
@@ -106,11 +117,71 @@ def assert_gpu(expected_uuid: str, max_memory_mib: int, max_utilization: int) ->
         raise GuardError(f"GPU has active compute processes: {apps.splitlines()[:3]}")
     return {"uuid": uuid, "name": name, "memory_used_mib": int(memory), "utilization_pct": int(utilization)}
 
-def assert_no_jupyter() -> None:
-    listing = run_text(("ps", "-axo", "pid=,command="))
-    blocked = [line.strip() for line in listing.splitlines() if any(x in line.lower() for x in ("jupyter", "ipykernel"))]
+def load_protected_check(path: Path) -> tuple[int, tuple[str, ...]]:
+    try:
+        value = json.loads(path.read_text())
+    except (OSError, json.JSONDecodeError) as exc:
+        raise GuardError(f"cannot read protected-process check {path}: {exc}") from exc
+    if not isinstance(value, dict) or set(value) != {"pid", "argv"}:
+        raise GuardError("protected-process check must contain exactly pid and argv")
+    pid, argv = value["pid"], value["argv"]
+    if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0:
+        raise GuardError("protected-process pid must be a positive integer")
+    if (not isinstance(argv, list) or any(not isinstance(x, str) or not x for x in argv)
+            or tuple(argv[:2]) != SUPERVISOR_PREFIX):
+        raise GuardError(f"protected-process argv must begin with {SUPERVISOR_PREFIX!r}")
+    if any("ipykernel" in arg.lower() for arg in argv):
+        raise GuardError("protected-process argv may not contain ipykernel")
+    return pid, tuple(argv)
+
+def process_argv(pid: int, proc_root: Path = Path("/proc")) -> tuple[str, ...]:
+    try:
+        raw = (proc_root / str(pid) / "cmdline").read_bytes()
+    except FileNotFoundError as exc:
+        raise GuardError(f"protected process {pid} is not alive") from exc
+    except OSError as exc:
+        raise GuardError(f"cannot inspect process {pid}: {exc}") from exc
+    if not raw:
+        raise GuardError(f"process {pid} has an empty argv")
+    try:
+        return tuple(part.decode("utf-8") for part in raw.rstrip(b"\0").split(b"\0"))
+    except UnicodeDecodeError as exc:
+        raise GuardError(f"process {pid} argv is not UTF-8") from exc
+
+def assert_process_policy(protected: tuple[int, tuple[str, ...]],
+                          proc_root: Path = Path("/proc")) -> dict[str, Any]:
+    protected_pid, expected_argv = protected
+    if process_argv(protected_pid, proc_root) != expected_argv:
+        raise GuardError(f"protected process {protected_pid} argv changed")
+    try:
+        entries = list(proc_root.iterdir())
+    except OSError as exc:
+        raise GuardError(f"cannot enumerate processes: {exc}") from exc
+    blocked: list[dict[str, Any]] = []
+    for entry in entries:
+        if not entry.name.isdigit():
+            continue
+        pid = int(entry.name)
+        try:
+            raw = (entry / "cmdline").read_bytes()
+        except FileNotFoundError:
+            continue
+        except OSError as exc:
+            raise GuardError(f"cannot inspect process {pid}: {exc}") from exc
+        if not raw:
+            continue
+        try:
+            argv = tuple(part.decode("utf-8") for part in raw.rstrip(b"\0").split(b"\0"))
+        except UnicodeDecodeError as exc:
+            raise GuardError(f"process {pid} argv is not UTF-8") from exc
+        if any(marker in arg.lower() for arg in argv for marker in ("jupyter", "ipykernel")):
+            if pid != protected_pid or argv != expected_argv:
+                blocked.append({"pid": pid, "argv": list(argv)})
     if blocked:
-        raise GuardError(f"Jupyter/ipykernel processes detected: {blocked[:3]}")
+        raise GuardError(f"unexpected Jupyter/ipykernel processes detected: {blocked[:3]}")
+    if process_argv(protected_pid, proc_root) != expected_argv:
+        raise GuardError(f"protected process {protected_pid} argv changed")
+    return {"pid": protected_pid, "argv": list(expected_argv)}
 
 def rowlog_state(path: Path) -> dict[str, Any]:
     shard_paths = sorted(path.parent.glob(f"{path.stem}.shard*{path.suffix}"))
@@ -161,9 +232,13 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--durable-root", type=Path, required=True)
     p.add_argument("--result", type=Path, required=True)
     p.add_argument("--gpu-uuid", required=True)
+    p.add_argument("--protected-check", type=Path, required=True,
+                   help="JSON with exact allowed supervisor pid and argv")
     p.add_argument("--max-idle-memory-mib", type=int, default=1024)
     p.add_argument("--max-idle-utilization", type=int, default=1)
     p.add_argument("--chunk", type=int, default=0)
+    p.add_argument("--chunk-max-items", type=int, default=16,
+                   help="IDs per recovery chunk; must be between 1 and 32")
     p.add_argument("--shard", type=int, default=0)
     p.add_argument("--n-shards", type=int, default=1)
     p.add_argument("--lock-file", type=Path, required=True)
@@ -175,10 +250,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     repo = resolved(args.repo)
     head = assert_pin(repo)
     requested = load_ids(args.ids)
+    chunk_count = assert_chunk_exists(args.mode, args.chunk, args.chunk_max_items, len(requested))
     canonical = lock_ids(args.item_lock, args.eval_id)
     assert_ordered_subset(requested, canonical)
     assert_roots(args.source_root, args.hot_root, args.durable_root, args.result)
-    assert_no_jupyter()
+    protected = load_protected_check(args.protected_check)
+    process_before = assert_process_policy(protected)
     gpu = assert_gpu(args.gpu_uuid, args.max_idle_memory_mib, args.max_idle_utilization)
     args.lock_file.parent.mkdir(parents=True, exist_ok=True)
     lock_handle = args.lock_file.open("a+")
@@ -190,7 +267,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     command = [sys.executable, "-m", RECOVERY_MODULE, "--pipeline", str(args.pipeline),
                "--step-key", args.step_key, "--item-lock", str(args.item_lock), "--gpus", "1x141",
                "--mapped-source-device", "cuda:0", "--receiver-devices", "cuda:0",
-               "--result", str(args.result), "--explicit-missing-only", "--chunk", str(args.chunk)]
+               "--result", str(args.result), "--explicit-missing-only",
+               "--chunk-max-items", str(args.chunk_max_items), "--chunk", str(args.chunk)]
     for item_id in requested:
         command += ["--missing-id", item_id]
     if args.mode == "probe-load":
@@ -200,13 +278,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     report: dict[str, Any] = {"format": "h200-longbench2-exact-recovery-v1", "mode": args.mode,
         "pin": PIN, "head": head, "gpu": gpu, "requested_ids": list(requested),
         "result_key": RESULT_KEY, "result": str(resolved(args.result)), "before": before,
-        "command": command, "full_gpu": True, "receiver_cpu_offload": False}
+        "command": command, "full_gpu": True, "receiver_cpu_offload": False,
+        "protected_process_before": process_before, "chunk_count": chunk_count,
+        "chunk_max_items": args.chunk_max_items}
     if args.mode != "preflight":
         env = os.environ.copy()
         env.update({"KVT_HOT": str(resolved(args.hot_root)), "KVT_DURABLE": str(resolved(args.durable_root)),
                     "CUDA_VISIBLE_DEVICES": "0", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
         completed = subprocess.run(command, cwd=repo, env=env, text=True, capture_output=True)
-        report.update({"returncode": completed.returncode, "stdout": completed.stdout, "stderr": completed.stderr})
+        process_after = assert_process_policy(protected)
+        report.update({"returncode": completed.returncode, "stdout": completed.stdout, "stderr": completed.stderr,
+                       "protected_process_after": process_after})
         if completed.returncode != 0:
             write_new(args.report, report)
             raise GuardError(f"recovery subprocess failed with {completed.returncode}; see {args.report}")
