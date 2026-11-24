@@ -13,12 +13,16 @@ from campaigns.qwen38_flagship_hillclimb_20261122.execute_native_tp2_h200_plan i
     EXPECTED_NATIVE_RESULT_RELATIVE,
     _rowlog_inventory,
     _write_outputs,
+    bounded_resume,
+    check_single_h200,
+    immutable_inputs,
     select_native_units,
+    single_h200_argv,
 )
 from campaigns.qwen38_flagship_hillclimb_20261122.execute_tp2_blocked_plan import (
     ExecutorError,
+    Unit,
     canonical_json_sha256,
-    materialize_argv,
     sha256_file,
     validate_plan,
 )
@@ -80,16 +84,73 @@ def test_native_partition_fails_closed_on_count_identity_or_placement_drift(tmp_
         select_native_units(changed, units)
 
 
-def test_native_argv_preserves_full_gpu_tp2_and_canonical_result(tmp_path: Path) -> None:
+def test_native_argv_rewrites_only_to_single_143gb_full_gpu_and_preserves_result(tmp_path: Path) -> None:
     plan, units, _results, _plan_path, item_lock, _blocked, kvt_root = _validated(tmp_path)
     native = select_native_units(plan, units)
-    argv = materialize_argv(plan["cells"][native[0].cell_index], item_lock=item_lock, kvt_root=kvt_root)
-    assert argv[argv.index("--gpus") + 1] == "2x80"
+    argv = single_h200_argv(
+        plan["cells"][native[0].cell_index], item_lock=item_lock, kvt_root=kvt_root
+    )
+    assert argv[argv.index("--gpus") + 1] == "1x141"
     assert "--receiver-cpu-offload" not in argv
     assert "--mapped-source-device" not in argv
     assert argv[argv.index("--result") + 1] == str((kvt_root / EXPECTED_NATIVE_RESULT_RELATIVE).resolve())
     assert argv.count("--missing-id") == EXPECTED_NATIVE_IDS
     assert argv[-2:] != ["--execute", "0"]
+
+
+def test_single_h200_guard_pins_uuid_capacity_idle_and_no_processes() -> None:
+    calls = []
+
+    def run(argv, **kwargs):
+        calls.append(list(argv))
+        if "--query-gpu=uuid,name,memory.total,memory.used,utilization.gpu" in argv:
+            return __import__("subprocess").CompletedProcess(
+                argv, 0, "GPU-exact, NVIDIA H200 NVL, 143771, 12, 0\n", ""
+            )
+        return __import__("subprocess").CompletedProcess(argv, 0, "", "")
+
+    state = check_single_h200(
+        expected_uuid="GPU-exact", max_used_mib=1024, max_utilization=1, run=run
+    )
+    assert state["memory_total_mib"] == 143771
+    assert len(calls) == 2
+
+    def busy(argv, **kwargs):
+        if "--query-gpu=uuid,name,memory.total,memory.used,utilization.gpu" in argv:
+            return __import__("subprocess").CompletedProcess(
+                argv, 0, "GPU-exact, NVIDIA H200 NVL, 143771, 12, 0\n", ""
+            )
+        return __import__("subprocess").CompletedProcess(argv, 0, "GPU-exact, 42, python\n", "")
+
+    with pytest.raises(ExecutorError, match="active compute"):
+        check_single_h200(
+            expected_uuid="GPU-exact", max_used_mib=1024, max_utilization=1, run=busy
+        )
+
+
+def test_immutable_inputs_reject_symlinks_and_detect_content_change(tmp_path: Path) -> None:
+    source = tmp_path / "source.json"
+    source.write_text("one\n")
+    before = immutable_inputs((source,))
+    source.write_text("two\n")
+    assert immutable_inputs((source,)) != before
+    link = tmp_path / "link.json"
+    link.symlink_to(source)
+    with pytest.raises(ExecutorError, match="regular file"):
+        immutable_inputs((link,))
+
+
+def test_bounded_resume_preserves_exact_retry_then_canonical_pending_order() -> None:
+    retries = [
+        (Unit(3, 0, "retry-a", "retry", 8192), ["retry-a"]),
+        (Unit(3, 0, "retry-b", "retry", 8192), ["retry-b"]),
+    ]
+    pending = [Unit(3, index, f"id-{index}", "first", 100 + index) for index in range(5)]
+    selected_retries, selected_pending = bounded_resume(retries, pending, 4)
+    assert [unit.item_id for unit, _argv in selected_retries] == ["retry-a", "retry-b"]
+    assert [unit.item_id for unit in selected_pending] == ["id-0", "id-1"]
+    with pytest.raises(ExecutorError, match="between 1 and 32"):
+        bounded_resume(retries, pending, 33)
 
 
 def test_non_native_inventory_excludes_native_and_rejects_symlinks(tmp_path: Path) -> None:
@@ -144,3 +205,14 @@ def test_output_summary_is_exactly_native_98_and_checksum_pinned(tmp_path: Path)
         "blocked_manifest", "item_lock", "native_shard0", "plan"
     }
     assert all(row["sha256"] == sha256_file(Path(row["path"])) for row in inventory)
+    with pytest.raises(ExecutorError, match="clobber"):
+        _write_outputs(
+            output,
+            plan_path=plan_path,
+            item_lock=item_lock,
+            blocked_manifest=blocked,
+            result=result,
+            units=native,
+            completed=completed,
+            emergent_retries=set(),
+        )
