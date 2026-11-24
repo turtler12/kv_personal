@@ -3,7 +3,8 @@
 
 This adapter validates the complete immutable 391-unit TP2 plan, executes only its
 293 mapped logical units on one idle 80GB GPU, and rewrites mapped placement to
-``--gpus 1x80 --receiver-cpu-offload``. The 98 native units and their RowLogs are
+``--gpus 1x80 --receiver-cpu-offload --mapped-source-device cuda:0``. The 98 native
+units and their RowLogs are
 required to remain untouched and pending for the original TP2 executor.
 """
 from __future__ import annotations
@@ -133,12 +134,15 @@ def mapped_offload_argv(
             continue
         if value.startswith("--receiver-"):
             raise ExecutorError(f"cell {cell.get('index')}: unexpected receiver option {value}")
+        if value == "--mapped-source-device":
+            raise ExecutorError(f"cell {cell.get('index')}: frozen argv already selects mapped source placement")
         value = value.replace("${ITEM_LOCK}", str(item_lock.resolve()))
         value = value.replace("${KVT_ROOT}", str(kvt_root.resolve()))
         out.append(sys.executable if value == "python" else value)
         index += 1
     if not saw_gpus or not saw_receiver or out.count("--receiver-cpu-offload") != 1:
         raise ExecutorError(f"cell {cell.get('index')}: incomplete mapped offload rewrite")
+    out.extend(["--mapped-source-device", "cuda:0"])
     if cpu_offload_gpu_weight <= 0:
         raise ExecutorError("--cpu-offload-gpu-weight must be positive")
     if cpu_offload_gpu_weight != 1.0:

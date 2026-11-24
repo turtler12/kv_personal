@@ -167,6 +167,12 @@ def test_exact_recovery_splits_only_mapped_arms() -> None:
         "source_devices": ("cpu",),
         "receiver_devices": ("cuda:0", "cpu"),
     }
+    assert _split_placement(
+        "mapped", Gpus.parse("1x80"), receiver_cpu_offload=True, mapped_source_device="cuda:0",
+    ) == {
+        "source_devices": ("cuda:0",),
+        "receiver_devices": ("cuda:0", "cpu"),
+    }
     assert _split_placement("native", Gpus.parse("2x80")) == {}
     assert _split_placement("native", Gpus.parse("1x80"), native_cpu_offload=True) == {
         "devices": ("cuda:0", "cpu"),
@@ -183,6 +189,16 @@ def test_exact_recovery_cpu_offload_is_explicit_and_mutually_exclusive() -> None
         )
     with pytest.raises(RecoveryError, match="mapped arms"):
         _split_placement("native", Gpus.parse("1x80"), receiver_cpu_offload=True)
+    with pytest.raises(RecoveryError, match="requires mapped --receiver-cpu-offload"):
+        _split_placement("mapped", Gpus.parse("1x80"), mapped_source_device="cuda:0")
+    with pytest.raises(RecoveryError, match="must be exactly cuda:0"):
+        _split_placement(
+            "mapped", Gpus.parse("2x80"), receiver_cpu_offload=True, mapped_source_device="cuda:1",
+        )
+    with pytest.raises(RecoveryError, match="mapped arms"):
+        _split_placement(
+            "native", Gpus.parse("1x80"), native_cpu_offload=True, mapped_source_device="cuda:0",
+        )
     with pytest.raises(RecoveryError, match="requires --gpus 1x"):
         _split_placement("native", Gpus.parse("2x80"), native_cpu_offload=True)
     with pytest.raises(RecoveryError, match="native arms"):

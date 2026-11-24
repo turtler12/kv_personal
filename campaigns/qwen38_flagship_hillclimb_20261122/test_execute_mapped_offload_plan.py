@@ -89,6 +89,8 @@ def test_mapped_argv_rewrites_only_gpu_placement_and_keeps_selectors(tmp_path: P
     assert argv[1:3] == ["-m", "campaigns.qwen38_flagship_hillclimb_20261122.exact_id_recovery"]
     assert argv[argv.index("--gpus") + 1] == "1x80"
     assert argv.count("--receiver-cpu-offload") == 1
+    assert argv.count("--mapped-source-device") == 1
+    assert argv[argv.index("--mapped-source-device") + 1] == "cuda:0"
     assert "--receiver-devices" not in argv
     assert "cuda:0,cuda:1" not in argv
     assert argv.count("--missing-id") == cell["id_count"]
@@ -105,6 +107,11 @@ def test_mapped_argv_rejects_native_or_placement_drift(tmp_path: Path) -> None:
     pos = changed["plan_argv"].index("--receiver-devices")
     changed["plan_argv"][pos + 1] = "cuda:0"
     with pytest.raises(ExecutorError, match="unexpected frozen receiver placement"):
+        mapped_offload_argv(changed, item_lock=item_lock, kvt_root=tmp_path / "kvt")
+
+    changed = deepcopy(plan["cells"][0])
+    changed["plan_argv"].extend(["--mapped-source-device", "cuda:0"])
+    with pytest.raises(ExecutorError, match="already selects mapped source placement"):
         mapped_offload_argv(changed, item_lock=item_lock, kvt_root=tmp_path / "kvt")
 
 

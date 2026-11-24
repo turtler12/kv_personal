@@ -170,6 +170,7 @@ def _split_placement(
     receiver_device_count: int | None = None,
     receiver_devices: str | None = None,
     receiver_cpu_offload: bool = False,
+    mapped_source_device: str | None = None,
     native_cpu_offload: bool = False,
 ) -> dict[str, tuple[str, ...]]:
     """Resolve opt-in exact-recovery placement without changing normal pipeline placement."""
@@ -177,6 +178,7 @@ def _split_placement(
         receiver_device_count is not None
         or receiver_devices is not None
         or receiver_cpu_offload
+        or mapped_source_device is not None
         or native_cpu_offload
     )
     selected = (
@@ -189,6 +191,8 @@ def _split_placement(
             "choose only one receiver placement override or --native-cpu-offload"
         )
     if arm_kind != "mapped":
+        if mapped_source_device is not None:
+            raise RecoveryError("--mapped-source-device is supported only for mapped arms")
         if native_cpu_offload:
             if arm_kind != "native":
                 raise RecoveryError("--native-cpu-offload is supported only for native arms")
@@ -198,6 +202,13 @@ def _split_placement(
         if explicit:
             raise RecoveryError("receiver device overrides are supported only for mapped arms")
         return {}
+
+    if mapped_source_device is not None and not receiver_cpu_offload:
+        raise RecoveryError(
+            "--mapped-source-device requires mapped --receiver-cpu-offload mode"
+        )
+    if mapped_source_device is not None and mapped_source_device != "cuda:0":
+        raise RecoveryError("--mapped-source-device must be exactly cuda:0")
 
     if receiver_cpu_offload:
         devices = ("cuda:0", "cpu")
@@ -226,7 +237,8 @@ def _split_placement(
     outside = [device for device in cuda_devices if int(device.removeprefix("cuda:")) >= gpus.count]
     if outside:
         raise RecoveryError(f"receiver devices exceed --gpus count {gpus.count}: {outside}")
-    return {"source_devices": ("cpu",), "receiver_devices": devices}
+    source_devices = (mapped_source_device,) if mapped_source_device is not None else ("cpu",)
+    return {"source_devices": source_devices, "receiver_devices": devices}
 
 
 def _validate_execution_base(selected: Path, canonical: Path | None) -> None:
@@ -255,6 +267,10 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     receiver.add_argument(
         "--native-cpu-offload", action="store_true",
         help="exact native recovery on cuda:0 with byte-balanced whole-layer CPU offload",
+    )
+    parser.add_argument(
+        "--mapped-source-device",
+        help="explicit mapped source device; only cuda:0 with --receiver-cpu-offload is supported",
     )
     parser.add_argument(
         "--cpu-offload-gpu-weight", type=float, default=1.0,
@@ -344,6 +360,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         receiver_device_count=args.receiver_device_count,
         receiver_devices=args.receiver_devices,
         receiver_cpu_offload=args.receiver_cpu_offload,
+        mapped_source_device=args.mapped_source_device,
         native_cpu_offload=args.native_cpu_offload,
     )
     placement_weight = args.cpu_offload_gpu_weight
