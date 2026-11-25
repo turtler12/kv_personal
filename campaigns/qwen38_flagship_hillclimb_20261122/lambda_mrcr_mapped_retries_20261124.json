@@ -1,0 +1,24 @@
+{
+  "format": "qwen38-lambda-mrcr-mapped-retries-v1",
+  "source_commit": "1c17bc756256b4707995511bd5de5d75ef018488",
+  "plan_sha256": "536365c1f2d2e5478947adb1494cb3446d2f628e8a421e30b368a9cb3f322d1f",
+  "item_lock_sha256": "481a27b7abd1ca0091baf451fe3a6bc0bf4833db4b1e67435f5a4d657ad29928",
+  "blocked_manifest_canonical_sha256": "69c4eb840f23e96e280ec5a364e14ed3a5b8e6f9408c7e2c294d58a6eb0411b3",
+  "eval_id": "parity_mrcr200@off",
+  "targets": [
+    {
+      "cell_index": 4,
+      "result_key": "69043c6c6be037fd",
+      "rids": [
+        "4needle_0-175|retry", "8needle_0-344|retry", "8needle_0-309|retry",
+        "8needle_0-370|retry", "4needle_0-335|retry", "8needle_0-395|retry",
+        "8needle_0-381|retry", "8needle_0-343|retry", "2needle_1-215|retry",
+        "4needle_1-224|retry", "8needle_1-222|retry", "4needle_1-241|retry",
+        "8needle_0-57|retry"
+      ]
+    },
+    {"cell_index": 5, "result_key": "1762289dedf75aa0", "rids": ["4needle_0-316|retry"]},
+    {"cell_index": 6, "result_key": "363e78dd8e7b0361", "rids": ["4needle_0-163|retry", "4needle_0-361|retry"]}
+  ],
+  "total_rids": 16
+}
