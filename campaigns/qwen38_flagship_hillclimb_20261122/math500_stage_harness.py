@@ -22,7 +22,10 @@ from typing import Any
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from campaigns.frozen_scoring_parity_20261122.materialize_lock import digest as prompt_digest
 from campaigns.qwen38_flagship_hillclimb_20261122.math500_promotion_screen import validate_plan
+from kvt.pipeline.dag import load_context
+from kvt.pipeline.steps import eval_items_of
 
 FORMAT = "qwen38-math500-stage-result-v1"
 PLAN_SHA256 = "d90685a6101dfed6f6deb72cfccf423efcf9e0697e213373907a2593cb2b3220"
@@ -149,19 +152,32 @@ def validate_inputs(plan_path: Path, repo: Path) -> tuple[dict[str, Any], tuple[
 
 
 def panel_lock(repo: Path, output_root: Path, ids: Sequence[str]) -> Path:
-    canonical = json.loads((repo / CANONICAL_LOCK).read_text())
-    source = canonical["evals"]["parity_math500@off"]["items"]
-    by_id = {row["id"]: row for row in source}
-    rows = [by_id[item_id] for item_id in ids]
-    if len(rows) != 32 or any(row["id"] != item_id for row, item_id in zip(rows, ids, strict=True)):
-        raise HarnessError("canonical lock does not contain the exact ordered panel")
+    if len(ids) != 32 or len(set(ids)) != 32:
+        raise HarnessError("panel lock requires exactly 32 unique ordered IDs")
+    ctx = load_context(repo / PIPELINE)
+    eval_ids = sorted({arm.eval_id for arms in STAGES.values() for arm in arms})
+    locked: dict[str, dict[str, Any]] = {}
+    for eval_id in eval_ids:
+        try:
+            spec = ctx.evals.evals[eval_id]
+        except KeyError as exc:
+            raise HarnessError(f"promotion eval is absent from executable pipeline: {eval_id}") from exc
+        rendered = eval_items_of(ctx, spec, "eval")
+        by_id = {item.id: item for item in rendered}
+        if len(by_id) != len(rendered):
+            raise HarnessError(f"promotion eval rendered duplicate IDs: {eval_id}")
+        try:
+            items = [by_id[item_id] for item_id in ids]
+        except KeyError as exc:
+            raise HarnessError(f"promotion eval lacks locked panel ID {exc.args[0]}: {eval_id}") from exc
+        rows = [{"id": item.id, "prompt_sha256": prompt_digest(item), "doc": item.doc} for item in items]
+        if [row["id"] for row in rows] != list(ids):
+            raise HarnessError(f"promotion eval did not preserve exact panel order: {eval_id}")
+        locked[eval_id] = {"n": 32, "items": rows, "items_sha256": stable_sha(rows)}
     lock = {
         "schema_version": 2,
         "selection": {"kind": "pair_items_of", "pair": MODEL_PINS["pair"]},
-        "evals": {
-            eval_id: {"n": 32, "items": rows, "items_sha256": stable_sha(rows)}
-            for eval_id in sorted({arm.eval_id for arms in STAGES.values() for arm in arms})
-        },
+        "evals": locked,
     }
     path = output_root / "control" / "math500-panel-lock.json"
     write_once(path, lock)

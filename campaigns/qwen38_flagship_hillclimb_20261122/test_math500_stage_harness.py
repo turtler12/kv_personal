@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -25,16 +26,42 @@ def test_stage_contract_and_guard_argv_compatibility() -> None:
         "execute", "thinking", "mapped-offload", "GPU-fixed")
 
 
-def test_fixed_inputs_and_panel_lock_are_checksum_pinned(tmp_path: Path) -> None:
+def test_fixed_inputs_and_panel_lock_are_checksum_pinned(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     repo = Path(__file__).resolve().parents[2]
     plan_path = repo / "campaigns/qwen38_flagship_hillclimb_20261122/math500-promotion-screen-20261124.json"
     _, ids, pins = harness.validate_inputs(plan_path, repo)
     assert len(ids) == len(set(ids)) == 32
     assert pins[str(harness.PIPELINE)] == harness.EXPECTED_HASHES[harness.PIPELINE]
+    eval_ids = sorted({arm.eval_id for arms in harness.STAGES.values() for arm in arms})
+    specs = {eval_id: SimpleNamespace(id=eval_id) for eval_id in eval_ids}
+    context = SimpleNamespace(evals=SimpleNamespace(evals=specs))
+    monkeypatch.setattr(harness, "load_context", lambda _path: context)
+
+    def rendered(_ctx, spec, which):
+        assert which == "eval"
+        question = "frozen" if "frozen" in spec.id else "format"
+        return [SimpleNamespace(id=item_id, doc=f"document:{item_id}", context=f"problem:{item_id}",
+                                question=question, options=(), history=()) for item_id in ids]
+
+    monkeypatch.setattr(harness, "eval_items_of", rendered)
     lock = harness.panel_lock(repo, tmp_path, ids)
     value = json.loads(lock.read_text())
     assert value["selection"] == {"kind": "pair_items_of", "pair": "qwen3.5-4b__qwen3.8-27b"}
     assert all(entry["n"] == 32 for entry in value["evals"].values())
+    assert all([row["id"] for row in entry["items"]] == list(ids) for entry in value["evals"].values())
+    for eval_id, entry in value["evals"].items():
+        rendered_by_id = {item.id: item for item in rendered(context, specs[eval_id], "eval")}
+        assert entry["items"] == [
+            {"id": item_id, "prompt_sha256": harness.prompt_digest(rendered_by_id[item_id]),
+             "doc": rendered_by_id[item_id].doc}
+            for item_id in ids
+        ]
+    frozen = value["evals"]["promotion_math500_frozen@off"]["items"]
+    format_off = value["evals"]["promotion_math500_format@off"]["items"]
+    format_on = value["evals"]["promotion_math500_format@on"]["items"]
+    assert [row["prompt_sha256"] for row in frozen] != [row["prompt_sha256"] for row in format_off]
+    assert [row["prompt_sha256"] for row in format_off] == [row["prompt_sha256"] for row in format_on]
+    assert frozen is not format_off and format_off is not format_on
     first = lock.read_bytes()
     assert harness.panel_lock(repo, tmp_path, ids) == lock
     assert lock.read_bytes() == first
@@ -42,6 +69,12 @@ def test_fixed_inputs_and_panel_lock_are_checksum_pinned(tmp_path: Path) -> None
     lock.write_text(json.dumps(value))
     with pytest.raises(harness.HarnessError, match="clobber"):
         harness.panel_lock(repo, tmp_path, ids)
+
+
+def test_panel_lock_rejects_noncanonical_population(tmp_path: Path) -> None:
+    repo = Path(__file__).resolve().parents[2]
+    with pytest.raises(harness.HarnessError, match="32 unique ordered IDs"):
+        harness.panel_lock(repo, tmp_path, ["duplicate"] * 32)
 
 
 def test_promotion_format_prompt_renders_real_locked_math_row() -> None:
