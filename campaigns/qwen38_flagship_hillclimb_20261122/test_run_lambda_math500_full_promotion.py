@@ -44,6 +44,14 @@ def write_json(path: Path, value: object) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def write_rowlog(path: Path, result_key: str, rows: int = 500) -> str:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    values = [{"header": {"result_key": result_key, "shard": None, "n_shards": 1}}]
+    values.extend({"id": str(index)} for index in range(rows))
+    path.write_text("".join(json.dumps(value) + "\n" for value in values))
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def gpu_state() -> dict:
     return {
         "gpu0": {"uuid": runner.lambda_screen.HOST_GPU_UUID, "name": "A100",
@@ -236,3 +244,84 @@ def test_execute_command_is_bounded_and_uses_generated_selection(tmp_path: Path)
     assert command[-6:] == ["--max-chunks", "3", "--chunk-max-items", "41",
                             "--placement", "native-1x80"]
     assert "--selection-sha256" in command
+
+
+def test_completed_recovery_requires_zero_chunks_and_exact_pinned_physical_rowlog(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    candidate = full.CANDIDATES["native"]
+    output_root = tmp_path / "out"
+    canonical = output_root / "kvt" / "evals" / "result.jsonl"
+    digest = write_rowlog(canonical, "result-key")
+    observed: dict[str, str] = {}
+    monkeypatch.setattr(full, "validate_selection", lambda *args: (candidate, tmp_path / "evidence", {}))
+    monkeypatch.setattr(full, "full_lock", lambda *args: tmp_path / "full-lock.json")
+    monkeypatch.setattr(screen, "recovery_argv", lambda *_args: ["recover"])
+
+    def recovery_plan(_argv: list[str], _repo: Path, env: dict[str, str]) -> dict:
+        observed.update(env)
+        return {"format": "kvt-exact-id-continuation-plan-v1", "locked": 500,
+                "chunks": [], "result": str(canonical), "result_key": "result-key"}
+
+    monkeypatch.setattr(full, "recovery_plan", recovery_plan)
+    proof = runner.completed_recovery(
+        REPO, output_root, {"selection_path": str(tmp_path / "selection.json"),
+                            "selection_sha256": "a" * 64},
+        "native-1x80", 32, canonical.resolve(), digest)
+    assert proof["physical_result_path"] == str(canonical.resolve())
+    assert proof["physical_result_rows"] == 500
+    assert observed["CUDA_VISIBLE_DEVICES"] == ""
+
+    monkeypatch.setattr(full, "recovery_plan", lambda *_args: {
+        "chunks": [{"ids": ["pending"]}], "result": str(canonical),
+        "result_key": "result-key"})
+    with pytest.raises(runner.GuardError, match="zero pending chunks"):
+        runner.completed_recovery(
+            REPO, output_root, {"selection_path": str(tmp_path / "selection.json"),
+                                "selection_sha256": "a" * 64},
+            "native-1x80", 32, canonical.resolve(), digest)
+
+
+def test_completed_recovery_rejects_pin_path_row_count_and_physical_ambiguity(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    candidate = full.CANDIDATES["math-map"]
+    output_root = tmp_path / "out"
+    canonical = output_root / "kvt" / "evals" / "result.jsonl"
+    digest = write_rowlog(canonical, "result-key", rows=499)
+    monkeypatch.setattr(full, "validate_selection", lambda *args: (candidate, tmp_path / "evidence", {}))
+    monkeypatch.setattr(full, "full_lock", lambda *args: tmp_path / "full-lock.json")
+    monkeypatch.setattr(screen, "recovery_argv", lambda *_args: ["recover"])
+    monkeypatch.setattr(full, "recovery_plan", lambda *_args: {
+        "chunks": [], "result": str(canonical), "result_key": "result-key"})
+    control = {"selection_path": str(tmp_path / "selection.json"),
+               "selection_sha256": "a" * 64}
+
+    with pytest.raises(runner.GuardError, match="exactly 500"):
+        runner.completed_recovery(
+            REPO, output_root, control, "mapped-offload", 32, canonical.resolve(), digest)
+
+    digest = write_rowlog(canonical, "result-key")
+    with pytest.raises(runner.GuardError, match="SHA256-mismatched"):
+        runner.completed_recovery(
+            REPO, output_root, control, "mapped-offload", 32, canonical.resolve(), "b" * 64)
+    with pytest.raises(runner.GuardError, match="does not match"):
+        runner.completed_recovery(
+            REPO, output_root, control, "mapped-offload", 32,
+            (canonical.parent / "other.jsonl").resolve(), digest)
+
+    write_rowlog(canonical.with_name("result.shard0.jsonl"), "result-key")
+    with pytest.raises(runner.GuardError, match="ambiguous"):
+        runner.completed_recovery(
+            REPO, output_root, control, "mapped-offload", 32, canonical.resolve(), digest)
+
+
+def test_finalize_arguments_do_not_require_probe_authorization(tmp_path: Path) -> None:
+    parsed = runner.parse_args([
+        "finalize", "--candidate", "native", "--screen-evidence", str(tmp_path / "screen.json"),
+        "--screen-evidence-sha256", "a" * 64, "--quiesce-receipt", str(tmp_path / "quiet.json"),
+        "--quiesce-receipt-sha256", "b" * 64, "--native-recovery-lock", str(tmp_path / "n.lock"),
+        "--mapped-recovery-lock", str(tmp_path / "m.lock"), "--full-runner", str(tmp_path / "full.py"),
+        "--full-runner-sha256", "c" * 64, "--output-root", str(tmp_path / "out"),
+        "--placement", "native-1x80", "--completed-result", str(tmp_path / "result.jsonl"),
+        "--completed-result-sha256", "d" * 64, "--report", str(tmp_path / "report.json")])
+    assert parsed.mode == "finalize"
+    assert parsed.probe_report is None

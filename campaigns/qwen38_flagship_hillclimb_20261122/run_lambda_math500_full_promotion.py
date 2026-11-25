@@ -4,7 +4,9 @@
 This local-only wrapper pins one successful screen evidence file into a repository-local
 runtime control directory, creates the exact single-candidate selection manifest required
 by ``math500_full_promotion.py``, probes the selected full-500 arm without appending rows,
-and permits bounded execution only with the exact successful probe authorization.
+and permits bounded execution only with the exact successful probe authorization.  A
+separate finalize mode permits scoring an already-complete, exactly pinned physical RowLog
+without probe authorization or GPU visibility.
 """
 from __future__ import annotations
 
@@ -172,6 +174,10 @@ def isolated_env(output_root: Path) -> dict[str, str]:
             "KVT_ROOT": str(kvt_root), "CUDA_VISIBLE_DEVICES": "0"}
 
 
+def scoring_only_env(output_root: Path) -> dict[str, str]:
+    return {**isolated_env(output_root), "CUDA_VISIBLE_DEVICES": ""}
+
+
 def require_kvt_result(path_value: object, output_root: Path) -> Path:
     kvt_root = isolated_kvt_root(output_root)
     if not isinstance(path_value, str) or not path_value:
@@ -247,6 +253,41 @@ def probe_command(repo: Path, output_root: Path, control: Mapping[str, Any], pla
     return [*argv, "--probe-load", "--chunk", "0"], result_path, planned
 
 
+def completed_recovery(repo: Path, output_root: Path, control: Mapping[str, Any], placement: str,
+                       chunk_max_items: int, expected_result: Path,
+                       expected_sha256: str) -> dict[str, Any]:
+    require_sha256(expected_sha256, "completed result SHA256")
+    if not expected_result.is_absolute():
+        raise GuardError("--completed-result must be an absolute physical RowLog path")
+    candidate, _, _ = full.validate_selection(
+        Path(str(control["selection_path"])), str(control["selection_sha256"]), repo)
+    lock = full.full_lock(repo, output_root, candidate)
+    argv = screen.recovery_argv(repo, lock, candidate.arm, chunk_max_items, placement)
+    planned = full.recovery_plan(argv, repo, scoring_only_env(output_root))
+    chunks = planned.get("chunks")
+    if chunks != []:
+        raise GuardError("finalize requires an exact recovery plan with zero pending chunks")
+    canonical = require_kvt_result(planned.get("result"), output_root)
+    try:
+        physical = full.resolve_physical_result(canonical, planned.get("result_key"))
+        rows = full.rowlog_count(physical)
+    except full.PromotionError as exc:
+        raise GuardError(str(exc)) from exc
+    expected = require_kvt_result(str(expected_result), output_root)
+    if physical != expected:
+        raise GuardError("resolved physical RowLog does not match --completed-result")
+    physical = require_regular_pinned(physical, expected_sha256, "completed physical RowLog")
+    if rows != 500:
+        raise GuardError("completed exact recovery must have exactly 500 physical result rows")
+    return {
+        "recovery_plan": planned,
+        "canonical_result_path": str(canonical),
+        "physical_result_path": str(physical),
+        "physical_result_sha256": expected_sha256,
+        "physical_result_rows": rows,
+    }
+
+
 def execute_command(full_runner: Path, control: Mapping[str, Any], output_root: Path,
                     max_chunks: int, chunk_max_items: int, placement: str) -> list[str]:
     return [sys.executable, str(full_runner), "--selection", str(control["selection_path"]),
@@ -257,7 +298,8 @@ def execute_command(full_runner: Path, control: Mapping[str, Any], output_root: 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("preflight", "probe-load", "execute"))
+    parser.add_argument(
+        "mode", choices=("preflight", "probe-load", "execute", "finalize", "score-only"))
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--candidate", choices=tuple(full.CANDIDATES), required=True)
     parser.add_argument("--screen-evidence", type=Path, required=True)
@@ -274,6 +316,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--max-chunks", type=int, default=1)
     parser.add_argument("--chunk-max-items", type=int, default=32)
     parser.add_argument("--probe-report", type=Path)
+    parser.add_argument("--completed-result", type=Path)
+    parser.add_argument("--completed-result-sha256")
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--max-gpu0-used-mib", type=int, default=1024)
     parser.add_argument("--max-gpu0-utilization", type=int, default=1)
@@ -340,6 +384,25 @@ def main(argv: Sequence[str] | None = None) -> int:
             report.update({"command": command, "runner": {"returncode": completed.returncode,
                                                            "stdout": completed.stdout,
                                                            "stderr": completed.stderr}})
+            report["outcome"] = "success" if completed.returncode == 0 else "failed"
+        elif args.mode in {"finalize", "score-only"}:
+            if args.probe_report is not None:
+                raise GuardError("finalize does not accept --probe-report")
+            if args.completed_result is None or args.completed_result_sha256 is None:
+                raise GuardError(
+                    "finalize requires --completed-result and --completed-result-sha256")
+            completed_proof = completed_recovery(
+                repo, output_root, control, args.placement, args.chunk_max_items,
+                args.completed_result, args.completed_result_sha256)
+            command = execute_command(full_runner, control, output_root, args.max_chunks,
+                                      args.chunk_max_items, args.placement)
+            completed = subprocess.run(
+                command, cwd=repo, env=scoring_only_env(output_root), text=True,
+                capture_output=True)
+            report.update({"command": command, "completed_recovery": completed_proof,
+                           "runner": {"returncode": completed.returncode,
+                                      "stdout": completed.stdout,
+                                      "stderr": completed.stderr}})
             report["outcome"] = "success" if completed.returncode == 0 else "failed"
         report["gpu_after"] = wait_for_post_harness_settle(
             proc_root=Path("/proc"), lock_paths=(args.native_recovery_lock, args.mapped_recovery_lock),
