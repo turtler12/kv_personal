@@ -3,9 +3,11 @@
 
 Mapped cells are read only from an exact preserved Lambda root. The receiver-native
 cell is read only from a separately preserved H200 root. Five canonical bases must
-already exist. The only base this tool may synthesize is the absent DevEval
-LongBench2 base, and it is synthesized as the exact header line from its validated
-canonical shard. No result rows are merged or rewritten.
+already exist. The absent DevEval LongBench2 base is synthesized as the exact
+header line from its validated canonical shard. A physically absent mapped shard is
+accepted only when its canonical base already contains every RID planned for that
+family; in that case the shard-only root receives the validated base header. No
+result rows are merged or rewritten.
 """
 from __future__ import annotations
 
@@ -156,26 +158,42 @@ def materialize(*, mapped_root: Path, native_root: Path, plan_path: Path, base_d
         result_dir = source_root / relative.parent
         if result_dir.is_symlink() or not result_dir.is_dir():
             raise MaterializeError(f"missing, symlinked, or non-directory result directory: {result_dir}")
-        shard = _regular_file(source_root, shard_relative)
+        shard_path = source_root / shard_relative
         observed_shards = sorted(result_dir.glob(f"{relative.stem}.shard*.jsonl"))
-        unexpected_shards = [path for path in observed_shards if path != shard]
+        unexpected_shards = [path for path in observed_shards if path != shard_path]
         if unexpected_shards:
             raise MaterializeError(f"unexpected non-canonical shards for {relative}: {unexpected_shards}")
-        shard_header, shard_rows = _read_rowlog(shard, relative.stem)
-        shard_data = shard.read_bytes()
-        source_snapshots[shard] = _sha256(shard_data)
         base = source_root / relative
+        synthesized_shard = False
         if relative == builder.DEV_LB2_RELATIVE:
+            shard = _regular_file(source_root, shard_relative)
+            shard_header, shard_rows = _read_rowlog(shard, relative.stem)
+            shard_data = shard.read_bytes()
+            source_snapshots[shard] = _sha256(shard_data)
             if base.exists() or base.is_symlink():
                 raise MaterializeError(f"DevEval LongBench2 base must be absent, not synthesized over: {base}")
             base_data = shard_header
+            base_rows: list[dict[str, Any]] = []
         else:
             base = _regular_file(source_root, relative)
             base_data = base.read_bytes()
             source_snapshots[base] = _sha256(base_data)
             base_header, base_rows = _read_rowlog(base, relative.stem)
-            if base_header != shard_header:
-                raise MaterializeError(f"base/shard headers disagree for {relative}")
+            if shard_path.exists() or shard_path.is_symlink():
+                shard = _regular_file(source_root, shard_relative)
+                shard_header, shard_rows = _read_rowlog(shard, relative.stem)
+                shard_data = shard.read_bytes()
+                source_snapshots[shard] = _sha256(shard_data)
+                if base_header != shard_header:
+                    raise MaterializeError(f"base/shard headers disagree for {relative}")
+            elif source_kind == "mapped" and expected_rids[relative].issubset(
+                {row["rid"] for row in base_rows}
+            ):
+                shard_data = base_header
+                shard_rows = []
+                synthesized_shard = True
+            else:
+                raise MaterializeError(f"missing or non-regular source file: {shard_path}")
             for row in base_rows:
                 completed.add((relative, row["rid"]))
         for row in shard_rows:
@@ -193,6 +211,8 @@ def materialize(*, mapped_root: Path, native_root: Path, plan_path: Path, base_d
             "base_present": relative != builder.DEV_LB2_RELATIVE,
             "base_sha256": None if relative == builder.DEV_LB2_RELATIVE else _sha256(base_data),
             "shard_path": shard_relative.as_posix(),
+            "shard_present": not synthesized_shard,
+            "shard_synthesized_from_base_header": synthesized_shard,
             "shard_sha256": _sha256(shard_data),
         })
 
@@ -256,6 +276,9 @@ def materialize(*, mapped_root: Path, native_root: Path, plan_path: Path, base_d
         "base_destination": str(base_destination),
         "shard_destination": str(shard_destination),
         "synthesized_header_only_base": builder.DEV_LB2_RELATIVE.as_posix(),
+        "synthesized_header_only_shards": sorted(
+            source["shard_path"] for source in sources if source["shard_synthesized_from_base_header"]
+        ),
         "sources": sources,
         "artifacts": artifacts,
     }

@@ -94,6 +94,57 @@ def test_materializes_exact_six_base_and_shard_roots(tmp_path: Path) -> None:
     assert source_before == {path: path.read_bytes() for path in source_before}
 
 
+def test_synthesizes_absent_mapped_shard_only_for_base_complete_family(tmp_path: Path) -> None:
+    mapped, native, _ = _fixture(tmp_path)
+    relative = next(
+        spec.relative for spec in builder.BASE_SPECS
+        if materializer._source_kind(spec.relative) == "mapped"
+    )
+    base = mapped / relative
+    shard = mapped / materializer._shard_relative(relative)
+    shard_lines = shard.read_bytes().splitlines(keepends=True)
+    base.write_bytes(base.read_bytes() + b"".join(shard_lines[1:]))
+    shard.unlink()
+    bases = tmp_path / "base-complete-bases"
+    shards = tmp_path / "base-complete-shards"
+
+    report = materializer.materialize(
+        mapped_root=mapped, native_root=native, plan_path=PLAN,
+        base_destination=bases, shard_destination=shards,
+    )
+
+    output = shards / materializer._shard_relative(relative)
+    assert output.read_bytes() == base.read_bytes().splitlines(keepends=True)[0]
+    assert len(output.read_bytes().splitlines()) == 1
+    assert report["synthesized_header_only_shards"] == [
+        materializer._shard_relative(relative).as_posix()
+    ]
+    source = next(item for item in report["sources"] if item["base_path"] == relative.as_posix())
+    assert source["shard_present"] is False
+    assert source["shard_synthesized_from_base_header"] is True
+    assert source["shard_sha256"] == hashlib.sha256(output.read_bytes()).hexdigest()
+
+
+def test_rejects_absent_shard_when_mapped_base_is_incomplete(tmp_path: Path) -> None:
+    mapped, native, _ = _fixture(tmp_path)
+    relative = next(
+        spec.relative for spec in builder.BASE_SPECS
+        if materializer._source_kind(spec.relative) == "mapped"
+    )
+    (mapped / materializer._shard_relative(relative)).unlink()
+    bases = tmp_path / "incomplete-bases"
+    shards = tmp_path / "incomplete-shards"
+
+    with pytest.raises(MaterializeError, match="missing or non-regular source file"):
+        materializer.materialize(
+            mapped_root=mapped, native_root=native, plan_path=PLAN,
+            base_destination=bases, shard_destination=shards,
+        )
+
+    assert not bases.exists()
+    assert not shards.exists()
+
+
 def test_rejects_existing_outputs_and_dev_base(tmp_path: Path) -> None:
     mapped, native, _ = _fixture(tmp_path)
     bases = tmp_path / "bases"
