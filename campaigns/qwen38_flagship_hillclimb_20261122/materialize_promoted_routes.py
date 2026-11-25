@@ -18,8 +18,10 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from campaigns.qwen38_flagship_hillclimb_20261122 import competitor_gap_gate
-from campaigns.qwen38_flagship_hillclimb_20261122 import materialize_benchmark_routes
+from campaigns.qwen38_flagship_hillclimb_20261122 import (
+    competitor_gap_gate,
+    materialize_benchmark_routes,
+)
 
 MATH_FORMAT = "qwen38-math500-thinking-full-route-input-v1"
 MRCR_FORMAT = "qwen38-mrcr-route-input-v1"
