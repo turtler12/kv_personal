@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Seed a partial mapped acceleration root from Lambda and H200 RowLogs.
 
-Lambda base files are copied byte-for-byte. Lambda shard bytes are retained as
-an exact prefix and only missing, non-conflicting H200 rows are appended. The
-operation is local, deterministic, atomic, and deliberately does not require
-final/exact RID coverage.
+Every Lambda file is copied byte-for-byte. Lambda shard bytes are retained as
+an exact prefix and only H200 rows absent from the complete physical Lambda
+family (base plus all shards) are appended. The operation is local,
+deterministic, atomic, and deliberately does not require final/exact RID
+coverage.
 """
 
 from __future__ import annotations
@@ -107,31 +108,32 @@ def _shard_parts(relative: Path) -> tuple[Path, int] | None:
     return relative.with_name(f"{stem}.jsonl"), int(raw_index)
 
 
-def _inventory(lambda_files: Mapping[Path, bytes], h200_files: Mapping[Path, bytes]) -> list[tuple[Path, Path]]:
+def _inventory(
+    lambda_files: Mapping[Path, bytes], h200_files: Mapping[Path, bytes]
+) -> list[tuple[Path, tuple[Path, ...]]]:
     bases = {path for path in lambda_files if _shard_parts(path) is None}
-    shards: list[tuple[Path, Path]] = []
-    seen_bases: set[Path] = set()
+    shards_by_base: dict[Path, list[tuple[int, Path]]] = {base: [] for base in bases}
     for path in lambda_files:
         parsed = _shard_parts(path)
         if parsed is None:
             continue
-        base, _ = parsed
+        base, index = parsed
         if base not in bases:
             raise SeedError(f"unexpected Lambda shard without matching base: {path}")
-        if base in seen_bases:
-            raise SeedError(f"unexpected multiple Lambda shards for base: {base}")
-        seen_bases.add(base)
-        shards.append((base, path))
-    missing = sorted(bases - seen_bases, key=lambda path: path.as_posix())
+        shards_by_base[base].append((index, path))
+    missing = sorted((base for base, shards in shards_by_base.items() if not shards), key=lambda path: path.as_posix())
     if missing:
         raise SeedError(f"Lambda base has no shard snapshot: {missing[0]}")
 
-    expected_shards = {shard for _, shard in shards}
+    expected_shards = {path for shards in shards_by_base.values() for _, path in shards}
     for path in h200_files:
         parsed = _shard_parts(path)
         if parsed is None or path not in expected_shards:
             raise SeedError(f"unexpected H200 shard or base: {path}")
-    return sorted(shards, key=lambda pair: pair[0].as_posix())
+    return [
+        (base, tuple(path for _, path in sorted(shards_by_base[base])))
+        for base in sorted(bases, key=lambda path: path.as_posix())
+    ]
 
 
 def _rowlog(path: Path, data: bytes) -> tuple[bytes, str, list[tuple[str, bytes]]]:
@@ -177,12 +179,26 @@ def _compatible_evidence_header(lambda_header_line: bytes, h200_header_line: byt
         raise SeedError(f"Lambda/H200 shard immutable identities differ: {path}")
 
 
-def _artifact(path: Path, data: bytes, *, rows: int | None = None, appended: int | None = None) -> dict[str, Any]:
+def _lambda_family_identity(header_line: bytes) -> dict[str, Any]:
+    header = json.loads(header_line)["header"]
+    return {key: value for key, value in header.items() if key not in EVIDENCE_PROVENANCE_FIELDS and key != "shard"}
+
+
+def _artifact(
+    path: Path,
+    data: bytes,
+    *,
+    rows: int | None = None,
+    appended: int | None = None,
+    skipped_existing: int | None = None,
+) -> dict[str, Any]:
     result: dict[str, Any] = {"bytes": len(data), "path": path.as_posix(), "sha256": _sha256(data)}
     if rows is not None:
         result["rows"] = rows
     if appended is not None:
         result["appended_rows"] = appended
+    if skipped_existing is not None:
+        result["skipped_existing_rows"] = skipped_existing
     return result
 
 
@@ -238,39 +254,82 @@ def seed_partial(lambda_root: Path, h200_root: Path, destination: Path) -> dict[
     outputs: dict[Path, bytes] = {}
     artifacts: list[dict[str, Any]] = []
     total_appended = 0
-    for base, shard in families:
-        _, base_key, _ = _rowlog(base, lambda_files[base])
-        lambda_header, lambda_key, lambda_rows = _rowlog(shard, lambda_files[shard])
-        if base_key != lambda_key:
-            raise SeedError(f"Lambda base/shard result keys differ: {base} and {shard}")
-        merged = lambda_files[shard]
-        by_rid = dict(lambda_rows)
-        appended = 0
-        if shard in h200_files:
-            h200_header, h200_key, h200_rows = _rowlog(shard, h200_files[shard])
-            if h200_key != lambda_key:
-                raise SeedError(f"Lambda/H200 shard result keys differ: {shard}")
-            _compatible_evidence_header(lambda_header, h200_header, shard)
-            for rid, line in h200_rows:
-                previous = by_rid.get(rid)
-                if previous is not None:
-                    if previous != line:
-                        raise SeedError(f"conflicting duplicate RID {rid!r} for {shard}")
-                    continue
-                merged += line
-                by_rid[rid] = line
-                appended += 1
+    skipped_existing: list[dict[str, str]] = []
+    for base, shards in families:
+        base_header, base_key, base_rows = _rowlog(base, lambda_files[base])
+        family_identity = _lambda_family_identity(base_header)
+        lambda_by_rid: dict[str, tuple[bytes, Path]] = {}
+        for rid, line in base_rows:
+            lambda_by_rid[rid] = (line, base)
         outputs[base] = lambda_files[base]
-        outputs[shard] = merged
-        total_appended += appended
         artifacts.append(_artifact(base, outputs[base]))
-        artifacts.append(_artifact(shard, merged, rows=len(by_rid), appended=appended))
+        parsed_shards: dict[Path, tuple[bytes, str, list[tuple[str, bytes]]]] = {}
+        for shard in shards:
+            lambda_header, lambda_key, lambda_rows = _rowlog(shard, lambda_files[shard])
+            if base_key != lambda_key:
+                raise SeedError(f"Lambda base/shard result keys differ: {base} and {shard}")
+            if _lambda_family_identity(lambda_header) != family_identity:
+                raise SeedError(f"Lambda base/shard immutable identities differ: {base} and {shard}")
+            parsed = _shard_parts(shard)
+            assert parsed is not None
+            header_shard = json.loads(lambda_header)["header"].get("shard")
+            if header_shard != parsed[1]:
+                raise SeedError(f"Lambda shard header/path identity differs: {shard}")
+            for rid, line in lambda_rows:
+                previous = lambda_by_rid.get(rid)
+                if previous is not None and previous[0] != line:
+                    raise SeedError(f"conflicting duplicate RID {rid!r} in Lambda family {base}")
+                lambda_by_rid.setdefault(rid, (line, shard))
+            parsed_shards[shard] = (lambda_header, lambda_key, lambda_rows)
+
+        appended_h200: dict[str, bytes] = {}
+        for shard in shards:
+            lambda_header, lambda_key, lambda_rows = parsed_shards[shard]
+            merged = lambda_files[shard]
+            appended = 0
+            skipped = 0
+            if shard in h200_files:
+                h200_header, h200_key, h200_rows = _rowlog(shard, h200_files[shard])
+                if h200_key != lambda_key:
+                    raise SeedError(f"Lambda/H200 shard result keys differ: {shard}")
+                _compatible_evidence_header(lambda_header, h200_header, shard)
+                for rid, line in h200_rows:
+                    lambda_previous = lambda_by_rid.get(rid)
+                    if lambda_previous is not None:
+                        skipped_existing.append(
+                            {
+                                "evidence_path": shard.as_posix(),
+                                "lambda_path": lambda_previous[1].as_posix(),
+                                "rid": rid,
+                            }
+                        )
+                        skipped += 1
+                        continue
+                    h200_previous = appended_h200.get(rid)
+                    if h200_previous is not None:
+                        if h200_previous != line:
+                            raise SeedError(f"conflicting duplicate RID {rid!r} in H200 evidence family {base}")
+                        continue
+                    merged += line
+                    appended_h200[rid] = line
+                    appended += 1
+            outputs[shard] = merged
+            total_appended += appended
+            artifacts.append(
+                _artifact(
+                    shard,
+                    merged,
+                    rows=len(lambda_rows) + appended,
+                    appended=appended,
+                    skipped_existing=skipped,
+                )
+            )
 
     artifacts.sort(key=lambda item: item["path"])
     manifest: dict[str, Any] = {
         "artifacts": artifacts,
         "appended_row_count": total_appended,
-        "duplicate_policy": "byte-identical-only",
+        "duplicate_policy": "lambda-authoritative-existing-rid",
         "exact_final_coverage_required": False,
         "format": FORMAT,
         "lambda_inventory_sha256": _sha256(
@@ -294,6 +353,8 @@ def seed_partial(lambda_root: Path, h200_root: Path, destination: Path) -> dict[
             ).encode()
         ),
         "result_family_count": len(families),
+        "skipped_existing_rid_count": len(skipped_existing),
+        "skipped_existing_rids": skipped_existing,
     }
     payload = (json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n").encode()
 

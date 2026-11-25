@@ -94,21 +94,83 @@ def test_rejects_result_key_and_immutable_identity_conflicts(tmp_path: Path) -> 
         seed_partial(lambda_root, h200_root, tmp_path / "identity-out")
 
 
-def test_accepts_only_byte_identical_duplicate_rids(tmp_path: Path) -> None:
+def test_skips_existing_lambda_rids_and_rejects_within_source_conflicts(tmp_path: Path) -> None:
     lambda_root, h200_root, _, shard_prefix, _ = _fixture(tmp_path)
     duplicate = shard_prefix.splitlines(keepends=True)[1]
     (h200_root / SHARD).write_bytes((h200_root / SHARD).read_bytes().splitlines(keepends=True)[0] + duplicate)
     report = seed_partial(lambda_root, h200_root, tmp_path / "identical")
     assert report["appended_row_count"] == 0
+    assert report["skipped_existing_rid_count"] == 1
     assert (tmp_path / "identical" / SHARD).read_bytes() == shard_prefix
 
-    lambda_root, h200_root, _, _, _ = _fixture(tmp_path / "conflict")
+    lambda_root, h200_root, _, shard_prefix, _ = _fixture(tmp_path / "variant")
     conflict = _line({"id": "a", "pass": "first", "rid": "a|first", "text": "changed"})
     header = (h200_root / SHARD).read_bytes().splitlines(keepends=True)[0]
     (h200_root / SHARD).write_bytes(header + conflict)
-    with pytest.raises(SeedError, match="conflicting duplicate RID"):
-        seed_partial(lambda_root, h200_root, tmp_path / "conflict-out")
-    assert not (tmp_path / "conflict-out").exists()
+    report = seed_partial(lambda_root, h200_root, tmp_path / "variant-out")
+    assert report["appended_row_count"] == 0
+    assert report["skipped_existing_rid_count"] == 1
+    assert (tmp_path / "variant-out" / SHARD).read_bytes() == shard_prefix
+
+
+def test_base_duplicate_identical_is_not_appended(tmp_path: Path) -> None:
+    lambda_root, h200_root, base, shard_prefix, _ = _fixture(tmp_path)
+    duplicate = _line({"id": "base", "pass": "first", "rid": "base|first", "text": "already present"})
+    (lambda_root / RELATIVE).write_bytes(base + duplicate)
+    header = (h200_root / SHARD).read_bytes().splitlines(keepends=True)[0]
+    (h200_root / SHARD).write_bytes(header + duplicate)
+
+    report = seed_partial(lambda_root, h200_root, tmp_path / "out")
+
+    assert report["appended_row_count"] == 0
+    assert (tmp_path / "out" / RELATIVE).read_bytes() == base + duplicate
+    assert (tmp_path / "out" / SHARD).read_bytes() == shard_prefix
+
+
+def test_nonidentical_base_duplicate_is_skipped_with_provenance(tmp_path: Path) -> None:
+    lambda_root, h200_root, base, *_ = _fixture(tmp_path)
+    base_row = _line({"id": "base", "pass": "first", "rid": "base|first", "text": "lambda"})
+    conflict = _line({"id": "base", "pass": "first", "rid": "base|first", "text": "h200"})
+    (lambda_root / RELATIVE).write_bytes(base + base_row)
+    header = (h200_root / SHARD).read_bytes().splitlines(keepends=True)[0]
+    (h200_root / SHARD).write_bytes(header + conflict)
+
+    report = seed_partial(lambda_root, h200_root, tmp_path / "out")
+
+    assert report["appended_row_count"] == 0
+    assert report["skipped_existing_rid_count"] == 1
+    assert report["skipped_existing_rids"] == [
+        {"evidence_path": SHARD.as_posix(), "lambda_path": RELATIVE.as_posix(), "rid": "base|first"}
+    ]
+    shard_artifact = next(artifact for artifact in report["artifacts"] if artifact["path"] == SHARD.as_posix())
+    assert shard_artifact["skipped_existing_rows"] == 1
+    assert (tmp_path / "out" / RELATIVE).read_bytes() == base + base_row
+    assert (tmp_path / "out" / SHARD).read_bytes() == (lambda_root / SHARD).read_bytes()
+
+
+def test_genuinely_missing_row_appends_only_to_evidence_shard(tmp_path: Path) -> None:
+    lambda_root, h200_root, base, shard_prefix, h200_row = _fixture(tmp_path)
+
+    report = seed_partial(lambda_root, h200_root, tmp_path / "out")
+
+    assert report["appended_row_count"] == 1
+    assert (tmp_path / "out" / RELATIVE).read_bytes() == base
+    assert (tmp_path / "out" / SHARD).read_bytes() == shard_prefix + h200_row
+
+
+def test_complete_lambda_family_covers_all_existing_shards(tmp_path: Path) -> None:
+    lambda_root, h200_root, _, shard_prefix, _ = _fixture(tmp_path)
+    second_shard = SHARD.with_name("result.shard1.jsonl")
+    second_header = _line({"header": {"format": "kvt-result-v1", "result_key": "result", "shard": 1}})
+    family_row = _line({"id": "family", "pass": "first", "rid": "family|first", "text": "shared"})
+    (lambda_root / second_shard).write_bytes(second_header + family_row)
+    (h200_root / SHARD).write_bytes((h200_root / SHARD).read_bytes().splitlines(keepends=True)[0] + family_row)
+
+    report = seed_partial(lambda_root, h200_root, tmp_path / "out")
+
+    assert report["appended_row_count"] == 0
+    assert (tmp_path / "out" / SHARD).read_bytes() == shard_prefix
+    assert (tmp_path / "out" / second_shard).read_bytes() == second_header + family_row
 
 
 def test_rejects_unexpected_shards_symlinks_and_clobber(tmp_path: Path) -> None:
@@ -151,6 +213,13 @@ def test_rejects_torn_conflicting_and_malformed_lambda_snapshots(tmp_path: Path)
     shard.write_bytes(shard.read_bytes() + conflicting)
     with pytest.raises(SeedError, match="conflicting duplicate RID"):
         seed_partial(lambda_root, h200_root, tmp_path / "internal-conflict-out")
+
+    lambda_root, h200_root, *_ = _fixture(tmp_path / "h200-internal-conflict")
+    shard = h200_root / SHARD
+    conflicting = _line({"id": "b", "pass": "first", "rid": "b|first", "text": "other"})
+    shard.write_bytes(shard.read_bytes() + conflicting)
+    with pytest.raises(SeedError, match="conflicting duplicate RID"):
+        seed_partial(lambda_root, h200_root, tmp_path / "h200-internal-conflict-out")
 
     lambda_root, h200_root, *_ = _fixture(tmp_path / "orphan")
     (lambda_root / RELATIVE).unlink()
