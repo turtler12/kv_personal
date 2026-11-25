@@ -6,6 +6,7 @@ an exact prefix and only missing, non-conflicting H200 rows are appended. The
 operation is local, deterministic, atomic, and deliberately does not require
 final/exact RID coverage.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -24,6 +25,7 @@ from typing import Any
 
 FORMAT = "qwen38-partial-mapped-seed-v1"
 MANIFEST = Path("partial-mapped-seed-manifest.json")
+EVIDENCE_PROVENANCE_FIELDS = frozenset({"code_commit", "created", "env"})
 
 
 class SeedError(RuntimeError):
@@ -163,6 +165,18 @@ def _rowlog(path: Path, data: bytes) -> tuple[bytes, str, list[tuple[str, bytes]
     return lines[0], result_key, rows
 
 
+def _compatible_evidence_header(lambda_header_line: bytes, h200_header_line: bytes, path: Path) -> None:
+    """Require identical result identity while allowing only producer provenance to differ."""
+    lambda_header = json.loads(lambda_header_line)["header"]
+    h200_header = json.loads(h200_header_line)["header"]
+    if h200_header["result_key"] != lambda_header["result_key"]:
+        raise SeedError(f"Lambda/H200 shard result keys differ: {path}")
+    lambda_identity = {key: value for key, value in lambda_header.items() if key not in EVIDENCE_PROVENANCE_FIELDS}
+    h200_identity = {key: value for key, value in h200_header.items() if key not in EVIDENCE_PROVENANCE_FIELDS}
+    if h200_identity != lambda_identity:
+        raise SeedError(f"Lambda/H200 shard immutable identities differ: {path}")
+
+
 def _artifact(path: Path, data: bytes, *, rows: int | None = None, appended: int | None = None) -> dict[str, Any]:
     result: dict[str, Any] = {"bytes": len(data), "path": path.as_posix(), "sha256": _sha256(data)}
     if rows is not None:
@@ -234,8 +248,9 @@ def seed_partial(lambda_root: Path, h200_root: Path, destination: Path) -> dict[
         appended = 0
         if shard in h200_files:
             h200_header, h200_key, h200_rows = _rowlog(shard, h200_files[shard])
-            if h200_key != lambda_key or h200_header != lambda_header:
-                raise SeedError(f"Lambda/H200 shard headers differ: {shard}")
+            if h200_key != lambda_key:
+                raise SeedError(f"Lambda/H200 shard result keys differ: {shard}")
+            _compatible_evidence_header(lambda_header, h200_header, shard)
             for rid, line in h200_rows:
                 previous = by_rid.get(rid)
                 if previous is not None:
@@ -258,12 +273,26 @@ def seed_partial(lambda_root: Path, h200_root: Path, destination: Path) -> dict[
         "duplicate_policy": "byte-identical-only",
         "exact_final_coverage_required": False,
         "format": FORMAT,
-        "lambda_inventory_sha256": _sha256(json.dumps([
-            _artifact(path, data) for path, data in sorted(lambda_files.items(), key=lambda item: item[0].as_posix())
-        ], sort_keys=True, separators=(",", ":")).encode()),
-        "h200_inventory_sha256": _sha256(json.dumps([
-            _artifact(path, data) for path, data in sorted(h200_files.items(), key=lambda item: item[0].as_posix())
-        ], sort_keys=True, separators=(",", ":")).encode()),
+        "lambda_inventory_sha256": _sha256(
+            json.dumps(
+                [
+                    _artifact(path, data)
+                    for path, data in sorted(lambda_files.items(), key=lambda item: item[0].as_posix())
+                ],
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode()
+        ),
+        "h200_inventory_sha256": _sha256(
+            json.dumps(
+                [
+                    _artifact(path, data)
+                    for path, data in sorted(h200_files.items(), key=lambda item: item[0].as_posix())
+                ],
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode()
+        ),
         "result_family_count": len(families),
     }
     payload = (json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n").encode()

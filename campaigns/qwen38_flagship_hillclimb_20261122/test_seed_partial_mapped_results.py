@@ -38,14 +38,28 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, bytes, bytes, bytes]:
 
 def test_seeds_partial_root_preserving_lambda_prefix_and_checksums(tmp_path: Path) -> None:
     lambda_root, h200_root, base, shard_prefix, h200_row = _fixture(tmp_path)
-    source_before = {path: path.read_bytes() for root in (lambda_root, h200_root) for path in root.rglob("*") if path.is_file()}
+    h200_lines = (h200_root / SHARD).read_bytes().splitlines(keepends=True)
+    h200_header = json.loads(h200_lines[0])
+    h200_header["header"].update(
+        {
+            "code_commit": "exact-id-continuation",
+            "created": "2026-11-24T14:01:58Z",
+            "env": {"gpu": "NVIDIA H200", "host": "evidence-host"},
+        }
+    )
+    (h200_root / SHARD).write_bytes(_line(h200_header) + b"".join(h200_lines[1:]))
+    source_before = {
+        path: path.read_bytes() for root in (lambda_root, h200_root) for path in root.rglob("*") if path.is_file()
+    }
 
     reports = []
     snapshots = []
     for name in ("out-a", "out-b"):
         destination = tmp_path / name
         reports.append(seed_partial(lambda_root, h200_root, destination))
-        snapshots.append({path.relative_to(destination): path.read_bytes() for path in destination.rglob("*") if path.is_file()})
+        snapshots.append(
+            {path.relative_to(destination): path.read_bytes() for path in destination.rglob("*") if path.is_file()}
+        )
 
     assert reports[0] == reports[1]
     assert snapshots[0] == snapshots[1]
@@ -60,6 +74,24 @@ def test_seeds_partial_root_preserving_lambda_prefix_and_checksums(tmp_path: Pat
         assert artifact["bytes"] == len(data)
         assert artifact["sha256"] == hashlib.sha256(data).hexdigest()
     assert source_before == {path: path.read_bytes() for path in source_before}
+
+
+def test_rejects_result_key_and_immutable_identity_conflicts(tmp_path: Path) -> None:
+    lambda_root, h200_root, *_ = _fixture(tmp_path / "result-key")
+    lines = (h200_root / SHARD).read_bytes().splitlines(keepends=True)
+    header = json.loads(lines[0])
+    header["header"]["result_key"] = "other-result"
+    (h200_root / SHARD).write_bytes(_line(header) + b"".join(lines[1:]))
+    with pytest.raises(SeedError, match="shard result keys differ"):
+        seed_partial(lambda_root, h200_root, tmp_path / "result-key-out")
+
+    lambda_root, h200_root, *_ = _fixture(tmp_path / "identity")
+    lines = (h200_root / SHARD).read_bytes().splitlines(keepends=True)
+    header = json.loads(lines[0])
+    header["header"]["shard"] = 1
+    (h200_root / SHARD).write_bytes(_line(header) + b"".join(lines[1:]))
+    with pytest.raises(SeedError, match="immutable identities differ"):
+        seed_partial(lambda_root, h200_root, tmp_path / "identity-out")
 
 
 def test_accepts_only_byte_identical_duplicate_rids(tmp_path: Path) -> None:
