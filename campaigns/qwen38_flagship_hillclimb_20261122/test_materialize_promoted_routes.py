@@ -22,17 +22,53 @@ def test_builds_checksum_pinned_math_and_mrcr_replacements(tmp_path: Path) -> No
     math_root = tmp_path / "math"
     math_result = math_root / "results" / "thinking.jsonl"
     math_score = math_root / "results" / "thinking.scores" / "math500@v1.jsonl"
+    math_lock = math_root / "control" / "math500-full-thinking-lock.json"
     math_ids = [f"math-{i:03d}" for i in range(500)]
-    _jsonl(math_result, {"result_key": "math-key", "eval_id": "promotion_math500_format@on", "arm_label": "thinking:test"},
-           [{"id": item_id, "text": "x"} for item_id in math_ids])
-    _jsonl(math_score, {"format": "kvt-scores-v1", "result_key": "math-key", "scorer": "math500@v1"},
-           [{"id": item_id, "score": int(i < 483), "correct": i < 483} for i, item_id in enumerate(math_ids)])
+    result_rows = []
+    selected = {}
+    for i, item_id in enumerate(math_ids):
+        first = {"id": item_id, "pass": "first", "rid": f"{item_id}|first",
+                 "text": f"first {i}", "looped": False,
+                 "finish": "length" if i < 2 else "stop"}
+        result_rows.append(first)
+        selected[item_id] = first
+        if i < 2:
+            retry = {"id": item_id, "pass": "retry", "rid": f"{item_id}|retry",
+                     "text": f"retry {i}", "looped": False, "finish": "stop"}
+            result_rows.append(retry)
+            selected[item_id] = retry
+    _jsonl(math_result, {"format": "kvt-results-v1", "result_key": "math-key",
+                         "eval_id": "promotion_math500_format@on", "arm_label": "thinking:test"},
+           result_rows)
+    score_rows = []
+    for i, item_id in enumerate(math_ids):
+        row = selected[item_id]
+        text_sha = tool.math_integration.text_sha(row["text"])
+        score_rows.append({
+            "id": item_id, "pass": row["pass"], "text_sha": text_sha,
+            "scorer": "math500@v1", "harness_lock": "9899c2d7a885",
+            "correct": i < 483, "score": float(i < 483), "detail": {"kind": "ok"},
+            "rid": f"{item_id}|{row['pass']}|{text_sha}",
+        })
+    _jsonl(math_score, {"format": "kvt-scores-v1", "result_key": "math-key",
+                        "scorer": "math500@v1", "harness_lock": "9899c2d7a885"},
+           list(reversed(score_rows)))
+    math_lock.parent.mkdir(parents=True)
+    math_lock.write_text(json.dumps({
+        "schema_version": 2,
+        "evals": {"promotion_math500_format@on": {
+            "n": 500, "items": [{"id": item_id} for item_id in math_ids],
+        }},
+    }))
     math_input = tmp_path / "math-route.json"
     math_input.write_text(json.dumps({
         "format": tool.MATH_FORMAT, "candidate": "thinking", "population_n": 500,
         "strictly_exceeds_target": True, "strict_score": "483/500", "result_key": "math-key",
+        "physical_result_rows": 502,
+        "ordered_ids_sha256": tool.math_integration.stable_sha(math_ids),
         "evidence": {"result": {"path": str(math_result), "sha256": _sha(math_result)},
-                     "score": {"path": str(math_score), "sha256": _sha(math_score)}},
+                     "score": {"path": str(math_score), "sha256": _sha(math_score)},
+                     "full_item_lock": {"path": str(math_lock), "sha256": _sha(math_lock)}},
     }))
 
     mrcr_root = tmp_path / "mrcr"
@@ -56,7 +92,7 @@ def test_builds_checksum_pinned_math_and_mrcr_replacements(tmp_path: Path) -> No
     math = tool.math_route(math_input, _sha(math_input))
     mrcr = tool.mrcr_route(mrcr_input, _sha(mrcr_input))
     assert math["eval_id"] == tool.MATH_EVAL and math["score"] == "0.966"
-    assert math["row_count"] == 500 and len(math["artifacts"]) == 2
+    assert math["row_count"] == 502 and math["total"] == 500 and len(math["artifacts"]) == 2
     assert mrcr["eval_id"] == tool.MRCR_EVAL and mrcr["row_count"] == 200
     assert mrcr["item_population_sha256"] == population
 

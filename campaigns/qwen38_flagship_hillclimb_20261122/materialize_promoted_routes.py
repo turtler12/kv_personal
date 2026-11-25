@@ -22,6 +22,9 @@ from campaigns.qwen38_flagship_hillclimb_20261122 import (
     competitor_gap_gate,
     materialize_benchmark_routes,
 )
+from campaigns.qwen38_flagship_hillclimb_20261122 import (
+    math500_thinking_route_integration as math_integration,
+)
 
 MATH_FORMAT = "qwen38-math500-thinking-full-route-input-v1"
 MRCR_FORMAT = "qwen38-mrcr-route-input-v1"
@@ -144,17 +147,33 @@ def math_route(path: Path, expected_sha: str) -> dict[str, Any]:
     if not isinstance(evidence, Mapping):
         raise RunbookError("MATH route input lacks evidence")
     result_pin, score_pin = evidence.get("result"), evidence.get("score")
-    if not isinstance(result_pin, Mapping) or not isinstance(score_pin, Mapping):
-        raise RunbookError("MATH route input lacks result/score pins")
+    lock_pin = evidence.get("full_item_lock")
+    if (not isinstance(result_pin, Mapping) or not isinstance(score_pin, Mapping)
+            or not isinstance(lock_pin, Mapping)):
+        raise RunbookError("MATH route input lacks result/score/full-lock pins")
     result = checked_file(Path(str(result_pin.get("path"))), str(result_pin.get("sha256")), "MATH result")
     score = checked_file(Path(str(score_pin.get("path"))), str(score_pin.get("sha256")), "MATH score")
+    full_lock = checked_file(
+        Path(str(lock_pin.get("path"))), str(lock_pin.get("sha256")), "MATH full item lock")
+    try:
+        exact_header, selected_rows, resolved_lock, ordered_ids, physical_rows = (
+            math_integration.validate_result(result, {
+                "result_key": value.get("result_key"),
+                "full_lock_path": str(full_lock),
+                "full_lock_sha256": sha256_file(full_lock),
+            }))
+        correct = math_integration.validate_scores(score, str(value.get("result_key")), selected_rows)
+    except math_integration.IntegrationError as exc:
+        raise RunbookError(f"MATH route exact evidence is invalid: {exc}") from exc
+    if resolved_lock != full_lock:
+        raise RunbookError("MATH route full-lock path changed during validation")
     header, count, population, schema = rowlog_identity(result)
-    if count != 500 or header.get("result_key") != value.get("result_key"):
+    if (header != exact_header or count != physical_rows
+            or value.get("physical_result_rows") != physical_rows
+            or value.get("ordered_ids_sha256") != math_integration.stable_sha(ordered_ids)):
         raise RunbookError("MATH result identity/population mismatch")
     expected_correct, denominator = str(value.get("strict_score")).split("/", 1)
-    correct, score_ids = math_score_identity(score, str(value["result_key"]))
-    result_ids = [json.loads(line)["id"] for line in result.read_text().splitlines()[1:]]
-    if denominator != "500" or correct != int(expected_correct) or score_ids != result_ids:
+    if denominator != "500" or correct != int(expected_correct):
         raise RunbookError("MATH route score or ordered population does not match pinned RowLogs")
     root, result_rel, score_rel = relative_pair(result, score)
     arm = header.get("arm_label")
