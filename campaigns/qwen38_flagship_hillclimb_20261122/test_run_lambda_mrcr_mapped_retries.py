@@ -88,15 +88,35 @@ def test_existing_rowlog_bytes_cannot_be_rewritten(tmp_path: Path) -> None:
         runner.require_exact_append(result, before, [])
 
 
+def test_slow_eager_decode_flag_is_pinned_in_authorization(tmp_path: Path) -> None:
+    args = Namespace(
+        expected_plan_sha256="p" * 64,
+        expected_item_lock_sha256="i" * 64,
+        expected_source_commit="s" * 40,
+        kvt_root=tmp_path / "kvt",
+        native_recovery_lock=tmp_path / "native.lock",
+        mapped_recovery_lock=tmp_path / "mapped.lock",
+        settle_timeout_seconds=4.0,
+        settle_poll_seconds=0.5,
+        placement="cpu-offload",
+        cpu_offload_gpu_weight=2.0,
+        allow_slow_eager_decode=True,
+    )
+    auth = runner.authorization("m" * 64, "q" * 64, args, 4, EXPECTED[:1], {"files": []})
+    assert auth["allow_slow_eager_decode"] is True
+
+
 def test_probe_authorization_is_exact_and_checksum_pinned(tmp_path: Path) -> None:
-    auth = {"cell_index": 4, "rids": EXPECTED[:1]}
+    auth = {"cell_index": 4, "rids": EXPECTED[:1], "allow_slow_eager_decode": True}
     report = tmp_path / "probe.json"
     report.write_text(json.dumps({"format": runner.REPORT_FORMAT, "action": "probe",
                                   "outcome": "success", "authorization": auth}) + "\n")
     digest = hashlib.sha256(report.read_bytes()).hexdigest()
     runner.load_probe(report, digest, auth)
     with pytest.raises(ExecutorError, match="does not authorize"):
-        runner.load_probe(report, digest, {"cell_index": 4, "rids": EXPECTED[:2]})
+        runner.load_probe(report, digest, {**auth, "rids": EXPECTED[:2]})
+    with pytest.raises(ExecutorError, match="does not authorize"):
+        runner.load_probe(report, digest, {**auth, "allow_slow_eager_decode": False})
 
 
 def test_reports_are_no_clobber_and_lambda_identity_is_pinned(tmp_path: Path) -> None:
@@ -198,6 +218,13 @@ def test_probe_first_cli_and_local_only_source_contract(tmp_path: Path) -> None:
               "--expected-item-lock-sha256", "c" * 64, "--blocked-manifest", str(MANIFEST),
               "--expected-source-commit", "d" * 40, "--kvt-root", str(tmp_path),
               "--report", str(tmp_path / "r.json"), "--placement", "cpu-offload"]
+    assert runner.parse_args(["status", *common]).allow_slow_eager_decode is False
+    assert runner.parse_args([
+        "status", *common, "--allow-slow-eager-decode",
+    ]).allow_slow_eager_decode is True
+    with pytest.raises(SystemExit):
+        runner.parse_args(["status", *common[:-2], "--placement", "full-gpu",
+                           "--allow-slow-eager-decode"])
     with pytest.raises(SystemExit):
         runner.parse_args(["probe", *common])
     with pytest.raises(SystemExit):
@@ -208,17 +235,24 @@ def test_probe_first_cli_and_local_only_source_contract(tmp_path: Path) -> None:
     assert runner.FORBIDDEN_ARGV == {"ssh", "scp", "rsync", "curl", "wget"}
 
 
-def test_local_only_subprocess_wrapper_forces_offline_and_rejects_transport() -> None:
+def test_local_only_subprocess_wrapper_forces_offline_and_rejects_transport(
+        monkeypatch: pytest.MonkeyPatch) -> None:
     calls = []
 
     def fake(argv, **kwargs):
         calls.append((argv, kwargs))
         return object()
 
+    monkeypatch.setenv("KVT_ALLOW_FALLBACK", "parent-must-not-leak")
     local = runner.local_only_runner(fake)
     local(["git", "status"], text=True)
     env = calls[0][1]["env"]
     assert env["KVT_NETWORK_FORBIDDEN"] == env["HF_HUB_OFFLINE"] == env["TRANSFORMERS_OFFLINE"] == "1"
+    assert "KVT_ALLOW_FALLBACK" not in env
+
+    authorized = runner.local_only_runner(fake, allow_slow_eager_decode=True)
+    authorized(["git", "status"], env={"KVT_ALLOW_FALLBACK": "caller-cannot-override"})
+    assert calls[1][1]["env"]["KVT_ALLOW_FALLBACK"] == "1"
     with pytest.raises(ExecutorError, match="local-only"):
         local(["ssh", "lambda", "true"])
 

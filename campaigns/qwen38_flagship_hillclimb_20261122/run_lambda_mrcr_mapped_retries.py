@@ -50,12 +50,16 @@ FORBIDDEN_ARGV = {"ssh", "scp", "rsync", "curl", "wget"}
 PLACEMENTS = ("cpu-offload", "full-gpu")
 
 
-def local_only_runner(command_runner):
+def local_only_runner(command_runner, *, allow_slow_eager_decode: bool = False):
     def invoke(argv, **kwargs):
         if any(Path(str(arg)).name in FORBIDDEN_ARGV for arg in argv):
             raise ExecutorError("remote or network command forbidden in local-only lane")
         env = {**os.environ, **kwargs.pop("env", {}), "KVT_NETWORK_FORBIDDEN": "1",
                "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
+        if allow_slow_eager_decode:
+            env["KVT_ALLOW_FALLBACK"] = "1"
+        else:
+            env.pop("KVT_ALLOW_FALLBACK", None)
         return command_runner(argv, env=env, **kwargs)
     return invoke
 
@@ -221,6 +225,7 @@ def authorization(manifest_sha256: str, receipt_sha256: str, args: argparse.Name
             "settle_poll_seconds": args.settle_poll_seconds,
             "placement": args.placement,
             "cpu_offload_gpu_weight": args.cpu_offload_gpu_weight,
+            "allow_slow_eager_decode": args.allow_slow_eager_decode,
             "gpu0_uuid": guard.HOST_GPU_UUID, "protected_gpu1_uuid": guard.PROTECTED_GPU_UUID,
             "protected_gpu1_pid": guard.PROTECTED_GPU_PID}
 
@@ -235,7 +240,8 @@ def load_probe(path: Path, expected_sha256: str, expected: Mapping[str, Any]) ->
 
 
 def run(args: argparse.Namespace, command_runner=subprocess.run) -> dict[str, Any]:
-    local_run = local_only_runner(command_runner)
+    local_run = local_only_runner(
+        command_runner, allow_slow_eager_decode=args.allow_slow_eager_decode)
     manifest = _load_object(args.manifest)
     plan = _load_object(args.plan)
     if sha256_file(args.manifest) != args.expected_manifest_sha256:
@@ -318,6 +324,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--max-gpu0-utilization", type=int, default=1)
     parser.add_argument("--placement", choices=PLACEMENTS, required=True)
     parser.add_argument("--cpu-offload-gpu-weight", type=float)
+    parser.add_argument("--allow-slow-eager-decode", action="store_true",
+                        help="authorize KVT eager-decode fallback for cpu-offload only")
     parser.add_argument("--settle-timeout-seconds", type=float,
                         default=guard.DEFAULT_SETTLE_TIMEOUT_SECONDS)
     parser.add_argument("--settle-poll-seconds", type=float,
@@ -325,6 +333,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if args.placement == "full-gpu" and args.cpu_offload_gpu_weight is not None:
         parser.error("--cpu-offload-gpu-weight is valid only with --placement cpu-offload")
+    if args.placement != "cpu-offload" and args.allow_slow_eager_decode:
+        parser.error("--allow-slow-eager-decode is valid only with --placement cpu-offload")
     if args.action != "status" and (args.quiesce_receipt is None or not args.quiesce_receipt_sha256):
         parser.error("probe/execute require the pinned quiesce receipt")
     if args.action != "status" and (
