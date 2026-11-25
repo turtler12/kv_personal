@@ -36,6 +36,23 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, bytes, bytes, bytes]:
     return lambda_root, h200_root, base, header + lambda_row, h200_row
 
 
+def _plan(tmp_path: Path, ids: list[str]) -> Path:
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps({
+        "format": "qwen38-tp2-blocked-plan-v1",
+        "cell_count": 1,
+        "cells": [{
+            "arm": "map:demo",
+            "canonical_result_relative": RELATIVE.as_posix(),
+            "id_count": len(ids),
+            "result_key": "result",
+            "source_kind": "missing",
+            "units": [{"id": item_id} for item_id in ids],
+        }],
+    }))
+    return path
+
+
 def test_seeds_partial_root_preserving_lambda_prefix_and_checksums(tmp_path: Path) -> None:
     lambda_root, h200_root, base, shard_prefix, h200_row = _fixture(tmp_path)
     h200_lines = (h200_root / SHARD).read_bytes().splitlines(keepends=True)
@@ -171,6 +188,39 @@ def test_complete_lambda_family_covers_all_existing_shards(tmp_path: Path) -> No
     assert report["appended_row_count"] == 0
     assert (tmp_path / "out" / SHARD).read_bytes() == shard_prefix
     assert (tmp_path / "out" / second_shard).read_bytes() == second_header + family_row
+
+
+def test_base_complete_plan_fallback_materializes_deterministic_header_only_shard(tmp_path: Path) -> None:
+    lambda_root, h200_root, base, shard, _ = _fixture(tmp_path)
+    lambda_row = shard.splitlines(keepends=True)[1]
+    (lambda_root / RELATIVE).write_bytes(base + lambda_row)
+    (lambda_root / SHARD).unlink()
+    (h200_root / SHARD).write_bytes((h200_root / SHARD).read_bytes().splitlines(keepends=True)[0])
+    plan = _plan(tmp_path, ["a"])
+
+    outputs = []
+    reports = []
+    for name in ("out-a", "out-b"):
+        destination = tmp_path / name
+        reports.append(seed_partial(lambda_root, h200_root, destination, plan_path=plan))
+        outputs.append((destination / SHARD).read_bytes())
+
+    expected = _line({"header": {"format": "kvt-result-v1", "result_key": "result", "shard": 0}})
+    assert outputs == [expected, expected]
+    assert reports[0] == reports[1]
+    assert reports[0]["synthetic_header_only_shard_count"] == 1
+    assert (tmp_path / "out-a" / RELATIVE).read_bytes() == base + lambda_row
+
+
+def test_missing_shard_still_fails_without_complete_planned_rid_coverage(tmp_path: Path) -> None:
+    lambda_root, h200_root, base, shard, _ = _fixture(tmp_path)
+    (lambda_root / RELATIVE).write_bytes(base + shard.splitlines(keepends=True)[1])
+    (lambda_root / SHARD).unlink()
+
+    with pytest.raises(SeedError, match="no shard snapshot"):
+        seed_partial(lambda_root, h200_root, tmp_path / "no-plan")
+    with pytest.raises(SeedError, match="lacks planned RID 'missing\\|first'"):
+        seed_partial(lambda_root, h200_root, tmp_path / "incomplete", plan_path=_plan(tmp_path, ["a", "missing"]))
 
 
 def test_rejects_unexpected_shards_symlinks_and_clobber(tmp_path: Path) -> None:

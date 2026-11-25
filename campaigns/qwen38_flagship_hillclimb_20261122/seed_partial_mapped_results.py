@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 FORMAT = "qwen38-partial-mapped-seed-v1"
+PLAN_FORMAT = "qwen38-tp2-blocked-plan-v1"
 MANIFEST = Path("partial-mapped-seed-manifest.json")
 EVIDENCE_PROVENANCE_FIELDS = frozenset({"code_commit", "created", "env"})
 
@@ -108,8 +109,55 @@ def _shard_parts(relative: Path) -> tuple[Path, int] | None:
     return relative.with_name(f"{stem}.jsonl"), int(raw_index)
 
 
+def _planned_rids(plan_path: Path | None) -> tuple[dict[Path, frozenset[str]], bytes | None]:
+    if plan_path is None:
+        return {}, None
+    plan_data = _read_regular(plan_path, "TP2 plan")
+    try:
+        plan = json.loads(plan_data)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SeedError(f"cannot parse TP2 plan {plan_path}: {exc}") from exc
+    if not isinstance(plan, dict) or plan.get("format") != PLAN_FORMAT:
+        raise SeedError(f"unexpected TP2 plan format: {getattr(plan, 'get', lambda _key: None)('format')!r}")
+    cells = plan.get("cells")
+    if not isinstance(cells, list) or plan.get("cell_count") != len(cells):
+        raise SeedError("TP2 plan cell count is inconsistent")
+    result: dict[Path, frozenset[str]] = {}
+    for cell in cells:
+        if not isinstance(cell, dict) or not str(cell.get("arm", "")).startswith("map:"):
+            continue
+        raw_relative = cell.get("canonical_result_relative")
+        if not isinstance(raw_relative, str):
+            raise SeedError("mapped plan cell lacks canonical_result_relative")
+        relative = Path(raw_relative)
+        if (relative.is_absolute() or ".." in relative.parts or not relative.parts
+                or relative.parts[0] != "results" or relative.suffix != ".jsonl"):
+            raise SeedError(f"unsafe canonical mapped result path: {raw_relative!r}")
+        if relative.stem != cell.get("result_key"):
+            raise SeedError(f"mapped plan result key/path mismatch: {relative}")
+        units = cell.get("units")
+        if not isinstance(units, list) or cell.get("id_count") != len(units):
+            raise SeedError(f"mapped plan unit count mismatch: {relative}")
+        pass_name = "retry" if cell.get("source_kind") == "retry" else "first"
+        if cell.get("source_kind") not in {"missing", "retry"}:
+            raise SeedError(f"mapped plan source kind is invalid: {relative}")
+        rids: list[str] = []
+        for unit in units:
+            item_id = unit.get("id") if isinstance(unit, dict) else None
+            if not isinstance(item_id, str) or not item_id:
+                raise SeedError(f"mapped plan unit lacks an id: {relative}")
+            rids.append(f"{item_id}|{pass_name}")
+        frozen = frozenset(rids)
+        if len(frozen) != len(rids):
+            raise SeedError(f"mapped plan has duplicate RIDs: {relative}")
+        previous = result.setdefault(relative, frozen)
+        if previous != frozen:
+            raise SeedError(f"conflicting mapped plan family definitions: {relative}")
+    return result, plan_data
+
+
 def _inventory(
-    lambda_files: Mapping[Path, bytes], h200_files: Mapping[Path, bytes]
+    lambda_files: Mapping[Path, bytes], h200_files: Mapping[Path, bytes], planned_rids: Mapping[Path, frozenset[str]]
 ) -> list[tuple[Path, tuple[Path, ...]]]:
     bases = {path for path in lambda_files if _shard_parts(path) is None}
     shards_by_base: dict[Path, list[tuple[int, Path]]] = {base: [] for base in bases}
@@ -121,9 +169,17 @@ def _inventory(
         if base not in bases:
             raise SeedError(f"unexpected Lambda shard without matching base: {path}")
         shards_by_base[base].append((index, path))
-    missing = sorted((base for base, shards in shards_by_base.items() if not shards), key=lambda path: path.as_posix())
-    if missing:
-        raise SeedError(f"Lambda base has no shard snapshot: {missing[0]}")
+    for base in sorted((path for path, shards in shards_by_base.items() if not shards), key=lambda path: path.as_posix()):
+        wanted = planned_rids.get(base)
+        if wanted is None:
+            raise SeedError(f"Lambda base has no shard snapshot: {base}")
+        _, _, rows = _rowlog(base, lambda_files[base])
+        present = {rid for rid, _ in rows}
+        missing = sorted(wanted - present)
+        if missing:
+            raise SeedError(f"Lambda base without shard lacks planned RID {missing[0]!r}: {base}")
+        shard = base.with_name(f"{base.stem}.shard0.jsonl")
+        shards_by_base[base].append((0, shard))
 
     expected_shards = {path for shards in shards_by_base.values() for _, path in shards}
     for path in h200_files:
@@ -221,7 +277,9 @@ def _rename_noreplace(source: Path, destination: Path) -> None:
         raise SeedError(f"cannot commit destination {destination}: {os.strerror(error)}")
 
 
-def seed_partial(lambda_root: Path, h200_root: Path, destination: Path) -> dict[str, Any]:
+def seed_partial(
+    lambda_root: Path, h200_root: Path, destination: Path, *, plan_path: Path | None = None
+) -> dict[str, Any]:
     """Create one no-clobber partial acceleration root and return its manifest."""
     lambda_root = _validate_root(lambda_root, "Lambda root")
     h200_root = _validate_root(h200_root, "H200 evidence root")
@@ -249,12 +307,14 @@ def seed_partial(lambda_root: Path, h200_root: Path, destination: Path) -> dict[
         raise SeedError("Lambda and H200 roots must not overlap")
     lambda_files = _files(lambda_root, "Lambda root")
     h200_files = _files(h200_root, "H200 evidence root")
-    families = _inventory(lambda_files, h200_files)
+    planned_rids, plan_data = _planned_rids(plan_path)
+    families = _inventory(lambda_files, h200_files, planned_rids)
 
     outputs: dict[Path, bytes] = {}
     artifacts: list[dict[str, Any]] = []
     total_appended = 0
     skipped_existing: list[dict[str, str]] = []
+    synthetic_shard_count = 0
     for base, shards in families:
         base_header, base_key, base_rows = _rowlog(base, lambda_files[base])
         family_identity = _lambda_family_identity(base_header)
@@ -265,7 +325,14 @@ def seed_partial(lambda_root: Path, h200_root: Path, destination: Path) -> dict[
         artifacts.append(_artifact(base, outputs[base]))
         parsed_shards: dict[Path, tuple[bytes, str, list[tuple[str, bytes]]]] = {}
         for shard in shards:
-            lambda_header, lambda_key, lambda_rows = _rowlog(shard, lambda_files[shard])
+            if shard in lambda_files:
+                lambda_data = lambda_files[shard]
+            else:
+                header = dict(json.loads(base_header)["header"])
+                header["shard"] = 0
+                lambda_data = (json.dumps({"header": header}, sort_keys=True, separators=(",", ":")) + "\n").encode()
+                synthetic_shard_count += 1
+            lambda_header, lambda_key, lambda_rows = _rowlog(shard, lambda_data)
             if base_key != lambda_key:
                 raise SeedError(f"Lambda base/shard result keys differ: {base} and {shard}")
             if _lambda_family_identity(lambda_header) != family_identity:
@@ -285,7 +352,7 @@ def seed_partial(lambda_root: Path, h200_root: Path, destination: Path) -> dict[
         appended_h200: dict[str, bytes] = {}
         for shard in shards:
             lambda_header, lambda_key, lambda_rows = parsed_shards[shard]
-            merged = lambda_files[shard]
+            merged = lambda_files.get(shard, lambda_header)
             appended = 0
             skipped = 0
             if shard in h200_files:
@@ -353,6 +420,7 @@ def seed_partial(lambda_root: Path, h200_root: Path, destination: Path) -> dict[
             ).encode()
         ),
         "result_family_count": len(families),
+        "synthetic_header_only_shard_count": synthetic_shard_count,
         "skipped_existing_rid_count": len(skipped_existing),
         "skipped_existing_rids": skipped_existing,
     }
@@ -375,6 +443,8 @@ def seed_partial(lambda_root: Path, h200_root: Path, destination: Path) -> dict[
             os.fsync(handle.fileno())
         if _files(lambda_root, "Lambda root") != lambda_files or _files(h200_root, "H200 evidence root") != h200_files:
             raise SeedError("source roots changed before commit")
+        if plan_path is not None and _read_regular(plan_path, "TP2 plan") != plan_data:
+            raise SeedError("TP2 plan changed before commit")
         _rename_noreplace(temporary, destination)
         committed = True
     finally:
@@ -388,9 +458,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("lambda_root", type=Path)
     parser.add_argument("h200_evidence_root", type=Path)
     parser.add_argument("destination", type=Path)
+    parser.add_argument("--plan", type=Path)
     args = parser.parse_args(argv)
     try:
-        seed_partial(args.lambda_root, args.h200_evidence_root, args.destination)
+        seed_partial(args.lambda_root, args.h200_evidence_root, args.destination, plan_path=args.plan)
     except SeedError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
