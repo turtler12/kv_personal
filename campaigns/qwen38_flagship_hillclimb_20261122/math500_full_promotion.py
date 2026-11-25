@@ -183,7 +183,11 @@ def full_lock(repo: Path, output_root: Path, candidate: Candidate) -> Path:
 def run_checked(argv: Sequence[str], repo: Path, env: Mapping[str, str]) -> subprocess.CompletedProcess[str]:
     completed = subprocess.run(argv, cwd=repo, env=dict(env), text=True, capture_output=True)
     if completed.returncode:
-        raise PromotionError(f"command failed ({completed.returncode}): {' '.join(argv)}\n{completed.stderr.strip()}")
+        details = "\n".join(part for part in (completed.stdout.strip(), completed.stderr.strip()) if part)
+        raise PromotionError(
+            f"command failed ({completed.returncode}): {' '.join(argv)}"
+            + (f"\n{details}" if details else "")
+        )
     return completed
 
 

@@ -163,6 +163,24 @@ def test_recovery_plan_requires_exact_500_contract(monkeypatch: pytest.MonkeyPat
         promotion.recovery_plan(["recover"], REPO, {})
 
 
+def test_run_checked_preserves_stdout_and_stderr_on_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    completed = type("Completed", (), {
+        "returncode": 2,
+        "stdout": "exact scorer rejected canonical rows\n",
+        "stderr": "diagnostic detail\n",
+    })()
+    monkeypatch.setattr(promotion.subprocess, "run", lambda *args, **kwargs: completed)
+
+    with pytest.raises(promotion.PromotionError) as captured:
+        promotion.run_checked(["score", "--exact"], REPO, {})
+
+    message = str(captured.value)
+    assert "exact scorer rejected canonical rows" in message
+    assert "diagnostic detail" in message
+
+
 def test_execute_complete_path_emits_immutable_result_and_score_provenance(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
