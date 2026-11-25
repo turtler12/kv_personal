@@ -114,15 +114,32 @@ def test_selection_requires_checksum_pinned_single_candidate(tmp_path: Path) -> 
         evidence_path.unlink(missing_ok=True)
 
 
-def test_full_lock_materializes_exact_500_for_only_selected_eval(tmp_path: Path) -> None:
+def test_full_lock_materializes_selected_eval_prompts_for_canonical_500(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
     candidate = promotion.CANDIDATES["math-map"]
+    canonical = json.loads((REPO / screen.CANONICAL_LOCK).read_text())
+    canonical_rows = canonical["evals"]["parity_math500@off"]["items"]
+    canonical_ids = [row["id"] for row in canonical_rows]
+    calls = []
+
+    def render(_repo: Path, eval_id: str, ids: list[str]) -> dict:
+        calls.append((eval_id, ids))
+        rows = [{"id": item_id, "prompt_sha256": f"{index:064x}",
+                 "doc": f"{eval_id}:{item_id}"} for index, item_id in enumerate(ids)]
+        return {"n": len(rows), "items": rows, "items_sha256": screen.stable_sha(rows)}
+
+    monkeypatch.setattr(screen, "rendered_eval_lock", render)
     path = promotion.full_lock(REPO, tmp_path, candidate)
     value = json.loads(path.read_text())
     assert set(value["evals"]) == {candidate.arm.eval_id}
     entry = value["evals"][candidate.arm.eval_id]
     assert entry["n"] == len(entry["items"]) == 500
-    assert len({row["id"] for row in entry["items"]}) == 500
+    assert [row["id"] for row in entry["items"]] == canonical_ids
+    assert entry["items"][0]["doc"] == f"{candidate.arm.eval_id}:{canonical_ids[0]}"
+    assert entry["items"] != canonical_rows
     assert entry["items_sha256"] == promotion.stable_sha(entry["items"])
+    assert calls == [(candidate.arm.eval_id, canonical_ids)]
     original = path.read_bytes()
     assert promotion.full_lock(REPO, tmp_path, candidate) == path
     assert path.read_bytes() == original
@@ -175,6 +192,12 @@ def test_execute_complete_path_emits_immutable_result_and_score_provenance(
         "chunks": [],
         "result": str(result_path),
         "result_key": "fixed",
+    })
+    monkeypatch.setattr(screen, "rendered_eval_lock", lambda repo, eval_id, ids: {
+        "n": len(ids),
+        "items": [{"id": item_id, "prompt_sha256": "c" * 64,
+                   "doc": f"{eval_id}:{item_id}"} for item_id in ids],
+        "items_sha256": "d" * 64,
     })
     monkeypatch.setattr(screen, "recovery_argv", lambda *args: ["recover"])
 

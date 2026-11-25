@@ -46,6 +46,32 @@ def test_prompt_digest_matches_exact_recovery_semantics() -> None:
     assert harness.prompt_digest(item) == hashlib.sha256(encoded).hexdigest()
 
 
+def test_rendered_eval_lock_uses_exact_eval_prompt_docs_and_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ids = ("second", "first")
+    spec = SimpleNamespace(id="chosen@eval")
+    context = SimpleNamespace(evals=SimpleNamespace(evals={spec.id: spec}))
+    monkeypatch.setattr(harness, "load_context", lambda _path: context)
+
+    def rendered(_ctx, selected, which):
+        assert selected is spec
+        assert which == "eval"
+        return [
+            SimpleNamespace(id=item_id, doc=f"{spec.id}:{item_id}", context=item_id,
+                            question=spec.id, options=(), history=())
+            for item_id in reversed(ids)
+        ]
+
+    monkeypatch.setattr(harness, "eval_items_of", rendered)
+    entry = harness.rendered_eval_lock(Path("/repo"), spec.id, ids)
+    assert entry["n"] == 2
+    assert [row["id"] for row in entry["items"]] == list(ids)
+    assert [row["doc"] for row in entry["items"]] == [
+        "chosen@eval:second", "chosen@eval:first"]
+    assert entry["items_sha256"] == harness.stable_sha(entry["items"])
+
+
 def test_fixed_inputs_and_panel_lock_are_checksum_pinned(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

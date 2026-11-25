@@ -163,29 +163,35 @@ def validate_inputs(plan_path: Path, repo: Path) -> tuple[dict[str, Any], tuple[
     return plan, ids, pins
 
 
+def rendered_eval_lock(repo: Path, eval_id: str, ids: Sequence[str]) -> dict[str, Any]:
+    """Render one eval's exact prompt digests and docs in the requested ID order."""
+    ordered_ids = tuple(ids)
+    if not ordered_ids or len(set(ordered_ids)) != len(ordered_ids):
+        raise HarnessError("prompt lock requires nonempty unique ordered IDs")
+    ctx = load_context(repo / PIPELINE)
+    try:
+        spec = ctx.evals.evals[eval_id]
+    except KeyError as exc:
+        raise HarnessError(f"promotion eval is absent from executable pipeline: {eval_id}") from exc
+    rendered = eval_items_of(ctx, spec, "eval")
+    by_id = {item.id: item for item in rendered}
+    if len(by_id) != len(rendered):
+        raise HarnessError(f"promotion eval rendered duplicate IDs: {eval_id}")
+    try:
+        items = [by_id[item_id] for item_id in ordered_ids]
+    except KeyError as exc:
+        raise HarnessError(f"promotion eval lacks locked ID {exc.args[0]}: {eval_id}") from exc
+    rows = [{"id": item.id, "prompt_sha256": prompt_digest(item), "doc": item.doc} for item in items]
+    if [row["id"] for row in rows] != list(ordered_ids):
+        raise HarnessError(f"promotion eval did not preserve exact locked order: {eval_id}")
+    return {"n": len(rows), "items": rows, "items_sha256": stable_sha(rows)}
+
+
 def panel_lock(repo: Path, output_root: Path, ids: Sequence[str]) -> Path:
     if len(ids) != 32 or len(set(ids)) != 32:
         raise HarnessError("panel lock requires exactly 32 unique ordered IDs")
-    ctx = load_context(repo / PIPELINE)
     eval_ids = sorted({arm.eval_id for arms in STAGES.values() for arm in arms})
-    locked: dict[str, dict[str, Any]] = {}
-    for eval_id in eval_ids:
-        try:
-            spec = ctx.evals.evals[eval_id]
-        except KeyError as exc:
-            raise HarnessError(f"promotion eval is absent from executable pipeline: {eval_id}") from exc
-        rendered = eval_items_of(ctx, spec, "eval")
-        by_id = {item.id: item for item in rendered}
-        if len(by_id) != len(rendered):
-            raise HarnessError(f"promotion eval rendered duplicate IDs: {eval_id}")
-        try:
-            items = [by_id[item_id] for item_id in ids]
-        except KeyError as exc:
-            raise HarnessError(f"promotion eval lacks locked panel ID {exc.args[0]}: {eval_id}") from exc
-        rows = [{"id": item.id, "prompt_sha256": prompt_digest(item), "doc": item.doc} for item in items]
-        if [row["id"] for row in rows] != list(ids):
-            raise HarnessError(f"promotion eval did not preserve exact panel order: {eval_id}")
-        locked[eval_id] = {"n": 32, "items": rows, "items_sha256": stable_sha(rows)}
+    locked = {eval_id: rendered_eval_lock(repo, eval_id, ids) for eval_id in eval_ids}
     lock = {
         "schema_version": 2,
         "selection": {"kind": "pair_items_of", "pair": MODEL_PINS["pair"]},

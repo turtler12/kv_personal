@@ -165,10 +165,15 @@ def full_lock(repo: Path, output_root: Path, candidate: Candidate) -> Path:
         raise PromotionError("canonical lock is not the exact 500-item MATH population")
     if len({row.get("id") for row in rows if isinstance(row, Mapping)}) != 500:
         raise PromotionError("canonical lock contains malformed or duplicate IDs")
+    ids = [row["id"] for row in rows]
+    try:
+        entry = screen.rendered_eval_lock(repo, candidate.arm.eval_id, ids)
+    except screen.HarnessError as exc:
+        raise PromotionError(f"cannot render selected candidate prompt lock: {exc}") from exc
     lock = {
         "schema_version": 2,
         "selection": {"kind": "pair_items_of", "pair": screen.MODEL_PINS["pair"]},
-        "evals": {candidate.arm.eval_id: {"n": 500, "items": rows, "items_sha256": stable_sha(rows)}},
+        "evals": {candidate.arm.eval_id: entry},
     }
     path = output_root / "control" / f"math500-full-{candidate.name}-lock.json"
     write_once(path, lock)
