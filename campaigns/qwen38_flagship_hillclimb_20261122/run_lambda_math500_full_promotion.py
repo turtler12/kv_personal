@@ -159,6 +159,32 @@ def credentials_absent(plan: Mapping[str, Any], env: Mapping[str, str]) -> None:
         raise GuardError(f"forbidden credential is present: {exposed[0]}")
 
 
+def isolated_kvt_root(output_root: Path) -> Path:
+    kvt_root = output_root.resolve() / "kvt"
+    if kvt_root.is_symlink():
+        raise GuardError("output_root/kvt must not be a symlink")
+    return kvt_root
+
+
+def isolated_env(output_root: Path) -> dict[str, str]:
+    kvt_root = isolated_kvt_root(output_root)
+    return {**os.environ, "KVT_NETWORK_FORBIDDEN": "1", "KVT_HOT": str(kvt_root),
+            "KVT_ROOT": str(kvt_root), "CUDA_VISIBLE_DEVICES": "0"}
+
+
+def require_kvt_result(path_value: object, output_root: Path) -> Path:
+    kvt_root = isolated_kvt_root(output_root)
+    if not isinstance(path_value, str) or not path_value:
+        raise GuardError("planned result path is missing")
+    path = Path(path_value)
+    if not path.is_absolute():
+        raise GuardError("planned result path must be absolute and contained in output_root/kvt")
+    resolved = path.resolve()
+    if resolved == kvt_root or not resolved.is_relative_to(kvt_root):
+        raise GuardError("planned result path must be contained in output_root/kvt")
+    return resolved
+
+
 def full_identity(repo: Path, full_runner: Path, full_runner_sha256: str, control: Mapping[str, Any],
                   source_pins: Mapping[str, str], output_root: Path, placement: str,
                   max_chunks: int, chunk_max_items: int, quiesce_sha256: str,
@@ -173,6 +199,8 @@ def full_identity(repo: Path, full_runner: Path, full_runner_sha256: str, contro
         "full_runner_sha256": full_runner_sha256,
         "repo": str(repo),
         "output_root": str(output_root.resolve()),
+        "kvt_hot": str(isolated_kvt_root(output_root)),
+        "kvt_root": str(isolated_kvt_root(output_root)),
         "placement": placement,
         "max_chunks": max_chunks,
         "chunk_max_items": chunk_max_items,
@@ -209,14 +237,13 @@ def probe_command(repo: Path, output_root: Path, control: Mapping[str, Any], pla
     selection_path = Path(str(control["selection_path"]))
     candidate, _, _ = full.validate_selection(selection_path, str(control["selection_sha256"]), repo)
     lock = full.full_lock(repo, output_root, candidate)
-    env = {**os.environ, "KVT_NETWORK_FORBIDDEN": "1", "KVT_ROOT": str(output_root / "kvt"),
-           "CUDA_VISIBLE_DEVICES": "0"}
+    env = isolated_env(output_root)
     argv = screen.recovery_argv(repo, lock, candidate.arm, chunk_max_items, placement)
     planned = full.recovery_plan(argv, repo, env)
     chunks = planned.get("chunks")
     if not chunks:
         raise GuardError("selected full-500 arm is already complete, so no load probe is needed")
-    result_path = Path(str(planned.get("result", "")))
+    result_path = require_kvt_result(planned.get("result"), output_root)
     return [*argv, "--probe-load", "--chunk", "0"], result_path, planned
 
 
@@ -290,8 +317,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "authorization": authorization, "control": control, "quiesce_receipt": receipt,
             "gpu_before": before,
         }
-        env = {**os.environ, "KVT_NETWORK_FORBIDDEN": "1", "CUDA_VISIBLE_DEVICES": "0",
-               "KVT_ROOT": str(output_root / "kvt")}
+        env = isolated_env(output_root)
         if args.mode == "probe-load":
             command, result_path, planned = probe_command(repo, output_root, control, args.placement,
                                                           args.chunk_max_items)

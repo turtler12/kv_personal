@@ -156,6 +156,8 @@ def test_authorization_and_probe_validation_bind_exact_resume_identity(tmp_path:
     auth = runner.full_identity(REPO, REPO / "full.py", "4" * 64, control,
                                 {"pinned": "6" * 64}, tmp_path / "out", "native-1x80",
                                 1, 32, "5" * 64, gpu_state())
+    assert auth["kvt_hot"] == str((tmp_path / "out" / "kvt").resolve())
+    assert auth["kvt_root"] == auth["kvt_hot"]
     report = tmp_path / "probe.json"
     write_json(report, {"format": runner.FORMAT, "mode": "probe-load", "outcome": "success",
                         "authorization": auth, "rowlog_unchanged": True})
@@ -166,23 +168,54 @@ def test_authorization_and_probe_validation_bind_exact_resume_identity(tmp_path:
         runner.validate_probe(report, drifted)
 
 
-def test_probe_command_selects_exact_arm_and_uses_probe_load(tmp_path: Path,
-                                                             monkeypatch: pytest.MonkeyPatch) -> None:
+def test_probe_command_forces_isolated_hot_and_preserves_durable(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     candidate = full.CANDIDATES["thinking"]
+    output_root = tmp_path / "out"
+    inherited_hot = tmp_path / "screen-kvt"
+    durable = tmp_path / "durable"
+    observed: dict[str, str] = {}
+    monkeypatch.setenv("KVT_HOT", str(inherited_hot))
+    monkeypatch.setenv("KVT_ROOT", str(inherited_hot))
+    monkeypatch.setenv("KVT_DURABLE", str(durable))
     monkeypatch.setattr(full, "validate_selection", lambda *args: (candidate, tmp_path / "evidence", {}))
     monkeypatch.setattr(full, "full_lock", lambda *args: tmp_path / "full-lock.json")
     monkeypatch.setattr(screen, "recovery_argv", lambda repo, lock, arm, count, placement:
                         ["recover", arm.eval_key, str(count), placement])
-    monkeypatch.setattr(full, "recovery_plan", lambda *args: {
-        "format": "kvt-exact-id-continuation-plan-v1", "locked": 500,
-        "chunks": [{"ids": ["a"]}], "result": str(tmp_path / "result.jsonl")})
+
+    def recovery_plan(_argv: list[str], _repo: Path, env: dict[str, str]) -> dict:
+        observed.update(env)
+        return {"format": "kvt-exact-id-continuation-plan-v1", "locked": 500,
+                "chunks": [{"ids": ["a"]}],
+                "result": str(output_root / "kvt" / "evals" / "result.jsonl")}
+
+    monkeypatch.setattr(full, "recovery_plan", recovery_plan)
     command, result, planned = runner.probe_command(
-        REPO, tmp_path / "out", {"selection_path": str(tmp_path / "selection.json"),
-                                  "selection_sha256": "a" * 64}, "mapped-offload", 17)
+        REPO, output_root, {"selection_path": str(tmp_path / "selection.json"),
+                            "selection_sha256": "a" * 64}, "mapped-offload", 17)
+    isolated = str((output_root / "kvt").resolve())
+    assert observed["KVT_HOT"] == isolated
+    assert observed["KVT_ROOT"] == isolated
+    assert observed["KVT_DURABLE"] == str(durable)
     assert command == ["recover", candidate.arm.eval_key, "17", "mapped-offload",
                        "--probe-load", "--chunk", "0"]
-    assert result == tmp_path / "result.jsonl"
+    assert result == (output_root / "kvt" / "evals" / "result.jsonl").resolve()
     assert planned["locked"] == 500
+
+
+def test_probe_command_rejects_out_of_root_result_plan(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    candidate = full.CANDIDATES["thinking"]
+    output_root = tmp_path / "out"
+    monkeypatch.setattr(full, "validate_selection", lambda *args: (candidate, tmp_path / "evidence", {}))
+    monkeypatch.setattr(full, "full_lock", lambda *args: tmp_path / "full-lock.json")
+    monkeypatch.setattr(screen, "recovery_argv", lambda *_args: ["recover"])
+    monkeypatch.setattr(full, "recovery_plan", lambda *_args: {
+        "chunks": [{"ids": ["a"]}], "result": str(tmp_path / "screen-kvt" / "result.jsonl")})
+    with pytest.raises(runner.GuardError, match="contained in output_root/kvt"):
+        runner.probe_command(
+            REPO, output_root, {"selection_path": str(tmp_path / "selection.json"),
+                                "selection_sha256": "a" * 64}, "mapped-offload", 17)
 
 
 def test_probe_report_requires_proof_that_rowlog_was_not_appended(tmp_path: Path) -> None:
