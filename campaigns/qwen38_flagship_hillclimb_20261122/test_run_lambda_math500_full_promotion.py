@@ -1,0 +1,154 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from campaigns.qwen38_flagship_hillclimb_20261122 import math500_full_promotion as full
+from campaigns.qwen38_flagship_hillclimb_20261122 import math500_stage_harness as screen
+from campaigns.qwen38_flagship_hillclimb_20261122 import run_lambda_math500_full_promotion as runner
+
+REPO = Path(__file__).resolve().parents[2]
+PLAN = REPO / runner.lambda_screen.SCREEN_RELATIVE
+
+
+def evidence(candidate_name: str) -> dict:
+    candidate = full.CANDIDATES[candidate_name]
+    plan = json.loads(PLAN.read_text())
+    ids = [row["id"] for row in plan["items"]]
+    return {
+        "format": screen.FORMAT,
+        "outcome": "success",
+        "stage": candidate.stage,
+        "population_n": 32,
+        "ids": ids,
+        "ids_sha256": full.stable_sha(ids),
+        "source_commit": screen.SOURCE_COMMIT,
+        "arms": [{
+            "name": candidate.evidence_arm,
+            "eval_id": candidate.arm.eval_id,
+            "arm": candidate.arm.arm,
+            "score": {"scorer": "math500@v1", "rows": 32, "correct": 30,
+                      "accuracy": 0.9375, "score_path": "/screen/score.jsonl",
+                      "score_sha256": "a" * 64},
+        }],
+    }
+
+
+def write_json(path: Path, value: object) -> str:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, sort_keys=True) + "\n")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def gpu_state() -> dict:
+    return {
+        "gpu0": {"uuid": runner.lambda_screen.HOST_GPU_UUID, "name": "A100",
+                 "memory_total_mib": 81920},
+        "protected_gpu1": {"uuid": runner.lambda_screen.PROTECTED_GPU_UUID, "name": "A100",
+                           "memory_total_mib": 81920},
+    }
+
+
+def test_lambda_identity_and_bounds_match_screen_guard() -> None:
+    assert runner.lambda_screen.HOST_GPU_UUID == "GPU-34d98cf2-c687-0a14-3022-4043241b60d8"
+    assert (runner.lambda_screen.PROTECTED_GPU_UUID, runner.lambda_screen.PROTECTED_GPU_PID) == (
+        "GPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303", 20268)
+    runner.validate_bounds(1, 1)
+    runner.validate_bounds(32, 500)
+    with pytest.raises(runner.GuardError, match="max-chunks"):
+        runner.validate_bounds(33, 32)
+    with pytest.raises(runner.GuardError, match="chunk-max-items"):
+        runner.validate_bounds(1, 501)
+
+
+def test_control_immutably_copies_evidence_and_builds_repo_local_selection(tmp_path: Path) -> None:
+    source = tmp_path / "successful-screen.json"
+    digest = write_json(source, evidence("math-map"))
+    control_root = REPO / "campaigns/qwen38_flagship_hillclimb_20261122" / f".test-full-{tmp_path.name}"
+    try:
+        control = runner.prepare_control(REPO, control_root, "math-map", source.resolve(), digest)
+        copied = Path(control["screen_evidence_path"])
+        selection_path = Path(control["selection_path"])
+        selection = json.loads(selection_path.read_text())
+        assert copied.read_bytes() == source.read_bytes()
+        assert selection["candidates"] == ["math-map"]
+        assert selection["selected_candidate"] == "math-map"
+        assert selection["screen_evidence"]["path"] == str(copied.relative_to(REPO))
+        assert full.validate_selection(selection_path, control["selection_sha256"], REPO)[0].name == "math-map"
+        assert runner.prepare_control(REPO, control_root, "math-map", source.resolve(), digest) == control
+        copied.chmod(0o644)
+        copied.write_text("changed\n")
+        with pytest.raises(runner.GuardError, match="clobber"):
+            runner.prepare_control(REPO, control_root, "math-map", source.resolve(), digest)
+    finally:
+        shutil.rmtree(control_root, ignore_errors=True)
+
+
+def test_control_rejects_relative_evidence_and_outside_control_root(tmp_path: Path) -> None:
+    source = tmp_path / "screen.json"
+    digest = write_json(source, evidence("native"))
+    with pytest.raises(runner.GuardError, match="absolute"):
+        runner.prepare_control(REPO, REPO / ".control", "native", Path("relative.json"), digest)
+    with pytest.raises(runner.GuardError, match="inside the repository"):
+        runner.prepare_control(REPO, tmp_path / "control", "native", source.resolve(), digest)
+
+
+def test_authorization_and_probe_validation_bind_exact_resume_identity(tmp_path: Path) -> None:
+    selection = tmp_path / "selection.json"
+    write_json(selection, {"selected_candidate": "native"})
+    control = {"selection_path": str(selection), "selection_sha256": "1" * 64,
+               "screen_evidence_sha256": "2" * 64, "plan_sha256": "3" * 64}
+    auth = runner.full_identity(REPO, REPO / "full.py", "4" * 64, control,
+                                {"pinned": "6" * 64}, tmp_path / "out", "native-1x80",
+                                1, 32, "5" * 64, gpu_state())
+    report = tmp_path / "probe.json"
+    write_json(report, {"format": runner.FORMAT, "mode": "probe-load", "outcome": "success",
+                        "authorization": auth, "rowlog_unchanged": True})
+    runner.validate_probe(report, auth)
+    drifted = dict(auth)
+    drifted["max_chunks"] = 2
+    with pytest.raises(runner.GuardError, match="exact full-500"):
+        runner.validate_probe(report, drifted)
+
+
+def test_probe_command_selects_exact_arm_and_uses_probe_load(tmp_path: Path,
+                                                             monkeypatch: pytest.MonkeyPatch) -> None:
+    candidate = full.CANDIDATES["thinking"]
+    monkeypatch.setattr(full, "validate_selection", lambda *args: (candidate, tmp_path / "evidence", {}))
+    monkeypatch.setattr(full, "full_lock", lambda *args: tmp_path / "full-lock.json")
+    monkeypatch.setattr(screen, "recovery_argv", lambda repo, lock, arm, count, placement:
+                        ["recover", arm.eval_key, str(count), placement])
+    monkeypatch.setattr(full, "recovery_plan", lambda *args: {
+        "format": "kvt-exact-id-continuation-plan-v1", "locked": 500,
+        "chunks": [{"ids": ["a"]}], "result": str(tmp_path / "result.jsonl")})
+    command, result, planned = runner.probe_command(
+        REPO, tmp_path / "out", {"selection_path": str(tmp_path / "selection.json"),
+                                  "selection_sha256": "a" * 64}, "mapped-offload", 17)
+    assert command == ["recover", candidate.arm.eval_key, "17", "mapped-offload",
+                       "--probe-load", "--chunk", "0"]
+    assert result == tmp_path / "result.jsonl"
+    assert planned["locked"] == 500
+
+
+def test_probe_report_requires_proof_that_rowlog_was_not_appended(tmp_path: Path) -> None:
+    auth = {"candidate": "native"}
+    report = tmp_path / "probe.json"
+    write_json(report, {"format": runner.FORMAT, "mode": "probe-load", "outcome": "success",
+                        "authorization": auth, "rowlog_unchanged": False})
+    with pytest.raises(runner.GuardError, match="exact full-500"):
+        runner.validate_probe(report, auth)
+
+
+def test_execute_command_is_bounded_and_uses_generated_selection(tmp_path: Path) -> None:
+    command = runner.execute_command(
+        tmp_path / "math500_full_promotion.py",
+        {"selection_path": str(tmp_path / "control" / "selection.json"),
+         "selection_sha256": "a" * 64, "plan_path": str(PLAN)},
+        tmp_path / "output", 3, 41, "native-1x80")
+    assert command[-6:] == ["--max-chunks", "3", "--chunk-max-items", "41",
+                            "--placement", "native-1x80"]
+    assert "--selection-sha256" in command
