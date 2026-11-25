@@ -5,6 +5,10 @@ from pathlib import Path
 
 import pytest
 
+from kvt.config.load import load_evals
+from kvt.evals.benches import bench
+from kvt.evals.benches.core import Record
+
 from campaigns.qwen38_flagship_hillclimb_20261122 import math500_stage_harness as harness
 
 
@@ -39,6 +43,30 @@ def test_fixed_inputs_and_panel_lock_are_checksum_pinned(tmp_path: Path) -> None
     lock.write_text(json.dumps(value))
     with pytest.raises(harness.HarnessError, match="clobber"):
         harness.panel_lock(repo, tmp_path, ids)
+
+
+def test_promotion_format_prompt_renders_real_locked_math_row() -> None:
+    repo = Path(__file__).resolve().parents[2]
+    lock = json.loads((repo / harness.CANONICAL_LOCK).read_text())
+    locked = lock["evals"]["parity_math500@off"]["items"][0]
+    config_root = repo / "configs"
+    spec = load_evals(root=config_root).evals["promotion_math500_format@off"]
+    item = bench(spec.bench)._render(
+        spec.prompt,
+        Record(
+            id=locked["id"],
+            doc=locked["doc"],
+            fields={"problem": "If x + 7 = 25, find x."},
+            gold="18",
+        ),
+    )
+
+    assert item.doc == locked["doc"]
+    assert item.context
+    assert item.question == (
+        "Solve the problem above. End your response with exactly one final line: "
+        "Final answer: \\boxed{...}"
+    )
 
 
 def test_recovery_argv_uses_exact_tools_and_placement(tmp_path: Path) -> None:

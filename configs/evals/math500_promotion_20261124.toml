@@ -44,7 +44,7 @@ scorer = "math500"
 label = "Promotion MATH-500 exact final-box prompt"
 [promotion_math500_format.prompt]
 context = "{problem}"
-question = 'Solve the problem above. End your response with exactly one final line: Final answer: \boxed{...}'
+question = 'Solve the problem above. End your response with exactly one final line: Final answer: \boxed{{...}}'
 [promotion_math500_format.off]
 budget_first = 4096
 budget_retry = 16384
