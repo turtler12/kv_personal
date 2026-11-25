@@ -202,6 +202,59 @@ def panel_lock(repo: Path, output_root: Path, ids: Sequence[str]) -> Path:
     return path
 
 
+def scoring_lock(repo: Path, output_root: Path, panel_path: Path) -> Path:
+    """Reorder the frozen panel rows into pipeline order for exact scoring."""
+    try:
+        panel = json.loads(panel_path.read_text())
+    except (OSError, json.JSONDecodeError) as exc:
+        raise HarnessError(f"cannot read panel lock {panel_path}: {exc}") from exc
+    if not isinstance(panel, Mapping) or panel.get("schema_version") != 2:
+        raise HarnessError("scoring lock requires a schema-v2 panel lock")
+    panel_evals = panel.get("evals")
+    if not isinstance(panel_evals, Mapping) or not panel_evals:
+        raise HarnessError("scoring lock requires nonempty panel evals")
+    ctx = load_context(repo / PIPELINE)
+    ordered_evals: dict[str, dict[str, Any]] = {}
+    for eval_id, entry in panel_evals.items():
+        if not isinstance(eval_id, str) or not isinstance(entry, Mapping):
+            raise HarnessError("panel lock has a malformed eval entry")
+        rows = entry.get("items")
+        if not isinstance(rows, list) or entry.get("n") != len(rows) or len(rows) != 32:
+            raise HarnessError(f"panel lock has a malformed 32-row entry for {eval_id}")
+        if entry.get("items_sha256") != stable_sha(rows):
+            raise HarnessError(f"panel lock item checksum mismatch for {eval_id}")
+        by_id = {
+            row.get("id"): row for row in rows
+            if isinstance(row, Mapping) and isinstance(row.get("id"), str)
+        }
+        if len(by_id) != len(rows):
+            raise HarnessError(f"panel lock has malformed or duplicate IDs for {eval_id}")
+        try:
+            spec = ctx.evals.evals[eval_id]
+        except KeyError as exc:
+            raise HarnessError(f"scoring eval is absent from executable pipeline: {eval_id}") from exc
+        rendered = eval_items_of(ctx, spec, "eval")
+        pipeline_ids = [item.id for item in rendered]
+        if len(set(pipeline_ids)) != len(pipeline_ids):
+            raise HarnessError(f"scoring eval rendered duplicate pipeline IDs: {eval_id}")
+        ordered_rows = [by_id[item_id] for item_id in pipeline_ids if item_id in by_id]
+        if len(ordered_rows) != len(rows) or {row["id"] for row in ordered_rows} != set(by_id):
+            raise HarnessError(f"panel IDs are not an exact subset of pipeline items: {eval_id}")
+        ordered_evals[eval_id] = {
+            "n": len(ordered_rows), "items": ordered_rows,
+            "items_sha256": stable_sha(ordered_rows),
+        }
+    lock = {
+        "schema_version": 2,
+        "selection": panel.get("selection"),
+        "source_panel_lock_sha256": sha256_file(panel_path),
+        "evals": ordered_evals,
+    }
+    path = output_root / "control" / "math500-scoring-lock.json"
+    write_once(path, lock)
+    return path
+
+
 def recovery_argv(repo: Path, lock: Path, arm: Arm, max_items: int, placement: str) -> list[str]:
     argv = [sys.executable, "-m", "campaigns.qwen38_flagship_hillclimb_20261122.exact_id_recovery",
             "--pipeline", str(repo / PIPELINE), "--step-key", arm.eval_key,
@@ -260,6 +313,7 @@ def execute(mode: str, stage: str, plan_path: Path, output_root: Path, max_items
     output_root = output_root.resolve()
     output_root.mkdir(parents=True, exist_ok=True)
     lock = panel_lock(repo, output_root, ids)
+    score_lock = scoring_lock(repo, output_root, lock)
     env = {**os.environ, "KVT_NETWORK_FORBIDDEN": "1", "KVT_ROOT": str(output_root / "kvt")}
     arm_results: list[dict[str, Any]] = []
     selected: tuple[Arm, list[str], dict[str, Any]] | None = None
@@ -273,7 +327,7 @@ def execute(mode: str, stage: str, plan_path: Path, output_root: Path, max_items
                   "result": planned.get("result"), "result_key": planned.get("result_key"),
                   "planned": planned.get("planned"), "chunks": chunks}
         if not chunks:
-            result["score"] = score_evidence(repo, lock, arm, Path(str(planned["result"])), env)
+            result["score"] = score_evidence(repo, score_lock, arm, Path(str(planned["result"])), env)
         elif selected is None:
             selected = (arm, argv, planned)
         arm_results.append(result)
@@ -291,6 +345,7 @@ def execute(mode: str, stage: str, plan_path: Path, output_root: Path, max_items
               "max_items": max_items, "models": MODEL_PINS, "pins": pins,
               "prompt_provenance": plan["prompt_provenance"], "scorer_provenance": plan["scorer_provenance"],
               "panel_lock": str(lock), "panel_lock_sha256": sha256_file(lock),
+              "scoring_lock": str(score_lock), "scoring_lock_sha256": sha256_file(score_lock),
               "action": action, "arms": arm_results}
     evidence = output_root / "stages" / stage / f"{stable_sha(result)}.json"
     write_once(evidence, result)

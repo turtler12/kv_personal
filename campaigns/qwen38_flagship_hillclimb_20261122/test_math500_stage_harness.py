@@ -137,6 +137,69 @@ def test_panel_lock_rejects_noncanonical_population(tmp_path: Path) -> None:
         harness.panel_lock(repo, tmp_path, ["duplicate"] * 32)
 
 
+def test_scoring_lock_reorders_same_32_rows_as_pipeline_subset(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    eval_id = "promotion_math500_format@off"
+    pipeline_ids = [f"item-{index:03d}" for index in range(500)]
+    selected_ids = list(reversed(pipeline_ids[::15][:32]))
+    panel_rows = [
+        {"id": item_id, "prompt_sha256": hashlib.sha256(item_id.encode()).hexdigest(),
+         "doc": f"doc:{item_id}"}
+        for item_id in selected_ids
+    ]
+    panel = {
+        "schema_version": 2,
+        "selection": {"kind": "pair_items_of", "pair": harness.MODEL_PINS["pair"]},
+        "evals": {eval_id: {
+            "n": 32, "items": panel_rows, "items_sha256": harness.stable_sha(panel_rows),
+        }},
+    }
+    panel_path = tmp_path / "control" / "math500-panel-lock.json"
+    harness.write_once(panel_path, panel)
+    spec = SimpleNamespace(id=eval_id)
+    context = SimpleNamespace(evals=SimpleNamespace(evals={eval_id: spec}))
+    monkeypatch.setattr(harness, "load_context", lambda _path: context)
+    monkeypatch.setattr(
+        harness, "eval_items_of",
+        lambda _ctx, selected, which: [SimpleNamespace(id=item_id) for item_id in pipeline_ids],
+    )
+
+    path = harness.scoring_lock(Path("/repo"), tmp_path, panel_path)
+    value = json.loads(path.read_text())
+    scoring_rows = value["evals"][eval_id]["items"]
+    expected_ids = [item_id for item_id in pipeline_ids if item_id in set(selected_ids)]
+    assert [row["id"] for row in scoring_rows] == expected_ids
+    assert {row["id"] for row in scoring_rows} == set(selected_ids)
+    assert {row["id"]: row for row in scoring_rows} == {row["id"]: row for row in panel_rows}
+    assert value["evals"][eval_id]["items_sha256"] == harness.stable_sha(scoring_rows)
+    assert value["source_panel_lock_sha256"] == harness.sha256_file(panel_path)
+    assert harness.scoring_lock(Path("/repo"), tmp_path, panel_path) == path
+
+
+def test_scoring_lock_fails_closed_when_panel_id_is_absent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rows = [
+        {"id": f"item-{index}", "prompt_sha256": "a" * 64, "doc": str(index)}
+        for index in range(31)
+    ] + [{"id": "absent", "prompt_sha256": "b" * 64, "doc": "absent"}]
+    eval_id = "promotion_math500_format@off"
+    panel_path = tmp_path / "panel.json"
+    harness.write_once(panel_path, {
+        "schema_version": 2, "selection": {},
+        "evals": {eval_id: {"n": 32, "items": rows, "items_sha256": harness.stable_sha(rows)}},
+    })
+    context = SimpleNamespace(evals=SimpleNamespace(evals={eval_id: SimpleNamespace(id=eval_id)}))
+    monkeypatch.setattr(harness, "load_context", lambda _path: context)
+    monkeypatch.setattr(
+        harness, "eval_items_of",
+        lambda *_args: [SimpleNamespace(id=f"item-{index}") for index in range(500)],
+    )
+    with pytest.raises(harness.HarnessError, match="exact subset"):
+        harness.scoring_lock(Path("/repo"), tmp_path, panel_path)
+
+
 def test_promotion_format_prompt_renders_real_locked_math_row() -> None:
     repo = Path(__file__).resolve().parents[2]
     lock = json.loads((repo / harness.CANONICAL_LOCK).read_text())
@@ -196,3 +259,51 @@ def test_score_and_eval_keys_are_exact() -> None:
     assert mapped.score_key == (
         "score-math500/eval/qwen3.5-4b__qwen3.8-27b/map:task_math500_t1024/"
         "promotion_math500_format@off/full")
+
+
+def test_execute_routes_panel_lock_to_recovery_and_scoring_lock_to_scorer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo = tmp_path / "repo"
+    output = tmp_path / "output"
+    plan_path = repo / "campaigns/qwen38_flagship_hillclimb_20261122/plan.json"
+    panel = output / "control" / "math500-panel-lock.json"
+    scoring = output / "control" / "math500-scoring-lock.json"
+    panel.parent.mkdir(parents=True)
+    panel.write_text("panel")
+    scoring.write_text("scoring")
+    ids = tuple(f"item-{index}" for index in range(32))
+    monkeypatch.setenv("KVT_NETWORK_FORBIDDEN", "1")
+    monkeypatch.setattr(harness, "repo_root", lambda _path: repo)
+    monkeypatch.setattr(
+        harness, "validate_inputs",
+        lambda _path, _repo: ({"prompt_provenance": {}, "scorer_provenance": {}}, ids, {}),
+    )
+    monkeypatch.setattr(harness, "panel_lock", lambda _repo, _output, _ids: panel)
+    monkeypatch.setattr(harness, "scoring_lock", lambda _repo, _output, lock: scoring if lock == panel else None)
+    recovery_locks: list[Path] = []
+    score_locks: list[Path] = []
+
+    def recovery(_repo, lock, arm, _max_items, _placement):
+        recovery_locks.append(lock)
+        return [arm.name]
+
+    monkeypatch.setattr(harness, "recovery_argv", recovery)
+    monkeypatch.setattr(
+        harness, "dry_plan",
+        lambda argv, **_kwargs: {
+            "format": "kvt-exact-id-continuation-plan-v1", "chunks": [], "planned": 0,
+            "result": str(output / f"{argv[0]}.jsonl"), "result_key": argv[0],
+        },
+    )
+    monkeypatch.setattr(
+        harness, "score_evidence",
+        lambda _repo, lock, _arm, _base, _env: score_locks.append(lock) or {"rows": 32},
+    )
+
+    result = harness.execute("execute", "formatting", plan_path, output, 8, "native-1x80", None)
+
+    assert recovery_locks == [panel, panel]
+    assert score_locks == [scoring, scoring]
+    assert result["panel_lock_sha256"] == harness.sha256_file(panel)
+    assert result["scoring_lock_sha256"] == harness.sha256_file(scoring)
