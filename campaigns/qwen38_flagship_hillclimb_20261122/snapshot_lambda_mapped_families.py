@@ -114,6 +114,21 @@ def _families(plan: Mapping[str, Any]) -> list[dict[str, Any]]:
             raise SnapshotError(f"mapped result key/path mismatch for cell {index!r}")
         if not isinstance(index, int):
             raise SnapshotError("mapped cell index must be an integer")
+        units = cell.get("units")
+        if not isinstance(units, list) or cell.get("id_count") != len(units):
+            raise SnapshotError(f"mapped plan unit count mismatch for cell {index!r}")
+        source_kind = cell.get("source_kind")
+        if source_kind not in {"missing", "retry"}:
+            raise SnapshotError(f"mapped plan source kind is invalid for cell {index!r}")
+        pass_name = "retry" if source_kind == "retry" else "first"
+        planned_rids: list[str] = []
+        for unit in units:
+            item_id = unit.get("id") if isinstance(unit, Mapping) else None
+            if not isinstance(item_id, str) or not item_id:
+                raise SnapshotError(f"mapped plan unit lacks an id for cell {index!r}")
+            planned_rids.append(f"{item_id}|{pass_name}")
+        if len(set(planned_rids)) != len(planned_rids):
+            raise SnapshotError(f"mapped plan has duplicate RIDs for cell {index!r}")
         identity = (arm, cell.get("eval_id"), result_key)
         family = by_path.setdefault(relative, {
             "relative": relative,
@@ -121,9 +136,12 @@ def _families(plan: Mapping[str, Any]) -> list[dict[str, Any]]:
             "eval_id": cell.get("eval_id"),
             "result_key": result_key,
             "cell_indexes": [],
+            "planned_rids": frozenset(planned_rids),
         })
         if (family["arm"], family["eval_id"], family["result_key"]) != identity:
             raise SnapshotError(f"conflicting mapped family definitions for {relative}")
+        if family["planned_rids"] != frozenset(planned_rids):
+            raise SnapshotError(f"conflicting mapped family RID definitions for {relative}")
         family["cell_indexes"].append(index)
     if not mapped_cells or not by_path:
         raise SnapshotError("TP2 plan contains no mapped families")
@@ -137,6 +155,19 @@ def _header(data: bytes, path: Path, result_key: str) -> None:
     header = _json_object(first[0], f"RowLog header {path}").get("header")
     if not isinstance(header, Mapping) or header.get("result_key") != result_key:
         raise SnapshotError(f"mapped RowLog result key mismatch: {path}")
+
+
+def _rids(data: bytes, path: Path) -> frozenset[str]:
+    result: list[str] = []
+    for line_number, line in enumerate(data.splitlines()[1:], start=2):
+        row = _json_object(line, f"RowLog row {path}:{line_number}")
+        rid = row.get("rid")
+        if not isinstance(rid, str) or not rid:
+            raise SnapshotError(f"mapped RowLog row lacks RID: {path}:{line_number}")
+        result.append(rid)
+    if len(set(result)) != len(result):
+        raise SnapshotError(f"mapped RowLog contains duplicate RIDs: {path}")
+    return frozenset(result)
 
 
 def snapshot(*, source_root: Path, plan_path: Path, output: Path) -> dict[str, Any]:
@@ -156,22 +187,25 @@ def snapshot(*, source_root: Path, plan_path: Path, output: Path) -> dict[str, A
 
     selected: list[dict[str, Any]] = []
     first_pass: dict[Path, tuple[str, tuple[int, int, int, int, int]]] = {}
+    family_shards: dict[Path, tuple[Path, ...]] = {}
     for family in families:
         relative = family["relative"]
         base = source_root / relative
         _real_parents(base, source_root, "mapped RowLog")
         stem = base.name.removesuffix(".jsonl")
         shards = sorted(base.parent.glob(f"{stem}.shard*.jsonl"), key=lambda path: path.name)
-        if not shards:
-            raise SnapshotError(f"mapped family has no shard RowLog: {relative}")
+        family_shards[base] = tuple(shards)
         artifacts = [base, *shards]
         records = []
+        base_data: bytes | None = None
         for path in artifacts:
             info = _regular(path, "mapped RowLog")
             data, read_info = _read_exact(path, "mapped RowLog")
             if _identity(info) != _identity(read_info):
                 raise SnapshotError(f"mapped RowLog changed before checksum: {path}")
             _header(data, path, family["result_key"])
+            if path == base:
+                base_data = data
             digest = hashlib.sha256(data).hexdigest()
             first_pass[path] = (digest, _identity(read_info))
             records.append({
@@ -180,11 +214,20 @@ def snapshot(*, source_root: Path, plan_path: Path, output: Path) -> dict[str, A
                 "sha256": digest,
                 "kind": "base" if path == base else "shard",
             })
+        shard_absent_base_complete = not shards
+        if shard_absent_base_complete:
+            assert base_data is not None
+            missing = sorted(family["planned_rids"] - _rids(base_data, base))
+            if missing:
+                raise SnapshotError(
+                    f"mapped family without shard lacks planned RID {missing[0]!r}: {relative}"
+                )
         selected.append({
             "arm": family["arm"],
             "eval_id": family["eval_id"],
             "result_key": family["result_key"],
             "cell_indexes": sorted(family["cell_indexes"]),
+            "shard_absent_base_complete": shard_absent_base_complete,
             "artifacts": records,
         })
 
@@ -194,6 +237,11 @@ def snapshot(*, source_root: Path, plan_path: Path, output: Path) -> dict[str, A
         data, info = _read_exact(path, "mapped RowLog second pass")
         if _identity(info) != identity or hashlib.sha256(data).hexdigest() != expected:
             raise SnapshotError(f"mapped RowLog changed between checksum passes: {path}")
+    for base, expected_shards in family_shards.items():
+        stem = base.name.removesuffix(".jsonl")
+        observed_shards = tuple(sorted(base.parent.glob(f"{stem}.shard*.jsonl"), key=lambda path: path.name))
+        if observed_shards != expected_shards:
+            raise SnapshotError(f"mapped family shard inventory changed between checksum passes: {base}")
     plan_again, plan_after = _read_exact(plan_path, "TP2 plan second pass")
     if _identity(plan_after) != _identity(plan_info) or plan_again != plan_data:
         raise SnapshotError("TP2 plan changed between checksum passes")

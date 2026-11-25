@@ -8,12 +8,13 @@ import pytest
 from campaigns.qwen38_flagship_hillclimb_20261122 import snapshot_lambda_mapped_families as tool
 
 
-def _rowlog(path: Path, key: str, *, shard: int | None = None) -> None:
+def _rowlog(path: Path, key: str, *, shard: int | None = None, rids: list[str] | None = None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     header = {"result_key": key}
     if shard is not None:
         header["shard"] = shard
-    path.write_text(json.dumps({"header": header}) + "\n" + json.dumps({"rid": f"row-{key}-{shard}"}) + "\n")
+    rows = rids if rids is not None else [f"row-{key}-{shard}"]
+    path.write_text(json.dumps({"header": header}) + "\n" + "".join(json.dumps({"rid": rid}) + "\n" for rid in rows))
 
 
 def _fixture(tmp_path: Path) -> tuple[Path, Path]:
@@ -28,6 +29,9 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path]:
             "eval_id": f"{eval_name}@off",
             "result_key": key,
             "canonical_result_relative": relative.as_posix(),
+            "source_kind": "missing",
+            "id_count": 1,
+            "units": [{"id": f"planned-{key}"}],
         })
         if not (root / relative).exists():
             _rowlog(root / relative, key)
@@ -60,6 +64,7 @@ def test_snapshots_unique_mapped_families_without_mutating_source(tmp_path: Path
     assert manifest["artifact_count"] == 4
     assert manifest["families"][0]["cell_indexes"] == [1]
     assert manifest["families"][1]["cell_indexes"] == [0, 2]
+    assert all(family["shard_absent_base_complete"] is False for family in manifest["families"])
     assert manifest["checksum_passes"] == 2
     assert manifest["source_mutated"] is False
     assert manifest["network_contact"] is False
@@ -67,13 +72,25 @@ def test_snapshots_unique_mapped_families_without_mutating_source(tmp_path: Path
     assert _bytes(root) == before
 
 
-def test_fails_closed_on_missing_shard_symlink_and_bad_header(tmp_path: Path) -> None:
+def test_accepts_missing_shard_only_when_base_contains_every_planned_rid(tmp_path: Path) -> None:
     root, plan = _fixture(tmp_path)
     shard = next(root.rglob("aaa.shard0.jsonl"))
     shard.unlink()
-    with pytest.raises(tool.SnapshotError, match="no shard"):
+    base = next(root.rglob("aaa.jsonl"))
+    _rowlog(base, "aaa", rids=["planned-aaa|first"])
+    manifest = tool.snapshot(source_root=root, plan_path=plan, output=tmp_path / "complete.json")
+    family = next(item for item in manifest["families"] if item["result_key"] == "aaa")
+    assert family["shard_absent_base_complete"] is True
+    assert [artifact["kind"] for artifact in family["artifacts"]] == ["base"]
+
+    root, plan = _fixture(tmp_path / "incomplete")
+    next(root.rglob("aaa.shard0.jsonl")).unlink()
+    with pytest.raises(tool.SnapshotError, match="lacks planned RID 'planned-aaa\\|first'"):
         tool.snapshot(source_root=root, plan_path=plan, output=tmp_path / "one.json")
     assert not (tmp_path / "one.json").exists()
+
+
+def test_fails_closed_on_shard_symlink_and_bad_header(tmp_path: Path) -> None:
 
     root, plan = _fixture(tmp_path / "link")
     base = next(root.rglob("aaa.jsonl"))
@@ -133,5 +150,31 @@ def test_second_pass_detects_content_drift_before_manifest(tmp_path: Path, monke
     monkeypatch.setattr(tool, "_read_exact", drifting)
     output = tmp_path / "drift.json"
     with pytest.raises(tool.SnapshotError, match="between checksum passes"):
+        tool.snapshot(source_root=root, plan_path=plan, output=output)
+    assert not output.exists()
+
+
+def test_second_pass_detects_new_shard_for_base_complete_family(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, plan = _fixture(tmp_path)
+    shard = next(root.rglob("aaa.shard0.jsonl"))
+    shard.unlink()
+    base = next(root.rglob("aaa.jsonl"))
+    _rowlog(base, "aaa", rids=["planned-aaa|first"])
+    original = tool._read_exact
+    created = False
+
+    def drifting(path: Path, label: str):  # type: ignore[no-untyped-def]
+        nonlocal created
+        data, info = original(path, label)
+        if "second pass" in label and path == base and not created:
+            created = True
+            _rowlog(shard, "aaa", shard=0)
+        return data, info
+
+    monkeypatch.setattr(tool, "_read_exact", drifting)
+    output = tmp_path / "inventory-drift.json"
+    with pytest.raises(tool.SnapshotError, match="shard inventory changed"):
         tool.snapshot(source_root=root, plan_path=plan, output=output)
     assert not output.exists()
