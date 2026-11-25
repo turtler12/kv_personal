@@ -44,12 +44,23 @@ def write_json(path: Path, value: object) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def write_rowlog(path: Path, result_key: str, rows: int = 500) -> str:
+def write_rowlog(path: Path, result_key: str, ids: list[str] | None = None,
+                 retry_ids: list[str] | None = None, duplicate_rid: str | None = None) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
+    ids = ids or [str(index) for index in range(500)]
+    retry_ids = retry_ids or []
     values = [{"header": {"result_key": result_key, "shard": None, "n_shards": 1}}]
-    values.extend({"id": str(index)} for index in range(rows))
+    values.extend({"rid": f"{item_id}|first", "id": item_id, "pass": "first"} for item_id in ids)
+    values.extend({"rid": f"{item_id}|retry", "id": item_id, "pass": "retry"} for item_id in retry_ids)
+    if duplicate_rid is not None:
+        item_id, pass_name = duplicate_rid.rsplit("|", 1)
+        values.append({"rid": duplicate_rid, "id": item_id, "pass": pass_name})
     path.write_text("".join(json.dumps(value) + "\n" for value in values))
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def locked_ids() -> tuple[str, ...]:
+    return tuple(str(index) for index in range(500))
 
 
 def gpu_state() -> dict:
@@ -251,10 +262,11 @@ def test_completed_recovery_requires_zero_chunks_and_exact_pinned_physical_rowlo
     candidate = full.CANDIDATES["native"]
     output_root = tmp_path / "out"
     canonical = output_root / "kvt" / "evals" / "result.jsonl"
-    digest = write_rowlog(canonical, "result-key")
+    digest = write_rowlog(canonical, "result-key", retry_ids=list(locked_ids()[:68]))
     observed: dict[str, str] = {}
     monkeypatch.setattr(full, "validate_selection", lambda *args: (candidate, tmp_path / "evidence", {}))
     monkeypatch.setattr(full, "full_lock", lambda *args: tmp_path / "full-lock.json")
+    monkeypatch.setattr(runner, "completed_locked_ids", lambda *_args: locked_ids())
     monkeypatch.setattr(screen, "recovery_argv", lambda *_args: ["recover"])
 
     def recovery_plan(_argv: list[str], _repo: Path, env: dict[str, str]) -> dict:
@@ -268,7 +280,8 @@ def test_completed_recovery_requires_zero_chunks_and_exact_pinned_physical_rowlo
                             "selection_sha256": "a" * 64},
         "native-1x80", 32, canonical.resolve(), digest)
     assert proof["physical_result_path"] == str(canonical.resolve())
-    assert proof["physical_result_rows"] == 500
+    assert proof["physical_result_rows"] == 568
+    assert proof["effective_locked_ids"] == 500
     assert observed["CUDA_VISIBLE_DEVICES"] == ""
 
     monkeypatch.setattr(full, "recovery_plan", lambda *_args: {
@@ -286,16 +299,17 @@ def test_completed_recovery_rejects_pin_path_row_count_and_physical_ambiguity(
     candidate = full.CANDIDATES["math-map"]
     output_root = tmp_path / "out"
     canonical = output_root / "kvt" / "evals" / "result.jsonl"
-    digest = write_rowlog(canonical, "result-key", rows=499)
+    digest = write_rowlog(canonical, "result-key", ids=list(locked_ids()[:499]))
     monkeypatch.setattr(full, "validate_selection", lambda *args: (candidate, tmp_path / "evidence", {}))
     monkeypatch.setattr(full, "full_lock", lambda *args: tmp_path / "full-lock.json")
+    monkeypatch.setattr(runner, "completed_locked_ids", lambda *_args: locked_ids())
     monkeypatch.setattr(screen, "recovery_argv", lambda *_args: ["recover"])
     monkeypatch.setattr(full, "recovery_plan", lambda *_args: {
         "chunks": [], "result": str(canonical), "result_key": "result-key"})
     control = {"selection_path": str(tmp_path / "selection.json"),
                "selection_sha256": "a" * 64}
 
-    with pytest.raises(runner.GuardError, match="exactly 500"):
+    with pytest.raises(runner.GuardError, match="at least 500"):
         runner.completed_recovery(
             REPO, output_root, control, "mapped-offload", 32, canonical.resolve(), digest)
 
@@ -312,6 +326,36 @@ def test_completed_recovery_rejects_pin_path_row_count_and_physical_ambiguity(
     with pytest.raises(runner.GuardError, match="ambiguous"):
         runner.completed_recovery(
             REPO, output_root, control, "mapped-offload", 32, canonical.resolve(), digest)
+
+
+@pytest.mark.parametrize(
+    ("ids", "retry_ids", "duplicate_rid", "message"),
+    [
+        ([*locked_ids()[:-1], "foreign"], [], None, "foreign result RID"),
+        (list(locked_ids()[:-1]), ["0"], None, "missing locked result IDs"),
+        (list(locked_ids()), [], "0|first", "duplicate effective result RIDs"),
+    ],
+)
+def test_completed_recovery_rejects_foreign_missing_and_duplicate_effective_rids(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ids: list[str], retry_ids: list[str],
+        duplicate_rid: str | None, message: str) -> None:
+    candidate = full.CANDIDATES["native"]
+    output_root = tmp_path / "out"
+    canonical = output_root / "kvt" / "evals" / "result.jsonl"
+    digest = write_rowlog(canonical, "result-key", ids=ids, retry_ids=retry_ids,
+                          duplicate_rid=duplicate_rid)
+    monkeypatch.setattr(full, "validate_selection", lambda *args: (candidate, tmp_path / "evidence", {}))
+    monkeypatch.setattr(full, "full_lock", lambda *args: tmp_path / "full-lock.json")
+    monkeypatch.setattr(runner, "completed_locked_ids", lambda *_args: locked_ids())
+    monkeypatch.setattr(screen, "recovery_argv", lambda *_args: ["recover"])
+    monkeypatch.setattr(full, "recovery_plan", lambda *_args: {
+        "chunks": [], "result": str(canonical), "result_key": "result-key"})
+
+    with pytest.raises(runner.GuardError, match=message):
+        runner.completed_recovery(
+            REPO, output_root,
+            {"selection_path": str(tmp_path / "selection.json"), "selection_sha256": "a" * 64},
+            "native-1x80", 32, canonical.resolve(), digest)
 
 
 def test_finalize_arguments_do_not_require_probe_authorization(tmp_path: Path) -> None:

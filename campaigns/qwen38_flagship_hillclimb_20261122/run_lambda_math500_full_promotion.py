@@ -28,6 +28,7 @@ if __package__ in {None, ""}:
 from campaigns.qwen38_flagship_hillclimb_20261122 import math500_full_promotion as full
 from campaigns.qwen38_flagship_hillclimb_20261122 import math500_stage_harness as screen
 from campaigns.qwen38_flagship_hillclimb_20261122 import run_lambda_math500_promotion_screen as lambda_screen
+from kvt.store.rowlog import RowLogError, read_rowlog
 
 FORMAT = "qwen38-lambda-math500-full-run-report-v1"
 CONTROL_FORMAT = "qwen38-lambda-math500-full-control-v1"
@@ -253,6 +254,20 @@ def probe_command(repo: Path, output_root: Path, control: Mapping[str, Any], pla
     return [*argv, "--probe-load", "--chunk", "0"], result_path, planned
 
 
+def completed_locked_ids(lock: Path, eval_id: str) -> tuple[str, ...]:
+    value = full.load_object(lock, "completed recovery item lock")
+    entry = value.get("evals", {}).get(eval_id) if isinstance(value.get("evals"), Mapping) else None
+    items = entry.get("items") if isinstance(entry, Mapping) else None
+    if value.get("schema_version") != 2 or not isinstance(items, list) or entry.get("n") != 500:
+        raise GuardError("completed recovery lock is not the exact 500-item population")
+    ids = tuple(row.get("id") for row in items if isinstance(row, Mapping))
+    if len(ids) != 500 or any(not isinstance(item_id, str) or not item_id for item_id in ids):
+        raise GuardError("completed recovery lock has malformed item IDs")
+    if len(set(ids)) != 500:
+        raise GuardError("completed recovery lock has duplicate item IDs")
+    return ids
+
+
 def completed_recovery(repo: Path, output_root: Path, control: Mapping[str, Any], placement: str,
                        chunk_max_items: int, expected_result: Path,
                        expected_sha256: str) -> dict[str, Any]:
@@ -277,14 +292,34 @@ def completed_recovery(repo: Path, output_root: Path, control: Mapping[str, Any]
     if physical != expected:
         raise GuardError("resolved physical RowLog does not match --completed-result")
     physical = require_regular_pinned(physical, expected_sha256, "completed physical RowLog")
-    if rows != 500:
-        raise GuardError("completed exact recovery must have exactly 500 physical result rows")
+    if rows < 500:
+        raise GuardError("completed exact recovery must have at least 500 physical result rows")
+    try:
+        locked_ids = completed_locked_ids(lock, candidate.arm.eval_id)
+        _, effective_rows = read_rowlog(physical)
+    except (RowLogError, OSError) as exc:
+        raise GuardError(f"cannot validate completed exact recovery RowLog: {exc}") from exc
+    if len(effective_rows) != rows:
+        raise GuardError("completed exact recovery has duplicate effective result RIDs")
+    locked = set(locked_ids)
+    covered: set[str] = set()
+    for rid in effective_rows:
+        item_id, separator, pass_name = rid.rpartition("|")
+        if not separator or pass_name not in {"first", "retry"}:
+            raise GuardError(f"completed exact recovery has foreign result RID: {rid}")
+        if item_id not in locked:
+            raise GuardError(f"completed exact recovery has foreign result RID: {rid}")
+        covered.add(item_id)
+    missing = locked - covered
+    if missing:
+        raise GuardError(f"completed exact recovery is missing locked result IDs: {sorted(missing)[:3]}")
     return {
         "recovery_plan": planned,
         "canonical_result_path": str(canonical),
         "physical_result_path": str(physical),
         "physical_result_sha256": expected_sha256,
         "physical_result_rows": rows,
+        "effective_locked_ids": len(covered),
     }
 
 
