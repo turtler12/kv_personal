@@ -139,6 +139,60 @@ def next_batch(pending: Sequence[Unit], batch_size: int) -> list[Unit]:
     return [unit for unit in pending if unit.cell_index == index][:batch_size]
 
 
+def mapped_full_gpu_argv(cell: Mapping[str, Any], *, item_lock: Path, kvt_root: Path) -> list[str]:
+    """Rewrite one frozen mapped cell to exact single-H200 full-GPU placement."""
+    raw = cell.get("plan_argv")
+    if not isinstance(raw, list):
+        raise ExecutorError(f"cell {cell.get('index')}: mapped cell lacks plan argv")
+    out: list[str] = []
+    index = 0
+    saw_gpus = saw_receiver = False
+    while index < len(raw):
+        value = raw[index]
+        if value == "--gpus":
+            if index + 1 >= len(raw) or raw[index + 1] != "2x80" or saw_gpus:
+                raise ExecutorError(f"cell {cell.get('index')}: unexpected frozen --gpus")
+            out.extend(["--gpus", "1x80"])
+            saw_gpus = True
+            index += 2
+            continue
+        if value == "--receiver-devices":
+            if index + 1 >= len(raw) or raw[index + 1] != "cuda:0,cuda:1" or saw_receiver:
+                raise ExecutorError(f"cell {cell.get('index')}: unexpected frozen receiver placement")
+            out.extend(["--receiver-devices", "cuda:0"])
+            saw_receiver = True
+            index += 2
+            continue
+        if value.startswith("--receiver-"):
+            raise ExecutorError(f"cell {cell.get('index')}: unexpected receiver option {value}")
+        if value == "--mapped-source-device":
+            raise ExecutorError(f"cell {cell.get('index')}: frozen argv already selects mapped source placement")
+        value = value.replace("${ITEM_LOCK}", str(item_lock.resolve()))
+        value = value.replace("${KVT_ROOT}", str(kvt_root.resolve()))
+        out.append(sys.executable if value == "python" else value)
+        index += 1
+    if not saw_gpus or not saw_receiver or out.count("--receiver-devices") != 1:
+        raise ExecutorError(f"cell {cell.get('index')}: incomplete mapped full-GPU rewrite")
+    if "--receiver-cpu-offload" in out:
+        raise ExecutorError(f"cell {cell.get('index')}: full-GPU placement unexpectedly enables CPU offload")
+    out.extend(["--mapped-source-device", "cuda:0"])
+    return out
+
+
+def placement_argv(
+    cell: Mapping[str, Any], *, placement: str, item_lock: Path, kvt_root: Path,
+    cpu_offload_gpu_weight: float,
+) -> list[str]:
+    if placement == "full-gpu":
+        return mapped_full_gpu_argv(cell, item_lock=item_lock, kvt_root=kvt_root)
+    if placement == "offload":
+        return mapped_offload_argv(
+            cell, item_lock=item_lock, kvt_root=kvt_root,
+            cpu_offload_gpu_weight=cpu_offload_gpu_weight,
+        )
+    raise ExecutorError(f"unsupported placement: {placement}")
+
+
 def run(args: argparse.Namespace, command_runner=subprocess.run) -> dict[str, Any]:
     manifest = _load_manifest(args.manifest)
     plan = _load_object(args.plan)
@@ -168,6 +222,7 @@ def run(args: argparse.Namespace, command_runner=subprocess.run) -> dict[str, An
         "next_cell": batch[0].cell_index if batch else None,
         "next_ids": [unit.item_id for unit in batch],
         "action": args.action,
+        "placement": args.placement,
     }
     if args.action == "status" or not batch:
         return report
@@ -180,9 +235,12 @@ def run(args: argparse.Namespace, command_runner=subprocess.run) -> dict[str, An
     cell = plan["cells"][batch[0].cell_index]
     missing = [unit.item_id for unit in batch if unit.pass_name == "first"]
     retries = [unit.item_id for unit in batch if unit.pass_name == "retry"]
+    base_argv = placement_argv(
+        cell, placement=args.placement, item_lock=args.item_lock, kvt_root=args.kvt_root,
+        cpu_offload_gpu_weight=args.cpu_offload_gpu_weight,
+    )
     argv = mapped_chunk_argv(
-        mapped_offload_argv(cell, item_lock=args.item_lock, kvt_root=args.kvt_root,
-                            cpu_offload_gpu_weight=args.cpu_offload_gpu_weight),
+        base_argv,
         missing_ids=missing, retry_ids=retries,
     )
     verify_mapped_chunk(argv, batch, run=command_runner)
@@ -201,8 +259,10 @@ def run(args: argparse.Namespace, command_runner=subprocess.run) -> dict[str, An
     retry_units = [Unit(batch[0].cell_index, 0, item_id, "retry", 8192) for item_id in automatic]
     if retry_units:
         retry_argv = mapped_chunk_argv(
-            mapped_offload_argv(cell, item_lock=args.item_lock, kvt_root=args.kvt_root,
-                                cpu_offload_gpu_weight=args.cpu_offload_gpu_weight),
+            placement_argv(
+                cell, placement=args.placement, item_lock=args.item_lock, kvt_root=args.kvt_root,
+                cpu_offload_gpu_weight=args.cpu_offload_gpu_weight,
+            ),
             retry_ids=[unit.item_id for unit in retry_units],
         )
         verify_mapped_chunk(retry_argv, retry_units, run=command_runner)
@@ -229,6 +289,7 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--authorized-gpu", type=int)
     parser.add_argument("--protected-check-json", action="append", default=[])
     parser.add_argument("--max-used-mib", type=int, default=1024)
+    parser.add_argument("--placement", choices=("offload", "full-gpu"), default="offload")
     parser.add_argument("--cpu-offload-gpu-weight", type=float, default=1.0)
     args = parser.parse_args(argv)
     if args.action != "status" and (args.authorized_gpu is None or not args.protected_check_json):
