@@ -1,0 +1,252 @@
+{
+  "claim": {
+    "all_declared_targets": 13,
+    "claim_13_of_13": false,
+    "comparable_targets_passed": 12,
+    "comparable_targets_total": 12,
+    "explicit_refusal": "Refuse to claim 13/13: MRCR is not demonstrably comparable and its retry search produced no promotable candidate."
+  },
+  "created_at": "2026-11-25T07:31:22.962Z",
+  "evidence": {
+    "coordinator_gpu_evidence": {
+      "canonical_payload": {
+        "evidence_kind": "coordinator-final-gpu-state-transcription",
+        "preserved_gpu_state": {
+          "gpu0": {
+            "state": "idle",
+            "work_preserved": true
+          },
+          "gpu1": {
+            "pid_preserved": true,
+            "protected_compute_pid": 20268
+          }
+        },
+        "recorded_at": "2026-11-25T07:31:22.962Z"
+      },
+      "sha256": "2280f6b0c541c85db6f8acf8898c09cfce2ccb73c5955bf58f486e8177733f82"
+    },
+    "frozen_targets": {
+      "path": "campaigns/qwen38_flagship_hillclimb_20261122/qwen38_competitor_targets_frozen_20261122.json",
+      "sha256": "8d77ee6ee882593646a7a4b6d351d2e6a5835aceda846d067fd5efd7d5907f3c"
+    },
+    "mrcr_comparability_audit": {
+      "path": "campaigns/qwen38_flagship_hillclimb_20261122/MRCR_TARGET_COMPARABILITY_AUDIT_20261125.md",
+      "sha256": "4fe05be5b3d7eda9cc3b1dad30d49cc5b1c1cc29ab4fa83d730f30c74a9c8365"
+    },
+    "mrcr_no_go": {
+      "path": "campaigns/qwen38_flagship_hillclimb_20261122/MRCR_NEXT_PROMOTION_DECISION_20261125.json",
+      "sha256": "ec4a8c94afeaa509569b22ac7d7134ea9f5a28688223dbf47cab3297a4c152bf"
+    },
+    "routed_gap_report": {
+      "path": "campaigns/qwen38_flagship_hillclimb_20261122/COMPETITOR_GAP_REPORT_ROUTED_20261124.json",
+      "sha256": "9bc871f4e1d1282fec2c7ba0f9be8dd2dae11d1abf87e254ebbf7fb05048955c"
+    },
+    "verified_math_route": {
+      "path": "/Users/medha/.jcode/scratch/qwen38-lambda-math500-thinking-route-v4/math500-thinking-route-input-88d23c61f9e75d84f2a7cc4bfb5d61d6ff3854a3fc3225825603f50ab997993d.json",
+      "sha256": "3d961b423e1038370705a0e8a291c7cfad27459edc3ee1a1f312c74c4dcaff79"
+    }
+  },
+  "final_preserved_state": {
+    "gpu0": {
+      "state": "idle",
+      "work_preserved": true
+    },
+    "gpu1": {
+      "pid_preserved": true,
+      "protected_compute_pid": 20268
+    }
+  },
+  "format": "qwen38-flagship-fail-closed-release-v1",
+  "local_only": true,
+  "math_route": {
+    "candidate": "thinking",
+    "correct": 484,
+    "evidence": {
+      "full_item_lock": {
+        "path": "evidence/full_item_lock-2622cb92fdd1edc2478b104fb4c2ba0d8e693549493ef3b82ad96a570c9d5dcd.json",
+        "sha256": "2622cb92fdd1edc2478b104fb4c2ba0d8e693549493ef3b82ad96a570c9d5dcd"
+      },
+      "result": {
+        "path": "evidence/result-ba01c00e9991decf4659ad85588567c9e9a5baaf69934ab49e7a2fce58ba42bc.shard0.jsonl",
+        "sha256": "ba01c00e9991decf4659ad85588567c9e9a5baaf69934ab49e7a2fce58ba42bc"
+      },
+      "result_provenance": {
+        "path": "evidence/result_provenance-25b98fa77225aa7c04e3905d0e47c74c23a5336724f6121d146101f50b1d5dea.json",
+        "sha256": "25b98fa77225aa7c04e3905d0e47c74c23a5336724f6121d146101f50b1d5dea"
+      },
+      "score": {
+        "path": "evidence/score-edff67b1a17a5319b83fdfaba6026d27280d7105c37b622b417c6bdff29f4568.jsonl",
+        "sha256": "edff67b1a17a5319b83fdfaba6026d27280d7105c37b622b417c6bdff29f4568"
+      },
+      "score_provenance": {
+        "path": "evidence/score_provenance-01de7eeb68bfc5a1214450685b3cdbea6c8f3dd55ac3a292ae786698a301b283.json",
+        "sha256": "01de7eeb68bfc5a1214450685b3cdbea6c8f3dd55ac3a292ae786698a301b283"
+      }
+    },
+    "format": "qwen38-math500-thinking-full-route-input-v1",
+    "frozen_target": "0.965",
+    "ordered_ids_sha256": "13dfa32c8227e8d28f5c0a2b353e801aab1bae95b51c5c9149dc6b1dbf5d914c",
+    "physical_result_rows": 568,
+    "population_n": 500,
+    "result_key": "c241f07a0180e72e",
+    "route": "math500-thinking-full-500",
+    "score": "0.968",
+    "scorer": "math500@v1",
+    "strict_score": "484/500",
+    "strictly_exceeds_target": true,
+    "verified": true
+  },
+  "model_launch_performed": false,
+  "mrcr": {
+    "decision": "no_candidate",
+    "release_action": "block rather than count MRCR as a pass or loss",
+    "target_comparable": false,
+    "target_value_not_proven_wrong": true
+  },
+  "publication_performed": false,
+  "release_status": "blocked_fail_closed",
+  "remote_access_performed": false,
+  "safety": {
+    "fail_closed": true,
+    "live_gpu_probe_not_performed": true,
+    "model_launch_forbidden": true,
+    "network_forbidden": true
+  },
+  "target_outcomes": [
+    {
+      "benchmark": "MBPP",
+      "comparable": true,
+      "deficit": "0",
+      "delta": "0.0700389105058366361867704280",
+      "eval_id": "parity_mbpp257@off",
+      "source": "0.8949416342412451361867704280",
+      "status": "pass",
+      "target": "0.8249027237354085"
+    },
+    {
+      "benchmark": "HumanEval",
+      "comparable": true,
+      "deficit": "0",
+      "delta": "0.0512195121951219512195121951",
+      "eval_id": "parity_humaneval164@off",
+      "source": "0.9512195121951219512195121951",
+      "status": "pass",
+      "target": "0.900"
+    },
+    {
+      "benchmark": "BigCodeBench",
+      "comparable": true,
+      "deficit": "0",
+      "delta": "0.010",
+      "eval_id": "parity_bcb100@off",
+      "source": "0.56",
+      "status": "pass",
+      "target": "0.550"
+    },
+    {
+      "benchmark": "MATH-500",
+      "comparable": true,
+      "deficit": "0",
+      "delta": "0.003",
+      "eval_id": "parity_math500@off",
+      "evidence": "verified_math_route",
+      "route": "math500-thinking-full-500",
+      "source": "0.968",
+      "status": "pass",
+      "strict_score": "484/500",
+      "target": "0.965"
+    },
+    {
+      "benchmark": "ARC-Challenge chat",
+      "comparable": true,
+      "deficit": "0",
+      "delta": "0.0333333333333333333333333333",
+      "eval_id": "parity_arc_chat@off",
+      "source": "0.9733333333333333333333333333",
+      "status": "pass",
+      "target": "0.940"
+    },
+    {
+      "benchmark": "ContractNLI",
+      "comparable": true,
+      "deficit": "0",
+      "delta": "0.0266666666666666666666666667",
+      "eval_id": "parity_contractnli300@off",
+      "source": "0.6366666666666666666666666667",
+      "status": "pass",
+      "target": "0.610"
+    },
+    {
+      "benchmark": "LongHealth",
+      "comparable": true,
+      "deficit": "0",
+      "delta": "0.100",
+      "eval_id": "parity_longhealth200@off",
+      "source": "0.86",
+      "status": "pass",
+      "target": "0.760"
+    },
+    {
+      "benchmark": "BAMBOO PaperQA",
+      "comparable": true,
+      "deficit": "0",
+      "delta": "0.0028571428571428571428571429",
+      "eval_id": "parity_bamboo84@off",
+      "source": "0.8928571428571428571428571429",
+      "status": "pass",
+      "target": "0.890"
+    },
+    {
+      "benchmark": "RULER 4K-16K",
+      "comparable": true,
+      "deficit": "0",
+      "delta": "0.093417",
+      "eval_id": "parity_ruler200@off",
+      "source": "0.94",
+      "status": "pass",
+      "target": "0.846583"
+    },
+    {
+      "benchmark": "MRCR",
+      "comparable": false,
+      "deficit": "0.28668300102038964958",
+      "delta": "-0.28668300102038964958",
+      "eval_id": "parity_mrcr200@off",
+      "promotion_decision": "no_candidate",
+      "release_effect": "fail_closed",
+      "source": "0.06687799897961035042",
+      "status": "blocked_not_comparable",
+      "target": "0.353561"
+    },
+    {
+      "benchmark": "LoCoMo QA F1",
+      "comparable": true,
+      "deficit": "0",
+      "delta": "0.02483835029166521052",
+      "eval_id": "parity_locomo200@off",
+      "source": "0.50525935029166521052",
+      "status": "pass",
+      "target": "0.480421"
+    },
+    {
+      "benchmark": "QuALITY",
+      "comparable": true,
+      "deficit": "0",
+      "delta": "0.105",
+      "eval_id": "parity_quality200@off",
+      "source": "0.905",
+      "status": "pass",
+      "target": "0.800"
+    },
+    {
+      "benchmark": "LongBench v2",
+      "comparable": true,
+      "deficit": "0",
+      "delta": "0.175",
+      "eval_id": "parity_longbench2_200@off",
+      "source": "0.62",
+      "status": "pass",
+      "target": "0.445"
+    }
+  ]
+}
