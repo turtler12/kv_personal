@@ -5,11 +5,10 @@ from pathlib import Path
 
 import pytest
 
+from campaigns.qwen38_flagship_hillclimb_20261122 import math500_stage_harness as harness
 from kvt.config.load import load_evals
 from kvt.evals.benches import bench
 from kvt.evals.benches.core import Record
-
-from campaigns.qwen38_flagship_hillclimb_20261122 import math500_stage_harness as harness
 
 
 def test_stage_contract_and_guard_argv_compatibility() -> None:
