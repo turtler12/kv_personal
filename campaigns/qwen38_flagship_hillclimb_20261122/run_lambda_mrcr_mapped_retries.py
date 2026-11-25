@@ -47,6 +47,7 @@ REPORT_FORMAT = "qwen38-lambda-mrcr-mapped-retry-report-v1"
 DEFAULT_MANIFEST = Path(__file__).with_name("lambda_mrcr_mapped_retries_20261124.json")
 MAX_ITEMS = 16
 FORBIDDEN_ARGV = {"ssh", "scp", "rsync", "curl", "wget"}
+PLACEMENTS = ("cpu-offload", "full-gpu")
 
 
 def local_only_runner(command_runner):
@@ -57,6 +58,54 @@ def local_only_runner(command_runner):
                "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
         return command_runner(argv, env=env, **kwargs)
     return invoke
+
+
+def mapped_placement_argv(cell: Mapping[str, Any], *, item_lock: Path, kvt_root: Path,
+                          placement: str, cpu_offload_gpu_weight: float | None) -> list[str]:
+    """Materialize exactly one supported single-GPU mapped placement."""
+    if placement == "cpu-offload":
+        weight = 1.0 if cpu_offload_gpu_weight is None else cpu_offload_gpu_weight
+        return mapped_offload_argv(cell, item_lock=item_lock, kvt_root=kvt_root,
+                                   cpu_offload_gpu_weight=weight)
+    if placement != "full-gpu":
+        raise ExecutorError(f"unsupported mapped placement: {placement}")
+    if cpu_offload_gpu_weight is not None:
+        raise ExecutorError("--cpu-offload-gpu-weight is valid only with --placement cpu-offload")
+
+    raw = cell.get("plan_argv")
+    if not isinstance(raw, list):
+        raise ExecutorError(f"cell {cell.get('index')}: mapped cell lacks plan argv")
+    out: list[str] = []
+    index = 0
+    saw_gpus = saw_receiver = False
+    while index < len(raw):
+        value = raw[index]
+        if value == "--gpus":
+            if index + 1 >= len(raw) or raw[index + 1] != "2x80" or saw_gpus:
+                raise ExecutorError(f"cell {cell.get('index')}: unexpected frozen --gpus")
+            out.extend(["--gpus", "1x80"])
+            saw_gpus = True
+            index += 2
+            continue
+        if value == "--receiver-devices":
+            if index + 1 >= len(raw) or raw[index + 1] != "cuda:0,cuda:1" or saw_receiver:
+                raise ExecutorError(f"cell {cell.get('index')}: unexpected frozen receiver placement")
+            out.extend(["--receiver-devices", "cuda:0"])
+            saw_receiver = True
+            index += 2
+            continue
+        if value.startswith("--receiver-"):
+            raise ExecutorError(f"cell {cell.get('index')}: unexpected receiver option {value}")
+        if value == "--mapped-source-device":
+            raise ExecutorError(f"cell {cell.get('index')}: frozen argv already selects mapped source placement")
+        value = value.replace("${ITEM_LOCK}", str(item_lock.resolve()))
+        value = value.replace("${KVT_ROOT}", str(kvt_root.resolve()))
+        out.append(sys.executable if value == "python" else value)
+        index += 1
+    if not saw_gpus or not saw_receiver or out.count("--receiver-devices") != 1:
+        raise ExecutorError(f"cell {cell.get('index')}: incomplete mapped full-GPU rewrite")
+    out.extend(["--mapped-source-device", "cuda:0"])
+    return out
 
 
 def write_new(path: Path, value: Mapping[str, Any]) -> None:
@@ -170,6 +219,8 @@ def authorization(manifest_sha256: str, receipt_sha256: str, args: argparse.Name
             "mapped_recovery_lock": str(args.mapped_recovery_lock.resolve()),
             "settle_timeout_seconds": args.settle_timeout_seconds,
             "settle_poll_seconds": args.settle_poll_seconds,
+            "placement": args.placement,
+            "cpu_offload_gpu_weight": args.cpu_offload_gpu_weight,
             "gpu0_uuid": guard.HOST_GPU_UUID, "protected_gpu1_uuid": guard.PROTECTED_GPU_UUID,
             "protected_gpu1_pid": guard.PROTECTED_GPU_PID}
 
@@ -218,8 +269,9 @@ def run(args: argparse.Namespace, command_runner=subprocess.run) -> dict[str, An
     rids = pending[:args.max_items]
     selected = [Unit(index, 0, rid.removesuffix("|retry"), "retry", next(
         unit.tokens for unit in units if unit.cell_index == index and unit.item_id == rid.removesuffix("|retry"))) for rid in rids]
-    argv = mapped_chunk_argv(mapped_offload_argv(plan["cells"][index], item_lock=args.item_lock,
-        kvt_root=args.kvt_root, cpu_offload_gpu_weight=args.cpu_offload_gpu_weight),
+    argv = mapped_chunk_argv(mapped_placement_argv(
+        plan["cells"][index], item_lock=args.item_lock, kvt_root=args.kvt_root,
+        placement=args.placement, cpu_offload_gpu_weight=args.cpu_offload_gpu_weight),
         retry_ids=[unit.item_id for unit in selected])
     if any(Path(arg).name in FORBIDDEN_ARGV for arg in argv):
         raise ExecutorError("remote or network command forbidden in local-only lane")
@@ -264,12 +316,15 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--max-items", type=int, default=4)
     parser.add_argument("--max-gpu0-used-mib", type=int, default=1024)
     parser.add_argument("--max-gpu0-utilization", type=int, default=1)
-    parser.add_argument("--cpu-offload-gpu-weight", type=float, default=1.0)
+    parser.add_argument("--placement", choices=PLACEMENTS, required=True)
+    parser.add_argument("--cpu-offload-gpu-weight", type=float)
     parser.add_argument("--settle-timeout-seconds", type=float,
                         default=guard.DEFAULT_SETTLE_TIMEOUT_SECONDS)
     parser.add_argument("--settle-poll-seconds", type=float,
                         default=guard.DEFAULT_SETTLE_POLL_SECONDS)
     args = parser.parse_args(argv)
+    if args.placement == "full-gpu" and args.cpu_offload_gpu_weight is not None:
+        parser.error("--cpu-offload-gpu-weight is valid only with --placement cpu-offload")
     if args.action != "status" and (args.quiesce_receipt is None or not args.quiesce_receipt_sha256):
         parser.error("probe/execute require the pinned quiesce receipt")
     if args.action != "status" and (

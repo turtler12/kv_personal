@@ -178,7 +178,7 @@ def test_probe_execute_require_explicit_recovery_locks_but_status_does_not(
               "--expected-plan-sha256", "b" * 64, "--item-lock", str(MANIFEST),
               "--expected-item-lock-sha256", "c" * 64, "--blocked-manifest", str(MANIFEST),
               "--expected-source-commit", "d" * 40, "--kvt-root", str(tmp_path),
-              "--report", str(tmp_path / "r.json")]
+              "--report", str(tmp_path / "r.json"), "--placement", "cpu-offload"]
     assert runner.parse_args(["status", *common]).native_recovery_lock is None
     with pytest.raises(SystemExit):
         runner.parse_args(["probe", *common, "--quiesce-receipt", str(MANIFEST),
@@ -197,7 +197,7 @@ def test_probe_first_cli_and_local_only_source_contract(tmp_path: Path) -> None:
               "--expected-plan-sha256", "b" * 64, "--item-lock", str(MANIFEST),
               "--expected-item-lock-sha256", "c" * 64, "--blocked-manifest", str(MANIFEST),
               "--expected-source-commit", "d" * 40, "--kvt-root", str(tmp_path),
-              "--report", str(tmp_path / "r.json")]
+              "--report", str(tmp_path / "r.json"), "--placement", "cpu-offload"]
     with pytest.raises(SystemExit):
         runner.parse_args(["probe", *common])
     with pytest.raises(SystemExit):
@@ -221,3 +221,61 @@ def test_local_only_subprocess_wrapper_forces_offline_and_rejects_transport() ->
     assert env["KVT_NETWORK_FORBIDDEN"] == env["HF_HUB_OFFLINE"] == env["TRANSFORMERS_OFFLINE"] == "1"
     with pytest.raises(ExecutorError, match="local-only"):
         local(["ssh", "lambda", "true"])
+
+
+def test_full_gpu_placement_maps_source_and_receiver_exactly_to_cuda0(tmp_path: Path) -> None:
+    plan = json.loads(PLAN.read_text())
+    argv = runner.mapped_placement_argv(
+        plan["cells"][4], item_lock=MANIFEST, kvt_root=tmp_path,
+        placement="full-gpu", cpu_offload_gpu_weight=None,
+    )
+    assert argv[argv.index("--gpus"):argv.index("--gpus") + 2] == ["--gpus", "1x80"]
+    assert argv[argv.index("--receiver-devices"):argv.index("--receiver-devices") + 2] == [
+        "--receiver-devices", "cuda:0",
+    ]
+    assert argv[argv.index("--mapped-source-device"):argv.index("--mapped-source-device") + 2] == [
+        "--mapped-source-device", "cuda:0",
+    ]
+    assert "--receiver-cpu-offload" not in argv
+    assert "--cpu-offload-gpu-weight" not in argv
+
+
+def test_cpu_offload_placement_preserves_weighted_mode(tmp_path: Path) -> None:
+    plan = json.loads(PLAN.read_text())
+    argv = runner.mapped_placement_argv(
+        plan["cells"][4], item_lock=MANIFEST, kvt_root=tmp_path,
+        placement="cpu-offload", cpu_offload_gpu_weight=2.0,
+    )
+    assert "--receiver-cpu-offload" in argv
+    assert argv[argv.index("--mapped-source-device"):argv.index("--mapped-source-device") + 2] == [
+        "--mapped-source-device", "cuda:0",
+    ]
+    assert argv[argv.index("--cpu-offload-gpu-weight"):argv.index("--cpu-offload-gpu-weight") + 2] == [
+        "--cpu-offload-gpu-weight", "2.0",
+    ]
+    assert "--receiver-devices" not in argv
+
+
+def test_placement_rejects_mixed_and_unknown_modes(tmp_path: Path) -> None:
+    plan = json.loads(PLAN.read_text())
+    with pytest.raises(ExecutorError, match="valid only"):
+        runner.mapped_placement_argv(
+            plan["cells"][4], item_lock=MANIFEST, kvt_root=tmp_path,
+            placement="full-gpu", cpu_offload_gpu_weight=2.0,
+        )
+    with pytest.raises(ExecutorError, match="unsupported mapped placement"):
+        runner.mapped_placement_argv(
+            plan["cells"][4], item_lock=MANIFEST, kvt_root=tmp_path,
+            placement="mystery", cpu_offload_gpu_weight=None,
+        )
+
+    common = ["status", "--expected-manifest-sha256", "a" * 64, "--plan", str(PLAN),
+              "--expected-plan-sha256", "b" * 64, "--item-lock", str(MANIFEST),
+              "--expected-item-lock-sha256", "c" * 64, "--blocked-manifest", str(MANIFEST),
+              "--expected-source-commit", "d" * 40, "--kvt-root", str(tmp_path),
+              "--report", str(tmp_path / "r.json")]
+    with pytest.raises(SystemExit):
+        runner.parse_args([*common, "--placement", "mystery"])
+    with pytest.raises(SystemExit):
+        runner.parse_args([*common, "--placement", "full-gpu",
+                           "--cpu-offload-gpu-weight", "2.0"])
