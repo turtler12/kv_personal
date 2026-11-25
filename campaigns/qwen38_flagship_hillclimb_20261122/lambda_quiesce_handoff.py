@@ -12,6 +12,7 @@ import shlex
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
@@ -318,6 +319,114 @@ def _final_state(plan: Mapping[str, Any], timeout: float, run: Run) -> Mapping[s
             time.sleep(0.1)
 
 
+def _load_and_verify_plan(path: Path, run: Run) -> dict[str, Any]:
+    plan = json.loads(path.read_text())
+    if not isinstance(plan, dict) or plan.get("format") != PLAN_FORMAT:
+        raise QuiesceError("invalid plan")
+    artifacts = plan.get("artifacts")
+    before = plan.get("remote_checksums_before")
+    after = plan.get("remote_checksums_after")
+    if not isinstance(artifacts, list) or not isinstance(before, Mapping) or before != after:
+        raise QuiesceError("invalid plan checksum inventory")
+    if len(artifacts) != 2:
+        raise QuiesceError("invalid plan artifact inventory")
+    seen: set[str] = set()
+    for artifact in artifacts:
+        if not isinstance(artifact, Mapping):
+            raise QuiesceError("invalid plan artifact")
+        remote = artifact.get("remote")
+        local_value = artifact.get("local")
+        digest = artifact.get("sha256")
+        size = artifact.get("bytes")
+        if (
+            not isinstance(remote, str)
+            or remote in seen
+            or before.get(remote) != digest
+            or not isinstance(local_value, str)
+            or not isinstance(digest, str)
+            or len(digest) != 64
+            or not isinstance(size, int)
+        ):
+            raise QuiesceError("invalid plan artifact")
+        seen.add(remote)
+        local = Path(local_value)
+        if _sha(local) != digest or local.stat().st_size != size:
+            raise QuiesceError("snapshot drift")
+        if _remote_sha(plan["host"], plan["port"], remote, run) != digest:
+            raise QuiesceError("snapshot drift")
+    if seen != set(before):
+        raise QuiesceError("invalid plan checksum inventory")
+    return plan
+
+
+def _receipt(plan: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        "format": RECEIPT_FORMAT,
+        "outcome": "quiesced",
+        "verified_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+        "host": plan["expected_host"],
+        "host_gpu_uuid": plan["gpu_uuids"][0],
+        "protected_gpu_uuid": plan["protected_uuid"],
+        "protected_gpu_pid": plan["protected_pid"],
+        "mapped_recovery_parent_pid": None,
+        "mapped_recovery_child_pids": [],
+        "terminated": [plan["child_pid"], plan["parent_pid"]],
+        "kill_sent": False,
+        "protected_pid": plan["protected_pid"],
+        "protected_uuid": plan["protected_uuid"],
+        "restart_argv": plan["restart_argv"],
+        "restart_command": shlex.join(plan["restart_argv"]),
+    }
+
+
+def _write_receipt(path: Path, receipt: Mapping[str, Any]) -> None:
+    if path.exists() or path.is_symlink():
+        raise QuiesceError("receipt already exists")
+    parent = path.parent
+    if not parent.is_dir() or parent.is_symlink():
+        raise QuiesceError("receipt parent must be a real existing directory")
+    temporary: Path | None = None
+    try:
+        fd, name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=parent)
+        temporary = Path(name)
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w") as handle:
+            json.dump(receipt, handle, indent=2, sort_keys=True)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.link(temporary, path)
+        temporary.unlink()
+        temporary = None
+        directory_fd = os.open(parent, os.O_RDONLY)
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
+    except FileExistsError as exc:
+        raise QuiesceError("receipt already exists") from exc
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def finalize(args: argparse.Namespace, run: Run = subprocess.run) -> dict[str, Any]:
+    if args.receipt.exists() or args.receipt.is_symlink():
+        raise QuiesceError("receipt already exists")
+    plan = _load_and_verify_plan(args.plan, run)
+    state = _state(plan["host"], plan["port"], plan["parent_pid"], plan["child_pid"], plan["protected_pid"], run)
+    _verify(state, plan, False)
+    processes = state.get("processes")
+    if not isinstance(processes, Mapping):
+        raise QuiesceError("PID drift")
+    if str(plan["parent_pid"]) in processes or str(plan["child_pid"]) in processes:
+        raise QuiesceError("campaign PID still present")
+    _inventory(state, plan, quiesced=True)
+    receipt = _receipt(plan)
+    _write_receipt(args.receipt, receipt)
+    return receipt
+
+
 def execute(args: argparse.Namespace, run: Run = subprocess.run) -> dict[str, Any]:
     if args.approve != APPROVAL:
         raise QuiesceError(f"execute requires --approve {APPROVAL}")
@@ -325,15 +434,7 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> dict[str, An
         raise QuiesceError("KILL is refused by default and by this implementation")
     if args.receipt.exists() or args.receipt.is_symlink():
         raise QuiesceError("receipt already exists")
-    plan = json.loads(args.plan.read_text())
-    if plan.get("format") != PLAN_FORMAT:
-        raise QuiesceError("invalid plan")
-    for artifact in plan["artifacts"]:
-        local = Path(artifact["local"])
-        if _sha(local) != artifact["sha256"] or local.stat().st_size != artifact["bytes"]:
-            raise QuiesceError("snapshot drift")
-        if _remote_sha(plan["host"], plan["port"], artifact["remote"], run) != artifact["sha256"]:
-            raise QuiesceError("snapshot drift")
+    plan = _load_and_verify_plan(args.plan, run)
     state = _state(plan["host"], plan["port"], plan["parent_pid"], plan["child_pid"], plan["protected_pid"], run)
     _verify(state, plan)
     _inventory(state, plan, quiesced=False)
@@ -358,29 +459,8 @@ def execute(args: argparse.Namespace, run: Run = subprocess.run) -> dict[str, An
     finally:
         if parent_stopped and _alive(plan, plan["parent_pid"], run):
             _signal_exact(plan, plan["parent_pid"], plan["parent_starttime"], "CONT", run)
-    receipt = {
-        "format": RECEIPT_FORMAT,
-        "outcome": "quiesced",
-        "verified_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
-        "host": plan["expected_host"],
-        "host_gpu_uuid": plan["gpu_uuids"][0],
-        "protected_gpu_uuid": plan["protected_uuid"],
-        "protected_gpu_pid": plan["protected_pid"],
-        "mapped_recovery_parent_pid": None,
-        "mapped_recovery_child_pids": [],
-        "terminated": [plan["child_pid"], plan["parent_pid"]],
-        "kill_sent": False,
-        "protected_pid": plan["protected_pid"],
-        "protected_uuid": plan["protected_uuid"],
-        "restart_argv": plan["restart_argv"],
-        "restart_command": shlex.join(plan["restart_argv"]),
-    }
-    fd = os.open(args.receipt, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "w") as handle:
-        json.dump(receipt, handle, indent=2, sort_keys=True)
-        handle.write("\n")
-        handle.flush()
-        os.fsync(handle.fileno())
+    receipt = _receipt(plan)
+    _write_receipt(args.receipt, receipt)
     return receipt
 
 
@@ -404,13 +484,16 @@ def parser() -> argparse.ArgumentParser:
     exe.add_argument("--approve", required=True)
     exe.add_argument("--timeout", type=float, default=30)
     exe.add_argument("--allow-kill", action="store_true")
+    final = subs.add_parser("finalize")
+    final.add_argument("--plan", type=Path, required=True)
+    final.add_argument("--receipt", type=Path, required=True)
     return result
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
-        value = prepare(args) if args.mode == "prepare" else execute(args)
+        value = prepare(args) if args.mode == "prepare" else execute(args) if args.mode == "execute" else finalize(args)
     except (QuiesceError, OSError, ValueError, KeyError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

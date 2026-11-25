@@ -134,6 +134,10 @@ def exe(tmp: Path) -> argparse.Namespace:
     )
 
 
+def final(tmp: Path) -> argparse.Namespace:
+    return argparse.Namespace(plan=tmp / "plan.json", receipt=tmp / "receipt.json")
+
+
 def ready(tmp: Path) -> tuple[Fake, argparse.Namespace]:
     fake = Fake()
     tool.prepare(prep(tmp), fake.run)
@@ -270,3 +274,71 @@ def test_rejects_gpu0_process_spawned_during_shutdown(tmp_path: Path) -> None:
         tool.execute(args, fake.run)
     assert 20268 in fake.alive
     assert args.receipt.exists() is False
+
+
+def test_finalize_revalidates_achieved_state_without_signals(tmp_path: Path) -> None:
+    fake, _ = ready(tmp_path)
+    fake.alive.difference_update({100, 101})
+    args = final(tmp_path)
+    receipt = tool.finalize(args, fake.run)
+    assert fake.signals == [] and fake.terms == []
+    assert fake.alive == {20268}
+    assert receipt["terminated"] == [101, 100]
+    assert json.loads(args.receipt.read_text()) == receipt
+    assert args.receipt.stat().st_mode & 0o777 == 0o600
+    assert list(tmp_path.glob(".receipt.json.*.tmp")) == []
+
+
+@pytest.mark.parametrize("alive", [{100, 20268}, {101, 20268}, {100, 101, 20268}])
+def test_finalize_rejects_exact_campaign_pid_still_present(tmp_path: Path, alive: set[int]) -> None:
+    fake, _ = ready(tmp_path)
+    fake.alive = alive
+    args = final(tmp_path)
+    with pytest.raises(tool.QuiesceError, match="campaign PID still present"):
+        tool.finalize(args, fake.run)
+    assert fake.signals == [] and not args.receipt.exists()
+
+
+def test_finalize_rejects_snapshot_and_remote_checksum_drift(tmp_path: Path) -> None:
+    fake, _ = ready(tmp_path)
+    fake.alive.difference_update({100, 101})
+    args = final(tmp_path)
+    plan = json.loads(args.plan.read_text())
+    Path(plan["artifacts"][0]["local"]).write_text("drift\n")
+    with pytest.raises(tool.QuiesceError, match="snapshot drift"):
+        tool.finalize(args, fake.run)
+    assert fake.signals == [] and not args.receipt.exists()
+
+    Path(plan["artifacts"][0]["local"]).write_bytes(fake.files["/r/base.jsonl"])
+    fake.files["/r/base.jsonl"] = b"remote drift\n"
+    with pytest.raises(tool.QuiesceError, match="snapshot drift"):
+        tool.finalize(args, fake.run)
+    assert fake.signals == [] and not args.receipt.exists()
+
+
+def test_finalize_rejects_gpu_or_protected_drift(tmp_path: Path) -> None:
+    fake, _ = ready(tmp_path)
+    fake.alive.difference_update({100, 101})
+    args = final(tmp_path)
+    fake._spawn(999, 1, "GPU-0")
+    with pytest.raises(tool.QuiesceError, match="unexpected GPU0 compute processes"):
+        tool.finalize(args, fake.run)
+    assert fake.signals == [] and not args.receipt.exists()
+
+    fake.alive.remove(999)
+    fake.state["processes"]["20268"]["gpu_uuid"] = "wrong"
+    with pytest.raises(tool.QuiesceError, match="protected PID/UUID drift"):
+        tool.finalize(args, fake.run)
+    assert fake.signals == [] and not args.receipt.exists()
+
+
+def test_finalize_rejects_mutated_plan_checksum_inventory(tmp_path: Path) -> None:
+    fake, _ = ready(tmp_path)
+    fake.alive.difference_update({100, 101})
+    args = final(tmp_path)
+    plan = json.loads(args.plan.read_text())
+    plan["remote_checksums_after"]["/r/base.jsonl"] = "0" * 64
+    args.plan.write_text(json.dumps(plan))
+    with pytest.raises(tool.QuiesceError, match="invalid plan checksum inventory"):
+        tool.finalize(args, fake.run)
+    assert fake.signals == [] and not args.receipt.exists()
