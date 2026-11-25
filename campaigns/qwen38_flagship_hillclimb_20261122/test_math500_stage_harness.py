@@ -224,7 +224,7 @@ def test_promotion_format_prompt_renders_real_locked_math_row() -> None:
     )
 
 
-def test_recovery_argv_uses_exact_tools_and_placement(tmp_path: Path) -> None:
+def test_recovery_argv_uses_exact_tools_and_candidate_placement(tmp_path: Path) -> None:
     repo = Path("/repo")
     lock = tmp_path / "lock.json"
     native = harness.STAGES["formatting"][0]
@@ -233,9 +233,26 @@ def test_recovery_argv_uses_exact_tools_and_placement(tmp_path: Path) -> None:
     assert argv[argv.index("--chunk-max-items") + 1] == "7"
     assert "--native-cpu-offload" not in argv
     offload = harness.recovery_argv(repo, lock, native, 8, "mapped-offload")
-    assert "--native-cpu-offload" in offload
-    mapped = harness.recovery_argv(repo, lock, harness.STAGES["math_map"][0], 8, "mapped-offload")
-    assert mapped[-3:] == ["--receiver-cpu-offload", "--mapped-source-device", "cuda:0"]
+    assert offload[-1:] == ["--native-cpu-offload"]
+
+    for mapped_arm in harness.STAGES["math_map"][:2]:
+        full_gpu = harness.recovery_argv(repo, lock, mapped_arm, 8, "native-1x80")
+        assert full_gpu[-4:] == [
+            "--receiver-devices", "cuda:0", "--mapped-source-device", "cuda:0"]
+        offloaded = harness.recovery_argv(repo, lock, mapped_arm, 8, "mapped-offload")
+        assert offloaded[-3:] == [
+            "--receiver-cpu-offload", "--mapped-source-device", "cuda:0"]
+
+
+def test_recovery_argv_fails_closed_on_unknown_arm_or_placement(tmp_path: Path) -> None:
+    repo = Path("/repo")
+    lock = tmp_path / "lock.json"
+    mapped = harness.STAGES["math_map"][0]
+    with pytest.raises(harness.HarnessError, match="unsupported recovery placement"):
+        harness.recovery_argv(repo, lock, mapped, 8, "implicit-default")
+    unknown = harness.Arm("unknown", "promotion_math500_format@off", "other:receiver")
+    with pytest.raises(harness.HarnessError, match="unsupported recovery arm placement kind"):
+        harness.recovery_argv(repo, lock, unknown, 8, "native-1x80")
 
 
 def test_write_once_is_idempotent_but_never_clobbers(tmp_path: Path) -> None:

@@ -255,16 +255,28 @@ def scoring_lock(repo: Path, output_root: Path, panel_path: Path) -> Path:
     return path
 
 
+def placement_argv(arm: Arm, placement: str) -> list[str]:
+    """Return the exact candidate-specific placement overrides, failing closed."""
+    if arm.arm.startswith("map:"):
+        if placement == "native-1x80":
+            return ["--receiver-devices", "cuda:0", "--mapped-source-device", "cuda:0"]
+        if placement == "mapped-offload":
+            return ["--receiver-cpu-offload", "--mapped-source-device", "cuda:0"]
+    elif arm.arm == "native:receiver":
+        if placement == "native-1x80":
+            return []
+        if placement == "mapped-offload":
+            return ["--native-cpu-offload"]
+    else:
+        raise HarnessError(f"unsupported recovery arm placement kind: {arm.arm}")
+    raise HarnessError(f"unsupported recovery placement: {placement}")
+
+
 def recovery_argv(repo: Path, lock: Path, arm: Arm, max_items: int, placement: str) -> list[str]:
     argv = [sys.executable, "-m", "campaigns.qwen38_flagship_hillclimb_20261122.exact_id_recovery",
             "--pipeline", str(repo / PIPELINE), "--step-key", arm.eval_key,
             "--item-lock", str(lock), "--gpus", "1x80", "--chunk-max-items", str(max_items)]
-    if placement == "mapped-offload":
-        if arm.arm.startswith("map:"):
-            argv += ["--receiver-cpu-offload", "--mapped-source-device", "cuda:0"]
-        else:
-            argv += ["--native-cpu-offload"]
-    return argv
+    return [*argv, *placement_argv(arm, placement)]
 
 
 def run_checked(argv: Sequence[str], *, repo: Path, env: Mapping[str, str]) -> subprocess.CompletedProcess[str]:
