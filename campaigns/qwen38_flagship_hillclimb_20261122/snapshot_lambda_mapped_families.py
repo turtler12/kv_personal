@@ -129,6 +129,7 @@ def _families(plan: Mapping[str, Any]) -> list[dict[str, Any]]:
             planned_rids.append(f"{item_id}|{pass_name}")
         if len(set(planned_rids)) != len(planned_rids):
             raise SnapshotError(f"mapped plan has duplicate RIDs for cell {index!r}")
+        cell_rids = frozenset(planned_rids)
         identity = (arm, cell.get("eval_id"), result_key)
         family = by_path.setdefault(relative, {
             "relative": relative,
@@ -136,12 +137,15 @@ def _families(plan: Mapping[str, Any]) -> list[dict[str, Any]]:
             "eval_id": cell.get("eval_id"),
             "result_key": result_key,
             "cell_indexes": [],
-            "planned_rids": frozenset(planned_rids),
+            "planned_rids": set(),
         })
         if (family["arm"], family["eval_id"], family["result_key"]) != identity:
             raise SnapshotError(f"conflicting mapped family definitions for {relative}")
-        if family["planned_rids"] != frozenset(planned_rids):
-            raise SnapshotError(f"conflicting mapped family RID definitions for {relative}")
+        duplicate_rids = family["planned_rids"] & cell_rids
+        if duplicate_rids:
+            duplicate = sorted(duplicate_rids)[0]
+            raise SnapshotError(f"duplicate mapped family RID definition {duplicate!r} for {relative}")
+        family["planned_rids"].update(cell_rids)
         family["cell_indexes"].append(index)
     if not mapped_cells or not by_path:
         raise SnapshotError("TP2 plan contains no mapped families")

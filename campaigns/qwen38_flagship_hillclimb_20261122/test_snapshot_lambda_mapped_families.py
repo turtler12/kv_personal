@@ -31,7 +31,7 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path]:
             "canonical_result_relative": relative.as_posix(),
             "source_kind": "missing",
             "id_count": 1,
-            "units": [{"id": f"planned-{key}"}],
+            "units": [{"id": f"planned-{key}-{index}"}],
         })
         if not (root / relative).exists():
             _rowlog(root / relative, key)
@@ -77,7 +77,7 @@ def test_accepts_missing_shard_only_when_base_contains_every_planned_rid(tmp_pat
     shard = next(root.rglob("aaa.shard0.jsonl"))
     shard.unlink()
     base = next(root.rglob("aaa.jsonl"))
-    _rowlog(base, "aaa", rids=["planned-aaa|first"])
+    _rowlog(base, "aaa", rids=["planned-aaa-0|first", "planned-aaa-2|first"])
     manifest = tool.snapshot(source_root=root, plan_path=plan, output=tmp_path / "complete.json")
     family = next(item for item in manifest["families"] if item["result_key"] == "aaa")
     assert family["shard_absent_base_complete"] is True
@@ -85,13 +85,27 @@ def test_accepts_missing_shard_only_when_base_contains_every_planned_rid(tmp_pat
 
     root, plan = _fixture(tmp_path / "incomplete")
     next(root.rglob("aaa.shard0.jsonl")).unlink()
-    with pytest.raises(tool.SnapshotError, match="lacks planned RID 'planned-aaa\\|first'"):
+    _rowlog(next(root.rglob("aaa.jsonl")), "aaa", rids=["planned-aaa-0|first"])
+    with pytest.raises(tool.SnapshotError, match="lacks planned RID 'planned-aaa-2\\|first'"):
         tool.snapshot(source_root=root, plan_path=plan, output=tmp_path / "one.json")
     assert not (tmp_path / "one.json").exists()
 
 
-def test_fails_closed_on_shard_symlink_and_bad_header(tmp_path: Path) -> None:
+def test_rejects_duplicate_rid_definitions_across_shared_family_cells(tmp_path: Path) -> None:
+    root, plan = _fixture(tmp_path)
+    value = json.loads(plan.read_text())
+    value["cells"][2]["units"] = value["cells"][0]["units"]
+    plan.write_text(json.dumps(value))
 
+    with pytest.raises(
+        tool.SnapshotError,
+        match="duplicate mapped family RID definition 'planned-aaa-0\\|first'",
+    ):
+        tool.snapshot(source_root=root, plan_path=plan, output=tmp_path / "duplicate.json")
+    assert not (tmp_path / "duplicate.json").exists()
+
+
+def test_fails_closed_on_shard_symlink_and_bad_header(tmp_path: Path) -> None:
     root, plan = _fixture(tmp_path / "link")
     base = next(root.rglob("aaa.jsonl"))
     target = base.with_suffix(".real")
@@ -161,7 +175,7 @@ def test_second_pass_detects_new_shard_for_base_complete_family(
     shard = next(root.rglob("aaa.shard0.jsonl"))
     shard.unlink()
     base = next(root.rglob("aaa.jsonl"))
-    _rowlog(base, "aaa", rids=["planned-aaa|first"])
+    _rowlog(base, "aaa", rids=["planned-aaa-0|first", "planned-aaa-2|first"])
     original = tool._read_exact
     created = False
 
