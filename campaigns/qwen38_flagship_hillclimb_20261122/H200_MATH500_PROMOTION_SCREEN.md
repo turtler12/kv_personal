@@ -20,9 +20,16 @@ The runner pins and reports:
 - SHA256 pins for the manifest, model files, pair, recipes, and exact recovery
   implementation.
 
-The supplied stage harness must itself be a regular, non-symlink local file with
-an explicit SHA256. This lets a deployment bundle use the existing exact recovery
-and model-loading implementation while preventing an unreviewed harness swap.
+The supplied stage harness is
+`campaigns/qwen38_flagship_hillclimb_20261122/math500_stage_harness.py`. It is a
+regular local executable whose SHA256 must be supplied to the guard runner. It
+uses `configs/pipelines/qwen3.5-4b-q38-math500-promotion-20261124.toml` and a
+32-row schema-v2 lock derived from the frozen 500-row lock. Generation is always
+delegated to `exact_id_recovery.py`; completed arms are scored by
+`exact_score_recovery.py` with `math500@v1`. The harness pins the source commit,
+model revisions, pipeline, eval config, lock, recovery tools, scorer, and scorer
+worker hashes in every immutable evidence record.
+
 
 ## Mandatory guards
 
@@ -60,8 +67,11 @@ After reviewing preflight, run `probe-load` with the same identity and guard
 arguments. Only after probe-load succeeds may `execute` be called, with
 `--probe-report` pointing to that exact stage's probe report. The GPU state in the
 probe report must still match. Execution is bounded by `--max-items` in `[1, 32]`,
-with a default of 8. Repeated calls resume through the stage harness's RowLog
-semantics and must never replace prior outputs.
+with a default of 8. The harness chooses the first incomplete arm in fixed stage
+order and runs only chunk zero, so every invocation is bounded by `--max-items`.
+Repeated calls re-plan against canonical RowLogs under `<output-root>/kvt` and
+resume without replacing prior rows. Exact panel locks and evidence JSON files
+are create-once and may only be reused when byte-identical.
 
 For later stages, declare exact predecessors in order:
 

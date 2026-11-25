@@ -1,0 +1,53 @@
+extends = "_defaults"
+
+[defaults]
+split = "ctx"
+order = "bench"
+task_splits = false
+chance = "none"
+data = ["eval-raw"]
+score_after_think = false
+[defaults.off]
+mode = "generate"
+format = "chat"
+sampling = "nothink"
+[defaults.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+
+[promotion_math500_frozen]
+bench = "math500"
+modes = ["off", "on"]
+input = "short"
+output = "long"
+n = 500
+scorer = "math500"
+label = "Promotion MATH-500 frozen prompt"
+[promotion_math500_frozen.prompt]
+context = "{problem}"
+question = 'Solve the problem above. Put your final answer within \boxed{{}}.'
+[promotion_math500_frozen.off]
+budget_first = 4096
+budget_retry = 16384
+[promotion_math500_frozen.on]
+budget_first = 4096
+budget_retry = 16384
+
+[promotion_math500_format]
+bench = "math500"
+modes = ["off", "on"]
+input = "short"
+output = "long"
+n = 500
+scorer = "math500"
+label = "Promotion MATH-500 exact final-box prompt"
+[promotion_math500_format.prompt]
+context = "{problem}"
+question = 'Solve the problem above. End your response with exactly one final line: Final answer: \boxed{...}'
+[promotion_math500_format.off]
+budget_first = 4096
+budget_retry = 16384
+[promotion_math500_format.on]
+budget_first = 4096
+budget_retry = 16384

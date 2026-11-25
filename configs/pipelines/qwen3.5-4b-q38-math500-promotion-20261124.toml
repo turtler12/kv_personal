@@ -1,0 +1,21 @@
+# Fixed local-only MATH-500 promotion screen pipeline.
+# The stage harness selects only the 32 checksum-locked IDs through exact_id_recovery.
+gpus = 1
+evals = ["promotion_math500_frozen", "promotion_math500_format"]
+think = ["off", "on"]
+pass = "full"
+screen_n = 500
+allow_paid = false
+retries = 0
+
+[speed]
+tensor_parallel = 1
+allow_slow = ["kernel triton paged decode*", "eager decode"]
+
+[[jobs]]
+pair = "qwen3.5-4b__qwen3.8-27b"
+maps = ["sup1k_s2_tok", "task_math500_t1024"]
+arms = ["map:sup1k_s2_tok", "map:task_math500_t1024", "native:receiver"]
+natives = { "qwen3.8-27b" = "hf" }
+mapped = "hf"
+source_backend = "hf"
