@@ -321,9 +321,9 @@ def execute(selection_path: Path, selection_sha256: str, plan_path: Path, output
 
     score_argv = [sys.executable, "-m", "campaigns.qwen38_flagship_hillclimb_20261122.exact_score_recovery",
                   "--pipeline", str(repo / screen.PIPELINE), "--score-key", candidate.arm.score_key,
-                  "--item-lock", str(lock), "--base", str(result_path)]
+                  "--item-lock", str(lock), "--base", str(canonical_result)]
     run_checked(score_argv, repo, env)
-    score_path = result_path.with_suffix(".scores") / "math500@v1.jsonl"
+    score_path = canonical_result.with_suffix(".scores") / "math500@v1.jsonl"
     score_rows = rowlog_count(score_path)
     if score_rows < 500:
         raise PromotionError("exact scorer produced fewer than 500 physical score rows")

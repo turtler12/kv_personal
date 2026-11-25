@@ -202,9 +202,15 @@ def test_execute_complete_path_emits_immutable_result_and_score_provenance(
     })
     monkeypatch.setattr(screen, "recovery_argv", lambda *args: ["recover"])
 
+    score_argv: list[str] | None = None
+
     def run_checked(argv: list[str], repo: Path, env: dict[str, str]) -> object:
+        nonlocal score_argv
         if any("exact_score_recovery" in arg for arg in argv):
-            score = result_path.with_suffix(".scores") / "math500@v1.jsonl"
+            score_argv = argv
+            base_index = argv.index("--base") + 1
+            assert argv[base_index] == str(canonical_result_path)
+            score = canonical_result_path.with_suffix(".scores") / "math500@v1.jsonl"
             score.parent.mkdir(parents=True, exist_ok=True)
             score.write_text(
                 json.dumps({"header": {"result_key": "fixed", "scorer": "math500@v1"}}) + "\n"
@@ -223,9 +229,11 @@ def test_execute_complete_path_emits_immutable_result_and_score_provenance(
     assert promotion.sha256_file(score_record) == result["score_provenance_sha256"]
     result_provenance = json.loads(result_record.read_text())
     score_provenance = json.loads(score_record.read_text())
+    assert score_argv is not None
     assert result_provenance["result_path"] == str(result_path)
     assert score_provenance["score_path"] == str(
-        result_path.with_suffix(".scores") / "math500@v1.jsonl")
+        canonical_result_path.with_suffix(".scores") / "math500@v1.jsonl")
+    assert score_provenance["score_command"] == score_argv
     assert score_provenance["physical_score_rows"] == 500
 
 
