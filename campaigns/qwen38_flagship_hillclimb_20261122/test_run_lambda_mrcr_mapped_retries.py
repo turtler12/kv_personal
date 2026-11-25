@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from argparse import Namespace
 from pathlib import Path
 
 import pytest
@@ -106,6 +107,89 @@ def test_reports_are_no_clobber_and_lambda_identity_is_pinned(tmp_path: Path) ->
     assert runner.guard.HOST_GPU_UUID == "GPU-34d98cf2-c687-0a14-3022-4043241b60d8"
     assert runner.guard.PROTECTED_GPU_UUID == "GPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303"
     assert runner.guard.PROTECTED_GPU_PID == 20268
+
+
+def test_guarded_action_rejects_recovery_race_before_command(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    calls: list[str] = []
+    args = Namespace(
+        native_recovery_lock=tmp_path / "native.lock",
+        mapped_recovery_lock=tmp_path / "mapped.lock",
+        max_gpu0_used_mib=1024,
+        max_gpu0_utilization=1,
+        settle_timeout_seconds=3.0,
+        settle_poll_seconds=0.25,
+    )
+
+    def reject(_proc_root: Path, lock_paths: tuple[Path, Path]) -> None:
+        assert lock_paths == (args.native_recovery_lock, args.mapped_recovery_lock)
+        calls.append("recovery")
+        raise runner.guard.GuardError("recovery lock exists")
+
+    monkeypatch.setattr(runner.guard, "assert_no_mapped_recovery", reject)
+    monkeypatch.setattr(runner.guard, "assert_lambda_gpus",
+                        lambda *_args: calls.append("gpu"))
+    monkeypatch.setattr(runner, "_run_checked",
+                        lambda *_args, **_kwargs: calls.append("command"))
+    with pytest.raises(runner.guard.GuardError, match="recovery lock"):
+        runner.run_guarded_action(["python", "harness.py"], args, run=lambda *_a, **_k: None)
+    assert calls == ["recovery"]
+
+
+def test_guarded_action_settles_and_revalidates_exact_gpu_state(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    calls: list[object] = []
+    args = Namespace(
+        native_recovery_lock=tmp_path / "native.lock",
+        mapped_recovery_lock=tmp_path / "mapped.lock",
+        max_gpu0_used_mib=512,
+        max_gpu0_utilization=0,
+        settle_timeout_seconds=4.0,
+        settle_poll_seconds=0.5,
+    )
+    settled = {
+        "gpu0": {"uuid": runner.guard.HOST_GPU_UUID},
+        "protected_gpu1": {"uuid": runner.guard.PROTECTED_GPU_UUID},
+        "protected_process": {"pid": runner.guard.PROTECTED_GPU_PID},
+    }
+    monkeypatch.setattr(runner.guard, "assert_no_mapped_recovery",
+                        lambda proc_root, lock_paths: calls.append(("recovery", proc_root, lock_paths)))
+    monkeypatch.setattr(runner.guard, "assert_lambda_gpus",
+                        lambda max_used, max_util: calls.append(("gpu", max_used, max_util)))
+    monkeypatch.setattr(runner, "_run_checked",
+                        lambda argv, run: calls.append(("command", argv)))
+
+    def settle(**kwargs):
+        calls.append(("settle", kwargs))
+        return settled
+
+    monkeypatch.setattr(runner.guard, "wait_for_post_harness_settle", settle)
+    assert runner.run_guarded_action(["python", "harness.py"], args, run=object()) == settled
+    assert [entry[0] for entry in calls] == ["recovery", "gpu", "command", "settle"]
+    settle_kwargs = calls[-1][1]
+    assert settle_kwargs["lock_paths"] == (args.native_recovery_lock, args.mapped_recovery_lock)
+    assert settle_kwargs["timeout_seconds"] == 4.0
+    assert settled["protected_process"]["pid"] == runner.guard.PROTECTED_GPU_PID
+
+
+def test_probe_execute_require_explicit_recovery_locks_but_status_does_not(
+        tmp_path: Path) -> None:
+    common = ["--expected-manifest-sha256", "a" * 64, "--plan", str(PLAN),
+              "--expected-plan-sha256", "b" * 64, "--item-lock", str(MANIFEST),
+              "--expected-item-lock-sha256", "c" * 64, "--blocked-manifest", str(MANIFEST),
+              "--expected-source-commit", "d" * 40, "--kvt-root", str(tmp_path),
+              "--report", str(tmp_path / "r.json")]
+    assert runner.parse_args(["status", *common]).native_recovery_lock is None
+    with pytest.raises(SystemExit):
+        runner.parse_args(["probe", *common, "--quiesce-receipt", str(MANIFEST),
+                           "--quiesce-receipt-sha256", "e" * 64])
+    parsed = runner.parse_args([
+        "probe", *common, "--quiesce-receipt", str(MANIFEST),
+        "--quiesce-receipt-sha256", "e" * 64,
+        "--native-recovery-lock", str(tmp_path / "native.lock"),
+        "--mapped-recovery-lock", str(tmp_path / "mapped.lock"),
+    ])
+    assert parsed.settle_timeout_seconds == runner.guard.DEFAULT_SETTLE_TIMEOUT_SECONDS
 
 
 def test_probe_first_cli_and_local_only_source_contract(tmp_path: Path) -> None:

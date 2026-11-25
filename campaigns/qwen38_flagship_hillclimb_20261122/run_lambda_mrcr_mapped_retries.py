@@ -145,12 +145,31 @@ def pending_batches(targets: Sequence[Mapping[str, Any]], results: Mapping[int, 
     return batches
 
 
+def run_guarded_action(argv: Sequence[str], args: argparse.Namespace, *, run) -> dict[str, Any]:
+    """Run one GPU action only inside exact recovery/GPU guards, then settle."""
+    lock_paths = (args.native_recovery_lock, args.mapped_recovery_lock)
+    guard.assert_no_mapped_recovery(Path("/proc"), lock_paths)
+    guard.assert_lambda_gpus(args.max_gpu0_used_mib, args.max_gpu0_utilization)
+    _run_checked(argv, run=run)
+    return guard.wait_for_post_harness_settle(
+        proc_root=Path("/proc"), lock_paths=lock_paths,
+        max_gpu0_used_mib=args.max_gpu0_used_mib,
+        max_gpu0_utilization=args.max_gpu0_utilization,
+        timeout_seconds=args.settle_timeout_seconds,
+        poll_seconds=args.settle_poll_seconds,
+    )
+
+
 def authorization(manifest_sha256: str, receipt_sha256: str, args: argparse.Namespace,
                   index: int, rids: Sequence[str], prefix: Mapping[str, Any]) -> dict[str, Any]:
     return {"manifest_sha256": manifest_sha256, "quiesce_receipt_sha256": receipt_sha256,
             "plan_sha256": args.expected_plan_sha256, "item_lock_sha256": args.expected_item_lock_sha256,
             "source_commit": args.expected_source_commit, "kvt_root": str(args.kvt_root.resolve()),
             "cell_index": index, "rids": list(rids), "rowlog_prefix": prefix,
+            "native_recovery_lock": str(args.native_recovery_lock.resolve()),
+            "mapped_recovery_lock": str(args.mapped_recovery_lock.resolve()),
+            "settle_timeout_seconds": args.settle_timeout_seconds,
+            "settle_poll_seconds": args.settle_poll_seconds,
             "gpu0_uuid": guard.HOST_GPU_UUID, "protected_gpu1_uuid": guard.PROTECTED_GPU_UUID,
             "protected_gpu1_pid": guard.PROTECTED_GPU_PID}
 
@@ -192,6 +211,8 @@ def run(args: argparse.Namespace, command_runner=subprocess.run) -> dict[str, An
         raise ExecutorError(f"--max-items must be between 1 and {MAX_ITEMS}")
     guard.load_quiesce_receipt(args.quiesce_receipt, args.quiesce_receipt_sha256)
     verify_source_commit(args.expected_source_commit, run=local_run)
+    guard.assert_no_mapped_recovery(
+        Path("/proc"), (args.native_recovery_lock, args.mapped_recovery_lock))
     guard.assert_lambda_gpus(args.max_gpu0_used_mib, args.max_gpu0_utilization)
     index, pending = batches[0]
     rids = pending[:args.max_items]
@@ -207,13 +228,15 @@ def run(args: argparse.Namespace, command_runner=subprocess.run) -> dict[str, An
     auth = authorization(args.expected_manifest_sha256, args.quiesce_receipt_sha256, args, index, rids, prefix)
     report["authorization"] = auth
     if args.action == "probe":
-        _run_checked([*argv, "--probe-load", "--chunk", "0"], run=local_run)
+        report["gpu_after"] = run_guarded_action(
+            [*argv, "--probe-load", "--chunk", "0"], args, run=local_run)
         return report
     load_probe(args.probe_report, args.probe_report_sha256, auth)
-    guard.assert_lambda_gpus(args.max_gpu0_used_mib, args.max_gpu0_utilization)
     if rowlog_prefix(results[index]) != prefix:
         raise ExecutorError("RowLog changed after probe authorization")
-    _run_checked([*argv, "--execute", "--chunk", "0", "--shard", "0", "--n-shards", "1"], run=local_run)
+    report["gpu_after"] = run_guarded_action(
+        [*argv, "--execute", "--chunk", "0", "--shard", "0", "--n-shards", "1"],
+        args, run=local_run)
     require_exact_append(results[index], prefix, rids)
     report["executed_rids"] = list(rids)
     return report
@@ -234,15 +257,24 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--quiesce-receipt", type=Path)
     parser.add_argument("--quiesce-receipt-sha256")
+    parser.add_argument("--native-recovery-lock", type=Path)
+    parser.add_argument("--mapped-recovery-lock", type=Path)
     parser.add_argument("--probe-report", type=Path)
     parser.add_argument("--probe-report-sha256")
     parser.add_argument("--max-items", type=int, default=4)
     parser.add_argument("--max-gpu0-used-mib", type=int, default=1024)
     parser.add_argument("--max-gpu0-utilization", type=int, default=1)
     parser.add_argument("--cpu-offload-gpu-weight", type=float, default=1.0)
+    parser.add_argument("--settle-timeout-seconds", type=float,
+                        default=guard.DEFAULT_SETTLE_TIMEOUT_SECONDS)
+    parser.add_argument("--settle-poll-seconds", type=float,
+                        default=guard.DEFAULT_SETTLE_POLL_SECONDS)
     args = parser.parse_args(argv)
     if args.action != "status" and (args.quiesce_receipt is None or not args.quiesce_receipt_sha256):
         parser.error("probe/execute require the pinned quiesce receipt")
+    if args.action != "status" and (
+            args.native_recovery_lock is None or args.mapped_recovery_lock is None):
+        parser.error("probe/execute require explicit native and mapped recovery locks")
     if args.action == "execute" and (args.probe_report is None or not args.probe_report_sha256):
         parser.error("execute requires the pinned successful probe report")
     return args
