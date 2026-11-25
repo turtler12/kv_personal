@@ -34,7 +34,9 @@ def _fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, target: str = "
     ids = [f"item-{index:03d}" for index in range(200)]
     retry_ids = ids[:16]
     item_lock = tmp_path / "item-lock.json"
-    _write(item_lock, {"schema_version": 2, "evals": {tool.EVAL_ID: {"n": 200, "items": [{"id": item_id} for item_id in ids]}}})
+    items = [{"id": item_id, "prompt_sha256": hashlib.sha256(f"prompt:{item_id}".encode()).hexdigest()}
+             for item_id in ids]
+    _write(item_lock, {"schema_version": 2, "evals": {tool.EVAL_ID: {"n": 200, "items": items}}})
     lock_sha = hashlib.sha256(item_lock.read_bytes()).hexdigest()
     manifest = tmp_path / "manifest.json"
     _write(manifest, {
@@ -49,8 +51,10 @@ def _fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, target: str = "
         ],
     })
     targets = tmp_path / "targets.json"
+    comparability = tool._population_contract({"items": items}, tuple(ids))
     _write(targets, {"format": "qwen38-competitor-targets-v1", "strictly_beat": True,
-                     "targets": {tool.EVAL_ID: {"n": 200, "score": target}}})
+                     "targets": {tool.EVAL_ID: {"n": 200, "score": target,
+                                                       "comparability": comparability}}})
     header = {"format": "kvt-results-v1", "result_key": "0123456789abcdef",
               "eval_id": tool.EVAL_ID, "arm_label": "map:test"}
     base = tmp_path / "base.jsonl"
@@ -86,6 +90,7 @@ def test_integrates_exact_family_scores_and_pins_route(tmp_path: Path, monkeypat
     ).hexdigest()
     for output in report["outputs"]:
         assert hashlib.sha256((destination / output["path"]).read_bytes()).hexdigest() == output["sha256"]
+    assert report["pins"]["target_comparability"]["item_population_sha256"] == route["item_population_sha256"]
     assert report["pins"]["route_input_sha256"] == hashlib.sha256((destination / "route-input.json").read_bytes()).hexdigest()
 
 
@@ -135,6 +140,40 @@ def test_requires_exact_population_and_strict_target_win(tmp_path: Path, monkeyp
 
     fixture = _fixture(tmp_path / "strict", monkeypatch, target="1.0")
     with pytest.raises(tool.IntegrationError, match="does not strictly beat"):
+        _integrate(fixture)
+    assert not fixture["destination"].exists()
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["item_population_sha256", "prompt_population_sha256", "dataset", "prompt_contract", "scorer", "aggregation"],
+)
+def test_rejects_missing_or_mismatched_target_comparability_pin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field: str
+) -> None:
+    fixture = _fixture(tmp_path, monkeypatch)
+    targets = json.loads(fixture["targets"].read_text())
+    comparability = targets["targets"][tool.EVAL_ID]["comparability"]
+    if field == "item_population_sha256":
+        comparability.pop(field)
+    elif field == "dataset":
+        comparability[field]["revision"] = "different"
+    else:
+        comparability[field] = "different"
+    _write(fixture["targets"], targets)
+
+    with pytest.raises(tool.IntegrationError, match="target is not comparable"):
+        _integrate(fixture)
+    assert not fixture["destination"].exists()
+
+
+def test_rejects_frozen_unpinned_mrcr_target(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fixture = _fixture(tmp_path, monkeypatch)
+    targets = json.loads(fixture["targets"].read_text())
+    targets["targets"][tool.EVAL_ID].pop("comparability")
+    _write(fixture["targets"], targets)
+
+    with pytest.raises(tool.IntegrationError, match="target is not comparable"):
         _integrate(fixture)
     assert not fixture["destination"].exists()
 

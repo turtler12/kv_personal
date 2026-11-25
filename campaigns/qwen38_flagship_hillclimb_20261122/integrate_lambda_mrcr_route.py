@@ -38,6 +38,10 @@ ROUTE_FORMAT = "qwen38-mrcr-route-input-v1"
 EVAL_ID = "parity_mrcr200@off"
 SCORER = "mrcr@v1"
 POPULATION = 200
+DATASET_REPO = "openai/mrcr"
+DATASET_REVISION = "f4c69fae7cf81f7ca26b9fee34b392a50f6b8a1d"
+PROMPT_CONTRACT = "mrcr-v2-real-chat-history-final-ask-native"
+AGGREGATION_CONTRACT = "arithmetic-mean-of-locked-item-scores"
 DEFAULT_MANIFEST = Path(__file__).with_name("lambda_mrcr_mapped_retries_20261124.json")
 DEFAULT_TARGETS = Path(__file__).with_name("qwen38_competitor_targets_frozen_20261122.json")
 FORBIDDEN_NAMES = {"ssh", "scp", "rsync", "curl", "wget"}
@@ -119,7 +123,22 @@ def _read_rowlog(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     return dict(first["header"]), rows
 
 
-def _load_population(item_lock: Path) -> tuple[tuple[str, ...], str]:
+def _population_contract(entry: Mapping[str, Any], ids: tuple[str, ...]) -> Mapping[str, Any]:
+    items = entry["items"]
+    prompt_hashes = tuple(row.get("prompt_sha256") if isinstance(row, Mapping) else None for row in items)
+    if any(not isinstance(value, str) or len(value) != 64 for value in prompt_hashes):
+        raise IntegrationError("item lock MRCR prompts are not checksum-pinned")
+    return {
+        "item_population_sha256": _sha256_bytes(("\n".join(ids) + "\n").encode()),
+        "prompt_population_sha256": _sha256_bytes(("\n".join(prompt_hashes) + "\n").encode()),
+        "dataset": {"repo": DATASET_REPO, "revision": DATASET_REVISION},
+        "prompt_contract": PROMPT_CONTRACT,
+        "scorer": SCORER,
+        "aggregation": AGGREGATION_CONTRACT,
+    }
+
+
+def _load_population(item_lock: Path) -> tuple[tuple[str, ...], str, Mapping[str, Any]]:
     lock = _load_object(item_lock, "item lock")
     if lock.get("schema_version") != 2:
         raise IntegrationError("MRCR integration requires the exact schema-v2 item lock")
@@ -131,7 +150,7 @@ def _load_population(item_lock: Path) -> tuple[tuple[str, ...], str]:
     ids = tuple(row.get("id") if isinstance(row, Mapping) else None for row in items)
     if any(not isinstance(item_id, str) or not item_id for item_id in ids) or len(set(ids)) != POPULATION:
         raise IntegrationError("item lock MRCR IDs are malformed or duplicated")
-    return ids, _sha256(item_lock)  # type: ignore[return-value]
+    return ids, _sha256(item_lock), _population_contract(entry, ids)  # type: ignore[return-value]
 
 
 def _load_retry_families(manifest_path: Path, item_lock_sha: str) -> tuple[dict[str, tuple[str, ...]], str]:
@@ -159,7 +178,7 @@ def _load_retry_families(manifest_path: Path, item_lock_sha: str) -> tuple[dict[
     return families, _sha256(manifest_path)
 
 
-def _load_target(targets_path: Path) -> tuple[float, str]:
+def _load_target(targets_path: Path, expected_contract: Mapping[str, Any]) -> tuple[float, str]:
     targets = _load_object(targets_path, "frozen targets")
     if targets.get("format") != "qwen38-competitor-targets-v1" or targets.get("strictly_beat") is not True:
         raise IntegrationError("frozen targets do not require strict improvement")
@@ -171,6 +190,12 @@ def _load_target(targets_path: Path) -> tuple[float, str]:
         score = math.nan
     if not math.isfinite(score):
         raise IntegrationError("frozen MRCR target is missing, non-finite, or not pinned to 200 items")
+    contract = target.get("comparability") if isinstance(target, Mapping) else None
+    if not isinstance(contract, Mapping) or contract != expected_contract:
+        raise IntegrationError(
+            "frozen MRCR target is not comparable: exact item population, prompts, dataset revision, "
+            "scorer version, and aggregation pins are required"
+        )
     return score, _sha256(targets_path)
 
 
@@ -255,9 +280,9 @@ def integrate(*, item_lock: Path, manifest_path: Path, targets_path: Path, pipel
     """Create one immutable result/score/route bundle, or create nothing."""
     if destination.exists() or destination.is_symlink():
         raise IntegrationError(f"destination already exists: {destination}")
-    ids, lock_sha = _load_population(item_lock)
+    ids, lock_sha, population_contract = _load_population(item_lock)
     retry_families, manifest_sha = _load_retry_families(manifest_path, lock_sha)
-    target, targets_sha = _load_target(targets_path)
+    target, targets_sha = _load_target(targets_path, population_contract)
     items = _score_items(pipeline, score_key, ids)
     first_header, _ = _read_rowlog(family_paths[0]) if family_paths else ({}, [])
     result_key = first_header.get("result_key")
@@ -293,12 +318,11 @@ def integrate(*, item_lock: Path, manifest_path: Path, targets_path: Path, pipel
     score_header = {"format": "kvt-scores-v1", "result_key": result_key, "scorer": SCORER}
     score_bytes = _canonical({"header": score_header}) + b"".join(_canonical(row) for row in scores)
     result_sha, score_sha = _sha256_bytes(result_bytes), _sha256_bytes(score_bytes)
-    population_sha = _sha256_bytes(("\n".join(ids) + "\n").encode())
     route = {
         "format": ROUTE_FORMAT, "eval_id": EVAL_ID, "physical_eval_id": EVAL_ID,
         "arm": header["arm_label"], "result_key": result_key, "row_count": POPULATION,
         "score": format(score, ".17g"), "target": format(target, ".17g"), "strict_improvement": True,
-        "item_population_sha256": population_sha, "item_lock_sha256": lock_sha,
+        "item_population_sha256": population_contract["item_population_sha256"], "item_lock_sha256": lock_sha,
         "result": {"path": result_name, "sha256": result_sha},
         "score_rowlog": {"path": score_name, "sha256": score_sha},
     }
@@ -309,7 +333,8 @@ def integrate(*, item_lock: Path, manifest_path: Path, targets_path: Path, pipel
         "population": POPULATION, "retry_rows": len(retry_rids), "result_rows": len(rows),
         "score": route["score"], "frozen_target": route["target"],
         "improvement": format(score - target, ".17g"), "strict_improvement": True,
-        "pins": {"item_lock_sha256": lock_sha, "retry_manifest_sha256": manifest_sha,
+        "pins": {"item_lock_sha256": lock_sha, "target_comparability": population_contract,
+                 "retry_manifest_sha256": manifest_sha,
                  "frozen_targets_sha256": targets_sha, "route_input_sha256": _sha256_bytes(route_bytes)},
         "inputs": [{"path": str(path.resolve()), "sha256": _sha256(path)} for path in family_paths],
         "outputs": [{"path": result_name, "sha256": result_sha}, {"path": score_name, "sha256": score_sha},
