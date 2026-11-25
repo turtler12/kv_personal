@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -26,7 +27,28 @@ def test_stage_contract_and_guard_argv_compatibility() -> None:
         "execute", "thinking", "mapped-offload", "GPU-fixed")
 
 
-def test_fixed_inputs_and_panel_lock_are_checksum_pinned(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_prompt_digest_matches_exact_recovery_semantics() -> None:
+    item = SimpleNamespace(
+        context="π context",
+        question="question",
+        options=("a", "b"),
+        history=(SimpleNamespace(role="user", content="hello"),),
+    )
+    canonical = {
+        "context": item.context,
+        "question": item.question,
+        "options": list(item.options),
+        "history": [{"role": "user", "content": "hello"}],
+    }
+    encoded = json.dumps(
+        canonical, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode()
+    assert harness.prompt_digest(item) == hashlib.sha256(encoded).hexdigest()
+
+
+def test_fixed_inputs_and_panel_lock_are_checksum_pinned(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     repo = Path(__file__).resolve().parents[2]
     plan_path = repo / "campaigns/qwen38_flagship_hillclimb_20261122/math500-promotion-screen-20261124.json"
     _, ids, pins = harness.validate_inputs(plan_path, repo)
@@ -49,6 +71,7 @@ def test_fixed_inputs_and_panel_lock_are_checksum_pinned(tmp_path: Path, monkeyp
     assert value["selection"] == {"kind": "pair_items_of", "pair": "qwen3.5-4b__qwen3.8-27b"}
     assert all(entry["n"] == 32 for entry in value["evals"].values())
     assert all([row["id"] for row in entry["items"]] == list(ids) for entry in value["evals"].values())
+    locked_digests: dict[str, dict[str, str]] = {}
     for eval_id, entry in value["evals"].items():
         rendered_by_id = {item.id: item for item in rendered(context, specs[eval_id], "eval")}
         assert entry["items"] == [
@@ -56,12 +79,23 @@ def test_fixed_inputs_and_panel_lock_are_checksum_pinned(tmp_path: Path, monkeyp
              "doc": rendered_by_id[item_id].doc}
             for item_id in ids
         ]
-    frozen = value["evals"]["promotion_math500_frozen@off"]["items"]
-    format_off = value["evals"]["promotion_math500_format@off"]["items"]
-    format_on = value["evals"]["promotion_math500_format@on"]["items"]
-    assert [row["prompt_sha256"] for row in frozen] != [row["prompt_sha256"] for row in format_off]
-    assert [row["prompt_sha256"] for row in format_off] == [row["prompt_sha256"] for row in format_on]
-    assert frozen is not format_off and format_off is not format_on
+        locked_ids = tuple(row["id"] for row in entry["items"])
+        digests = {row["id"]: row["prompt_sha256"] for row in entry["items"]}
+        assert locked_ids == ids
+        assert len(digests) == entry["n"] == 32
+        assert all(len(digest) == 64 for digest in digests.values())
+        locked_digests[eval_id] = digests
+    frozen = locked_digests["promotion_math500_frozen@off"]
+    format_off = locked_digests["promotion_math500_format@off"]
+    format_on = locked_digests["promotion_math500_format@on"]
+    assert frozen != format_off
+    assert format_off == format_on
+    assert value["evals"]["promotion_math500_frozen@off"]["items"] is not value["evals"][
+        "promotion_math500_format@off"
+    ]["items"]
+    assert value["evals"]["promotion_math500_format@off"]["items"] is not value["evals"][
+        "promotion_math500_format@on"
+    ]["items"]
     first = lock.read_bytes()
     assert harness.panel_lock(repo, tmp_path, ids) == lock
     assert lock.read_bytes() == first

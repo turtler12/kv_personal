@@ -22,7 +22,6 @@ from typing import Any
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from campaigns.frozen_scoring_parity_20261122.materialize_lock import digest as prompt_digest
 from campaigns.qwen38_flagship_hillclimb_20261122.math500_promotion_screen import validate_plan
 from kvt.pipeline.dag import load_context
 from kvt.pipeline.steps import eval_items_of
@@ -102,6 +101,19 @@ def sha256_file(path: Path) -> str:
         for block in iter(lambda: source.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def prompt_digest(item: Any) -> str:
+    """Match exact_id_recovery.prompt_digest without importing its model runtime."""
+    history = [{"role": message.role, "content": message.content} for message in item.history]
+    value = {
+        "context": item.context,
+        "question": item.question,
+        "options": list(item.options),
+        "history": history,
+    }
+    raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(raw).hexdigest()
 
 
 def stable_sha(value: object) -> str:
