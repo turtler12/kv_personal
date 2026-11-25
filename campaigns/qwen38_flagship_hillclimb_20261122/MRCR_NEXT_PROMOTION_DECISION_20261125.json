@@ -1,0 +1,142 @@
+{
+  "format": "qwen38-mrcr-next-promotion-decision-v1",
+  "created_at": "2026-11-25T07:30:00Z",
+  "decision": "no_candidate",
+  "local_only": true,
+  "model_launch_performed": false,
+  "remote_access_performed": false,
+  "reason": "No retry family supports a likely strict lift. The 13-row sup1k family is mathematically unable to reach the frozen target even if every retry scored 1, the one-row BCB family is likewise unable to reach it, and the two-row DevEval family lacks an exact complete 200-row base and is therefore ineligible for promotion.",
+  "evaluation_contract": {
+    "eval_id": "parity_mrcr200@off",
+    "scorer": "mrcr@v1",
+    "scorer_module": "kvt.scoring.mrcr",
+    "scorer_semantics": "looped rows score 0; otherwise the lstripped response must start with the exact item prefix, then SequenceMatcher scores the prefix-removed response against gold",
+    "population_n": 200,
+    "item_lock_sha256": "481a27b7abd1ca0091baf451fe3a6bc0bf4833db4b1e67435f5a4d657ad29928",
+    "ordered_population_sha256": "038b90a7b685a99ba0f212fb2696caadcb9a0ee2be08ae3e733df620bc471306",
+    "frozen_target": "0.353561",
+    "strictly_beat": true,
+    "frozen_targets_sha256": "8d77ee6ee882593646a7a4b6d351d2e6a5835aceda846d067fd5efd7d5907f3c"
+  },
+  "original_contract": {
+    "selected_result_key": "69043c6c6be037fd",
+    "arm_label": "map:sup1k_s2_tok",
+    "source_model": "Qwen/Qwen3.5-4B@851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "receiver_model": "Qwen/Qwen3.8-27B@1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+    "map_id": "fedaf565543273da",
+    "map_dtype": "bf16",
+    "native_head": true,
+    "protocol": {
+      "mode": "generate",
+      "format": "chat",
+      "split": "ctx",
+      "thinking": false,
+      "budget_first": 2048,
+      "budget_retry": null,
+      "sampling": "nothink",
+      "seed": 0,
+      "score_after_think": false
+    },
+    "prompt_canonical_sha256": "e9ce1d3b1ed1d92529e795903d1b2df61b7c50e106876d13aac9bd9f761f3e9b",
+    "score_sum": "13.37559979592207",
+    "score_mean": "0.06687799897961036",
+    "gap_to_target": "-0.28668300102038964"
+  },
+  "retry_contract": {
+    "manifest_format": "qwen38-lambda-mrcr-mapped-retries-v1",
+    "manifest_sha256": "1315567d3d93ac1a61c9f7eb793498ce37ecb2b7ba084b136c893f5dcee5af31",
+    "manifest_embedded_plan_sha256": "536365c1f2d2e5478947adb1494cb3446d2f628e8a421e30b368a9cb3f322d1f",
+    "manifest_embedded_source_commit": "1c17bc756256b4707995511bd5de5d75ef018488",
+    "placement": {
+      "kind": "single_gpu_full_gpu",
+      "gpus": "1x80",
+      "receiver_devices": "cuda:0",
+      "mapped_source_device": "cuda:0",
+      "observed_gpu": "NVIDIA H100 80GB HBM3"
+    },
+    "prompt_contract": "identical_to_original",
+    "result_files": {
+      "1762289dedf75aa0": "98757b3149a2a116498b0aa61f4706358dedc4580e684728b229e727d7fdcf71",
+      "363e78dd8e7b0361": "f33e20c6c6dcb775a1c39124256ce75e1a4b7213cfd47544e6f4bff2b24cae61",
+      "69043c6c6be037fd": "08913e9fb6925a4ca130e1ae1397ecd6425558dfdc90fbe374c27ba0a73de449"
+    },
+    "exact_rids": [
+      "4needle_0-175|retry",
+      "8needle_0-344|retry",
+      "8needle_0-309|retry",
+      "8needle_0-370|retry",
+      "4needle_0-335|retry",
+      "8needle_0-395|retry",
+      "8needle_0-381|retry",
+      "8needle_0-343|retry",
+      "2needle_1-215|retry",
+      "4needle_1-224|retry",
+      "8needle_1-222|retry",
+      "4needle_1-241|retry",
+      "8needle_0-57|retry",
+      "4needle_0-316|retry",
+      "4needle_0-163|retry",
+      "4needle_0-361|retry"
+    ]
+  },
+  "quality_evidence": {
+    "original_rows": {
+      "count": 16,
+      "finish_length": 16,
+      "scorer_confirmed_zero": 14,
+      "unscored_in_incomplete_family": 2
+    },
+    "retry_rows": {
+      "count": 16,
+      "looped": 12,
+      "looped_forced_score_zero": 12,
+      "nonlooped": 4,
+      "nonlooped_prefix_supported": 0,
+      "scorer_supported_strict_lifts": 0,
+      "qualitatively_malformed_nonlooped": 4
+    },
+    "nonlooped_retry_heads": {
+      "4needle_0-335|retry": "Based, the",
+      "8needle_0-381|retry": "[Name]",
+      "4needle_0-316|retry": "This is a brief reminder",
+      "4needle_0-163|retry": "Invalid index"
+    },
+    "note": "Twelve retry rows are looped and therefore scorer-forced to zero, including 4needle_0-175|retry despite its natural-language prefix before degeneration. The four nonlooped rows are malformed refusals, placeholders, or instruction artifacts rather than prefix-first retrieved answers."
+  },
+  "lift_bounds": {
+    "69043c6c6be037fd": {
+      "baseline_score": "0.06687799897961036",
+      "retry_count": 13,
+      "maximum_possible_lift": "0.065",
+      "maximum_possible_result_score": "0.13187799897961036",
+      "remaining_gap_to_target_under_perfect_retries": "-0.22168300102038964",
+      "strict_target_reachable": false
+    },
+    "1762289dedf75aa0": {
+      "baseline_score": "0",
+      "retry_count": 1,
+      "maximum_possible_lift": "0.005",
+      "maximum_possible_result_score": "0.005",
+      "remaining_gap_to_target_under_perfect_retries": "-0.348561",
+      "strict_target_reachable": false
+    },
+    "363e78dd8e7b0361": {
+      "baseline_complete": false,
+      "baseline_rows_present": 168,
+      "retry_count": 2,
+      "promotion_eligible": false,
+      "reason": "No exact complete and scored 200-row provider family exists."
+    }
+  },
+  "immutable_guards_for_any_future_candidate": [
+    "Reject unless eval_id is exactly parity_mrcr200@off and scorer is exactly mrcr@v1 with VERSION v1.",
+    "Reject unless item lock SHA-256 and ordered 200-ID population SHA-256 match this decision.",
+    "Reject any prompt, protocol, model revision, map ID, result-key family, or placement drift from an explicitly signed candidate manifest.",
+    "Reject looped, incomplete, duplicate, unknown, extra-pass, or non-exact RID rows.",
+    "Score locally before promotion and require a strict score increase over both the selected original family and frozen target 0.353561.",
+    "Require a precomputed upper bound proving the bounded candidate can reach the frozen target before any model launch.",
+    "Use no-clobber outputs, checksum every input/output, preserve RowLog prefixes, and forbid network/remote commands.",
+    "Do not promote on qualitative plausibility. Require exact scorer output for every replaced ID and no per-ID regression unless the aggregate strict-win contract explicitly permits it."
+  ],
+  "next_action": "Do not launch or promote another bounded retry of these 16 IDs. A future MRCR candidate must change the intervention class and preselect enough zero or low-score IDs within one exact complete provider family that its family-specific perfect-score upper bound exceeds 0.353561, while retaining the exact scorer and 200-item population contracts."
+}
