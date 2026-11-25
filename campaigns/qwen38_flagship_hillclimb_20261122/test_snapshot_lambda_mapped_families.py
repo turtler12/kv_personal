@@ -69,7 +69,38 @@ def test_snapshots_unique_mapped_families_without_mutating_source(tmp_path: Path
     assert manifest["source_mutated"] is False
     assert manifest["network_contact"] is False
     assert manifest["execution_performed"] is False
+    assert manifest["eval_ids"] is None
     assert _bytes(root) == before
+
+
+def test_filters_snapshot_to_requested_mrcr_evaluation(tmp_path: Path) -> None:
+    root, plan = _fixture(tmp_path)
+    output = tmp_path / "mrcr-snapshot.json"
+
+    manifest = tool.snapshot(
+        source_root=root, plan_path=plan, output=output, eval_ids=["mrcr@off"],
+    )
+
+    assert manifest["eval_ids"] == ["mrcr@off"]
+    assert manifest["mapped_cell_count"] == 2
+    assert manifest["mapped_family_count"] == 1
+    assert manifest["artifact_count"] == 2
+    assert [(family["eval_id"], family["result_key"]) for family in manifest["families"]] == [
+        ("mrcr@off", "aaa")
+    ]
+
+
+def test_eval_filter_fails_closed_on_unknown_or_empty_selection(tmp_path: Path) -> None:
+    root, plan = _fixture(tmp_path)
+    with pytest.raises(tool.SnapshotError, match="absent from mapped plan: 'missing@off'"):
+        tool.snapshot(
+            source_root=root, plan_path=plan, output=tmp_path / "unknown.json",
+            eval_ids=["missing@off"],
+        )
+    with pytest.raises(tool.SnapshotError, match="non-empty eval IDs"):
+        tool.snapshot(source_root=root, plan_path=plan, output=tmp_path / "empty.json", eval_ids=[])
+    assert not (tmp_path / "unknown.json").exists()
+    assert not (tmp_path / "empty.json").exists()
 
 
 def test_accepts_missing_shard_only_when_base_contains_every_planned_rid(tmp_path: Path) -> None:

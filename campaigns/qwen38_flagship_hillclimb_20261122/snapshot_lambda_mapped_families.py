@@ -92,14 +92,17 @@ def _safe_relative(value: object) -> Path:
     return relative
 
 
-def _families(plan: Mapping[str, Any]) -> list[dict[str, Any]]:
+def _families(plan: Mapping[str, Any], eval_ids: frozenset[str] | None = None) -> list[dict[str, Any]]:
     if plan.get("format") != PLAN_FORMAT:
         raise SnapshotError(f"unexpected TP2 plan format: {plan.get('format')!r}")
     cells = plan.get("cells")
     if not isinstance(cells, list) or plan.get("cell_count") != len(cells):
         raise SnapshotError("TP2 plan cell count is inconsistent")
+    if eval_ids is not None and (not eval_ids or any(not value for value in eval_ids)):
+        raise SnapshotError("evaluation filter must contain non-empty eval IDs")
     by_path: dict[Path, dict[str, Any]] = {}
     mapped_cells = 0
+    mapped_eval_ids: set[str] = set()
     for cell in cells:
         if not isinstance(cell, Mapping):
             raise SnapshotError("TP2 plan cell must be an object")
@@ -107,6 +110,12 @@ def _families(plan: Mapping[str, Any]) -> list[dict[str, Any]]:
         if not isinstance(arm, str) or not arm.startswith("map:"):
             continue
         mapped_cells += 1
+        eval_id = cell.get("eval_id")
+        if not isinstance(eval_id, str) or not eval_id:
+            raise SnapshotError(f"mapped cell lacks an eval ID for cell {cell.get('index')!r}")
+        mapped_eval_ids.add(eval_id)
+        if eval_ids is not None and eval_id not in eval_ids:
+            continue
         relative = _safe_relative(cell.get("canonical_result_relative"))
         result_key = cell.get("result_key")
         index = cell.get("index")
@@ -130,11 +139,11 @@ def _families(plan: Mapping[str, Any]) -> list[dict[str, Any]]:
         if len(set(planned_rids)) != len(planned_rids):
             raise SnapshotError(f"mapped plan has duplicate RIDs for cell {index!r}")
         cell_rids = frozenset(planned_rids)
-        identity = (arm, cell.get("eval_id"), result_key)
+        identity = (arm, eval_id, result_key)
         family = by_path.setdefault(relative, {
             "relative": relative,
             "arm": arm,
-            "eval_id": cell.get("eval_id"),
+            "eval_id": eval_id,
             "result_key": result_key,
             "cell_indexes": [],
             "planned_rids": set(),
@@ -147,8 +156,14 @@ def _families(plan: Mapping[str, Any]) -> list[dict[str, Any]]:
             raise SnapshotError(f"duplicate mapped family RID definition {duplicate!r} for {relative}")
         family["planned_rids"].update(cell_rids)
         family["cell_indexes"].append(index)
-    if not mapped_cells or not by_path:
+    if not mapped_cells:
         raise SnapshotError("TP2 plan contains no mapped families")
+    if eval_ids is not None:
+        missing_eval_ids = sorted(eval_ids - mapped_eval_ids)
+        if missing_eval_ids:
+            raise SnapshotError(f"evaluation filter is absent from mapped plan: {missing_eval_ids[0]!r}")
+    if not by_path:
+        raise SnapshotError("evaluation filter selects no mapped families")
     return [by_path[path] for path in sorted(by_path, key=Path.as_posix)]
 
 
@@ -174,14 +189,17 @@ def _rids(data: bytes, path: Path) -> frozenset[str]:
     return frozenset(result)
 
 
-def snapshot(*, source_root: Path, plan_path: Path, output: Path) -> dict[str, Any]:
+def snapshot(
+    *, source_root: Path, plan_path: Path, output: Path, eval_ids: Sequence[str] | None = None
+) -> dict[str, Any]:
     """Verify and inventory exactly the mapped families selected by ``plan_path``."""
     if source_root.is_symlink() or not source_root.is_dir():
         raise SnapshotError(f"source root must be a real directory: {source_root}")
     source_root = source_root.resolve()
     plan_data, plan_info = _read_exact(plan_path, "TP2 plan")
     plan = _json_object(plan_data, "TP2 plan")
-    families = _families(plan)
+    selected_eval_ids = frozenset(eval_ids) if eval_ids is not None else None
+    families = _families(plan, selected_eval_ids)
     output = output.absolute()
     if output.exists() or output.is_symlink():
         raise SnapshotError(f"refusing to overwrite snapshot manifest: {output}")
@@ -257,6 +275,7 @@ def snapshot(*, source_root: Path, plan_path: Path, output: Path) -> dict[str, A
         "plan": str(plan_path.resolve()),
         "plan_sha256": hashlib.sha256(plan_data).hexdigest(),
         "plan_source_commit": plan.get("source_commit"),
+        "eval_ids": sorted(selected_eval_ids) if selected_eval_ids is not None else None,
         "mapped_cell_count": sum(len(family["cell_indexes"]) for family in selected),
         "mapped_family_count": len(selected),
         "artifact_count": artifact_count,
@@ -284,12 +303,18 @@ def parser() -> argparse.ArgumentParser:
     value.add_argument("--source-root", type=Path, required=True, help="already-local Lambda KVT root")
     value.add_argument("--plan", type=Path, required=True, help="pinned TP2 blocked plan")
     value.add_argument("--output", type=Path, required=True, help="new local checksum manifest outside source root")
+    value.add_argument(
+        "--eval-id", action="append", dest="eval_ids",
+        help="snapshot only this mapped evaluation (repeatable; unknown IDs fail closed)",
+    )
     return value
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parser().parse_args(argv)
-    print(json.dumps(snapshot(source_root=args.source_root, plan_path=args.plan, output=args.output), sort_keys=True))
+    print(json.dumps(snapshot(
+        source_root=args.source_root, plan_path=args.plan, output=args.output, eval_ids=args.eval_ids,
+    ), sort_keys=True))
     return 0
 
 
