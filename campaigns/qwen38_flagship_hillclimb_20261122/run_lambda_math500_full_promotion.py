@@ -40,6 +40,7 @@ write_new = lambda_screen.write_new
 load_quiesce_receipt = lambda_screen.load_quiesce_receipt
 assert_lambda_gpus = lambda_screen.assert_lambda_gpus
 assert_no_mapped_recovery = lambda_screen.assert_no_mapped_recovery
+wait_for_post_harness_settle = lambda_screen.wait_for_post_harness_settle
 
 
 def require_sha256(value: str, label: str) -> str:
@@ -249,6 +250,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--max-gpu0-used-mib", type=int, default=1024)
     parser.add_argument("--max-gpu0-utilization", type=int, default=1)
+    parser.add_argument("--settle-timeout-seconds", type=float,
+                        default=lambda_screen.DEFAULT_SETTLE_TIMEOUT_SECONDS)
+    parser.add_argument("--settle-poll-seconds", type=float,
+                        default=lambda_screen.DEFAULT_SETTLE_POLL_SECONDS)
     return parser.parse_args(argv)
 
 
@@ -310,8 +315,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                                                            "stdout": completed.stdout,
                                                            "stderr": completed.stderr}})
             report["outcome"] = "success" if completed.returncode == 0 else "failed"
-        assert_no_mapped_recovery(Path("/proc"), (args.native_recovery_lock, args.mapped_recovery_lock))
-        report["gpu_after"] = assert_lambda_gpus(args.max_gpu0_used_mib, args.max_gpu0_utilization)
+        report["gpu_after"] = wait_for_post_harness_settle(
+            proc_root=Path("/proc"), lock_paths=(args.native_recovery_lock, args.mapped_recovery_lock),
+            max_gpu0_used_mib=args.max_gpu0_used_mib,
+            max_gpu0_utilization=args.max_gpu0_utilization,
+            timeout_seconds=args.settle_timeout_seconds, poll_seconds=args.settle_poll_seconds)
         write_new(args.report, report)
         if report["outcome"] == "failed":
             return int(report["runner"]["returncode"]) or 2

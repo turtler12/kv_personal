@@ -11,7 +11,8 @@ preparation does not contact Lambda, use credentials, or launch GPU work.
 - sole protected GPU1 compute PID: `20268`;
 - checksum-pinned quiesce receipt with no mapped recovery parent or children;
 - both native and mapped recovery locks absent, with no matching recovery process tree;
-- exact GPU identities and protected PID checked before and after every mode;
+- exact GPU identities and protected PID checked before every mode, then rechecked with
+  both recovery guards on every bounded post-harness settle poll before a report is written;
 - one candidate from `formatting`, `thinking`, `generic-map`, `math-map`, or `native`;
 - `1..32` chunks and `1..500` items per chunk, with conservative defaults of one
   chunk and 32 items;
@@ -29,7 +30,11 @@ plan, and invokes `--probe-load --chunk 0` for that one selected arm. It fingerp
 result RowLog before and after and succeeds only if no row was appended. `execute`
 requires that exact successful probe authorization, including candidate, evidence,
 selection, plan, full-runner checksum, output root, placement, chunk bounds, receipt,
-GPU0 identity, and protected GPU1 identity.
+GPU0 identity, and protected GPU1 identity. After the harness returns, the wrapper waits
+up to 30 seconds by default for the exact recovery process to release GPU0 CUDA memory.
+Only the two transient GPU0-busy states are retried. Each poll revalidates both recovery
+locks/process trees plus both GPU UUIDs and the protected PID. Override the bound only
+with `--settle-timeout-seconds` and `--settle-poll-seconds`.
 
 ## Exact operator sequence
 

@@ -65,6 +65,57 @@ def test_lambda_identity_and_bounds_match_screen_guard() -> None:
         runner.validate_bounds(1, 501)
 
 
+def test_post_harness_wait_rechecks_recovery_guards_until_gpu0_settles(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    checks = {"recovery": 0, "gpu": 0}
+    clock = iter((0.0, 0.0, 0.5))
+    monkeypatch.setattr(runner.lambda_screen.time, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(runner.lambda_screen.time, "sleep", lambda _seconds: None)
+    monkeypatch.setattr(
+        runner.lambda_screen, "assert_no_mapped_recovery",
+        lambda proc_root, lock_paths: checks.__setitem__("recovery", checks["recovery"] + 1))
+
+    def gpu_check(max_used: int, max_utilization: int) -> dict[str, object]:
+        checks["gpu"] += 1
+        if checks["gpu"] == 1:
+            raise runner.GuardError("authorized Lambda GPU0 has active compute processes")
+        return gpu_state()
+
+    monkeypatch.setattr(runner.lambda_screen, "assert_lambda_gpus", gpu_check)
+    settled = runner.wait_for_post_harness_settle(
+        proc_root=tmp_path, lock_paths=(tmp_path / "native.lock", tmp_path / "mapped.lock"),
+        max_gpu0_used_mib=1024, max_gpu0_utilization=1,
+        timeout_seconds=2.0, poll_seconds=0.5)
+    assert settled == gpu_state()
+    assert checks == {"recovery": 2, "gpu": 2}
+
+
+def test_post_harness_wait_is_bounded_and_fails_closed_on_identity_drift(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    clock = iter((0.0, 0.0, 1.0))
+    monkeypatch.setattr(runner.lambda_screen.time, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(runner.lambda_screen.time, "sleep", lambda _seconds: None)
+    monkeypatch.setattr(runner.lambda_screen, "assert_no_mapped_recovery", lambda *_args: None)
+    monkeypatch.setattr(
+        runner.lambda_screen, "assert_lambda_gpus",
+        lambda *_args: (_ for _ in ()).throw(
+            runner.GuardError("authorized Lambda GPU0 is not idle")))
+    with pytest.raises(runner.GuardError, match="did not settle within 1s"):
+        runner.wait_for_post_harness_settle(
+            proc_root=tmp_path, lock_paths=(), max_gpu0_used_mib=1024, max_gpu0_utilization=1,
+            timeout_seconds=1.0, poll_seconds=0.5)
+
+    monkeypatch.setattr(runner.lambda_screen.time, "monotonic", lambda: 0.0)
+    monkeypatch.setattr(
+        runner.lambda_screen, "assert_lambda_gpus",
+        lambda *_args: (_ for _ in ()).throw(
+            runner.GuardError("Lambda GPU UUID identity mismatch")))
+    with pytest.raises(runner.GuardError, match="UUID identity mismatch"):
+        runner.wait_for_post_harness_settle(
+            proc_root=tmp_path, lock_paths=(), max_gpu0_used_mib=1024, max_gpu0_utilization=1,
+            timeout_seconds=10.0, poll_seconds=0.5)
+
+
 def test_control_immutably_copies_evidence_and_builds_repo_local_selection(tmp_path: Path) -> None:
     source = tmp_path / "successful-screen.json"
     digest = write_json(source, evidence("math-map"))
