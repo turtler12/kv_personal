@@ -166,10 +166,11 @@ def test_recovery_plan_requires_exact_500_contract(monkeypatch: pytest.MonkeyPat
 def test_execute_complete_path_emits_immutable_result_and_score_provenance(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    result_path = tmp_path / "kvt" / "results" / "fixed.jsonl"
+    canonical_result_path = tmp_path / "kvt" / "results" / "fixed.jsonl"
+    result_path = canonical_result_path.with_name("fixed.shard0.jsonl")
     result_path.parent.mkdir(parents=True)
     result_path.write_text(
-        json.dumps({"header": {"result_key": "fixed"}}) + "\n"
+        json.dumps({"header": {"result_key": "fixed", "shard": 0, "n_shards": 1}}) + "\n"
         + "".join(json.dumps({"id": f"item-{i}"}) + "\n" for i in range(500))
     )
     candidate = promotion.CANDIDATES["native"]
@@ -190,7 +191,7 @@ def test_execute_complete_path_emits_immutable_result_and_score_provenance(
         "format": "kvt-exact-id-continuation-plan-v1",
         "locked": 500,
         "chunks": [],
-        "result": str(result_path),
+        "result": str(canonical_result_path),
         "result_key": "fixed",
     })
     monkeypatch.setattr(screen, "rendered_eval_lock", lambda repo, eval_id, ids: {
@@ -220,7 +221,76 @@ def test_execute_complete_path_emits_immutable_result_and_score_provenance(
     score_record = Path(result["score_provenance"])
     assert promotion.sha256_file(result_record) == result["result_provenance_sha256"]
     assert promotion.sha256_file(score_record) == result["score_provenance_sha256"]
-    assert json.loads(score_record.read_text())["physical_score_rows"] == 500
+    result_provenance = json.loads(result_record.read_text())
+    score_provenance = json.loads(score_record.read_text())
+    assert result_provenance["result_path"] == str(result_path)
+    assert score_provenance["score_path"] == str(
+        result_path.with_suffix(".scores") / "math500@v1.jsonl")
+    assert score_provenance["physical_score_rows"] == 500
+
+
+def test_resolve_physical_result_rejects_missing_ambiguous_and_symlinked_alternatives(
+    tmp_path: Path,
+) -> None:
+    canonical = tmp_path / "fixed.jsonl"
+    shard0 = tmp_path / "fixed.shard0.jsonl"
+    with pytest.raises(promotion.PromotionError, match="missing"):
+        promotion.resolve_physical_result(canonical, "fixed")
+
+    canonical.write_text('{"header":{"result_key":"fixed","shard":null,"n_shards":1}}\n')
+    shard0.write_text('{"header":{"result_key":"fixed","shard":0,"n_shards":1}}\n')
+    with pytest.raises(promotion.PromotionError, match="ambiguous"):
+        promotion.resolve_physical_result(canonical, "fixed")
+
+    canonical.unlink()
+    extra = tmp_path / "fixed.shard1.jsonl"
+    extra.write_text('{"header":{"result_key":"fixed","shard":1,"n_shards":2}}\n')
+    with pytest.raises(promotion.PromotionError, match="ambiguous"):
+        promotion.resolve_physical_result(canonical, "fixed")
+
+    extra.unlink()
+    canonical.symlink_to(shard0)
+    with pytest.raises(promotion.PromotionError, match="unsafe"):
+        promotion.resolve_physical_result(canonical, "fixed")
+
+
+def test_execute_rejects_canonical_result_path_drift(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    candidate = promotion.CANDIDATES["native"]
+    evidence_path = tmp_path / "evidence.json"
+    write_json(evidence_path, evidence("native"))
+    selection_path = tmp_path / "selection.json"
+    write_json(selection_path, {"selection": "mocked"})
+    plans = iter((
+        {"format": "kvt-exact-id-continuation-plan-v1", "locked": 500,
+         "chunks": [{"ids": ["item-0"]}], "result": str(tmp_path / "first.jsonl")},
+        {"format": "kvt-exact-id-continuation-plan-v1", "locked": 500,
+         "chunks": [], "result": str(tmp_path / "drifted.jsonl")},
+    ))
+
+    monkeypatch.setenv("KVT_NETWORK_FORBIDDEN", "1")
+    for name in promotion.FORBIDDEN_CREDENTIALS:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(screen, "repo_root", lambda path: REPO)
+    monkeypatch.setattr(screen, "validate_inputs", lambda path, repo: (plan(), tuple(
+        row["id"] for row in plan()["items"]), {"fixed": "b" * 64}))
+    monkeypatch.setattr(promotion, "validate_selection", lambda *args: (
+        candidate, evidence_path, evidence("native")))
+    monkeypatch.setattr(promotion, "recovery_plan", lambda *args: next(plans))
+    monkeypatch.setattr(screen, "rendered_eval_lock", lambda repo, eval_id, ids: {
+        "n": len(ids),
+        "items": [{"id": item_id, "prompt_sha256": "c" * 64,
+                   "doc": f"{eval_id}:{item_id}"} for item_id in ids],
+        "items_sha256": "d" * 64,
+    })
+    monkeypatch.setattr(screen, "recovery_argv", lambda *args: ["recover"])
+    monkeypatch.setattr(promotion, "run_checked", lambda *args: type(
+        "Completed", (), {"stdout": ""})())
+
+    with pytest.raises(promotion.PromotionError, match="path drifted"):
+        promotion.execute(selection_path, promotion.sha256_file(selection_path), PLAN_PATH,
+                          tmp_path / "output", 1, 32, "native-1x80")
 
 
 def test_write_once_is_content_idempotent_and_immutable(tmp_path: Path) -> None:
@@ -235,7 +305,9 @@ def test_write_once_is_content_idempotent_and_immutable(tmp_path: Path) -> None:
 
 def test_rowlog_count_rejects_missing_header_and_counts_physical_rows(tmp_path: Path) -> None:
     path = tmp_path / "rows.jsonl"
-    path.write_text('{"header":{"result_key":"fixed"}}\n{"id":"a"}\n{"id":"b"}\n')
+    path.write_text(
+        '{"header":{"result_key":"fixed","shard":null,"n_shards":1}}\n'
+        '{"id":"a"}\n{"id":"b"}\n')
     assert promotion.rowlog_count(path) == 2
     path.write_text('{"id":"not-a-header"}\n')
     with pytest.raises(promotion.PromotionError, match="header"):

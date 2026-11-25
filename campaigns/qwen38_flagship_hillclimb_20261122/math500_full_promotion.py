@@ -200,7 +200,7 @@ def recovery_plan(argv: Sequence[str], repo: Path, env: Mapping[str, str]) -> di
     return value
 
 
-def rowlog_count(path: Path) -> int:
+def rowlog_header(path: Path) -> Mapping[str, Any]:
     if not path.is_file() or path.is_symlink():
         raise PromotionError(f"missing regular RowLog: {path}")
     lines = path.read_text().splitlines()
@@ -209,10 +209,39 @@ def rowlog_count(path: Path) -> int:
     header = json.loads(lines[0])
     if not isinstance(header, Mapping) or not isinstance(header.get("header"), Mapping):
         raise PromotionError(f"invalid RowLog header: {path}")
+    return header["header"]
+
+
+def rowlog_count(path: Path) -> int:
+    rowlog_header(path)
+    lines = path.read_text().splitlines()
     rows = [json.loads(line) for line in lines[1:] if line.strip()]
     if not all(isinstance(row, Mapping) for row in rows):
         raise PromotionError(f"invalid RowLog rows: {path}")
     return len(rows)
+
+
+def resolve_physical_result(canonical: Path, result_key: object) -> Path:
+    """Resolve one canonical result family to exactly one regular physical RowLog."""
+    shard0 = canonical.with_name(f"{canonical.stem}.shard0{canonical.suffix}")
+    family = [canonical, *sorted(canonical.parent.glob(f"{canonical.stem}.shard*{canonical.suffix}"))]
+    observed = list(dict.fromkeys(path for path in family if path.exists() or path.is_symlink()))
+    unsafe = [path for path in observed if path.is_symlink() or not path.is_file()]
+    if unsafe:
+        raise PromotionError(f"completed exact recovery has unsafe physical RowLog alternative: {unsafe[0]}")
+    unexpected = [path for path in observed if path not in {canonical, shard0}]
+    if unexpected:
+        raise PromotionError(f"completed exact recovery has ambiguous physical RowLog alternatives: {unexpected[0]}")
+    if len(observed) != 1:
+        detail = "missing" if not observed else "ambiguous"
+        raise PromotionError(f"completed exact recovery physical RowLog is {detail}: {canonical}")
+    physical = observed[0]
+    header = rowlog_header(physical)
+    expected_shard = 0 if physical == shard0 else None
+    if (header.get("result_key") != result_key or header.get("shard") != expected_shard
+            or header.get("n_shards") != 1):
+        raise PromotionError("completed exact recovery physical RowLog header drifted")
+    return physical
 
 
 def execute(selection_path: Path, selection_sha256: str, plan_path: Path, output_root: Path,
@@ -241,6 +270,7 @@ def execute(selection_path: Path, selection_sha256: str, plan_path: Path, output
 
     executed: list[dict[str, Any]] = []
     current = recovery_plan(argv, repo, env)
+    canonical_result = Path(str(current.get("result", "")))
     for _ in range(max_chunks):
         chunks = current["chunks"]
         if not chunks:
@@ -249,8 +279,9 @@ def execute(selection_path: Path, selection_sha256: str, plan_path: Path, output
         run_checked(command, repo, env)
         executed.append({"chunk": chunks[0], "command": command})
         current = recovery_plan(argv, repo, env)
+        if Path(str(current.get("result", ""))) != canonical_result:
+            raise PromotionError("exact recovery canonical result path drifted during execution")
 
-    result_path = Path(str(current.get("result", "")))
     complete = not current["chunks"]
     base = {
         "format": FORMAT,
@@ -274,6 +305,7 @@ def execute(selection_path: Path, selection_sha256: str, plan_path: Path, output
     if not complete:
         return base
 
+    result_path = resolve_physical_result(canonical_result, current.get("result_key"))
     if rowlog_count(result_path) < 500:
         raise PromotionError("completed exact recovery has fewer than 500 physical result rows")
     result_provenance = {
