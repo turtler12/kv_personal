@@ -21,13 +21,24 @@ from typing import Any
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from campaigns.qwen38_flagship_hillclimb_20261122 import run_lambda_math500_promotion_screen as guard
+from campaigns.qwen38_flagship_hillclimb_20261122 import (
+    run_lambda_math500_promotion_screen as guard,
+)
 from campaigns.qwen38_flagship_hillclimb_20261122.execute_mapped_offload_plan import (
-    mapped_chunk_argv, mapped_offload_argv, verify_mapped_chunk,
+    mapped_chunk_argv,
+    mapped_offload_argv,
+    verify_mapped_chunk,
 )
 from campaigns.qwen38_flagship_hillclimb_20261122.execute_tp2_blocked_plan import (
-    ExecutorError, Unit, _load_object, _physical_rows, _run_checked, canonical_json_sha256,
-    sha256_file, validate_plan, verify_source_commit,
+    ExecutorError,
+    Unit,
+    _load_object,
+    _physical_rows,
+    _run_checked,
+    canonical_json_sha256,
+    sha256_file,
+    validate_plan,
+    verify_source_commit,
 )
 from kvt.store.rowlog import shard_path
 
