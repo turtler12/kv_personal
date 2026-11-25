@@ -14,6 +14,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -30,6 +31,8 @@ PROTECTED_GPU_UUID = "GPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303"
 PROTECTED_GPU_PID = 20268
 PLACEMENTS = ("native-1x80", "mapped-offload")
 EXPECTED_GPU_MEMORY_MIB = 80_000
+DEFAULT_SETTLE_TIMEOUT_SECONDS = 30.0
+DEFAULT_SETTLE_POLL_SECONDS = 1.0
 MAPPED_RECOVERY_MARKERS = (
     "execute_mapped_offload_plan.py",
     "run_h200_longbench2_mapped.py",
@@ -135,6 +138,30 @@ def assert_no_mapped_recovery(proc_root: Path, lock_paths: Sequence[Path]) -> No
         raise GuardError(f"mapped recovery parent or child overlaps Lambda promotion work: {sorted(related)}")
 
 
+def wait_for_post_harness_settle(
+    *, proc_root: Path, lock_paths: Sequence[Path], max_gpu0_used_mib: int,
+    max_gpu0_utilization: int, timeout_seconds: float, poll_seconds: float,
+) -> dict[str, Any]:
+    if timeout_seconds < 0 or poll_seconds <= 0:
+        raise GuardError("post-harness settle timeout must be nonnegative and poll interval positive")
+    deadline = time.monotonic() + timeout_seconds
+    while True:
+        assert_no_mapped_recovery(proc_root, lock_paths)
+        try:
+            return assert_lambda_gpus(max_gpu0_used_mib, max_gpu0_utilization)
+        except GuardError as exc:
+            transient = str(exc) in {
+                "authorized Lambda GPU0 is not idle",
+                "authorized Lambda GPU0 has active compute processes",
+            }
+            now = time.monotonic()
+            if not transient or now >= deadline:
+                if transient:
+                    raise GuardError(f"post-harness GPU0 did not settle within {timeout_seconds:g}s: {exc}") from exc
+                raise
+            time.sleep(min(poll_seconds, deadline - now))
+
+
 def stage_command(harness: Path, mode: str, stage: str, plan: Path, output_root: Path,
                   max_items: int, placement: str) -> list[str]:
     if max_items < 1 or max_items > 32:
@@ -193,6 +220,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--max-items", type=int, default=8)
     parser.add_argument("--max-gpu0-used-mib", type=int, default=1024)
     parser.add_argument("--max-gpu0-utilization", type=int, default=1)
+    parser.add_argument("--settle-timeout-seconds", type=float, default=DEFAULT_SETTLE_TIMEOUT_SECONDS)
+    parser.add_argument("--settle-poll-seconds", type=float, default=DEFAULT_SETTLE_POLL_SECONDS)
     return parser.parse_args(argv)
 
 
@@ -245,12 +274,18 @@ def main(argv: Sequence[str] | None = None) -> int:
                                  "stderr": completed.stderr}
             report["outcome"] = "success" if completed.returncode == 0 else "failed"
             if completed.returncode:
-                assert_no_mapped_recovery(Path("/proc"), (args.native_recovery_lock, args.mapped_recovery_lock))
-                report["gpu_after"] = assert_lambda_gpus(args.max_gpu0_used_mib, args.max_gpu0_utilization)
+                report["gpu_after"] = wait_for_post_harness_settle(
+                    proc_root=Path("/proc"), lock_paths=(args.native_recovery_lock, args.mapped_recovery_lock),
+                    max_gpu0_used_mib=args.max_gpu0_used_mib,
+                    max_gpu0_utilization=args.max_gpu0_utilization,
+                    timeout_seconds=args.settle_timeout_seconds, poll_seconds=args.settle_poll_seconds)
                 base.write_new(args.report, report)
                 return completed.returncode
-        assert_no_mapped_recovery(Path("/proc"), (args.native_recovery_lock, args.mapped_recovery_lock))
-        report["gpu_after"] = assert_lambda_gpus(args.max_gpu0_used_mib, args.max_gpu0_utilization)
+        report["gpu_after"] = wait_for_post_harness_settle(
+            proc_root=Path("/proc"), lock_paths=(args.native_recovery_lock, args.mapped_recovery_lock),
+            max_gpu0_used_mib=args.max_gpu0_used_mib,
+            max_gpu0_utilization=args.max_gpu0_utilization,
+            timeout_seconds=args.settle_timeout_seconds, poll_seconds=args.settle_poll_seconds)
         base.write_new(args.report, report)
     return 0
 

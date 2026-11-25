@@ -80,6 +80,53 @@ def test_recovery_parent_child_tree_is_rejected(tmp_path: Path) -> None:
     runner.assert_no_mapped_recovery(tmp_path, ())
 
 
+def test_post_harness_wait_revalidates_and_settles_transient_cuda_process(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    checks = {"recovery": 0, "gpu": 0}
+    clock = iter((0.0, 0.0, 0.5))
+    monkeypatch.setattr(runner.time, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(runner.time, "sleep", lambda _seconds: None)
+    monkeypatch.setattr(runner, "assert_no_mapped_recovery",
+                        lambda proc_root, lock_paths: checks.__setitem__("recovery", checks["recovery"] + 1))
+
+    def gpu_check(max_used: int, max_utilization: int) -> dict[str, object]:
+        checks["gpu"] += 1
+        if checks["gpu"] == 1:
+            raise runner.GuardError("authorized Lambda GPU0 has active compute processes")
+        return {"gpu0": {"uuid": runner.HOST_GPU_UUID}}
+
+    monkeypatch.setattr(runner, "assert_lambda_gpus", gpu_check)
+    settled = runner.wait_for_post_harness_settle(
+        proc_root=tmp_path, lock_paths=(), max_gpu0_used_mib=1024, max_gpu0_utilization=1,
+        timeout_seconds=2.0, poll_seconds=0.5)
+    assert settled["gpu0"] == {"uuid": runner.HOST_GPU_UUID}
+    assert checks == {"recovery": 2, "gpu": 2}
+
+
+def test_post_harness_wait_times_out_and_fails_closed_on_drift(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    clock = iter((0.0, 0.0, 1.0))
+    monkeypatch.setattr(runner.time, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(runner.time, "sleep", lambda _seconds: None)
+    monkeypatch.setattr(runner, "assert_no_mapped_recovery", lambda proc_root, lock_paths: None)
+    monkeypatch.setattr(runner, "assert_lambda_gpus",
+                        lambda *_args: (_ for _ in ()).throw(
+                            runner.GuardError("authorized Lambda GPU0 is not idle")))
+    with pytest.raises(runner.GuardError, match="did not settle within 1s"):
+        runner.wait_for_post_harness_settle(
+            proc_root=tmp_path, lock_paths=(), max_gpu0_used_mib=1024, max_gpu0_utilization=1,
+            timeout_seconds=1.0, poll_seconds=0.5)
+
+    monkeypatch.setattr(runner.time, "monotonic", lambda: 0.0)
+    monkeypatch.setattr(runner, "assert_lambda_gpus",
+                        lambda *_args: (_ for _ in ()).throw(
+                            runner.GuardError("Lambda GPU UUID identity mismatch")))
+    with pytest.raises(runner.GuardError, match="UUID identity mismatch"):
+        runner.wait_for_post_harness_settle(
+            proc_root=tmp_path, lock_paths=(), max_gpu0_used_mib=1024, max_gpu0_utilization=1,
+            timeout_seconds=10.0, poll_seconds=0.5)
+
+
 def test_probe_first_placements_bounded_execution_and_no_clobber(tmp_path: Path) -> None:
     command = runner.stage_command(tmp_path / "harness.py", "probe-load", "formatting",
                                    tmp_path / "plan.json", tmp_path / "out", 8, "native-1x80")
