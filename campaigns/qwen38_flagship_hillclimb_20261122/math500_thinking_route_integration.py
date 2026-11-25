@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 SCORE_PROVENANCE_FORMAT = "qwen38-math500-full-score-provenance-v1"
-RESULT_PROVENANCE_FORMAT = "qwen38-math500-full-result-provenance-v1"
+RESULT_PROVENANCE_FORMAT = "qwen38-math500-full-promotion-v1"
 ROUTE_FORMAT = "qwen38-math500-thinking-full-route-input-v1"
 REPORT_FORMAT = "qwen38-math500-thinking-full-route-report-v1"
 SCORER = "math500@v1"
