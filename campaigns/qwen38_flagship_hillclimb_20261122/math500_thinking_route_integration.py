@@ -67,7 +67,13 @@ def pinned_path(raw: object, expected_sha: object, label: str) -> Path:
     return path
 
 
-def read_jsonl(path: Path, label: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+def read_jsonl(
+    path: Path,
+    label: str,
+    *,
+    expected_rows: int | None = None,
+    minimum_rows: int | None = None,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     if not path.is_file() or path.is_symlink():
         raise IntegrationError(f"{label} must be a regular non-symlink file: {path}")
     try:
@@ -75,8 +81,11 @@ def read_jsonl(path: Path, label: str) -> tuple[dict[str, Any], list[dict[str, A
         values = [json.loads(line) for line in lines if line.strip()]
     except (OSError, json.JSONDecodeError) as exc:
         raise IntegrationError(f"cannot read {label}: {exc}") from exc
-    if len(values) != POPULATION + 1:
-        raise IntegrationError(f"{label} must contain exactly one header and {POPULATION} rows")
+    row_count = len(values) - 1
+    if expected_rows is not None and row_count != expected_rows:
+        raise IntegrationError(f"{label} must contain exactly one header and {expected_rows} rows")
+    if minimum_rows is not None and row_count < minimum_rows:
+        raise IntegrationError(f"{label} must contain one header and at least {minimum_rows} rows")
     first = values[0]
     if not isinstance(first, dict) or set(first) != {"header"} or not isinstance(first["header"], dict):
         raise IntegrationError(f"{label} has an invalid RowLog header envelope")
@@ -86,19 +95,83 @@ def read_jsonl(path: Path, label: str) -> tuple[dict[str, Any], list[dict[str, A
     return first["header"], rows
 
 
-def validate_result(path: Path, provenance: Mapping[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    header, rows = read_jsonl(path, "result RowLog")
-    ids = [row.get("id") for row in rows]
-    if any(not isinstance(item_id, str) or not item_id for item_id in ids) or len(set(ids)) != POPULATION:
-        raise IntegrationError("result RowLog must contain exactly 500 unique non-empty IDs")
+def text_sha(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def locked_ids(provenance: Mapping[str, Any], eval_id: str) -> tuple[Path, list[str]]:
+    lock_path = pinned_path(
+        provenance.get("full_lock_path"), provenance.get("full_lock_sha256"), "full item lock")
+    lock = load_object(lock_path, "full item lock")
+    evals = lock.get("evals")
+    entry = evals.get(eval_id) if isinstance(evals, Mapping) else None
+    items = entry.get("items") if isinstance(entry, Mapping) else None
+    if (lock.get("schema_version") != 2 or not isinstance(entry, Mapping)
+            or entry.get("n") != POPULATION or not isinstance(items, list) or len(items) != POPULATION):
+        raise IntegrationError("full item lock is not the exact schema-v2 500-item population")
+    ids = [row.get("id") if isinstance(row, Mapping) else None for row in items]
+    if (any(not isinstance(item_id, str) or not item_id for item_id in ids)
+            or len(set(ids)) != POPULATION):
+        raise IntegrationError("full item lock has malformed or duplicate item IDs")
+    return lock_path, ids  # type: ignore[return-value]
+
+
+def validate_result(
+    path: Path,
+    provenance: Mapping[str, Any],
+) -> tuple[dict[str, Any], list[dict[str, Any]], Path, list[str], int]:
+    header, rows = read_jsonl(path, "result RowLog", minimum_rows=POPULATION)
+    if header.get("format") != "kvt-results-v1":
+        raise IntegrationError("result RowLog header is not exact kvt-results-v1 schema")
     result_key = provenance.get("result_key")
     if not isinstance(result_key, str) or not result_key or header.get("result_key") != result_key:
         raise IntegrationError("result RowLog result_key does not match result provenance")
-    return header, rows
+    eval_id = header.get("eval_id")
+    if not isinstance(eval_id, str) or not eval_id:
+        raise IntegrationError("result RowLog header lacks a pinned eval_id")
+    lock_path, ordered_ids = locked_ids(provenance, eval_id)
+    wanted = set(ordered_ids)
+    by_id: dict[str, dict[str, dict[str, Any]]] = {}
+    seen_rids: set[str] = set()
+    for index, row in enumerate(rows):
+        item_id, pass_name, rid = row.get("id"), row.get("pass"), row.get("rid")
+        if not isinstance(item_id, str) or item_id not in wanted:
+            raise IntegrationError(f"result row {index} has a foreign or malformed item ID")
+        if pass_name not in {"first", "retry"} or rid != f"{item_id}|{pass_name}":
+            raise IntegrationError(f"result row {index} has an invalid pass/RID identity")
+        if rid in seen_rids or pass_name in by_id.setdefault(item_id, {}):
+            raise IntegrationError(f"result RowLog has a duplicate effective result RID: {rid}")
+        if not isinstance(row.get("text"), str) or not isinstance(row.get("looped"), bool):
+            raise IntegrationError(f"result row {index} has malformed completion fields")
+        finish = row.get("finish")
+        if finish is not None and not isinstance(finish, str):
+            raise IntegrationError(f"result row {index} has a malformed finish reason")
+        seen_rids.add(rid)
+        by_id[item_id][pass_name] = row
+
+    selected: list[dict[str, Any]] = []
+    for item_id in ordered_ids:
+        passes = by_id.get(item_id, {})
+        first = passes.get("first")
+        retry = passes.get("retry")
+        if first is None:
+            raise IntegrationError(f"result RowLog is missing locked first-pass ID: {item_id}")
+        out_of_budget = not first["looped"] and first.get("finish") not in ("stop", None)
+        if out_of_budget and retry is None:
+            raise IntegrationError(f"result RowLog still requires retry for locked ID: {item_id}")
+        if not out_of_budget and retry is not None:
+            raise IntegrationError(f"result RowLog has an unexpected retry for completed ID: {item_id}")
+        final = retry if out_of_budget else first
+        if final.get("finish") is None:
+            raise IntegrationError(f"result RowLog has a pending final row for locked ID: {item_id}")
+        selected.append(final)
+    if len(by_id) != POPULATION:
+        raise IntegrationError("result RowLog does not cover exactly 500 locked IDs")
+    return header, selected, lock_path, ordered_ids, len(rows)
 
 
-def validate_scores(path: Path, result_key: str, result_rows: Sequence[Mapping[str, Any]]) -> tuple[int, list[str]]:
-    header, rows = read_jsonl(path, "score RowLog")
+def validate_scores(path: Path, result_key: str, result_rows: Sequence[Mapping[str, Any]]) -> int:
+    header, rows = read_jsonl(path, "score RowLog", expected_rows=POPULATION)
     if header.get("format") != "kvt-scores-v1" or header.get("scorer") != SCORER:
         raise IntegrationError("score RowLog header is not exact math500@v1 schema")
     header_lock = header.get("harness_lock")
@@ -108,19 +181,28 @@ def validate_scores(path: Path, result_key: str, result_rows: Sequence[Mapping[s
         raise IntegrationError("score RowLog result_key does not match result provenance")
 
     required = {"id", "pass", "text_sha", "scorer", "harness_lock", "correct", "score", "detail", "rid"}
-    result_ids = [row["id"] for row in result_rows]
-    score_ids: list[str] = []
-    rids: list[str] = []
+    selected = {row["id"]: row for row in result_rows}
+    required_rids = {
+        f"{item_id}|{row['pass']}|{text_sha(row['text'])}"
+        for item_id, row in selected.items()
+    }
+    seen_rids: set[str] = set()
     correct = 0
     for index, row in enumerate(rows):
         if set(row) != required:
             raise IntegrationError(f"score row {index} does not match exact math500@v1 row schema")
-        item_id, pass_name, text_sha = row["id"], row["pass"], row["text_sha"]
+        item_id, pass_name, row_text_sha = row["id"], row["pass"], row["text_sha"]
         rid = row["rid"]
-        if not all(isinstance(value, str) and value for value in (item_id, pass_name, text_sha, rid)):
+        if not all(isinstance(value, str) and value for value in (item_id, pass_name, row_text_sha, rid)):
             raise IntegrationError(f"score row {index} has malformed identity fields")
-        if rid != f"{item_id}|{pass_name}|{text_sha}":
+        if rid != f"{item_id}|{pass_name}|{row_text_sha}":
             raise IntegrationError(f"score row {index} has an invalid rid")
+        result_row = selected.get(item_id)
+        if (result_row is None or pass_name != result_row["pass"]
+                or row_text_sha != text_sha(result_row["text"])):
+            raise IntegrationError(f"score row {index} does not bind the exact effective result row")
+        if rid in seen_rids:
+            raise IntegrationError(f"score RowLog has a duplicate rid: {rid}")
         if row["scorer"] != SCORER or row["harness_lock"] != header_lock:
             raise IntegrationError(f"score row {index} is not pinned to math500@v1")
         score_value = row["score"]
@@ -129,12 +211,11 @@ def validate_scores(path: Path, result_key: str, result_rows: Sequence[Mapping[s
             raise IntegrationError(f"score row {index} is not an exact strict binary score")
         if bool(score_value) != row["correct"] or not isinstance(row["detail"], dict):
             raise IntegrationError(f"score row {index} has inconsistent strict score fields")
-        score_ids.append(item_id)
-        rids.append(rid)
+        seen_rids.add(rid)
         correct += int(row["correct"])
-    if score_ids != result_ids or len(set(rids)) != POPULATION:
-        raise IntegrationError("score population/order does not exactly match the 500 result rows")
-    return correct, score_ids
+    if seen_rids != required_rids:
+        raise IntegrationError("score population does not exactly match the 500 effective result rows")
+    return correct
 
 
 def write_once(path: Path, value: Mapping[str, Any]) -> None:
@@ -181,13 +262,14 @@ def integrate(score_provenance_path: Path, expected_sha256: str, output_dir: Pat
     result_path = pinned_path(result_provenance.get("result_path"), result_provenance.get("result_sha256"), "result RowLog")
     score_path = pinned_path(score_provenance.get("score_path"), score_provenance.get("score_sha256"), "score RowLog")
     output_dir = output_dir.expanduser().resolve()
-    for artifact in (provenance_path, result_provenance_path, result_path, score_path):
+    _header, result_rows, lock_path, ids, physical_result_rows = validate_result(
+        result_path, result_provenance)
+    for artifact in (provenance_path, result_provenance_path, result_path, score_path, lock_path):
         if _inside(output_dir, artifact.parent):
             raise IntegrationError("output directory must be outside all input artifact directories")
 
-    _header, result_rows = validate_result(result_path, result_provenance)
     result_key = result_provenance["result_key"]
-    correct, ids = validate_scores(score_path, result_key, result_rows)
+    correct = validate_scores(score_path, result_key, result_rows)
     score = correct / POPULATION
     if not score > FROZEN_TARGET:
         raise IntegrationError(f"strict score {correct}/{POPULATION}={score:.3f} does not exceed frozen target {FROZEN_TARGET:.3f}")
@@ -197,6 +279,7 @@ def integrate(score_provenance_path: Path, expected_sha256: str, output_dir: Pat
         "result_provenance": {"path": str(result_provenance_path), "sha256": sha256_file(result_provenance_path)},
         "result": {"path": str(result_path), "sha256": sha256_file(result_path)},
         "score": {"path": str(score_path), "sha256": sha256_file(score_path)},
+        "full_item_lock": {"path": str(lock_path), "sha256": sha256_file(lock_path)},
     }
     route_input = {
         "format": ROUTE_FORMAT,
@@ -204,6 +287,7 @@ def integrate(score_provenance_path: Path, expected_sha256: str, output_dir: Pat
         "candidate": "thinking",
         "scorer": SCORER,
         "population_n": POPULATION,
+        "physical_result_rows": physical_result_rows,
         "ordered_ids_sha256": stable_sha(ids),
         "correct": correct,
         "strict_score": f"{correct}/{POPULATION}",
@@ -223,6 +307,7 @@ def integrate(score_provenance_path: Path, expected_sha256: str, output_dir: Pat
             "result_checksum": True,
             "score_checksum": True,
             "exact_population_500": True,
+            "retry_enriched_result_validated": True,
             "exact_math500_v1_schema": True,
             "strict_score_exceeds_frozen_target": True,
             "input_artifacts_read_only": True,
