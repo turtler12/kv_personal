@@ -57,6 +57,12 @@ def checked_file(path: Path, expected: str, label: str) -> Path:
     return resolved
 
 
+def route_file(route_path: Path, pin: Mapping[str, Any], label: str) -> Path:
+    raw = Path(str(pin.get("path")))
+    candidate = raw if raw.is_absolute() else route_path.parent / raw
+    return checked_file(candidate, str(pin.get("sha256")), label)
+
+
 def load_object(path: Path, label: str) -> dict[str, Any]:
     try:
         value = json.loads(path.read_bytes())
@@ -151,10 +157,9 @@ def math_route(path: Path, expected_sha: str) -> dict[str, Any]:
     if (not isinstance(result_pin, Mapping) or not isinstance(score_pin, Mapping)
             or not isinstance(lock_pin, Mapping)):
         raise RunbookError("MATH route input lacks result/score/full-lock pins")
-    result = checked_file(Path(str(result_pin.get("path"))), str(result_pin.get("sha256")), "MATH result")
-    score = checked_file(Path(str(score_pin.get("path"))), str(score_pin.get("sha256")), "MATH score")
-    full_lock = checked_file(
-        Path(str(lock_pin.get("path"))), str(lock_pin.get("sha256")), "MATH full item lock")
+    result = route_file(route_path, result_pin, "MATH result")
+    score = route_file(route_path, score_pin, "MATH score")
+    full_lock = route_file(route_path, lock_pin, "MATH full item lock")
     try:
         exact_header, selected_rows, resolved_lock, ordered_ids, physical_rows = (
             math_integration.validate_result(result, {

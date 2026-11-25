@@ -231,6 +231,30 @@ def write_once(path: Path, value: Mapping[str, Any]) -> None:
         target.write(encoded)
 
 
+def copy_once(source: Path, destination: Path) -> None:
+    data = source.read_bytes()
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        fd = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o444)
+    except FileExistsError as exc:
+        if destination.is_symlink() or destination.read_bytes() != data:
+            raise IntegrationError(f"refusing to clobber immutable evidence copy: {destination}") from exc
+        return
+    with os.fdopen(fd, "wb") as target:
+        target.write(data)
+
+
+def portable_evidence(output_dir: Path, sources: Mapping[str, Path]) -> dict[str, dict[str, str]]:
+    evidence: dict[str, dict[str, str]] = {}
+    for label, source in sources.items():
+        digest = sha256_file(source)
+        suffix = "".join(source.suffixes) or ".bin"
+        relative = Path("evidence") / f"{label}-{digest}{suffix}"
+        copy_once(source, output_dir / relative)
+        evidence[label] = {"path": relative.as_posix(), "sha256": digest}
+    return evidence
+
+
 def _inside(path: Path, parent: Path) -> bool:
     return path == parent or path.is_relative_to(parent)
 
@@ -274,13 +298,18 @@ def integrate(score_provenance_path: Path, expected_sha256: str, output_dir: Pat
     if not score > FROZEN_TARGET:
         raise IntegrationError(f"strict score {correct}/{POPULATION}={score:.3f} does not exceed frozen target {FROZEN_TARGET:.3f}")
 
-    evidence = {
-        "score_provenance": {"path": str(provenance_path), "sha256": expected_sha256},
-        "result_provenance": {"path": str(result_provenance_path), "sha256": sha256_file(result_provenance_path)},
-        "result": {"path": str(result_path), "sha256": sha256_file(result_path)},
-        "score": {"path": str(score_path), "sha256": sha256_file(score_path)},
-        "full_item_lock": {"path": str(lock_path), "sha256": sha256_file(lock_path)},
+    sources = {
+        "score_provenance": provenance_path,
+        "result_provenance": result_provenance_path,
+        "result": result_path,
+        "score": score_path,
+        "full_item_lock": lock_path,
     }
+    source_evidence = {
+        label: {"path": str(path), "sha256": sha256_file(path)}
+        for label, path in sources.items()
+    }
+    evidence = portable_evidence(output_dir, sources)
     route_input = {
         "format": ROUTE_FORMAT,
         "route": "math500-thinking-full-500",
@@ -309,6 +338,7 @@ def integrate(score_provenance_path: Path, expected_sha256: str, output_dir: Pat
             "exact_population_500": True,
             "retry_enriched_result_validated": True,
             "exact_math500_v1_schema": True,
+            "portable_evidence_copied": True,
             "strict_score_exceeds_frozen_target": True,
             "input_artifacts_read_only": True,
         },
@@ -318,6 +348,7 @@ def integrate(score_provenance_path: Path, expected_sha256: str, output_dir: Pat
         "frozen_target": "0.965",
         "route_input": {"path": str(route_path), "sha256": sha256_file(route_path)},
         "evidence": evidence,
+        "source_evidence": source_evidence,
     }
     report_path = output_dir / f"math500-thinking-route-report-{stable_sha(report)}.json"
     write_once(report_path, report)

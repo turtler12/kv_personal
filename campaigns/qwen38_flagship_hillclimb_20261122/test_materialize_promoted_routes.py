@@ -60,15 +60,16 @@ def test_builds_checksum_pinned_math_and_mrcr_replacements(tmp_path: Path) -> No
             "n": 500, "items": [{"id": item_id} for item_id in math_ids],
         }},
     }))
-    math_input = tmp_path / "math-route.json"
+    math_input = math_root / "math-route.json"
     math_input.write_text(json.dumps({
         "format": tool.MATH_FORMAT, "candidate": "thinking", "population_n": 500,
         "strictly_exceeds_target": True, "strict_score": "483/500", "result_key": "math-key",
         "physical_result_rows": 502,
         "ordered_ids_sha256": tool.math_integration.stable_sha(math_ids),
-        "evidence": {"result": {"path": str(math_result), "sha256": _sha(math_result)},
-                     "score": {"path": str(math_score), "sha256": _sha(math_score)},
-                     "full_item_lock": {"path": str(math_lock), "sha256": _sha(math_lock)}},
+        "evidence": {"result": {"path": str(math_result.relative_to(math_root)), "sha256": _sha(math_result)},
+                     "score": {"path": str(math_score.relative_to(math_root)), "sha256": _sha(math_score)},
+                     "full_item_lock": {"path": str(math_lock.relative_to(math_root)),
+                                        "sha256": _sha(math_lock)}},
     }))
 
     mrcr_root = tmp_path / "mrcr"

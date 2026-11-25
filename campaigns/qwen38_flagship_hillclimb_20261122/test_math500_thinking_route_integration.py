@@ -117,6 +117,9 @@ def test_emits_checksum_pinned_route_and_report_without_mutating_inputs(tmp_path
     assert route["candidate"] == "thinking"
     assert route["physical_result_rows"] == 500
     assert route["strictly_exceeds_target"] is True
+    for pin in route["evidence"].values():
+        copied = route_path.parent / pin["path"]
+        assert copied.is_file() and integration.sha256_file(copied) == pin["sha256"]
     assert report["route_input"]["sha256"] == result["route_input_sha256"]
     assert all(report["checks"].values())
     assert before == {name: (path.read_bytes(), path.stat().st_mtime_ns) for name, path in artifacts.items()}
