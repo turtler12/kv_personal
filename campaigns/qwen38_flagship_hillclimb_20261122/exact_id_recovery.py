@@ -106,9 +106,10 @@ def select_pending_ids(
 ) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
     """Return ``(pending, missing_first, retry_pending)`` in canonical order.
 
-    Retry continuation is deliberately opt-in. Every requested retry ID must be
-    canonical and must already have exactly the state that ``run_works`` turns
-    into a retry-only request: an out-of-budget first pass and no retry row.
+    Retry continuation is deliberately opt-in. Requested IDs are validated
+    against the canonical lock, then filtered against the live RowLog so a
+    resumed command cannot re-run a retry that is absent, no longer eligible,
+    or already complete. Eligible retries retain canonical lock order.
     """
     locked = set(locked_ids)
     requested = set(retry_ids)
@@ -126,20 +127,17 @@ def select_pending_ids(
     if requested and budget_retry is None and retry_max_new is None:
         raise RecoveryError("--retry-max-new is required because the eval has no retry budget")
 
-    invalid: list[str] = []
+    eligible_retries: set[str] = set()
     for item_id in requested:
         first = rows.get(f"{item_id}|first")
         retry = rows.get(f"{item_id}|retry")
-        if first is None or first.get("finish") != "length" or bool(first.get("looped")) or retry is not None:
-            invalid.append(item_id)
-    if invalid:
-        invalid.sort()
-        raise RecoveryError(f"retry IDs are not out-of-budget first-pass rows awaiting retry: {invalid[:3]}")
+        if first is not None and first.get("finish") == "length" and not bool(first.get("looped")) and retry is None:
+            eligible_retries.add(item_id)
 
     missing_first = tuple(item_id for item_id in locked_ids if f"{item_id}|first" not in rows)
     missing = set(missing_first)
-    retry_pending = tuple(item_id for item_id in locked_ids if item_id in requested)
-    pending = tuple(item_id for item_id in locked_ids if item_id in requested or item_id in missing)
+    retry_pending = tuple(item_id for item_id in locked_ids if item_id in eligible_retries)
+    pending = tuple(item_id for item_id in locked_ids if item_id in eligible_retries or item_id in missing)
     return pending, missing_first, retry_pending
 
 

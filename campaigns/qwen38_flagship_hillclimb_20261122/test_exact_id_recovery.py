@@ -111,15 +111,42 @@ def test_retry_selection_uses_lock_order_not_argument_order() -> None:
     assert retries == ("a", "b")
 
 
+def test_retry_selection_filters_stale_and_noneligible_live_rows() -> None:
+    rows = {
+        "complete|first": {"finish": "length", "looped": False},
+        "complete|retry": {"finish": "stop"},
+        "stopped|first": {"finish": "stop", "looped": False},
+        "looped|first": {"finish": "length", "looped": True},
+        "eligible|first": {"finish": "length", "looped": False},
+    }
+    pending, missing, retries = select_pending_ids(
+        ("complete", "absent", "stopped", "eligible", "looped"), rows,
+        ("looped", "complete", "eligible", "absent", "stopped"),
+        budget_first=16, budget_retry=48, retry_max_new=None,
+    )
+    assert pending == ("absent", "eligible")
+    assert missing == ("absent",)
+    assert retries == ("eligible",)
+
+
+def test_retry_selection_treats_three_already_completed_retries_as_resumed() -> None:
+    rows = {
+        f"{item_id}|first": {"finish": "length", "looped": False}
+        for item_id in ("a", "b", "c")
+    }
+    rows.update({f"{item_id}|retry": {"finish": "stop"} for item_id in ("a", "b", "c")})
+    assert select_pending_ids(
+        ("a", "b", "c"), rows, ("c", "a", "b"),
+        budget_first=16, budget_retry=48, retry_max_new=None,
+    ) == ((), (), ())
+
+
 @pytest.mark.parametrize(
     ("rows", "retry_ids", "budget_retry", "retry_max_new"),
     [
         ({}, ("unknown",), 48, None),
         ({"a|first": {"finish": "length", "looped": False}}, ("a", "a"), 48, None),
         ({"a|first": {"finish": "length", "looped": False}}, ("a",), None, None),
-        ({"a|first": {"finish": "stop", "looped": False}}, ("a",), 48, None),
-        ({"a|first": {"finish": "length", "looped": True}}, ("a",), 48, None),
-        ({"a|first": {"finish": "length", "looped": False}, "a|retry": {}}, ("a",), 48, None),
         ({"a|first": {"finish": "length", "looped": False}}, ("a",), None, 15),
         ({"a|first": {"finish": "length", "looped": False}}, (), None, 32),
     ],

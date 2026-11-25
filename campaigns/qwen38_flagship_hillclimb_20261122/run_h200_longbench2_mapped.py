@@ -36,7 +36,6 @@ from campaigns.qwen38_flagship_hillclimb_20261122.execute_tp2_blocked_plan impor
     canonical_json_sha256,
     canonical_retry_state,
     completed_units,
-    require_exact_new_rows,
     sha256_file,
     validate_plan,
     verify_source_commit,
@@ -252,24 +251,12 @@ def run(args: argparse.Namespace, command_runner=subprocess.run) -> dict[str, An
     result = results[batch[0].cell_index]
     before = {row["rid"] for row in _physical_rows(result)}
     _run_checked([*argv, "--execute", "--chunk", "0", "--shard", "0", "--n-shards", "1"], run=command_runner)
-    automatic = validate_mapped_batch_rows(
+    validate_mapped_batch_rows(
         [unit for unit in batch if unit.pass_name == "first"],
         [unit for unit in batch if unit.pass_name == "retry"], result, before,
     )
-    retry_units = [Unit(batch[0].cell_index, 0, item_id, "retry", 8192) for item_id in automatic]
-    if retry_units:
-        retry_argv = mapped_chunk_argv(
-            placement_argv(
-                cell, placement=args.placement, item_lock=args.item_lock, kvt_root=args.kvt_root,
-                cpu_offload_gpu_weight=args.cpu_offload_gpu_weight,
-            ),
-            retry_ids=[unit.item_id for unit in retry_units],
-        )
-        verify_mapped_chunk(retry_argv, retry_units, run=command_runner)
-        _check_host(checks, args.authorized_gpu, args.max_used_mib, command_runner)
-        retry_before = {row["rid"] for row in _physical_rows(result)}
-        _run_checked([*retry_argv, "--execute", "--chunk", "0", "--shard", "0", "--n-shards", "1"], run=command_runner)
-        require_exact_new_rows(result, retry_before, {f"{unit.item_id}|retry" for unit in retry_units})
+    # Any automatic retries accepted above are already physical RowLog rows.
+    # Reissuing them would turn a successful first-pass batch into a stale retry resume.
     report["executed_ids"] = [unit.item_id for unit in batch]
     return report
 
