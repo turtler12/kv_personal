@@ -34,22 +34,26 @@ The first quality checkpoint uses forward-only ridge training. Teacher-answer ge
 
 ## First measurements on December 7
 
-Native Mini scored **71.38%** across the eight equally weighted tasks, eight questions each. The score includes eight responses that exhausted the output budget without a final answer. The native Mini run completed all 24 daytime timing trials on one H100. Each row below is the median of three distinct cold prompts with one output token.
+Native Mini scored **71.38%** and native Small **72.45%** across the eight equally weighted tasks, eight questions each. Each earned full credit on 44 of the 64 questions, with 41 in common. Small earned full credit where Mini fell short on two BigCodeBench tasks and one MATH-500 problem. Those three answers make an informative first check of whether translation preserves Small's advantage. The eight capped Mini responses without final text and the one such Small response received zero credit.
 
-| Prompt tokens | Native Mini engine prefill | Native Mini time to first token |
-| ---: | ---: | ---: |
-| 1,024 | 74 ms | 80 ms |
-| 4,096 | 145 ms | 152 ms |
-| 8,192 | 282 ms | 288 ms |
-| 16,384 | 601 ms | 610 ms |
-| 32,768 | 1.343 s | 1.353 s |
-| 65,536 | 3.294 s | 3.309 s |
-| 131,072 | 9.204 s | 9.225 s |
-| 262,144 | 28.956 s | 29.000 s |
+Both native arms completed the same 24 cold timing trials. Each cell is the median of three different real prompts with one generated token. Mini used one H100. Small used eight-way tensor parallelism on the same node.
 
-For overnight scheduling, fitting a linear-plus-quadratic time curve through Mini's last two measured lengths gives about **100 seconds per 512K prompt and six minutes per 1M prompt**. Three trials at each length would take about 24 minutes on Mini if the same engine fits the longer contexts and maintains similar kernel efficiency. Small and the transferred path need independent timing and capacity checks.
+| Prompt tokens | Mini prefill | Small prefill | Mini time to first token | Small time to first token |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,024 | 74 ms | 68 ms | 80 ms | 73 ms |
+| 4,096 | 145 ms | 118 ms | 152 ms | 123 ms |
+| 8,192 | 282 ms | 206 ms | 288 ms | 212 ms |
+| 16,384 | 601 ms | 417 ms | 610 ms | 424 ms |
+| 32,768 | 1.343 s | 0.861 s | 1.353 s | 0.870 s |
+| 65,536 | 3.294 s | 1.879 s | 3.309 s | 1.895 s |
+| 131,072 | 9.204 s | 4.421 s | 9.225 s | 4.448 s |
+| 262,144 | 28.956 s | 11.707 s | 29.000 s | 11.752 s |
 
-The frozen inputs, raw Mini questions and answers, scoring receipts, engine counters, individual timings and deployment settings are under `r2:onetriangle-research/inkling-2/mini-to-small/day1-20261207T2035Z/`. Readback verified the 60 files in `native-mini-timing/` and eight in `native-mini-quality/`. Compare native Small and transferred outputs on these same IDs before drawing a quality-retention or speedup conclusion.
+**The one-GPU Mini donor already takes longer than native TP8 Small at every measured length.** At 256K it spends 28.96 seconds reading a prefix Small finishes in 11.71 seconds. Try Mini with four and eight GPUs on the same token IDs. Measure the full transfer on a resident deployment, with the donor hardware, GPU memory reservations, data movement and receiver tail included. A sharded donor needs to beat 11.71 seconds by enough to pay for those steps.
+
+For overnight scheduling, fitting separate linear-plus-quadratic time curves through each model's last two measured lengths gives about **100 seconds at 512K and six minutes at 1M for Mini**, and about **35 seconds and two minutes for Small**. Three trials at each length would take about 31 minutes for both native arms combined if the engines fit the longer contexts and maintain similar kernel efficiency. The transferred path and any changes needed to fit the larger caches require their own timing.
+
+The frozen inputs, native answers and scorer receipts, engine counters, individual timings and deployment settings are under `r2:onetriangle-research/inkling-2/mini-to-small/day1-20261207T2035Z/`. The `native-controls/` directory pairs all 128 answers and flags score differences and truncations. Compare transferred and native Small outputs on these same IDs before reporting retention or speedup.
 
 ## Frozen pilot
 

@@ -26,6 +26,7 @@ def test_consolidate_288_maps_and_reject_modified_shards(tmp_path):
     assert supervisor.consolidate(dirs, output, ids) == result
     first = dirs[0] / f"{ids[0]}.pt"
     first.write_bytes(b"tampered")
+    assert (output / first.name).read_bytes() == ids[0].encode()
     with pytest.raises(ValueError, match="shard hash"):
         supervisor.consolidate(dirs, output, ids)
 
@@ -60,8 +61,11 @@ def test_docker_argv_has_isolated_gpu_and_readonly_pinned_sources(tmp_path):
     assert argv[argv.index("--gpus") + 1] == "device=3"
     assert f"{tmp_path / 'code'}:/workspace:ro" in argv
     assert f"{tmp_path / 'models'}:/models:ro" in argv
+    assert argv[argv.index("--entrypoint") + 1] == "python3"
     assert argv[-4:] == ["python3", "sha256:pinned", "-m", "scripts.inkling_ridge_fit"]
-    assert "--gpus" not in runner.docker_command("cpu-only", ["-m", "x"], None)
+    cpu_argv = runner.docker_command("cpu-only", ["-m", "x"], None)
+    assert "--gpus" not in cpu_argv
+    assert "NVIDIA_VISIBLE_DEVICES=void" in cpu_argv
 
 
 def test_run_identity_refuses_changed_pin(tmp_path):
@@ -87,3 +91,31 @@ def test_absent_or_invalid_handoff_never_checks_or_launches_gpu_jobs(tmp_path, m
     supervisor.write(tmp_path / "gpu-release.json", {"released_by": "someone-else", "all_primary_gpus": True})
     with pytest.raises(ValueError, match="explicitly release"):
         runner.wait_handoff()
+
+
+def test_evaluation_release_requires_readback_and_idle(tmp_path, monkeypatch):
+    runner = object.__new__(supervisor.Supervisor)
+    runner.root = tmp_path
+    runner.args = NS(revision="pinned")
+    (tmp_path / "features").mkdir()
+    (tmp_path / "ridge").mkdir()
+    supervisor.write(tmp_path / "ridge" / "index.json", {"verified": True})
+    ids = [f"{visit}.{state}" for visit in range(48) for state in supervisor.STATES]
+    manifest = {"maps": [{"id": map_id} for map_id in ids]}
+    manifest["manifest_sha256"] = supervisor.digest(manifest)
+    supervisor.write(tmp_path / "features" / "features.json", manifest)
+    events = []
+    runner.status = lambda stage, **kwargs: events.append(stage)
+    runner.run_job = lambda label, *args, **kwargs: events.append(label) or {"exit_code": 0, "log": "fixture"}
+    monkeypatch.setattr(supervisor, "consolidate", lambda *args: {"maps": dict.fromkeys(ids)})
+    runner.idle = lambda: (_ for _ in ()).throw(RuntimeError("GPU still owned"))
+    with pytest.raises(RuntimeError, match="still owned"):
+        runner.fit()
+    assert "readback" in events and "complete" not in events
+    assert not (tmp_path / "eval-release.json").exists()
+    runner.idle = lambda: events.append("idle")
+    runner.fit()
+    release = json.loads((tmp_path / "eval-release.json").read_text())
+    assert events[-3:] == ["readback", "idle", "complete"]
+    assert release["all_primary_gpus"] and release["revision"] == "pinned"
+    assert release["index_sha256"] == supervisor.file_hash(tmp_path / "ridge" / "index.json")

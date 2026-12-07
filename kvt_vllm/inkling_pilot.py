@@ -145,7 +145,7 @@ def engine_kwargs(args, root, plan):
     _require(maximum >= needed, "engine context limit truncates a frozen request or its output budget")
     result = dict(model=str(Path(args.model).resolve()), revision=args.revision, tensor_parallel_size=args.tp,
                   dtype="bfloat16", kv_cache_dtype="bfloat16", enforce_eager=True, enable_prefix_caching=False,
-                  async_scheduling=False, speculative_config=None, logprobs_mode="raw_logprobs",
+                  async_scheduling=False, speculative_config=None, logprobs_mode="raw_logprobs", enable_sleep_mode=False,
                   max_num_seqs=1, max_model_len=maximum,
                   max_num_batched_tokens=args.batch_tokens, enable_chunked_prefill=True, generation_config="vllm",
                   gpu_memory_utilization=args.gpu_memory_utilization, seed=42,

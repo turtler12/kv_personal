@@ -92,6 +92,11 @@ def test_schedule_excludes_overnight_and_keeps_24_original_ids():
     assert len(selected) == 24
     assert all(len(r["input_ids"]) <= 262144 for r in selected)
     assert selected == timing.select_inputs(list(reversed(rows)))
+    diagnostic = timing.diagnostic_inputs(rows)
+    assert [len(r["input_ids"]) for r in diagnostic] == [32768, 131072, 262144]
+    assert diagnostic == timing.diagnostic_inputs(list(reversed(rows)))
+    assert all(r["id"] == next(x["id"] for x in selected if x["context_tokens"] == r["context_tokens"])
+               for r in diagnostic)
     invalid = copy.copy(rows)
     invalid.pop(0)
     with pytest.raises(ValueError, match="24 daytime"):
@@ -121,5 +126,19 @@ def test_small_profile_preserves_shared_mini_tokenizer_and_strict_quality_ids(tm
         path.write_text("".join(json.dumps(row) + "\n" for row in rows))
         with pytest.raises(ValueError, match="incomplete"):
             timing.quality_evidence(path)
+    finally:
+        timing.configure_profile("mini")
+
+
+def test_diagnostic_profiles_select_fixed_endpoints_without_overwriting_tokenizer():
+    try:
+        for tp, port in [(4, 18484), (8, 18485)]:
+            timing.configure_profile("mini", tp)
+            assert timing.TP == tp and timing.URL.endswith(str(port))
+            assert timing.CONTAINER == f"inkling-day1-mini-tp{tp}"
+            assert timing.MODEL == "thinkingmachines/Inkling-2-Mini"
+            assert "Single-sample" in timing.summarize([])["claim"]
+        with pytest.raises(ValueError, match="Mini TP4 or TP8"):
+            timing.configure_profile("small", 4)
     finally:
         timing.configure_profile("mini")

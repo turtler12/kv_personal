@@ -7,6 +7,13 @@ never added to TTFT. It is available only when isolated Prometheus deltas prove
 one completed uncached request with the exact prompt and output token counts.
 Raw metric snapshots, SSE frames, original IDs, deployment and hashes are saved.
 No matched speedup ratio is computed. Does not start/stop containers or models.
+
+--diagnostic-tp 4 or 8 selects one identical frozen ID at 32K/128K/256K per Mini
+layout: six extra requests across both runs. Those later coordinated
+deployments use ports 18484/18485 and container names
+inkling-day1-mini-tp4/tp8. No extra warmup requests; prior 64 quality proof comes
+from the original control file, not this fresh server's metric counter. These
+single samples are diagnostics and do not establish co-resident performance.
 """
 
 from __future__ import annotations
@@ -34,18 +41,25 @@ PROFILE = "mini"
 CONTAINER = "inkling-day1-mini"
 TP = 1
 MOUNT = "/models/Mini"
+DIAGNOSTIC_TP = None
 LENGTHS = (1024, 4096, 8192, 16384, 32768, 65536, 131072, 262144)
 
 
-def configure_profile(profile):
-    global MODEL, REVISION, URL, PROFILE, CONTAINER, TP, MOUNT
+def configure_profile(profile, diagnostic_tp=None):
+    global MODEL, REVISION, URL, PROFILE, CONTAINER, TP, MOUNT, DIAGNOSTIC_TP
     require(profile in {"mini", "small"}, "unknown native profile")
+    require(diagnostic_tp is None or (profile == "mini" and diagnostic_tp in {4, 8}),
+            "diagnostic layout must be Mini TP4 or TP8")
+    DIAGNOSTIC_TP = diagnostic_tp
     PROFILE = profile
     MODEL = "thinkingmachines/Inkling-2-" + profile.title()
     REVISION = ("fcd43a4241eb71e9f56f5f4d4bb125438cc613d9" if profile == "mini"
                 else "885d78bfca61a7e9a498e33cfa7ad35850533b8c")
     URL = "http://127.0.0.1:" + ("18481" if profile == "mini" else "18482")
     CONTAINER, TP, MOUNT = "inkling-day1-" + profile, 1 if profile == "mini" else 8, "/models/" + profile.title()
+    if diagnostic_tp is not None:
+        TP, CONTAINER = diagnostic_tp, f"inkling-day1-mini-tp{diagnostic_tp}"
+        URL = "http://127.0.0.1:" + ("18484" if diagnostic_tp == 4 else "18485")
 
 
 def require(condition, message):
@@ -172,6 +186,12 @@ def select_inputs(rows):
     return ordered
 
 
+def diagnostic_inputs(rows):
+    ordered = select_inputs(rows)
+    return [next(row for row in ordered if len(row["input_ids"]) == length)
+            for length in (32768, 131072, 262144)]
+
+
 def stream_request(item, *, opener=urllib.request.urlopen, clock=time.perf_counter):
     payload = {"model": MODEL, "prompt": item["input_ids"], "stream": True,
                "stream_options": {"include_usage": True}, "max_tokens": 1, "temperature": 0,
@@ -226,8 +246,8 @@ def deployment():
     if TP == 1:
         require(devices["DeviceIDs"] == ["0"], "Mini endpoint must own GPU0")
     else:
-        require(devices["Count"] == -1 or devices["DeviceIDs"] == [str(i) for i in range(8)],
-                "Small endpoint must own all eight GPUs")
+        require((TP == 8 and devices["Count"] == -1) or devices["DeviceIDs"] == [str(i) for i in range(TP)],
+                "endpoint GPU allocation differs from required TP layout")
     require(observed["image"] == IMAGE, "runtime image differs from pinned deployment")
     for flag, expected in (("--tensor-parallel-size", str(TP)), ("--max-model-len", "262145"), ("--max-num-seqs", "1")):
         require(flag in observed["command"] and observed["command"][observed["command"].index(flag) + 1] == expected,
@@ -251,7 +271,7 @@ def deployment():
     observed["model_config_sha256"] = sha((model / "config.json").read_bytes())
     observed["runtime_version"] = command("sudo", "-n", "docker", "exec", CONTAINER, "python3", "-c",
                                           "import vllm; print(vllm.__version__)")
-    observed["gpu"] = command("nvidia-smi", "-i", "0" if TP == 1 else "0,1,2,3,4,5,6,7",
+    observed["gpu"] = command("nvidia-smi", "-i", ",".join(str(i) for i in range(TP)),
                               "--query-gpu=index,uuid,name,driver_version,memory.used,memory.total",
                               "--format=csv,noheader")
     observed["model"], observed["revision"] = MODEL, REVISION
@@ -268,7 +288,9 @@ def summarize(rows):
                        "ttft_median_ms": statistics.median(client) if client else None,
                        "engine_prefill_count": len(engine),
                        "engine_prefill_median_ms": statistics.median(engine) if engine else None})
-    return {"claim": f"Preliminary standalone native {PROFILE.title()}; no matched ratio or mapped result.",
+    claim = (f"Single-sample standalone Mini TP{DIAGNOSTIC_TP} diagnostic; no co-residency or matched speedup claim."
+             if DIAGNOSTIC_TP else f"Preliminary standalone native {PROFILE.title()}; no matched ratio or mapped result.")
+    return {"claim": claim,
             "counts": {"attempts": len(rows), "ok": sum(r["status"] == "ok" for r in rows),
                        "verified_prefill": sum(r["metrics"]["verified"] for r in rows)}, "lengths": groups}
 
@@ -289,11 +311,13 @@ def quality_evidence(path):
 
 
 def run(args):
-    configure_profile(getattr(args, "profile", "mini"))
+    configure_profile(getattr(args, "profile", "mini"), getattr(args, "diagnostic_tp", None))
     quality = quality_evidence(args.quality_output) if getattr(args, "quality_output", None) else None
     require(PROFILE != "small" or quality is not None, "Small timing requires --quality-output with all64 controls")
+    require(DIAGNOSTIC_TP is None or quality is not None, "diagnostic needs original64 Mini quality proof")
     with args.items.open() as stream:
-        rows = select_inputs([json.loads(line) for line in stream if line.strip()])
+        source_rows = [json.loads(line) for line in stream if line.strip()]
+    rows = diagnostic_inputs(source_rows) if DIAGNOSTIC_TP else select_inputs(source_rows)
     args.output.mkdir(parents=True, exist_ok=False)
     deployed = deployment()
     models = json.loads(fetch("/v1/models"))
@@ -301,12 +325,15 @@ def run(args):
             and models["data"][0]["max_model_len"] >= LENGTHS[-1] + 1, "served model/context mismatch")
     initial = fetch("/metrics")
     native(metrics(initial))
-    require(single(metrics(initial), "vllm:request_prefill_time_seconds_count", model_name=MODEL, engine="0") >= 64,
-            "prior completed warm-weight controls missing")
+    if DIAGNOSTIC_TP is None:
+        require(single(metrics(initial), "vllm:request_prefill_time_seconds_count", model_name=MODEL, engine="0") >= 64,
+                "prior completed warm-weight controls missing")
     (args.output / "initial.metrics.txt").write_text(initial)
     (args.output / "inputs.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     config = {"format": "inkling-vllm-native-timing-v1", "url": URL, "deployment": deployed, "models": models,
               "profile": PROFILE, "quality_controls": quality, "shared_input_tokenizer": TOKENIZER,
+              "diagnostic_tp": DIAGNOSTIC_TP, "planned_requests": len(rows),
+              "quality_controls_same_server_lifetime": DIAGNOSTIC_TP is None,
               "source_inputs_sha256": sha(args.items.read_bytes()), "collector_sha256": sha(Path(__file__).read_bytes()),
               "schedule_ids": [r["id"] for r in rows], "warmup_requests": 0, "max_tokens": 1,
               "temperature": 0, "seed": 42, "ignore_eos": True, "client_placement": "same-host loopback",
@@ -354,4 +381,6 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--profile", choices=("mini", "small"), default="mini")
     parser.add_argument("--quality-output", type=Path, help="completed exact64 quality file; required for Small")
+    parser.add_argument("--diagnostic-tp", type=int, choices=(4, 8),
+                        help="Mini-only: three frozen diagnostic IDs; requires coordinated dedicated endpoint")
     print(json.dumps(run(parser.parse_args()), indent=2))

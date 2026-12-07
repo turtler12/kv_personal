@@ -16,6 +16,7 @@ import fcntl
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -83,7 +84,7 @@ def consolidate(shards, output, expected_ids):
             if dest.exists():
                 require(file_hash(dest) == ref["sha256"], "existing final map differs")
             else:
-                os.link(source, dest)
+                shutil.copyfile(source, dest)
             final["maps"][map_id] = {**ref, "path": dest.name}
     require(final is not None and set(final["maps"]) == set(expected_ids) and len(expected_ids) == 288,
             "final adapter must contain exactly all 288 maps")
@@ -171,6 +172,8 @@ class Supervisor:
                "-e", "OMP_NUM_THREADS=4"]
         if gpu is not None:
             cmd += ["--gpus", "all" if gpu == "all" else f"device={gpu}"]
+        else:
+            cmd += ["-e", "NVIDIA_VISIBLE_DEVICES=void"]
         return cmd + ["--entrypoint", "python3", self.args.image, *module_args]
 
     def run_job(self, label, module_args, gpu, *, fresh=False):
@@ -313,9 +316,17 @@ class Supervisor:
         job = self.run_job("readback", ["-m", "scripts.inkling_ridge_fit", "--manifest", "/results/features/features.json",
                                        "--output", "/results/ridge", "--device", "cpu"], None, fresh=True)
         require(job["exit_code"] == 0, f"adapter readback failed: {job['log']}")
+        self.idle()
+        index_sha256 = file_hash(self.root / "ridge" / "index.json")
         self.status("complete", maps=288, captures=48, checkpoint=str(self.root / "ridge"),
-                    index_sha256=file_hash(self.root / "ridge" / "index.json"),
+                    index_sha256=index_sha256,
                     manifest_sha256=manifest["manifest_sha256"])
+        write(self.root / "eval-release.json", {
+            "released_by": "/root/native_fwd_capture", "all_primary_gpus": True,
+            "checkpoint": str(self.root / "ridge"), "index_sha256": index_sha256,
+            "revision": self.args.revision,
+            "completed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        })
 
     def run(self):
         with (self.root / ".supervisor.lock").open("a") as lock:
