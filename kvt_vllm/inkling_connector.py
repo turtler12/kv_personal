@@ -4,7 +4,7 @@ Use ``python -m kvt_vllm.inkling_gate`` on a dedicated deployment. Never attach
 this development gate to a live service. It deliberately blocks on file IO and
 GPU copies and is not a latency implementation. Capture requests hold all HMA
 groups until every TP rank acknowledges its atomic file; load requests restore
-all groups before one native tail token. Model weights/kernels are unchanged.
+all groups before the native prompt suffix, including chunked prefill. Model weights/kernels are unchanged.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from vllm.distributed.kv_transfer.kv_connector.v1.base import (
 )
 from vllm.utils.gpu_sync_debug import gpu_sync_allowed
 
-from kvt_vllm.inkling_transfer import SchedulerPlans, atomic_write, digest, load_rank, save_rank
+from kvt_vllm.inkling_transfer import SchedulerPlans, atomic_write, digest, load_rank, observe_native_suffix, save_rank
 from kvt_vllm.inkling_worker import (
     VERSION,
     _require,
@@ -61,6 +61,7 @@ class InklingNativeConnector(KVConnectorBase_V1, SupportsHMA):
         self.pending_saves, self.saved, self.known_finished = set(), set(), set()
         self.bridge = None
         self.capture_now = {}
+        self.loaded_progress = {}
 
     def get_num_new_matched_tokens(self, request, num_computed_tokens):
         return self.plans.matched(request, num_computed_tokens)
@@ -104,19 +105,18 @@ class InklingNativeConnector(KVConnectorBase_V1, SupportsHMA):
         _require(isinstance(metadata, InklingMetadata), "unexpected connector metadata")
         _require(self.bridge is not None, "worker caches are not registered")
         for plan in metadata.loads.values():
-            _require(len(plan.receipts) == self.world and plan.native_tokens == 1, "incomplete TP/native-tail plan")
-            _require(kwargs.get("num_tokens") == 1 and list(kwargs.get("request_ids", ())) == [plan.request_id],
-                     "worker input batch must contain this request's one native token")
+            _require(len(plan.receipts) == self.world, "incomplete TP/native-tail plan")
             receipt = plan.receipts[self.bridge.rank]
-            snapshot = load_rank(self.root, plan.artifact, receipt)
-            tables = tables_from_groups(self._kv_cache_config, plan.block_ids)
-            with gpu_sync_allowed():
-                self.bridge.restore_request(snapshot, tables)
-            atomic_write(self.root / f"{plan.artifact}.loaded.rank{self.bridge.rank}.json",
-                         {"request_id": plan.request_id, "identity": self.identity, "rank": self.bridge.rank,
-                          "prefix_length": plan.prefix_length, "prefix_sha256": plan.prefix_sha256,
-                          "rank_sha256": receipt["sha256"], "native_tokens_scheduled": plan.native_tokens,
-                          "native_tokens_observed": kwargs["num_tokens"]})
+            trace = observe_native_suffix(plan, receipt, self.loaded_progress.get(plan.request_id),
+                                          kwargs.get("num_tokens"), kwargs.get("request_ids", ()))
+            if plan.restore:
+                snapshot = load_rank(self.root, plan.artifact, receipt)
+                tables = tables_from_groups(self._kv_cache_config, plan.block_ids)
+                with gpu_sync_allowed():
+                    self.bridge.restore_request(snapshot, tables)
+            trace.update(identity=self.identity, rank=self.bridge.rank)
+            atomic_write(self.root / f"{plan.artifact}.loaded.rank{self.bridge.rank}.json", trace)
+            self.loaded_progress[plan.request_id] = trace
         self.capture_now = metadata.captures
 
     def wait_for_layer_load(self, layer_name):
@@ -135,6 +135,8 @@ class InklingNativeConnector(KVConnectorBase_V1, SupportsHMA):
         self.capture_now = {}
 
     def get_finished(self, finished_req_ids):
+        for request_id in finished_req_ids:
+            self.loaded_progress.pop(request_id, None)
         self.known_finished.update(finished_req_ids)
         done = self.saved & self.known_finished
         self.saved.difference_update(done)

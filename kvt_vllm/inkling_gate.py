@@ -83,6 +83,7 @@ def main():
     engine_kwargs = dict(model=args.model, revision=args.revision, tensor_parallel_size=args.tp,
                          dtype="bfloat16", kv_cache_dtype="bfloat16", enforce_eager=True,
                          enable_prefix_caching=False, async_scheduling=False, speculative_config=None,
+                         enable_trace_replay=True,
                          max_num_seqs=1, max_model_len=args.max_model_len, max_num_batched_tokens=args.batch_tokens,
                          gpu_memory_utilization=args.gpu_memory_utilization, max_logprobs=args.logprobs,
                          enable_chunked_prefill=True, generation_config="vllm",

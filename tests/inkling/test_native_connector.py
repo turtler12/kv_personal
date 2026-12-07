@@ -39,7 +39,7 @@ def completed_ranks(tmp_path):
 def test_scheduler_all_groups_n_minus_one_then_one_native_token(completed_ranks):
     root, identity, tokens, world = completed_ranks
     planner = SchedulerPlans(root, identity, world)
-    request = NS(request_id="loaded", prompt_token_ids=tokens + [5], num_prompt_tokens=5,
+    request = NS(request_id="loaded", prompt_token_ids=tokens + [5], num_prompt_tokens=5, num_computed_tokens=4,
                  kv_transfer_params={"inkling_action": "load", "inkling_artifact": "prefix4"})
     assert planner.matched(request, 0) == (4, False)
     blocks = NS(blocks=([NS(block_id=2), NS(block_id=3)], [NS(block_id=0), NS(block_id=4)]))
@@ -95,7 +95,7 @@ def test_missing_truncated_wrong_prefix_and_changed_rank_fail_closed(completed_r
 def test_scheduler_refuses_local_hits_wrong_extent_or_extra_tail(completed_ranks):
     root, identity, tokens, world = completed_ranks
     planner = SchedulerPlans(root, identity, world)
-    request = NS(request_id="load", prompt_token_ids=tokens + [5], num_prompt_tokens=5,
+    request = NS(request_id="load", prompt_token_ids=tokens + [5], num_prompt_tokens=5, num_computed_tokens=4,
                  kv_transfer_params={"inkling_action": "load", "inkling_artifact": "prefix4"})
     with pytest.raises(ValueError, match="zero local hits"):
         planner.matched(request, 1)
