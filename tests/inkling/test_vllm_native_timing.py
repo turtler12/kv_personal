@@ -142,3 +142,67 @@ def test_diagnostic_profiles_select_fixed_endpoints_without_overwriting_tokenize
             timing.configure_profile("small", 4)
     finally:
         timing.configure_profile("mini")
+
+
+def test_overnight_exact_lengths_and_one_output_headroom():
+    rows = [{"id": f"realtext-{i}-{length}", "input_ids": [1] * length,
+             "context_tokens": length, "tokenizer": timing.TOKENIZER,
+             "prompt": "fixture", "prompt_sha256": timing.sha(b"fixture")}
+            for length in timing.OVERNIGHT_LENGTHS for i in range(3)]
+    selected = timing.select_inputs(rows, window="overnight")
+    assert [r["id"] for r in selected] == [f"realtext-{i}-{n}" for n, order in
+                                          ((524288, (1, 0, 2)), (1048575, (2, 1, 0))) for i in order]
+    assert len(timing.select_inputs(rows, window="overnight", context_tokens=524288)) == 3
+    assert timing.select_inputs(rows, window="overnight", context_tokens=1048575) == selected[3:]
+    try:
+        for profile in ("mini", "small"):
+            timing.configure_profile(profile, window="overnight", tp=8, context_tokens=1048575)
+            assert timing.MAX_MODEL_LEN == 1048576
+            assert timing.ACTIVE_LENGTHS == (1048575,)
+            assert timing.CONTAINER == f"inkling-night-{profile}-tp8-1048575"
+            assert timing.TOKENIZER.startswith("thinkingmachines/Inkling-2-Mini@")
+        with pytest.raises(ValueError, match="daytime diagnostic"):
+            timing.configure_profile("mini", 4, window="overnight")
+        with pytest.raises(ValueError, match="overnight layout"):
+            timing.configure_profile("mini", tp=8)
+        with pytest.raises(ValueError, match="unsupported overnight"):
+            timing.configure_profile("mini", window="overnight", context_tokens=1048576)
+    finally:
+        timing.configure_profile("mini")
+    rows[-1]["input_ids"].append(1)
+    with pytest.raises(ValueError, match="exactly 6 overnight"):
+        timing.select_inputs(rows, window="overnight")
+
+
+def test_overnight_dry_run_has_no_external_access_and_reserves_diagnostics(tmp_path, monkeypatch):
+    import argparse
+
+    monkeypatch.setattr(timing, "OVERNIGHT_LENGTHS", (5, 9))
+    rows = [{"id": f"{i}-{n}", "input_ids": [1] * n, "context_tokens": n,
+             "tokenizer": timing.TOKENIZER, "prompt": "fixture", "prompt_sha256": timing.sha(b"fixture")}
+            for n in (5, 9) for i in range(3)]
+    items = tmp_path / "inputs.jsonl"
+    items.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    monkeypatch.setattr(timing, "quality_evidence", lambda path: {"rows": 64})
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("dry run accessed external runtime")
+
+    for name in ("deployment", "fetch", "stream_request", "command"):
+        monkeypatch.setattr(timing, name, forbidden)
+    args = argparse.Namespace(profile="mini", window="overnight", tp=8, context_tokens=None,
+                              items=items, quality_output=tmp_path / "quality", output=tmp_path / "dry",
+                              dry_run=True, prior_requests=94)
+    try:
+        result = timing.run(args)
+        assert result["inference_requests"] == 0 and result["planned_requests"] == 6
+        assert result["total_reserved_requests"] == 100 and not result["capacity_verified"]
+        assert list(args.output.iterdir()) == [args.output / "dry-run.json"]
+        args.output = tmp_path / "invalid"
+        for prior in (88, 93, 95):
+            args.prior_requests = prior
+            with pytest.raises(ValueError, match="exceed100"):
+                timing.run(args)
+        assert not args.output.exists()
+    finally:
+        timing.configure_profile("mini")

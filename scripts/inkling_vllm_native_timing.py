@@ -1,7 +1,7 @@
 """Preliminary native Mini/Small timing on the isolated day-one endpoint.
 
-Exactly 24 daytime token-ID requests, one output token each, no warmup inference,
-retries or overnight lengths. Run on the endpoint host; client TTFT includes
+Exactly 24 daytime or six overnight token-ID requests, one output token each,
+no warmup inference or retries. Run on the endpoint host; client TTFT includes
 local HTTP upload/queue/prefill/first token. Server prefill is a separate metric,
 never added to TTFT. It is available only when isolated Prometheus deltas prove
 one completed uncached request with the exact prompt and output token counts.
@@ -43,14 +43,27 @@ TP = 1
 MOUNT = "/models/Mini"
 DIAGNOSTIC_TP = None
 LENGTHS = (1024, 4096, 8192, 16384, 32768, 65536, 131072, 262144)
+OVERNIGHT_LENGTHS = (524288, 1048575)
+WINDOW = "daytime"
+ACTIVE_LENGTHS = LENGTHS
+MAX_MODEL_LEN = 262145
 
 
-def configure_profile(profile, diagnostic_tp=None):
-    global MODEL, REVISION, URL, PROFILE, CONTAINER, TP, MOUNT, DIAGNOSTIC_TP
+def configure_profile(profile, diagnostic_tp=None, *, window="daytime", tp=None, context_tokens=None):
+    global MODEL, REVISION, URL, PROFILE, CONTAINER, TP, MOUNT, DIAGNOSTIC_TP, WINDOW, ACTIVE_LENGTHS, MAX_MODEL_LEN
     require(profile in {"mini", "small"}, "unknown native profile")
+    require(window in {"daytime", "overnight"}, "unknown timing window")
     require(diagnostic_tp is None or (profile == "mini" and diagnostic_tp in {4, 8}),
             "diagnostic layout must be Mini TP4 or TP8")
+    require((window == "overnight" and diagnostic_tp is None) or (tp is None and context_tokens is None),
+            "overnight layout/length overrides cannot change daytime diagnostics")
+    require(window != "overnight" or diagnostic_tp is None, "overnight cannot select daytime diagnostic mode")
+    require(context_tokens is None or context_tokens in OVERNIGHT_LENGTHS, "unsupported overnight prompt length")
+    require(tp is None or tp in ({1, 4, 8} if profile == "mini" else {8}), "unsupported native TP")
     DIAGNOSTIC_TP = diagnostic_tp
+    WINDOW = window
+    ACTIVE_LENGTHS = ((context_tokens,) if context_tokens else OVERNIGHT_LENGTHS) if window == "overnight" else LENGTHS
+    MAX_MODEL_LEN = max(ACTIVE_LENGTHS) + 1
     PROFILE = profile
     MODEL = "thinkingmachines/Inkling-2-" + profile.title()
     REVISION = ("fcd43a4241eb71e9f56f5f4d4bb125438cc613d9" if profile == "mini"
@@ -60,6 +73,11 @@ def configure_profile(profile, diagnostic_tp=None):
     if diagnostic_tp is not None:
         TP, CONTAINER = diagnostic_tp, f"inkling-day1-mini-tp{diagnostic_tp}"
         URL = "http://127.0.0.1:" + ("18484" if diagnostic_tp == 4 else "18485")
+        ACTIVE_LENGTHS = (32768, 131072, 262144)
+    if window == "overnight":
+        TP = tp or 8
+        CONTAINER = f"inkling-night-{profile}-tp{TP}-{max(ACTIVE_LENGTHS)}"
+        URL = "http://127.0.0.1:" + ("18486" if profile == "mini" else "18487")
 
 
 def require(condition, message):
@@ -167,11 +185,16 @@ def metric_evidence(before, after, tokens):
     return evidence
 
 
-def select_inputs(rows):
-    selected = [r for r in rows if len(r["input_ids"]) <= LENGTHS[-1]]
-    require(Counter(len(r["input_ids"]) for r in selected) == Counter(dict.fromkeys(LENGTHS, 3)),
-            "require exactly 24 daytime inputs, three at each configured length")
-    require(len({r["id"] for r in selected}) == 24, "duplicate input IDs")
+def select_inputs(rows, *, window="daytime", context_tokens=None):
+    require(window in {"daytime", "overnight"}, "unknown timing window")
+    require(context_tokens is None or (window == "overnight" and context_tokens in OVERNIGHT_LENGTHS),
+            "invalid selected overnight length")
+    lengths = ((context_tokens,) if context_tokens else OVERNIGHT_LENGTHS) if window == "overnight" else LENGTHS
+    selected = [r for r in rows if (len(r["input_ids"]) <= LENGTHS[-1] if window == "daytime"
+                                    else len(r["input_ids"]) in lengths)]
+    require(Counter(len(r["input_ids"]) for r in selected) == Counter(dict.fromkeys(lengths, 3)),
+            f"require exactly {len(lengths) * 3} {window} inputs, three at each configured length")
+    require(len({r["id"] for r in selected}) == len(lengths) * 3, "duplicate input IDs")
     for row in selected:
         require(row["tokenizer"] == TOKENIZER, "input tokenizer pin mismatch")
         require(all(type(t) is int and t >= 0 for t in row["input_ids"]), "invalid token IDs")
@@ -179,10 +202,13 @@ def select_inputs(rows):
         require(sha(row["prompt"].encode()) == row["prompt_sha256"], "prompt text digest mismatch")
     rng = random.Random(42)
     ordered = []
-    for length in LENGTHS:
+    for length in OVERNIGHT_LENGTHS if window == "overnight" else LENGTHS:
+        order = [0, 1, 2]
+        rng.shuffle(order)
+        if length not in lengths:
+            continue
         group = sorted((r for r in selected if len(r["input_ids"]) == length), key=lambda r: r["id"])
-        rng.shuffle(group)
-        ordered.extend(group)
+        ordered.extend(group[i] for i in order)
     return ordered
 
 
@@ -249,10 +275,14 @@ def deployment():
         require((TP == 8 and devices["Count"] == -1) or devices["DeviceIDs"] == [str(i) for i in range(TP)],
                 "endpoint GPU allocation differs from required TP layout")
     require(observed["image"] == IMAGE, "runtime image differs from pinned deployment")
-    for flag, expected in (("--tensor-parallel-size", str(TP)), ("--max-model-len", "262145"), ("--max-num-seqs", "1")):
+    for flag, expected in (("--tensor-parallel-size", str(TP)), ("--max-model-len", str(MAX_MODEL_LEN)), ("--max-num-seqs", "1")):
         require(flag in observed["command"] and observed["command"][observed["command"].index(flag) + 1] == expected,
                 f"unexpected deployment setting {flag}")
     require("--no-enable-prefix-caching" in observed["command"], "prefix caching launch flag missing")
+    if WINDOW == "overnight":
+        require("--max-num-batched-tokens" in observed["command"]
+                and observed["command"][observed["command"].index("--max-num-batched-tokens") + 1] == "4096",
+                "overnight requires explicit 4096 prefill chunk")
     mounted = next(m for m in observed["mounts"] if m["Destination"] == MOUNT)
     require(mounted["RW"] is False, "model mount must be read-only")
     model = Path(mounted["Source"])
@@ -275,12 +305,18 @@ def deployment():
                               "--query-gpu=index,uuid,name,driver_version,memory.used,memory.total",
                               "--format=csv,noheader")
     observed["model"], observed["revision"] = MODEL, REVISION
+    observed["hostname"] = command("hostname")
+    observed["gpu_topology"] = command("nvidia-smi", "topo", "-m")
+    if DIAGNOSTIC_TP or WINDOW == "overnight":
+        require(len(observed["gpu"].splitlines()) == TP
+                and all("NVIDIA H100 80GB HBM3" in line for line in observed["gpu"].splitlines()),
+                "diagnostic must use the same H100 80GB HBM3 SKU as the primary controls")
     return observed
 
 
 def summarize(rows):
     groups = []
-    for length in LENGTHS:
+    for length in ACTIVE_LENGTHS:
         subset = [r for r in rows if r["context_tokens"] == length]
         client = [r["ttft_ms"] for r in subset if r["status"] == "ok"]
         engine = [r["metrics"]["engine_prefill_ms"] for r in subset if r["metrics"]["verified"]]
@@ -290,6 +326,8 @@ def summarize(rows):
                        "engine_prefill_median_ms": statistics.median(engine) if engine else None})
     claim = (f"Single-sample standalone Mini TP{DIAGNOSTIC_TP} diagnostic; no co-residency or matched speedup claim."
              if DIAGNOSTIC_TP else f"Preliminary standalone native {PROFILE.title()}; no matched ratio or mapped result.")
+    if WINDOW == "overnight":
+        claim = f"Overnight native {PROFILE.title()} TP{TP}; separate launch/settings from daytime; no mapped speedup claim."
     return {"claim": claim,
             "counts": {"attempts": len(rows), "ok": sum(r["status"] == "ok" for r in rows),
                        "verified_prefill": sum(r["metrics"]["verified"] for r in rows)}, "lengths": groups}
@@ -311,29 +349,50 @@ def quality_evidence(path):
 
 
 def run(args):
-    configure_profile(getattr(args, "profile", "mini"), getattr(args, "diagnostic_tp", None))
+    configure_profile(getattr(args, "profile", "mini"), getattr(args, "diagnostic_tp", None),
+                      window=getattr(args, "window", "daytime"), tp=getattr(args, "tp", None),
+                      context_tokens=getattr(args, "context_tokens", None))
     quality = quality_evidence(args.quality_output) if getattr(args, "quality_output", None) else None
     require(PROFILE != "small" or quality is not None, "Small timing requires --quality-output with all64 controls")
     require(DIAGNOSTIC_TP is None or quality is not None, "diagnostic needs original64 Mini quality proof")
+    require(WINDOW != "overnight" or quality is not None, "overnight needs existing64 quality proof; do not rerun quality")
     with args.items.open() as stream:
         source_rows = [json.loads(line) for line in stream if line.strip()]
-    rows = diagnostic_inputs(source_rows) if DIAGNOSTIC_TP else select_inputs(source_rows)
+    rows = diagnostic_inputs(source_rows) if DIAGNOSTIC_TP else select_inputs(
+        source_rows, window=WINDOW, context_tokens=getattr(args, "context_tokens", None))
+    prior_requests = getattr(args, "prior_requests", 94)
+    if WINDOW == "overnight":
+        require(type(prior_requests) is int and 94 <= prior_requests and prior_requests + len(rows) <= 100,
+                "overnight would exceed100 requests including reserved native diagnostics")
     args.output.mkdir(parents=True, exist_ok=False)
+    if getattr(args, "dry_run", False):
+        report = {"dry_run": True, "inference_requests": 0, "capacity_verified": False,
+                  "profile": PROFILE, "window": WINDOW, "tensor_parallel_size": TP,
+                  "configured_model_limit": MAX_MODEL_LEN, "planned_requests": len(rows),
+                  "source_inputs_sha256": sha(args.items.read_bytes()),
+                  "schedule_ids": [r["id"] for r in rows], "quality_controls": quality,
+                  "reserved_requests_before_run": prior_requests if WINDOW == "overnight" else None,
+                  "total_reserved_requests": prior_requests + len(rows) if WINDOW == "overnight" else None}
+        (args.output / "dry-run.json").write_text(json.dumps(report, indent=2) + "\n")
+        return report
     deployed = deployment()
     models = json.loads(fetch("/v1/models"))
     require(len(models["data"]) == 1 and models["data"][0]["id"] == MODEL
-            and models["data"][0]["max_model_len"] >= LENGTHS[-1] + 1, "served model/context mismatch")
+            and models["data"][0]["max_model_len"] >= max(len(r["input_ids"]) for r in rows) + 1,
+            "served model/context mismatch")
     initial = fetch("/metrics")
     native(metrics(initial))
-    if DIAGNOSTIC_TP is None:
+    if DIAGNOSTIC_TP is None and WINDOW == "daytime":
         require(single(metrics(initial), "vllm:request_prefill_time_seconds_count", model_name=MODEL, engine="0") >= 64,
                 "prior completed warm-weight controls missing")
     (args.output / "initial.metrics.txt").write_text(initial)
     (args.output / "inputs.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     config = {"format": "inkling-vllm-native-timing-v1", "url": URL, "deployment": deployed, "models": models,
               "profile": PROFILE, "quality_controls": quality, "shared_input_tokenizer": TOKENIZER,
+              "window": WINDOW, "configured_model_limit": MAX_MODEL_LEN,
+              "reserved_requests_before_run": prior_requests if WINDOW == "overnight" else None,
               "diagnostic_tp": DIAGNOSTIC_TP, "planned_requests": len(rows),
-              "quality_controls_same_server_lifetime": DIAGNOSTIC_TP is None,
+              "quality_controls_same_server_lifetime": DIAGNOSTIC_TP is None and WINDOW == "daytime",
               "source_inputs_sha256": sha(args.items.read_bytes()), "collector_sha256": sha(Path(__file__).read_bytes()),
               "schedule_ids": [r["id"] for r in rows], "warmup_requests": 0, "max_tokens": 1,
               "temperature": 0, "seed": 42, "ignore_eos": True, "client_placement": "same-host loopback",
@@ -383,4 +442,10 @@ if __name__ == "__main__":
     parser.add_argument("--quality-output", type=Path, help="completed exact64 quality file; required for Small")
     parser.add_argument("--diagnostic-tp", type=int, choices=(4, 8),
                         help="Mini-only: three frozen diagnostic IDs; requires coordinated dedicated endpoint")
+    parser.add_argument("--window", choices=("daytime", "overnight"), default="daytime")
+    parser.add_argument("--tp", type=int, choices=(1, 4, 8), help="overnight native layout; record daytime discontinuity")
+    parser.add_argument("--context-tokens", type=int, choices=OVERNIGHT_LENGTHS,
+                        help="overnight: exactly three prompts at this fixed length")
+    parser.add_argument("--prior-requests", type=int, default=94, help="overnight prior/reserved per-arm request budget")
+    parser.add_argument("--dry-run", action="store_true", help="validate local inputs/quality only; no HTTP, Docker or GPU access")
     print(json.dumps(run(parser.parse_args()), indent=2))
