@@ -151,7 +151,7 @@ def test_only_complete_paired_trials_contribute():
 
 
 def test_validation_caps_pilot_and_forbids_overrides():
-    validate(config(), [item()], 100, 1)
+    validate(config(), [item()], 100, 0)
     with pytest.raises(ValueError, match="1..100"):
         validate(config(), [item()], 101, 1)
     c = config()

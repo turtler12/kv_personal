@@ -2,7 +2,15 @@
 
 Input JSONL: {"id": "p1", "input_ids": [1, 2, 3], "tokenizer": "repo@revision"}.
 Use real shared tokenizer IDs, including the desired chat template. No synthetic
-token counts or padding estimates. At most 100 prompt/repetition pairs are timed.
+token counts or padding estimates. Default budget is 64 quality requests plus
+30 timing requests per arm, with at most six optional extra timing repeats.
+Warmups also count against the 100-request per-arm cap. Defaults: one repetition,
+zero warmup inference requests; check that model weights are already resident
+before measuring (each successful response must also attest residency). Lengths
+run in ascending order, with prompt and arm order randomized within each length.
+Other arms and larger lengths remain scheduled after an individual arm fails. The
+3,600-second socket timeout accommodates the million-token sweep and is not a
+predicted latency or an end-to-end request deadline.
 
 Config JSON: {"tokenizer": "repo@revision", "arms": {
   "mini_native": {"url": "http://.../v1/completions", "model": "mini", "revision": "commit1"},
@@ -48,6 +56,7 @@ import os
 import random
 import statistics
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -55,11 +64,17 @@ ARMS = ("mini_native", "small_native", "mini_to_small")
 PHASES = ("prefill_ms", "source_prefill_ms", "mapping_ms", "transfer_ms", "target_repair_ms")
 
 
-def validate(config: dict, items: list[dict], repetitions: int, warmups: int) -> None:
+def validate(config: dict, items: list[dict], repetitions: int, warmups: int,
+             quality_items: int = 0, extra_repeats: int = 0) -> None:
     if repetitions < 1 or not 1 <= len(items) * repetitions <= 100:
         raise ValueError("Require 1..100 measured prompt/repetition pairs total")
-    if not 1 <= warmups <= 10:
-        raise ValueError("Require 1..10 warmups per arm and length")
+    if not 0 <= warmups <= 10:
+        raise ValueError("Require 0..10 warmups per arm and length")
+    if not 0 <= quality_items <= 100 or not 0 <= extra_repeats <= 6:
+        raise ValueError("Require 0..100 quality requests and 0..6 extra repeats")
+    distinct_lengths = len({len(i.get('input_ids', [])) for i in items})
+    if quality_items + len(items) * repetitions + warmups * distinct_lengths + extra_repeats > 100:
+        raise ValueError("Per-arm request budget exceeds 100 including quality, repeats and warmups")
     if set(config.get("arms", {})) != set(ARMS):
         raise ValueError(f"Exactly these arms are required: {ARMS}")
     if not config.get("tokenizer"):
@@ -140,7 +155,7 @@ def sample(arm_name: str, arm: dict, item: dict, timeout: float, opener=urllib.r
     """One serial batch=1 request. Validation failures preserve observed timings."""
     result = {"arm": arm_name, "item_id": item["id"], "context_tokens": len(item["input_ids"]),
               "prompt_sha256": hashlib.sha256(json.dumps(item["input_ids"]).encode()).hexdigest(),
-              "ttft_ms": None, "request_ms": None, "status": "error", "error": None,
+              "ttft_ms": None, "request_ms": None, "status": "error", "error": None, "failure_kind": None,
               "text": "", "reasoning": "", "usage": {}, "server_metrics": {}, "transfer": {},
               **dict.fromkeys(PHASES)}
     body = {**arm.get("body", {}), "model": arm["model"], "prompt": item["input_ids"],
@@ -163,6 +178,8 @@ def sample(arm_name: str, arm: dict, item: dict, timeout: float, opener=urllib.r
         with opener(request, timeout=timeout) as response:
             for event in sse_events(response):
                 if event.get("error"):
+                    if is_oom(event['error']):
+                        raise MemoryError('Server reported out of memory')
                     raise ValueError("Server returned an error event")
                 if event.get("usage"):
                     result["usage"].update(event["usage"])
@@ -220,36 +237,81 @@ def sample(arm_name: str, arm: dict, item: dict, timeout: float, opener=urllib.r
         result["request_ms"] = (clock() - start) * 1000
         # Do not copy server error bodies/URLs, which may contain credentials.
         result["error"] = str(exc) if isinstance(exc, ValueError) else type(exc).__name__
+        result['failure_kind'] = 'oom' if isinstance(exc, MemoryError) else type(exc).__name__
+        if isinstance(exc, urllib.error.HTTPError):
+            result['http_status'] = exc.code
+            try:
+                if is_oom(exc.read(65536).decode('utf-8', errors='replace')):
+                    result['failure_kind'] = 'oom'
+            except Exception:
+                pass
     return result
 
 
-def summarize(records: list[dict]) -> dict:
+def is_oom(error) -> bool:
+    message = json.dumps(error).lower()
+    return any(marker in message for marker in ('out of memory', 'outofmemory', 'out_of_memory', '"oom"'))
+
+
+def summarize(records: list[dict], planned: list[dict] | None = None) -> dict:
     measured = [r for r in records if not r["warmup"]]
+    slots = [r for r in (planned if planned is not None else measured) if not r['warmup']]
     output = {"timing_basis": "client first nonempty content/reasoning SSE arrival",
               "max_new_tokens": 1, "lengths": []}
-    for length in sorted({r["context_tokens"] for r in measured}):
+    for length in sorted({r["context_tokens"] for r in slots + measured}):
         rows = [r for r in measured if r["context_tokens"] == length]
-        groups = {}
+        expected = [r for r in slots if r['context_tokens'] == length]
+        groups = {(r['item_id'], r['repetition']): {} for r in expected}
         for row in rows:
             groups.setdefault((row["item_id"], row["repetition"]), {})[row["arm"]] = row
         paired = [g for g in groups.values() if set(g) == set(ARMS)
                   and all(r["status"] == "ok" for r in g.values())]
-        entry = {"context_tokens": length, "attempted_pairs": len(groups), "complete_pairs": len(paired),
-                 "distinct_prompts": len({r["item_id"] for r in rows}), "arms": {}}
+        target_paired = [g for g in groups.values() if all(g.get(a, {}).get('status') == 'ok'
+                         for a in ('small_native', 'mini_to_small'))]
+        entry = {"context_tokens": length, "planned_pairs": len(groups),
+                 "attempted_pairs": sum(bool(g) for g in groups.values()), "complete_pairs": len(paired),
+                 "small_mapped_complete_pairs": len(target_paired),
+                 "distinct_prompts": len({r["item_id"] for r in expected + rows}), "arms": {}}
         for arm in ARMS:
-            entry["arms"][arm] = {"errors": sum(r["status"] != "ok" for r in rows if r["arm"] == arm)}
+            arm_rows = [r for r in rows if r['arm'] == arm]
+            successful = [r for r in arm_rows if r['status'] == 'ok']
+            failures = [r for r in arm_rows if r['status'] != 'ok']
+            entry["arms"][arm] = {"attempted": len(arm_rows), "successful": len(successful),
+                                  "missing": len(groups) - len(arm_rows), "errors": len(failures),
+                                  "oom": sum(r.get('failure_kind') == 'oom' for r in failures),
+                                  "status_counts": {s: sum(r['status'] == s for r in arm_rows)
+                                                    for s in sorted({r['status'] for r in arm_rows})}}
             for metric in ("ttft_ms", *PHASES):
-                values = [g[arm][metric] for g in paired if g[arm][metric] is not None]
+                values = [r[metric] for r in successful if r[metric] is not None]
                 entry["arms"][arm][metric + "_median"] = statistics.median(values) if values else None
                 entry["arms"][arm][metric + "_n"] = len(values)
+                full = [g[arm][metric] for g in paired if g[arm][metric] is not None]
+                entry['arms'][arm][metric + '_three_way_paired_median'] = statistics.median(full) if full else None
         for metric in ("ttft_ms", "prefill_ms"):
-            ratios = [g["small_native"][metric] / g["mini_to_small"][metric] for g in paired
-                      if g["small_native"][metric] is not None and g["mini_to_small"][metric] is not None
-                      and g["mini_to_small"][metric] > 0]
+            timings = [(g["small_native"][metric], g["mini_to_small"][metric]) for g in target_paired
+                       if g["small_native"][metric] is not None and g["mini_to_small"][metric] is not None]
+            ratios = [native / mapped for native, mapped in timings if mapped > 0]
+            savings = [native - mapped for native, mapped in timings]
             entry[metric + "_paired_speedup_median"] = statistics.median(ratios) if ratios else None
             entry[metric + "_paired_speedup_n"] = len(ratios)
+            entry[metric + "_paired_savings_median"] = statistics.median(savings) if savings else None
+            entry[metric + "_paired_savings_n"] = len(savings)
         output["lengths"].append(entry)
     return output
+
+
+def schedule(items: list[dict], repetitions: int, warmups: int, extra_repeats: int, seed: int):
+    rng = random.Random(seed)
+    warm_items = {len(i['input_ids']): i for i in items}
+    warm_jobs = [(i, rep, True) for i in warm_items.values() for rep in range(warmups)]
+    measured_jobs = [(i, rep, False) for i in items for rep in range(repetitions)]
+    repeat_items = list(items)
+    rng.shuffle(repeat_items)
+    measured_jobs.extend((repeat_items[n % len(items)], repetitions + n // len(items), False)
+                         for n in range(extra_repeats))
+    rng.shuffle(warm_jobs)
+    rng.shuffle(measured_jobs)
+    return sorted(warm_jobs + measured_jobs, key=lambda job: (len(job[0]['input_ids']), not job[2]))
 
 
 def main() -> int:
@@ -257,16 +319,20 @@ def main() -> int:
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--items", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--repetitions", type=int, default=3)
-    parser.add_argument("--warmups", type=int, default=1)
+    parser.add_argument("--repetitions", type=int, default=1)
+    parser.add_argument("--warmups", type=int, default=0)
+    parser.add_argument("--quality-items", type=int, default=64,
+                        help="quality requests reserved per arm in the shared <=100 budget")
+    parser.add_argument("--extra-repeats", type=int, default=0,
+                        help="0..6 additional paired timing requests, included in the shared budget")
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--timeout", type=float, default=600)
+    parser.add_argument("--timeout", type=float, default=3600)
     parser.add_argument("--require-prefill", action="store_true",
                         help="require native and mapped engine prefill measurements on every trial")
     args = parser.parse_args()
     config = json.loads(args.config.read_text())
     items = [json.loads(line) for line in args.items.read_text().splitlines() if line.strip()]
-    validate(config, items, args.repetitions, args.warmups)
+    validate(config, items, args.repetitions, args.warmups, args.quality_items, args.extra_repeats)
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         parser.error("timeout must be finite and positive")
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -274,36 +340,40 @@ def main() -> int:
     if raw_path.exists():
         parser.error(f"Refusing to overwrite {raw_path}; use a fresh output directory")
     capabilities = preflight(config["arms"]["mini_to_small"], args.timeout)
+    jobs = schedule(items, args.repetitions, args.warmups, args.extra_repeats, args.seed)
+    planned = [{'item_id': i['id'], 'context_tokens': len(i['input_ids']), 'repetition': rep, 'warmup': warmup}
+               for i, rep, warmup in jobs]
     # Persist inputs and reproducibility data before any inference. Strip secret-bearing URLs/config.
     (args.output_dir / "prompts.jsonl").write_text("".join(json.dumps(i) + "\n" for i in items))
     (args.output_dir / "run.json").write_text(json.dumps({"tokenizer": config["tokenizer"],
         "models": {a: {"model": config["arms"][a]["model"], "revision": config["arms"][a]["revision"]}
                    for a in ARMS}, "seed": args.seed,
         "repetitions": args.repetitions, "warmups_per_length_per_arm": args.warmups,
+        "quality_requests_reserved_per_arm": args.quality_items, "extra_repeats": args.extra_repeats,
+        "planned_requests_per_arm": args.quality_items + len(jobs), "planned_trials": planned,
+        "length_order": "ascending; prompt and arm order randomized within length",
+        "socket_timeout_seconds": args.timeout,
         "batch_size": 1, "max_new_tokens": 1, "require_prefill": args.require_prefill,
         "deployment": config.get("deployment"),
         "mapped_capabilities": capabilities,
         "config_sha256": hashlib.sha256(args.config.read_bytes()).hexdigest()}, indent=2) + "\n")
     rng = random.Random(args.seed)
-    warm_items = {len(i["input_ids"]): i for i in items}
-    warm_jobs = [(i, rep, True) for i in warm_items.values() for rep in range(args.warmups)]
-    measured_jobs = [(i, rep, False) for i in items for rep in range(args.repetitions)]
-    rng.shuffle(warm_jobs)
-    rng.shuffle(measured_jobs)
     records = []
-    with raw_path.open("x") as handle:
-        for item, rep, warmup in warm_jobs + measured_jobs:
-            arms = list(ARMS)
-            rng.shuffle(arms)
-            for arm in arms:
-                row = sample(arm, config["arms"][arm], item, args.timeout, require_prefill=args.require_prefill)
-                row.update(repetition=rep, warmup=warmup, order=len(records))
-                records.append(row)
-                handle.write(json.dumps(row, allow_nan=False) + "\n")
-                handle.flush()
-                print(f"{arm} tokens={row['context_tokens']} warmup={warmup} status={row['status']}", flush=True)
-    summary = summarize(records)
-    (args.output_dir / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
+    try:
+        with raw_path.open("x") as handle:
+            for item, rep, warmup in jobs:
+                arms = list(ARMS)
+                rng.shuffle(arms)
+                for arm in arms:
+                    row = sample(arm, config["arms"][arm], item, args.timeout, require_prefill=args.require_prefill)
+                    row.update(repetition=rep, warmup=warmup, order=len(records))
+                    records.append(row)
+                    handle.write(json.dumps(row, allow_nan=False) + "\n")
+                    handle.flush()
+                    print(f"{arm} tokens={row['context_tokens']} warmup={warmup} status={row['status']}", flush=True)
+    finally:
+        summary = summarize(records, planned)
+        (args.output_dir / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     return 0 if all(r["status"] == "ok" for r in records) else 1
 
 

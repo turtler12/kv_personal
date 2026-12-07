@@ -1,10 +1,11 @@
 """Exact-length source handling independent of downloaded tokenizer artifacts."""
 
+import json
 from types import SimpleNamespace
 
 import pytest
 
-from scripts.inkling_latency_inputs import build_sweeps, documents
+from scripts.inkling_latency_inputs import build_sweeps, documents, json_array_rows, longbench_documents
 
 
 class CharacterTokenizer:
@@ -50,3 +51,39 @@ def test_reproducible_stream_order_and_no_synthetic_extension():
 def test_length_guard_rejects_no_receiver_token():
     with pytest.raises(ValueError, match=">=2"):
         build_sweeps([], CharacterTokenizer(), "tok@pin", [1], 1, 100, 42)
+
+
+def test_streaming_array_respects_chunk_boundaries_and_unicode(tmp_path):
+    path = tmp_path / 'source.json'
+    rows = [{'_id': str(i), 'context': 'A genuine 文 document ' + str(i)} for i in range(8)]
+    path.write_text(json.dumps(rows, ensure_ascii=False))
+    assert list(json_array_rows(path, chunk_chars=7)) == rows
+    selected = longbench_documents(path, 3, 42)
+    assert len(selected) == 3
+    assert all(d['text'] in {r['context'] for r in rows} for d in selected)
+    path.write_text(json.dumps(list(reversed(rows))))
+    assert selected == longbench_documents(path, 3, 42)
+
+
+def test_streaming_array_rejects_truncated_source(tmp_path):
+    path = tmp_path / 'source.json'
+    path.write_text('[{"context":"complete"}, {"context":"broken')
+    with pytest.raises(ValueError, match='truncated'):
+        list(json_array_rows(path, chunk_chars=3))
+
+
+def test_longbench_deduplicates_and_never_extracts_answers(tmp_path):
+    path = tmp_path / 'source.json'
+    path.write_text(json.dumps([{'_id': i, 'context': 'One full real source.', 'answer': 'A'} for i in range(5)]))
+    selected = longbench_documents(path, 3, 42)
+    assert len(selected) == 1
+    assert selected[0]['text'] == 'One full real source.'
+    assert 'answer' not in selected[0] and 'answer' not in selected[0]['sources'][0]
+
+
+def test_largest_input_reserves_exact_one_output_token():
+    doc = documents({'items': [{'uid': 'doc', 'eval_id': 'quality_chat@off', 'context': 'abcdefghijkl'}]}, [])
+    rows, report, _ = build_sweeps(doc, CharacterTokenizer(), 'tok@pin', [7, 8], 1, 8, 42)
+    assert [r['context_tokens'] for r in rows] == [7]
+    assert rows[0]['mapped_context_tokens'] + rows[0]['native_suffix_tokens'] + 1 == 8
+    assert report['unsupported'][0]['tokens'] == 8

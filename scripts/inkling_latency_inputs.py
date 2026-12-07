@@ -4,7 +4,10 @@ stage --output-dir PATH downloads only allowlisted tokenizer/config files from
 pinned public HF commits, never weights. build --manifest quality.json
 --tokenizers PATH --output-dir PATH reads full benchmark contexts. Optional
 --quality-source QuALITY.v1.0.1.htmlstripped.dev supplies additional distinct real
-documents from the official source. Outputs are timing-only text completion
+documents from the official source. --longbench-source reads a staged official
+LongBench2 JSON array incrementally and retains at most --longbench-documents full
+contexts in deterministic hash order. It never reads network or model weights.
+Outputs are timing-only text completion
 prefixes, not truncated quality questions: no chat head; the last actual token is
 reserved for native Small's suffix forward pass to produce next-token logits.
 All preceding tokens must be translated. Longer lengths are nested prefixes of the same real corpus.
@@ -26,10 +29,84 @@ PINS = {
     "small": ("thinkingmachines/Inkling-2-Small", "885d78bfca61a7e9a498e33cfa7ad35850533b8c"),
 }
 FILES = ("config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "chat_template.jinja")
+LENGTHS = [1024, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048575]
 
 
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def file_sha(path: Path) -> str:
+    with path.open('rb') as source:
+        return hashlib.file_digest(source, 'sha256').hexdigest()
+
+
+def json_array_rows(path: Path, chunk_chars: int = 1024 * 1024):
+    """Bound memory by one complete source record plus the read chunk."""
+    decoder, buffer, eof = json.JSONDecoder(), '', False
+    with path.open() as source:
+        def fill():
+            nonlocal buffer, eof
+            chunk = source.read(chunk_chars)
+            eof = not chunk
+            buffer += chunk
+        fill()
+        buffer = buffer.lstrip()
+        if not buffer.startswith('['):
+            raise ValueError('LongBench source must be a JSON array')
+        buffer = buffer[1:]
+        first = True
+        while True:
+            buffer = buffer.lstrip()
+            while not buffer and not eof:
+                fill()
+                buffer = buffer.lstrip()
+            if buffer.startswith(']'):
+                if buffer[1:].strip() or source.read().strip():
+                    raise ValueError('Unexpected trailing data after source array')
+                return
+            if not first:
+                if not buffer.startswith(','):
+                    raise ValueError('Malformed or truncated source array')
+                buffer = buffer[1:].lstrip()
+            while True:
+                try:
+                    row, end = decoder.raw_decode(buffer)
+                    break
+                except json.JSONDecodeError as exc:
+                    if eof:
+                        raise ValueError('Malformed or truncated source record') from exc
+                    fill()
+                    buffer = buffer.lstrip()
+            if not isinstance(row, dict):
+                raise ValueError('Source records must be objects')
+            buffer = buffer[end:]
+            first = False
+            yield row
+
+
+def longbench_documents(path: Path, maximum: int, seed: int) -> list[dict]:
+    if not 1 <= maximum <= 64:
+        raise ValueError('LongBench extraction must retain 1..64 full documents')
+    chosen = {}
+    for row in json_array_rows(path):
+        text = row.get('context')
+        if not isinstance(text, str) or not text.strip():
+            continue
+        key = sha(text.encode())
+        rank = sha(f'{seed}:longbench2:{key}'.encode())
+        if key in chosen:
+            continue
+        if len(chosen) == maximum:
+            worst = max(chosen, key=lambda k: chosen[k][0])
+            if rank >= chosen[worst][0]:
+                continue
+            del chosen[worst]
+        chosen[key] = (rank, {'sha256': key, 'text': text, 'sources': [{
+            'kind': 'official_longbench2', 'id': row.get('_id'), 'domain': row.get('domain'),
+            'sub_domain': row.get('sub_domain'), 'difficulty': row.get('difficulty'),
+            'declared_length_category': row.get('length')}]})
+    return [entry[1] for entry in sorted(chosen.values(), key=lambda x: x[0])]
 
 
 def stage(output: Path) -> dict:
@@ -100,17 +177,32 @@ def build_sweeps(docs: list[dict], tokenizer, tokenizer_identity: str, lengths: 
         raise ValueError("Require 1..3 streams and integer token lengths >=2")
     if len(lengths) != len(set(lengths)) or len(lengths) * streams > 100:
         raise ValueError("Lengths must be unique and produce at most 100 inputs")
-    rows, failures, corpora = [], [], []
+    rows, failures, corpora, token_counts, first_docs = [], [], [], {}, set()
     for stream in range(streams):
         ordered = sorted(docs, key=lambda d: sha(f"{seed}:{stream}:{d['sha256']}".encode()))
-        text, ranges, ids = "", [], []
+        if len(ordered) >= streams:
+            first = next(d for d in ordered if d['sha256'] not in first_docs)
+            ordered = [first, *(d for d in ordered if d['sha256'] != first['sha256'])]
+            first_docs.add(first['sha256'])
+        parts, ranges, ids, chars, estimated_tokens = [], [], [], 0, 0
         for doc in ordered:
-            start = len(text) + (1 if text else 0)
-            text += ("\n" if text else "") + doc["text"]
-            ranges.append({"sha256": doc["sha256"], "start_char": start, "end_char": len(text)})
+            start = chars + bool(parts)
+            parts.append(doc['text'])
+            chars = start + len(doc['text'])
+            ranges.append({"sha256": doc["sha256"], "start_char": start, "end_char": chars})
+            if doc['sha256'] not in token_counts:
+                token_counts[doc['sha256']] = len(tokenizer.encode(doc['text'], add_special_tokens=False).ids)
+            estimated_tokens += token_counts[doc['sha256']]
+            # Count each full document once; avoid quadratic retokenization of
+            # the growing million-token corpus. Final IDs always tokenize the
+            # exact joined text, so separator/boundary merges remain correct.
+            if estimated_tokens >= max(lengths) + 2 * len(parts):
+                ids = tokenizer.encode('\n'.join(parts), add_special_tokens=False).ids
+                if len(ids) >= max(lengths):
+                    break
+        text = '\n'.join(parts)
+        if not ids or len(ids) < max(lengths):
             ids = tokenizer.encode(text, add_special_tokens=False).ids
-            if len(ids) >= max(lengths):
-                break
         corpus_id = sha(text.encode())
         corpora.append({"id": corpus_id, "stream": stream, "text": text, "documents": ranges,
                         "available_tokens": len(ids)})
@@ -154,8 +246,10 @@ def main() -> None:
     build.add_argument("--manifest", type=Path, required=True)
     build.add_argument("--tokenizers", type=Path, required=True)
     build.add_argument("--quality-source", type=Path)
+    build.add_argument("--longbench-source", type=Path)
+    build.add_argument("--longbench-documents", type=int, default=24)
     build.add_argument("--output-dir", type=Path, required=True)
-    build.add_argument("--lengths", type=int, nargs="+", default=[1024, 4096, 8192, 16384, 32768, 65536])
+    build.add_argument("--lengths", type=int, nargs="+", default=LENGTHS)
     build.add_argument("--streams", type=int, default=3)
     build.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
@@ -176,14 +270,29 @@ def main() -> None:
     tokenizer.no_padding()
     extra = [json.loads(line) for line in args.quality_source.read_text().splitlines() if line.strip()] if args.quality_source else []
     docs = documents(manifest, extra)
+    if args.longbench_source:
+        merged = {doc['sha256']: doc for doc in docs}
+        for doc in longbench_documents(args.longbench_source, args.longbench_documents, args.seed):
+            if doc['sha256'] in merged:
+                merged[doc['sha256']]['sources'].extend(doc['sources'])
+            else:
+                merged[doc['sha256']] = doc
+        docs = sorted(merged.values(), key=lambda d: d['sha256'])
     rows, report, corpora = build_sweeps(docs, tokenizer, artifacts["shared_tokenizer"], args.lengths,
                                         args.streams, min(m["context_limit"] for m in artifacts["models"].values()), args.seed)
     report.update(quality_manifest_path=str(args.manifest.resolve()), quality_manifest_sha256=sha(args.manifest.read_bytes()),
                   tokenizer_manifest=artifacts, source_path=str(args.quality_source) if args.quality_source else None,
-                  source_sha256=sha(args.quality_source.read_bytes()) if args.quality_source else None)
+                  source_sha256=file_sha(args.quality_source) if args.quality_source else None,
+                  longbench_source_path=str(args.longbench_source) if args.longbench_source else None,
+                  longbench_source_sha256=file_sha(args.longbench_source) if args.longbench_source else None,
+                  longbench_documents_limit=args.longbench_documents if args.longbench_source else 0,
+                  request_budget_per_arm={'quality': 64, 'latency': len(rows), 'warmups': 0,
+                                          'optional_repeat_capacity': max(0, 100 - 64 - len(rows))})
     args.output_dir.mkdir(parents=True, exist_ok=False)
     for filename, values in (("latency.jsonl", rows), ("documents.jsonl", docs), ("corpora.jsonl", corpora)):
-        (args.output_dir / filename).write_text("".join(json.dumps(v, ensure_ascii=False) + "\n" for v in values))
+        with (args.output_dir / filename).open('w') as output:
+            for value in values:
+                output.write(json.dumps(value, ensure_ascii=False) + '\n')
     (args.output_dir / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps({"n": report["n"], "length_counts": report["length_counts"], "unsupported": report["unsupported"]}, indent=2))
 

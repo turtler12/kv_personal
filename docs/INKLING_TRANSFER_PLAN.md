@@ -2,7 +2,7 @@
 
 **Goal.** Let Mini read a long text context once and let Small answer from translated state. Choose the translator that comes closest to native Small on real tasks while reducing cold-request time to first token (TTFT). Quality and speedup on this pair are open experimental questions.
 
-The [paired baseline](INKLING_BASELINE.md) freezes 64 real quality questions and 18 exact-length timing prompts. It defines how to measure native prefill and transfer, archive all three answers and inspect individual regressions.
+The [paired baseline](INKLING_BASELINE.md) uses 64 real quality questions and 30 timing prompts through the shared 1,048,576-token window. It defines how to measure native prefill and transfer, archive all three answers and inspect individual regressions.
 
 **What happens on a request.** Mini reads the chat opening and document or prior conversation. The translator constructs Small’s state for the context. Small supplies its own opening state, reads the remaining question and control tokens, then generates its response. Use the pinned Inkling template exactly. During training, native Small also reads the full input to provide reference states and predictions. [Existing prompt protocol](CANONICAL_RECIPE.md#2-the-mapping-protocol--what-the-source-does-vs-the-receiver)
 
@@ -25,6 +25,20 @@ Keep Mini and Small frozen. Reproduce [Lily’s canonical `sup1k_tok` recipe](CA
 - **Fit the initial map.** For each Small visit and state type, predict native Small rows from nearby same-type Mini visits and Mini’s input embeddings at tokens `t` and `t−1`. Fit uncentered ridge with λ = 0.01 and no intercept. Use 200 training and 32 selection documents from the six-family generic mix, 32,768 tokens per document, sampling every 16th training position and every selection position. Start with two neighboring visits and compare one and four using held-out boundary negative log-likelihood. Count individual visits explicitly because the existing [hybrid band rule](../kvt/methods/reldepth_ridge.py) can count six-layer blocks.
 - **Refine the map against Small’s answers.** Freeze the ridge weights and train a rank-16 correction initialized to zero output. Generate self-study answers with native Small. On each identical answer prefix, minimize full-vocabulary forward KL, `KL(native Small || Small with translated state)`, averaging over supervised tokens and then examples. Use 1,536 training and 120 held-out examples, supervising up to 1,024 tokens. Keep the ridge-only checkpoint as a control.
 - **Use the canonical optimizer.** AdamW, learning rate `3e-4`, 32 warmup steps, effective batch 8, gradient clip 1, cap 640 steps. Check held-out KL every five steps and restore the best, including step zero. [Training preset](../configs/methods/kvlingo.toml)
+
+### How large is this translator?
+
+The following is a design calculation for the two-neighbor baseline. There is no fitted Inkling checkpoint yet. Use an independent linear map per Small visit and state type (48 × 6 maps). Each reads two Mini vectors of the same state type plus two 2,304-wide Mini embeddings. Use one rank-16 correction per map, with no bias or weight sharing across visits. The counts exclude the frozen base models and optional hidden features or MLPs.
+
+| Predicted state | Number of maps | Inputs → outputs per map | Dense ridge weights | Rank-16 trainable weights |
+| --- | ---: | ---: | ---: | ---: |
+| Cached K, cached V, raw K-convolution history, raw V-convolution history | 192 | 6,656 → 1,024 | 1,308,622,848 | 23,592,960 |
+| Post-attention and post-MoE convolution histories | 96 | 9,216 → 4,608 | 4,076,863,488 | 21,233,664 |
+| **Total** | **288** | | **5,385,486,336** | **44,826,624** |
+
+A dense matrix uses `in × out` weights and its rank-16 update uses `16 × (in + out)`. The repository folds that update into the ridge matrix for serving. The merged weights alone are **10.03 GiB at BF16** or **20.06 GiB at FP32**. The separate update alone is 85.5 MiB at BF16. Measure the serialized artifact and actual resident bytes when the checkpoint exists. Both post-sublayer convolutions operate on the hidden width after their output projections. The same row map serves each temporal tap. [Model implementation](https://github.com/huggingface/transformers/blob/main/src/transformers/models/inkling2/modeling_inkling2.py) · [Repository low-rank implementation](../kvt/maps/adapters.py)
+
+For the handoff, translate full-length K/V at eight global visits, only the retained 1,024-token tails at 40 local visits, and only the live convolution history at every visit. This lets most of the dense weights act on just a few boundary rows. Record any serving path that materializes predictions for discarded rows, since that affects measured latency.
 
 ## 3. Test what buys back Small’s quality
 
