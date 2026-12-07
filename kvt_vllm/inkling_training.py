@@ -177,7 +177,7 @@ def write_chunk(root, plan, sampled, identity):
 
 
 def checked_chunks(root, row, *, world, stride, identity=None):
-    """Verify all ranks/chunks once; mmap files without retaining their tensor pages."""
+    """Return verified chunk metadata and lazy tensor views backed by the original rank files."""
     root = Path(root) / digest(row["id"])
     records = sorted((json.loads(p.read_text()) for p in root.glob("*.rank0.json")), key=lambda x: x["start"])
     _require(bool(records), "missing capture chunks")
@@ -208,7 +208,7 @@ def checked_chunks(root, row, *, world, stride, identity=None):
             _require(torch.equal(value["positions"], positions), "chunk sample positions differ")
             expected_keys = {f"{v['visit']}.{s}" for v in signature for s in STATES if rank == 0 or s not in REPLICAS}
             _require(set(value["states"]) == expected_keys, "missing/extra training states")
-            ranks.append(path)
+            ranks.append(value)
         chunks.append((len(positions), ranks))
         expected_start = stop
     _require(expected_start == len(row["input_ids"]), "capture lacks final prompt chunk/EOF")
@@ -248,9 +248,8 @@ def merge_document(raw, row, output, *, role, world, stride=16, chunk_size=1024,
             width = visit["hidden_size"] if state in REPLICAS else visit["heads"] * visit["head_dim"] * world
             result = torch.empty((len(positions), width), dtype=torch.bfloat16)
             offset = 0
-            for count, paths in chunks:
-                for rank, path in enumerate(paths if state not in REPLICAS else paths[:1]):
-                    data = torch.load(path, map_location="cpu", weights_only=True, mmap=True)
+            for count, ranks in chunks:
+                for rank, data in enumerate(ranks if state not in REPLICAS else ranks[:1]):
                     value = data["states"][key]
                     local_width = width if state in REPLICAS else width // world
                     _require(value.dtype == torch.bfloat16 and value.shape == (count, local_width)

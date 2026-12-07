@@ -81,7 +81,7 @@ def create_chunks(tmp_path, *, world=2, role="mini"):
     return raw, doc, identity
 
 
-def test_sample_all_six_states_before_window_eviction_and_tp_merge(tmp_path):
+def test_sample_all_six_states_before_window_eviction_and_tp_merge(tmp_path, monkeypatch):
     raw, doc, identity = create_chunks(tmp_path)
     positions = torch.arange(0, 19, 4)
     # Position0 is sampled despite local W4; live self-handoff snapshots would
@@ -94,9 +94,21 @@ def test_sample_all_six_states_before_window_eviction_and_tp_merge(tmp_path):
         torch.testing.assert_close(value, expected[name][[0, 4]], rtol=0, atol=0)
     emb = torch.ones((5, 2, 3), dtype=torch.bfloat16)
     emb[0, 1].zero_()
+    # Each archive contains all visit/state tensors. Opening it once per tensor
+    # would repeatedly unpickle thousands of entries on the released TP8 model.
+    native_load = torch.load
+    opens = []
+
+    def track_load(path, *args, **kwargs):
+        opens.append((path, kwargs.get("mmap"), kwargs.get("weights_only")))
+        return native_load(path, *args, **kwargs)
+
+    monkeypatch.setattr(torch, "load", track_load)
     meta = merge_document(raw, doc, tmp_path / "captures", role="mini", world=2, stride=4,
                           chunk_size=9, embeddings=emb, identity=identity)
     root = tmp_path / "captures" / "mini" / digest(doc["id"])
+    assert len(opens) == len({p for p, _, _ in opens}) == 6
+    assert all(mapped and safe for _, mapped, safe in opens)
     assert meta["settings"]["format"] == capture.CAPTURE_FORMAT
     assert [x["type"] for x in meta["visits"]] == ["sliding_attention", "full_attention"] * 2
     _, _, other = fixture_rank(1)
