@@ -268,3 +268,154 @@ def test_supplemental_builder_rejects_changed_source_pin(tmp_path):
     (tmp_path / 'zebralogic.parquet').write_bytes(b'changed or wrong dataset')
     with pytest.raises(ValueError, match='different from inspected original project pin'):
         build(tmp_path)
+
+
+def capped_native_raw(**updates):
+    raw = {'choices': [{'message': {'role': 'assistant', 'content': None, 'reasoning': 'Answer: blue'},
+                        'finish_reason': 'length'}],
+           'usage': {'prompt_tokens': 7, 'completion_tokens': 1024}, 'model': 'source'}
+    raw.update(updates)
+    return raw
+
+
+def test_vllm_reasoning_only_length_cap_is_zero_credit_not_transport_error(tmp_path):
+    raw = capped_native_raw()
+    c = config()
+    c['arms']['small'] = dict(c['arms']['small'], kind='openai', url='http://unused')
+    output = tmp_path / 'capped.jsonl'
+    with patch.object(q, '_http', return_value=raw):
+        q.run(manifest(1), c, output, arms=('small',))
+    row = rows(output)[0]
+    assert row['status'] == 'ok' and row['score'] == 0 and row['correct'] is False
+    assert row['answer_raw'] == ''
+    assert row['raw_response']['reasoning'] == 'Answer: blue'
+    assert row['raw_response']['raw_response'] == raw
+    assert row['raw_response']['empty_final'] and row['raw_response']['truncated']
+    assert row['raw_response']['finish'] == 'length'
+    assert row['score_detail']['detail']['outcome'] == 'truncated_without_final'
+
+
+@pytest.mark.parametrize('mutation', ['stop', 'missing_content', 'bad_reasoning', 'no_usage', 'tool_call'])
+def test_null_final_requires_legitimate_length_capped_structure(mutation):
+    raw = capped_native_raw()
+    message = raw['choices'][0]['message']
+    if mutation == 'stop':
+        raw['choices'][0]['finish_reason'] = 'stop'
+    elif mutation == 'missing_content':
+        message.pop('content')
+    elif mutation == 'bad_reasoning':
+        message['reasoning'] = {'not': 'text'}
+    elif mutation == 'no_usage':
+        raw.pop('usage')
+    else:
+        message['tool_calls'] = [{'function': {'name': 'something'}}]
+    with pytest.raises(q.ResponseError):
+        q.parse_openai_response(raw)
+
+
+def test_native_reasoning_alias_preserves_final_and_rejects_conflicting_aliases():
+    raw = capped_native_raw()
+    raw['choices'][0]['message']['content'] = 'blue'
+    parsed = q.parse_openai_response(raw)
+    assert parsed['text'] == 'blue' and parsed['reasoning'] == 'Answer: blue'
+    raw['choices'][0]['message']['reasoning_content'] = 'different reasoning'
+    with pytest.raises(q.ResponseError):
+        q.parse_openai_response(raw)
+
+
+def native_reparse_fixture(tmp_path, raw=None):
+    m, c = manifest(1), config()
+    c['arms']['small'] = dict(c['arms']['small'], kind='openai', url='http://unused')
+    item = m['items'][0]
+    spec = m['provenance']['evals'][item['eval_id']]['spec']
+    ids = list(range(7))
+    boundary = dict(uid=item['uid'], input_ids=ids, input_ids_sha256=q.digest(ids), prompt_tokens=7,
+                    native_head_tokens=1, mapped_context_tokens=5, native_suffix_tokens=1,
+                    mapped_token_slice=[1, 6], rendered_prompt_sha256='rendered',
+                    prompt_sha256=q.input_payload(item, spec)['prompt_sha256'])
+    body = dict(format='inkling-quality-token-ledger-v1', manifest_sha256=m['manifest_sha256'],
+                models={'mini': {'revision': 'source-sha'}, 'small': {'revision': 'target-sha'}}, items=[boundary])
+    ledger = {**body, 'ledger_sha256': q.digest(body)}
+    raw = capped_native_raw() if raw is None else raw
+    source = tmp_path / 'original.jsonl'
+    with patch.object(q, '_http', return_value=raw):
+        q.run(m, c, source, arms=('small',), token_ledger=ledger)
+    old = rows(source)[0]
+    old.update(status='error', score=None, correct=None, score_status='not_scored', answer_raw=None,
+               error='ValueError: backend response text must be a string (raw response retained)')
+    old['raw_response'] = dict(text=None, finish=raw['choices'][0]['finish_reason'], think_closed=True,
+                               looped=False, response_format=q.FINAL_CONTENT, reasoning=None,
+                               gen_tokens=raw.get('usage', {}).get('completion_tokens'),
+                               prompt_tokens=raw.get('usage', {}).get('prompt_tokens'),
+                               context_tokens=None, served=raw.get('served', {}), raw_response=raw)
+    source.write_text(json.dumps(old) + '\n')
+    return m, c, ledger, source
+
+
+def test_offline_reparse_recovers_length_cap_without_inference_and_archives_original(tmp_path):
+    m, c, ledger, source = native_reparse_fixture(tmp_path)
+    original = source.read_bytes()
+    output = tmp_path / 'repaired.jsonl'
+    with patch.object(q, 'generate') as generate, patch.object(q, '_http') as http:
+        q.rescore(m, c, source, output, reparse_native_responses=True, token_ledger=ledger)
+    generate.assert_not_called()
+    http.assert_not_called()
+    result = rows(output)[0]
+    assert result['status'] == 'ok' and result['score'] == 0 and result['answer_raw'] == ''
+    assert result['raw_response']['reasoning'] == 'Answer: blue'
+    assert result['native_reparse']['original_status'] == 'error'
+    assert result['run_key'] == rows(source)[0]['run_key']
+    assert not result['revision_verified'] and not result['token_ids_verified']
+    assert source.read_bytes() == original
+    assert output.with_suffix('.jsonl.reparse-source.jsonl').read_bytes() == original
+    from scripts.inkling_report import report
+    paired, _ = report(m, output)
+    assert 'small_truncated_or_looping' in paired[0]['flags']
+    assert paired[0]['answers']['small']['score'] == 0
+
+
+@pytest.mark.parametrize('invalid', ['revision', 'thinking', 'tokens', 'malformed'])
+def test_offline_reparse_retains_real_validation_errors(tmp_path, invalid):
+    raw = capped_native_raw()
+    if invalid == 'revision':
+        raw['served'] = {'revision': 'other-revision'}
+    elif invalid == 'thinking':
+        raw['served'] = {'thinking': True}
+    elif invalid == 'tokens':
+        raw['usage']['prompt_tokens'] = 8
+    else:
+        raw['choices'][0]['finish_reason'] = 'stop'
+    m, c, ledger, source = native_reparse_fixture(tmp_path, raw)
+    output = tmp_path / 'still-error.jsonl'
+    q.rescore(m, c, source, output, reparse_native_responses=True, token_ledger=ledger)
+    result = rows(output)[0]
+    assert result['status'] == 'error' and result['score'] is None
+    assert result['native_reparse']['status'] == 'rejected'
+    assert result['raw_response'] == rows(source)[0]['raw_response']
+
+
+def test_offline_reparse_preserves_transport_error_and_requires_original_ledger(tmp_path):
+    m, c, ledger, source = native_reparse_fixture(tmp_path)
+    old = rows(source)[0]
+    old.update(raw_response='upstream unavailable', error='ResponseError: HTTP 503')
+    source.write_text(json.dumps(old) + '\n')
+    output = tmp_path / 'transport.jsonl'
+    q.rescore(m, c, source, output, reparse_native_responses=True, token_ledger=ledger)
+    result = rows(output)[0]
+    assert result['status'] == 'error' and result['raw_response'] == 'upstream unavailable'
+    assert result['error'] == 'ResponseError: HTTP 503' and 'native_reparse' not in result
+    ledger['items'][0]['input_ids'][0] += 1
+    with pytest.raises(ValueError, match='ledger digest mismatch'):
+        q.rescore(m, c, source, tmp_path / 'invalid.jsonl', reparse_native_responses=True, token_ledger=ledger)
+
+
+def test_empty_truncated_final_gets_zero_without_calling_external_scorer():
+    from types import SimpleNamespace
+    parsed = q.parse_openai_response(capped_native_raw())
+    m = manifest(1)
+    backend = dict(config()['arms']['small'], kind='openai')
+    with patch('kvt.scoring.base.scorer_info', return_value=SimpleNamespace(version='v1', harness=True, endpoint=True)), \
+            patch('kvt.scoring.base.scorer_fn') as scorer:
+        score = q.score_response(m, m['items'][0], parsed, backend, {})
+    scorer.assert_not_called()
+    assert score['score'] == 0 and score['score_status'] == 'scored'

@@ -23,7 +23,10 @@ served`` and (mapped only) ``transfer``. ``transfer`` must include matching
 auditable server reports, not independent proof of the server implementation.
 The mapped POST carries context/history/question separately, never native messages.
 OpenAI native responses preserve the complete API JSON and use message.content as
-the scored answer; reasoning_content remains in raw_response.
+the scored answer; reasoning_content/reasoning remain separate and in raw_response.
+A structurally valid reasoning-only length cap has an empty final and zero credit.
+Repair archived native parsing offline with rescore --reparse-native --token-ledger
+LEDGER; original bytes are archived beside the fresh output, without inference.
 For Inkling's separate reasoning/final outputs, set BACKEND.response_format to
 ``inkling-final-content-v1`` on Python/mapped arms. Their response must echo that
 version and supply string ``text`` (final answer only), ``finish`` in
@@ -265,21 +268,48 @@ def generate(row, spec, backend, generation, *, token_boundary=None):
     messages = api_messages(build(EvalSpec, spec), _item(row), qonly=False)
     payload = dict(model=backend['model'], messages=list(messages), **generation)
     raw = _http(backend['url'], backend, payload)
+    return parse_openai_response(raw)
+
+
+def parse_openai_response(raw):
+    """Normalize native final/reasoning channels while retaining the complete API body."""
     try:
         choice = raw['choices'][0]
-        text = choice['message'].get('content')
-        finish = choice['finish_reason']
-    except (KeyError, IndexError, TypeError) as exc:
-        raise ResponseError('invalid chat-completions response', raw) from exc
-    return dict(text=text, finish=finish, think_closed=True, looped=False,
-                response_format=FINAL_CONTENT, reasoning=choice['message'].get('reasoning_content'),
-                gen_tokens=raw.get('usage', {}).get('completion_tokens'),
-                prompt_tokens=raw.get('usage', {}).get('prompt_tokens'), context_tokens=None,
-                served={**raw.get('served', {}), 'model': raw.get('model', ''),
-                        'system_fingerprint': raw.get('system_fingerprint')},
-                **{key: raw[key] for key in ('prompt_sha256', 'rendered_prompt_sha256', 'input_ids_sha256')
-                   if key in raw},
-                raw_response=raw)
+        message = choice['message']
+        text, finish = message['content'], choice['finish_reason']
+        if message.get('role', 'assistant') != 'assistant':
+            raise ValueError('response message must be assistant')
+        reasoning = message.get('reasoning_content')
+        alias = message.get('reasoning')
+        if reasoning is not None and alias is not None and reasoning != alias:
+            raise ValueError('conflicting reasoning channels')
+        reasoning = reasoning if reasoning is not None else alias
+        if reasoning is not None and not isinstance(reasoning, str):
+            raise ValueError('reasoning must be separate text or null')
+        usage = raw.get('usage') or {}
+        empty_final = text is None
+        if empty_final:
+            completed = usage.get('completion_tokens')
+            if (finish != 'length' or message.get('role') != 'assistant' or not isinstance(reasoning, str)
+                    or type(completed) is not int or completed <= 0 or message.get('tool_calls')
+                    or message.get('function_call')):
+                raise ValueError('null final is only valid for a reasoning-only length-capped assistant response')
+            text = ''
+        elif not isinstance(text, str):
+            raise ValueError('final content must be text')
+        if finish not in ('stop', 'length', 'error'):
+            raise ValueError('unsupported native finish reason')
+        return dict(text=text, finish=finish, think_closed=finish != 'length', looped=False,
+                    response_format=FINAL_CONTENT, reasoning=reasoning,
+                    empty_final=empty_final, truncated=finish == 'length',
+                    gen_tokens=usage.get('completion_tokens'), prompt_tokens=usage.get('prompt_tokens'),
+                    context_tokens=None,
+                    served={**raw.get('served', {}), 'model': raw.get('model', ''),
+                            'system_fingerprint': raw.get('system_fingerprint')},
+                    **{key: raw[key] for key in ('prompt_sha256', 'rendered_prompt_sha256', 'input_ids_sha256')
+                       if key in raw}, raw_response=raw)
+    except (KeyError, IndexError, TypeError, AttributeError, ValueError) as exc:
+        raise ResponseError(f'invalid chat-completions response: {exc}', raw) from exc
 
 
 def score_response(manifest, item, response, backend, scoring):
@@ -293,6 +323,10 @@ def score_response(manifest, item, response, backend, scoring):
     if name is None:
         raise ValueError("generation eval requires a scorer")
     info = scorer_info(name)
+    if structured and response.get('empty_final') is True and response['text'] == '' and response['finish'] == 'length':
+        return dict(score=0.0, correct=False, score_status='scored', scorer=name, scorer_version=info.version,
+                    score_detail={'score': 0.0, 'correct': False,
+                                  'detail': {'kind': 'empty_final', 'outcome': 'truncated_without_final'}})
     setup = scoring.get(name, {})
     options = dict(manifest['provenance'].get('globals', {}).get('scorers', {}).get(name, {}))
     options.update(setup.get('options', {}))
@@ -323,6 +357,49 @@ def score_response(manifest, item, response, backend, scoring):
     result = results[0].to_json()
     return dict(score=result['score'], correct=result['correct'], score_status='scored',
                 scorer=name, scorer_version=info.version, score_detail=result)
+
+
+def accept_response(row, response, *, boundary=None):
+    """Apply the live evidence checks; offline reparsing uses this same path."""
+    backend, arm, thinking = row['backend'], row['arm'], row['requested_thinking']
+    row['raw_response'] = response
+    row['answer_raw'] = response.get('text')
+    if not isinstance(response.get('text'), str):
+        raise ValueError("backend response text must be a string (raw response retained)")
+    final_content_response(response, backend)
+    if arm == 'mapped':
+        validate_transfer(response, backend)
+        if boundary is not None:
+            from scripts.inkling_quality_tokens import verify_transfer
+            verify_transfer(response['transfer'], boundary)
+    if boundary is not None and response.get('prompt_tokens') is not None:
+        if response['prompt_tokens'] != boundary['prompt_tokens']:
+            raise ValueError('served prompt token count differs from exact ledger')
+    served = response.get('served', {})
+    served_revision = served.get('revision')
+    served_thinking = served.get('thinking')
+    if served_revision is not None and served_revision != backend['revision']:
+        raise ValueError('served revision differs from configured revision')
+    if served_thinking is not None and served_thinking != thinking:
+        raise ValueError('served thinking mode differs from evaluation protocol')
+    if response.get('prompt_sha256', row['prompt_sha256']) != row['prompt_sha256']:
+        raise ValueError('served prompt digest differs from canonical prompt')
+    observed = response['transfer'] if arm == 'mapped' and boundary is not None else response
+    if boundary is not None:
+        for digest_name in ('rendered_prompt_sha256', 'input_ids_sha256'):
+            if digest_name in observed and observed[digest_name] != boundary[digest_name]:
+                raise ValueError(f'served {digest_name} differs from exact ledger')
+    row['token_ids_verified'] = (boundary is not None and
+                                 observed.get('input_ids_sha256') == boundary['input_ids_sha256'])
+    row['revision_verified'] = served_revision == backend['revision']
+    row['thinking_verified'] = served_thinking is not None and served_thinking == thinking
+    row['prompt_verified'] = observed.get('prompt_sha256') == row['prompt_sha256']
+    for name in ('prompt_tokens', 'context_tokens', 'gen_tokens'):
+        count = response.get(name)
+        if count is not None and (type(count) is not int or count < 0):
+            raise ValueError(f'invalid {name}')
+        row[name] = count
+    row['status'] = 'ok'
 
 
 def run(manifest, config, output, *, retry_errors=False, arms=ARMS, token_ledger=None):
@@ -411,44 +488,7 @@ def run(manifest, config, output, *, retry_errors=False, arms=ARMS, token_ledger
                         response = generate(item, spec, backend, generation, token_boundary=boundary)
                     else:
                         response = generate(item, spec, backend, generation)
-                    row['raw_response'] = response
-                    row['answer_raw'] = response.get('text')
-                    if not isinstance(response.get('text'), str):
-                        raise ValueError("backend response text must be a string (raw response retained)")
-                    final_content_response(response, backend)
-                    if arm == 'mapped':
-                        validate_transfer(response, backend)
-                        if boundary is not None:
-                            from scripts.inkling_quality_tokens import verify_transfer
-                            verify_transfer(response['transfer'], boundary)
-                    if boundary is not None and response.get('prompt_tokens') is not None:
-                        if response['prompt_tokens'] != boundary['prompt_tokens']:
-                            raise ValueError('served prompt token count differs from exact ledger')
-                    served = response.get('served', {})
-                    served_revision = served.get('revision')
-                    served_thinking = served.get('thinking')
-                    if served_revision is not None and served_revision != backend['revision']:
-                        raise ValueError('served revision differs from configured revision')
-                    if served_thinking is not None and served_thinking != thinking:
-                        raise ValueError('served thinking mode differs from evaluation protocol')
-                    if response.get('prompt_sha256', row['prompt_sha256']) != row['prompt_sha256']:
-                        raise ValueError('served prompt digest differs from canonical prompt')
-                    observed = response['transfer'] if arm == 'mapped' and boundary is not None else response
-                    if boundary is not None:
-                        for digest_name in ('rendered_prompt_sha256', 'input_ids_sha256'):
-                            if digest_name in observed and observed[digest_name] != boundary[digest_name]:
-                                raise ValueError(f'served {digest_name} differs from exact ledger')
-                    row['token_ids_verified'] = (boundary is not None and
-                                                 observed.get('input_ids_sha256') == boundary['input_ids_sha256'])
-                    row['revision_verified'] = served_revision == backend['revision']
-                    row['thinking_verified'] = served_thinking is not None and served_thinking == thinking
-                    row['prompt_verified'] = observed.get('prompt_sha256') == row['prompt_sha256']
-                    for name in ('prompt_tokens', 'context_tokens', 'gen_tokens'):
-                        count = response.get(name)
-                        if count is not None and (type(count) is not int or count < 0):
-                            raise ValueError(f'invalid {name}')
-                        row[name] = count
-                    row['status'] = 'ok'
+                    accept_response(row, response, boundary=boundary)
                     try:
                         row.update(score_response(manifest, item, response, backend, config.get('scoring', {})))
                     except Exception as exc:
@@ -463,23 +503,107 @@ def run(manifest, config, output, *, retry_errors=False, arms=ARMS, token_ledger
                 os.fsync(stream.fileno())
 
 
-def rescore(manifest, config, source, output):
+def reparse_native(row, manifest, config, boundaries):
+    """Repair an archived native API response, never a transport failure or mapped result."""
+    if row.get('arm') not in ('small', 'big') or row.get('backend', {}).get('kind') != 'openai':
+        return False
+    saved = row.get('raw_response')
+    if not isinstance(saved, dict):
+        return False
+    if saved.get('response_format') == FINAL_CONTENT and isinstance(saved.get('raw_response'), dict):
+        raw = saved['raw_response']
+    elif str(row.get('error', '')).startswith('ResponseError: invalid chat-completions response'):
+        raw = saved
+    else:
+        return False
+    item = next((item for item in manifest['items'] if item['uid'] == row['uid']), None)
+    if item is None:
+        raise ValueError('reparse item is not in frozen manifest')
+    for field in ('id', 'doc', 'question', 'gold', 'context_sha256'):
+        if row.get(field) != item[field]:
+            raise ValueError(f'reparse item mismatch: {field}')
+    if row['backend'] != config['arms'][row['arm']]:
+        raise ValueError('reparse native backend differs from configured backend')
+    spec = manifest['provenance']['evals'][item['eval_id']]['spec']
+    generation = dict(temperature=0, seed=manifest['seed'], max_tokens=spec['budget_first'])
+    generation.update(config.get('generation', {}))
+    if row['generation'] != generation or row['requested_thinking'] != (spec['think'] == 'on'):
+        raise ValueError('reparse generation/thinking settings differ')
+    prompt_hash = input_payload(item, spec)['prompt_sha256']
+    boundary = boundaries[item['uid']]
+    if row['prompt_sha256'] != prompt_hash or boundary['prompt_sha256'] != prompt_hash:
+        raise ValueError('reparse prompt digest mismatch')
+    expected = {name: boundary[name] for name in (
+        'prompt_tokens', 'mapped_context_tokens', 'native_head_tokens', 'native_suffix_tokens',
+        'input_ids_sha256', 'rendered_prompt_sha256')}
+    if row.get('expected_token_boundary') != expected:
+        raise ValueError('reparse token boundary differs from exact ledger')
+    response = parse_openai_response(raw)
+    accept_response(row, response, boundary=boundary)
+    row.pop('error', None)
+    row.pop('score_error', None)
+    return True
+
+
+def rescore(manifest, config, source, output, *, reparse_native_responses=False, token_ledger=None):
     validate_manifest(manifest)
     validate_config(config)
     if output.exists():
         raise ValueError("rescore output already exists; choose a new path")
+    boundaries = {}
+    payload = source.read_bytes()
+    snapshots = {}
+    if reparse_native_responses:
+        from scripts.inkling_quality_tokens import validate_ledger
+        if token_ledger is None:
+            snapshot = source.with_suffix(source.suffix + '.token-ledger.json')
+            token_ledger = json.loads(snapshot.read_text())
+        boundaries = validate_ledger(token_ledger, manifest)
+        if (config['arms']['small']['revision'] != token_ledger['models']['mini']['revision']
+                or config['arms']['big']['revision'] != token_ledger['models']['small']['revision']):
+            raise ValueError('reparse token ledger model revisions differ from configured arms')
+        snapshots = {'.reparse-source.jsonl': payload,
+                     '.manifest.json': json.dumps(manifest, ensure_ascii=False).encode(),
+                     '.token-ledger.json': json.dumps(token_ledger, ensure_ascii=False).encode()}
+        if any(Path(str(output) + suffix).exists() for suffix in snapshots):
+            raise ValueError('reparse audit sidecar already exists; choose a fresh output')
     items = {r['uid']: r for r in manifest['items']}
+    source_sha = hashlib.sha256(payload).hexdigest()
+    parsed = []
+    for line_no, line in enumerate(payload.split(b'\n'), 1):
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        if row['manifest_sha256'] != manifest['manifest_sha256'] or row['uid'] not in items:
+            raise ValueError("rescore manifest mismatch")
+        if reparse_native_responses and row.get('arm') in ('small', 'big'):
+            if row.get('token_ledger_sha256') != token_ledger['ledger_sha256']:
+                raise ValueError('reparse row token ledger digest mismatch')
+            original = json.loads(line)
+            provenance = dict(source_file_sha256=source_sha, source_row_sha256=digest(original),
+                              source_line=line_no, original_status=row['status'], original_error=row.get('error'),
+                              parser_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+            try:
+                if reparse_native(row, manifest, config, boundaries):
+                    row['native_reparse'] = dict(provenance, status='reparsed')
+            except (ValueError, KeyError, TypeError) as exc:
+                row = original
+                row.update(status='error', score=None, correct=None, score_status='not_scored')
+                row['native_reparse'] = dict(provenance, status='rejected', error=f'{type(exc).__name__}: {exc}')
+                if provenance['original_status'] == 'ok':
+                    row['error'] = f'reparse validation failed: {exc}'
+        if row['status'] == 'ok':
+            row.update(score_response(manifest, items[row['uid']], row['raw_response'], row['backend'],
+                                      config.get('scoring', {})))
+        row['scoring_config'] = config.get('scoring', {})
+        row['rescore_key'] = digest([row['run_key'], row['scoring_config']])
+        parsed.append(row)
     with output.open('x') as stream:
-        for line in source.read_text().splitlines():
-            row = json.loads(line)
-            if row['manifest_sha256'] != manifest['manifest_sha256']:
-                raise ValueError("rescore manifest mismatch")
-            if row['status'] == 'ok':
-                row.update(score_response(manifest, items[row['uid']], row['raw_response'], row['backend'],
-                                          config.get('scoring', {})))
-            row['scoring_config'] = config.get('scoring', {})
-            row['rescore_key'] = digest([row['run_key'], row['scoring_config']])
+        for row in parsed:
             stream.write(json.dumps(row, ensure_ascii=False) + '\n')
+    for suffix, content in snapshots.items():
+        with Path(str(output) + suffix).open('xb') as stream:
+            stream.write(content)
 
 
 def main():
@@ -501,6 +625,9 @@ def main():
             command.add_argument('--token-ledger', type=Path)
         else:
             command.add_argument('--source', type=Path, required=True)
+            command.add_argument('--reparse-native', action='store_true',
+                                 help='reparse archived native API bodies offline, preserving original evidence')
+            command.add_argument('--token-ledger', type=Path)
     args = parser.parse_args()
     if args.command == 'select':
         manifest = select(args.evals, args.n, args.seed)
@@ -514,7 +641,9 @@ def main():
             run(manifest, config, args.output, retry_errors=args.retry_errors, arms=args.arms or ARMS,
                 token_ledger=ledger)
         else:
-            rescore(manifest, config, args.source, args.output)
+            ledger = json.loads(args.token_ledger.read_text()) if args.token_ledger else None
+            rescore(manifest, config, args.source, args.output,
+                    reparse_native_responses=args.reparse_native, token_ledger=ledger)
 
 
 if __name__ == '__main__':
