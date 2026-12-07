@@ -32,7 +32,24 @@ The first quality checkpoint uses forward-only ridge training. Teacher-answer ge
 
 **Hardware and provider scope.** At the December 7 inventory, all eight 80 GB H100s on `inkling` were free. A vLLM service reserved about 79 GiB per card on all eight H100s of `deepseek_host`. Until those GPUs are available, stage or run Mini and Small in separate phases on `inkling`; co-locate them for timing only after checking per-rank memory. A second free node accelerates independent Mini captures. If used in the timed path, include the actual inter-region transfer. OpenRouter lists both models. Its Small route requires reasoning, while this panel specifies reasoning off. Use local Small for the primary native quality control and the H100s for all reported speedups. [OpenRouter model catalog](https://openrouter.ai/api/v1/models) · [Reasoning controls](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens)
 
-The overnight extension has only 18 timing requests across the three arms. If a 256K request averages 30 seconds and kernel efficiency stays similar, linear-to-quadratic scaling puts 512K and 1M together at roughly 27–90 minutes before fixed overhead. Use the actual daytime timings to update that estimate. Near-native quality remains an empirical target; use the observed misses to decide how much refinement is worthwhile.
+## First measurements on December 7
+
+Native Mini scored **71.38%** across the eight equally weighted tasks, eight questions each. The score includes eight responses that exhausted the output budget without a final answer. The native Mini run completed all 24 daytime timing trials on one H100. Each row below is the median of three distinct cold prompts with one output token.
+
+| Prompt tokens | Native Mini engine prefill | Native Mini time to first token |
+| ---: | ---: | ---: |
+| 1,024 | 74 ms | 80 ms |
+| 4,096 | 145 ms | 152 ms |
+| 8,192 | 282 ms | 288 ms |
+| 16,384 | 601 ms | 610 ms |
+| 32,768 | 1.343 s | 1.353 s |
+| 65,536 | 3.294 s | 3.309 s |
+| 131,072 | 9.204 s | 9.225 s |
+| 262,144 | 28.956 s | 29.000 s |
+
+For overnight scheduling, fitting a linear-plus-quadratic time curve through Mini's last two measured lengths gives about **100 seconds per 512K prompt and six minutes per 1M prompt**. Three trials at each length would take about 24 minutes on Mini if the same engine fits the longer contexts and maintains similar kernel efficiency. Small and the transferred path need independent timing and capacity checks.
+
+The frozen inputs, raw Mini questions and answers, scoring receipts, engine counters, individual timings and deployment settings are under `r2:onetriangle-research/inkling-2/mini-to-small/day1-20261207T2035Z/`. Readback verified the 60 files in `native-mini-timing/` and eight in `native-mini-quality/`. Compare native Small and transferred outputs on these same IDs before drawing a quality-retention or speedup conclusion.
 
 ## Frozen pilot
 
