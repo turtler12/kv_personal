@@ -1,6 +1,6 @@
 # Inkling 2 transfer benchmark
 
-**Decision.** Can Mini read a prompt for Small and preserve the answers Small gets right, at substantially lower prefill latency? Run the same inputs through native Mini, native Small and Mini → Small. Select on the mapped score gap to Small among candidates that reduce wall time. Measure the full speedup curve through the shared one-million-token window. The previous 2× target was an engineering milestone. Report the observed ratios, crossover and fastest quality-preserving configuration.
+**Decision.** Can Mini read a prompt for Small and preserve the answers Small gets right, at substantially lower prefill latency? Run the same inputs through native Mini, native Small and Mini → Small. Publish the first results with quality scores and speedups through 256K. Extend the timing curve overnight with 512K and 1M. Select on the mapped score gap to Small among candidates that reduce wall time. The previous 2× target was an engineering milestone. Report the observed ratios, crossover and fastest quality-preserving configuration.
 
 **Why speedup changes with length.** Both models read the full prefix. Mini loops 24 physical layers into 48 logical visits. Both models execute eight global visits with quadratic attention and 40 local visits with 1,024-token windows. Small uses 48 query heads and Mini uses 24, with head width 128 in both. At a fixed length, Small’s leading global query–key and attention–value arithmetic is therefore about twice Mini’s. As the prompt grows, the quadratic factor applies to *both* sides of the speed ratio. The MoE layers tell a different story: Small has 594B total / 17B active parameters, versus Mini’s 26.4B total / 5.4B effective active with looping. The observed ratio can exceed 2× or fall below it depending on kernels, parallelism, memory traffic, and the cost of handing the state to Small. [Mini architecture](https://huggingface.co/thinkingmachines/Inkling-2-Mini) · [Small configuration](https://huggingface.co/thinkingmachines/Inkling-2-Small/blob/main/config.json) · [Small model card](https://huggingface.co/thinkingmachines/Inkling-2-Small)
 
@@ -13,6 +13,26 @@
 5. **Choose the next experiment from the misses.** Prioritize losses of answers native Small got right, especially retrieval and long documents. Our proposed quality target is an equal-task-weight score within two percentage points of Small, while also reporting the fraction of Small’s full-credit answers retained. The sample size makes this a direction for iteration. Publish the higher-quality candidate at each measured speedup, including any 1.5× candidate that preserves more answers than a 2× configuration. See the per-state substitutions below before increasing mapper capacity.
 
 **Cloudflare R2.** The repository’s previous GPU backup records the bucket `onetriangle-research`. After discussion, verify access and use a fresh prefix such as `r2:onetriangle-research/inkling-2/mini-to-small/<run-id>/`. Store the frozen inputs and token boundaries, model and code revisions, training configs, mapper checkpoints, split IDs, all three raw answer streams, scorer results, interesting-case views, timing traces and hardware metadata. Write per-file SHA-256s, verify readback and upload a completion manifest after the objects verify. Keep reproducible model downloads and temporary full activation caches on the nodes. The run uses its own prefix regardless of what else is in the bucket.
+
+## Time to first results
+
+Budget **2–6 hours for the first short native measurements**, **1–4 days for a translated development example with the ridge map**, and **3–7 days for the first scored three-arm report through 256K** after GPU work starts. These planning estimates assume uninterrupted access to both hosts, a working Hopper serving build and a viable backward pass through Small. The prompts and clients are ready. The Inkling cache bridge, its server instrumentation and its training integration still need implementation. The overnight extension may find a capacity limit for an arm.
+
+| Work | Elapsed-time allowance | Basis and dependencies |
+| --- | ---: | --- |
+| Stage weights and runtime, load both models and time short native prefills | 2–6 h | Start both hosts together. Time cold 1K, 32K and then 128K requests directly in the engine. The three-arm benchmark client requires the mapped endpoint. |
+| Implement and verify cache export, injection and gradients | 1–3 engineering days | Check native continuations after restoring global KV, local tails and convolution histories. Test gradient flow to the mapper on two examples and record peak memory. A required custom backward path adds engineering time beyond this estimate. |
+| Capture training states, fit ridge and test the first translation | 2–9 h after capture works | 232 × 32,768 = 7,602,176 input tokens per model. At an assumed effective 500–2,000 aligned positions/s across both captures, reading the documents takes 1.1–4.2 h. Budget the rest for statistics, solving, selecting and loading the map. Check a development example before waiting for KL refinement. |
+| Generate reusable teacher answers | 2–12 h | 1,656 answers capped at 1,024 generated tokens each. At an illustrative 50–250 aggregate output tokens/s, exhausting the cap takes 1.9–9.4 h of decode, plus prefill and writes. Start as soon as native Small and its training prompts are ready. |
+| Refine the adapter and select a checkpoint | Measure the first five-step block | Time step zero separately, then time five optimizer steps **including the complete 120-example validation**. At 20 min per block, 80 / 200 / 400 / 640 steps take 5 h 20 min / 13 h 20 min / 26 h 40 min / 42 h 40 min, plus initialization. Previous pairs often stopped at 80–400 steps. Inkling may reach the 640-step cap. [Optimizer](../configs/methods/kvlingo.toml) · [32K data preset](../configs/methods/kvlingo-32k.toml) · [Validation loop](../kvt/train/loop.py) |
+| Run the frozen quality panel and review all answers | 0.5–4 h at illustrative pilot rates | 192 generations across three arms, 747,276 prompt tokens per arm. All three arms together can emit at most 540,672 tokens at the configured budgets. At 50 output tokens/s, serial decode ranges from 19 min for 300-token average responses to 3 h at the cap. Add prefill, code tests and review. Native answers can be collected early. |
+| Measure daytime latency through 256K | Roughly 4–6 times the sum of the three arms’ 256K times, plus fixed costs | 72 batch-one requests on eight lengths. Each arm reads 1,563,648 prompt tokens. The multiplier comes from summing the quadratic and linear work at these lengths. Use the observed 128K and 256K costs to estimate the overnight duration. |
+| Extend latency overnight at 512K and 1M | About 27–90 min **if** mean 256K prefill across the arms is 30 seconds | Six requests per arm, 18 total. With similar kernel efficiency, linear scaling gives three times (2 + 4) = 18 times the 256K time per arm, and quadratic scaling gives three times (4 + 16) = 60. Add launch and handoff overhead. Record OOMs and the last successful length. |
+| Archive results and verify Cloudflare R2 readback | 15–60 min if access is ready | Include checkpoints, all three answers, flags, timings, peak memory, digests and the run manifest. |
+
+**Host scheduling.** Keep the timed receiver on `inkling` and use `deepseek_host` for Mini capture and independent preprocessing. Teacher generation can overlap bridge development and Mini capture. Teacher generation, Small feature capture, KL training and cold latency measurements share the Small host and need separate GPU time there. For an actual ETA, replace the throughput assumptions with measurements from the first capture documents, teacher batch, full five-step training block and long-context prefills. A BF16 copy of 594B weights alone requires about 1.19 TB. The first gradient check establishes whether the packed receiver can train the cache adapter within one node’s memory. [Small hardware requirements](https://huggingface.co/thinkingmachines/Inkling-2-Small#required-hardware) · [Hopper serving recipe](https://recipes.vllm.ai/thinkingmachines/Inkling-2-Small)
+
+The first report measures the gap from native Small. Further quality tuning depends on which answers regressed. The optional 5,000-step, 128K training expansion uses a different validation interval and should be estimated separately from measurements at those lengths.
 
 ## Frozen pilot
 
@@ -38,7 +58,9 @@ The experiment directory holds `quality.json` (inputs, original IDs, history, go
 
 ## Measured prefill and first-token latency
 
-Use batch size 1, concurrency 1, resident weights, cold document caches and one generated token. Step up through **1,024, 4,096, 8,192, 16,384, 32,768, 65,536, 131,072, 262,144, 524,288 and 1,048,575 prompt tokens**. The final prompt plus one output token uses all **1,048,576** supported positions. Compare three real-text streams once at each length, randomizing arm order within matched trials. This gives 64 quality requests plus 30 measured timing requests per arm, leaving six slots for warmups or targeted repeats under the 100-request pilot budget. Preload weights before timing and verify residency on every sample.
+Use batch size 1, concurrency 1, resident weights, cold document caches and one generated token. Run **1,024, 4,096, 8,192, 16,384, 32,768, 65,536, 131,072 and 262,144** prompt tokens during the day. Publish those measurements with quality. The overnight invocation runs **524,288 and 1,048,575** prompt tokens. The final prompt plus one output token uses all **1,048,576** supported positions. Compare three real-text streams once at each length, randomizing arm order within matched trials. This gives 64 quality + 24 daytime timing + 6 overnight timing requests per arm, leaving six slots under the 100-request pilot budget. Keep the mapper, model revisions, hardware placement, engine configuration, input manifest and seed identical across windows. Preload weights before timing and verify residency on every sample.
+
+Each new token in a global attention layer attends to every earlier token. The 512K and 1M prompts therefore account for **93.75% of the sweep’s quadratic attention work**, and **75.11% of its input tokens**. This explains why six deferred timing prompts per arm can remove most of the compute from the daytime run. The actual wall-clock fraction depends on the runtime and the handoff.
 
 The timing sweep uses raw text completions to control length precisely. Mini maps the first `N−1` tokens and Small processes the final real token to produce next-token logits. Both native controls process all `N` IDs. The server reports the translated span, native head and tail counts, zero reused document tokens, and the actual mapper digest. Quality uses the full chat handoff, whose native tail can be longer. Before deployment, time that exact production path on the chosen quality prompts as a separate check.
 
@@ -59,8 +81,16 @@ python3 -m scripts.inkling_quality run --manifest "$PILOT/quality.json" \
 python3 -m scripts.inkling_report --raw "$PILOT/run/answers.jsonl" \
   --output-dir "$PILOT/run/review"
 python3 scripts/inkling_latency.py --config "$PILOT/latency.config.json" \
-  --items "$PILOT/latency-1m/latency.jsonl" --output-dir "$PILOT/run/timing" \
-  --warmups 0 --repetitions 1 --require-prefill
+  --items "$PILOT/latency-1m/latency.jsonl" --output-dir "$PILOT/run/timing-daytime" \
+  --window daytime --warmups 0 --repetitions 1 --require-prefill
+```
+
+In the overnight window, run only the two long lengths against the same deployment. Save their per-length results alongside the daytime report. The quality generations run once.
+
+```sh
+python3 scripts/inkling_latency.py --config "$PILOT/latency.config.json" \
+  --items "$PILOT/latency-1m/latency.jsonl" --output-dir "$PILOT/run/timing-overnight" \
+  --window overnight --warmups 0 --repetitions 1 --require-prefill
 ```
 
 For native-only quality, add `--arm small --arm big`; append `--arm mapped` in a second invocation with the same config. Use a fresh run directory for a new mapper or deployment. [Quality config](inkling/quality.example.json) · [Latency config](inkling/latency.example.json) · [Timing input builder](../scripts/inkling_latency_inputs.py)

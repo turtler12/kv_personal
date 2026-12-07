@@ -8,6 +8,11 @@ Warmups also count against the 100-request per-arm cap. Defaults: one repetition
 zero warmup inference requests; check that model weights are already resident
 before measuring (each successful response must also attest residency). Lengths
 run in ascending order, with prompt and arm order randomized within each length.
+The default --window daytime runs lengths through 262,144 tokens. Use
+--window overnight for longer lengths, with the same full manifest, seed and
+budget arguments in both runs and separate output directories. Use --window all
+for the entire sweep. The full schedule is budgeted before selection, so repeats
+and warmups are partitioned across the two windows.
 Other arms and larger lengths remain scheduled after an individual arm fails. The
 3,600-second socket timeout accommodates the million-token sweep and is not a
 predicted latency or an end-to-end request deadline.
@@ -62,6 +67,7 @@ from pathlib import Path
 
 ARMS = ("mini_native", "small_native", "mini_to_small")
 PHASES = ("prefill_ms", "source_prefill_ms", "mapping_ms", "transfer_ms", "target_repair_ms")
+DAYTIME_MAX_TOKENS = 262144
 
 
 def validate(config: dict, items: list[dict], repetitions: int, warmups: int,
@@ -314,11 +320,20 @@ def schedule(items: list[dict], repetitions: int, warmups: int, extra_repeats: i
     return sorted(warm_jobs + measured_jobs, key=lambda job: (len(job[0]['input_ids']), not job[2]))
 
 
+def select_window(jobs: list, window: str) -> list:
+    if window == "all":
+        return jobs
+    return [job for job in jobs
+            if (len(job[0]['input_ids']) <= DAYTIME_MAX_TOKENS) == (window == "daytime")]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--items", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--window", choices=("all", "daytime", "overnight"), default="daytime",
+                        help="default daytime <=262144 tokens; overnight for longer lengths; all for the full sweep")
     parser.add_argument("--repetitions", type=int, default=1)
     parser.add_argument("--warmups", type=int, default=0)
     parser.add_argument("--quality-items", type=int, default=64,
@@ -335,12 +350,16 @@ def main() -> int:
     validate(config, items, args.repetitions, args.warmups, args.quality_items, args.extra_repeats)
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         parser.error("timeout must be finite and positive")
+    full_jobs = schedule(items, args.repetitions, args.warmups, args.extra_repeats, args.seed)
+    jobs = select_window(full_jobs, args.window)
+    if not jobs:
+        parser.error(f"No prompts selected for --window {args.window}; use the full timing manifest")
+    selected_ids = {i['id'] for i, _, _ in jobs}
     args.output_dir.mkdir(parents=True, exist_ok=True)
     raw_path = args.output_dir / "latency.jsonl"
     if raw_path.exists():
         parser.error(f"Refusing to overwrite {raw_path}; use a fresh output directory")
     capabilities = preflight(config["arms"]["mini_to_small"], args.timeout)
-    jobs = schedule(items, args.repetitions, args.warmups, args.extra_repeats, args.seed)
     planned = [{'item_id': i['id'], 'context_tokens': len(i['input_ids']), 'repetition': rep, 'warmup': warmup}
                for i, rep, warmup in jobs]
     # Persist inputs and reproducibility data before any inference. Strip secret-bearing URLs/config.
@@ -350,20 +369,25 @@ def main() -> int:
                    for a in ARMS}, "seed": args.seed,
         "repetitions": args.repetitions, "warmups_per_length_per_arm": args.warmups,
         "quality_requests_reserved_per_arm": args.quality_items, "extra_repeats": args.extra_repeats,
-        "planned_requests_per_arm": args.quality_items + len(jobs), "planned_trials": planned,
+        "planned_requests_per_arm": args.quality_items + len(full_jobs),
+        "selected_timing_requests_per_arm": len(jobs), "window": args.window,
+        "daytime_max_tokens": DAYTIME_MAX_TOKENS, "planned_trials": planned,
         "length_order": "ascending; prompt and arm order randomized within length",
         "socket_timeout_seconds": args.timeout,
         "batch_size": 1, "max_new_tokens": 1, "require_prefill": args.require_prefill,
         "deployment": config.get("deployment"),
         "mapped_capabilities": capabilities,
+        "items_sha256": hashlib.sha256(args.items.read_bytes()).hexdigest(),
         "config_sha256": hashlib.sha256(args.config.read_bytes()).hexdigest()}, indent=2) + "\n")
     rng = random.Random(args.seed)
     records = []
     try:
         with raw_path.open("x") as handle:
-            for item, rep, warmup in jobs:
+            for item, rep, warmup in full_jobs:
                 arms = list(ARMS)
                 rng.shuffle(arms)
+                if item['id'] not in selected_ids:
+                    continue
                 for arm in arms:
                     row = sample(arm, config["arms"][arm], item, args.timeout, require_prefill=args.require_prefill)
                     row.update(repetition=rep, warmup=warmup, order=len(records))

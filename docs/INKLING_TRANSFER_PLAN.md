@@ -2,7 +2,7 @@
 
 **Goal.** Let Mini read a long text context once and let Small answer from translated state. Choose the translator that comes closest to native Small on real tasks while reducing cold-request time to first token (TTFT). Quality and speedup on this pair are open experimental questions.
 
-The [paired baseline](INKLING_BASELINE.md) uses 64 real quality questions and 30 timing prompts through the shared 1,048,576-token window. It defines how to measure native prefill and transfer, archive all three answers and inspect individual regressions.
+The [paired baseline](INKLING_BASELINE.md) uses 64 real quality questions and 24 daytime timing prompts through 256K. Six more timing prompts extend the curve to 512K and the full 1,048,576-token window overnight. It defines how to measure native prefill and transfer, archive all three answers and inspect individual regressions.
 
 **What happens on a request.** Mini reads the chat opening and document or prior conversation. The translator constructs Small’s state for the context. Small supplies its own opening state, reads the remaining question and control tokens, then generates its response. Use the pinned Inkling template exactly. During training, native Small also reads the full input to provide reference states and predictions. [Existing prompt protocol](CANONICAL_RECIPE.md#2-the-mapping-protocol--what-the-source-does-vs-the-receiver)
 
@@ -24,7 +24,7 @@ Keep Mini and Small frozen. Reproduce [Lily’s canonical `sup1k_tok` recipe](CA
 
 - **Fit the initial map.** For each Small visit and state type, predict native Small rows from nearby same-type Mini visits and Mini’s input embeddings at tokens `t` and `t−1`. Fit uncentered ridge with λ = 0.01 and no intercept. Use 200 training and 32 selection documents from the six-family generic mix, 32,768 tokens per document, sampling every 16th training position and every selection position. Start with two neighboring visits and compare one and four using held-out boundary negative log-likelihood. Count individual visits explicitly because the existing [hybrid band rule](../kvt/methods/reldepth_ridge.py) can count six-layer blocks.
 - **Refine the map against Small’s answers.** Freeze the ridge weights and train a rank-16 correction initialized to zero output. Generate self-study answers with native Small. On each identical answer prefix, minimize full-vocabulary forward KL, `KL(native Small || Small with translated state)`, averaging over supervised tokens and then examples. Use 1,536 training and 120 held-out examples, supervising up to 1,024 tokens. Keep the ridge-only checkpoint as a control.
-- **Use the canonical optimizer.** AdamW, learning rate `3e-4`, 32 warmup steps, effective batch 8, gradient clip 1, cap 640 steps. Check held-out KL every five steps and restore the best, including step zero. [Training preset](../configs/methods/kvlingo.toml)
+- **Use the canonical optimizer.** AdamW, learning rate `3e-4`, 32 warmup steps, effective batch 8, gradient clip 1, cap 640 steps. Evaluate all 120 held-out examples at step zero and every five steps, stop after four checks without improvement and restore the best checkpoint. [Optimizer preset](../configs/methods/kvlingo.toml) · [32K data preset](../configs/methods/kvlingo-32k.toml) · [Elapsed-time estimate](INKLING_BASELINE.md#time-to-first-results)
 
 ### How large is this translator?
 
