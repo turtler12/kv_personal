@@ -23,3 +23,13 @@ class InklingRPCWorkerExtension:
         from kvt_vllm.inkling_online import placement_rpc
 
         return placement_rpc(self)
+
+    def inkling_arm_prefill_clock(self, nonce):
+        from kvt_vllm.inkling_prefill_clock import arm_worker
+
+        return arm_worker(self, nonce)
+
+    def inkling_read_prefill_clock(self, nonce):
+        from kvt_vllm.inkling_prefill_clock import read_worker
+
+        return read_worker(self, nonce)
