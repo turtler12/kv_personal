@@ -99,6 +99,7 @@ def test_daytime_bound_and_frozen_engine_safeguards(tmp_path):
               gpu_memory_utilization=.85, engine_config=None)
     settings = p.engine_kwargs(args, tmp_path, raw_plan())
     assert settings["max_model_len"] == 5
+    assert settings["worker_extension_cls"] == "kvt_vllm.inkling_rpc.InklingRPCWorkerExtension"
     assert settings["logprobs_mode"] == "raw_logprobs"
     assert not settings["enable_prefix_caching"] and not settings["async_scheduling"]
     assert settings["max_num_seqs"] == 1 and settings["kv_cache_dtype"] == "bfloat16"

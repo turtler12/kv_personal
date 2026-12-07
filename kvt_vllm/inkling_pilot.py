@@ -36,7 +36,8 @@ from pathlib import Path
 import torch
 
 from kvt_vllm.inkling_map import read_envelopes, save_translated, translate
-from kvt_vllm.inkling_training import embedding_rpc, tensor_digest
+from kvt_vllm.inkling_rpc import WORKER_EXTENSION
+from kvt_vllm.inkling_training import tensor_digest
 from kvt_vllm.inkling_transfer import atomic_write, digest, load_rank, verify_ranks
 from kvt_vllm.inkling_worker import VERSION, _require, from_model
 from scripts import inkling_quality as quality
@@ -144,6 +145,7 @@ def engine_kwargs(args, root, plan):
     maximum = args.max_model_len or needed
     _require(maximum >= needed, "engine context limit truncates a frozen request or its output budget")
     result = dict(model=str(Path(args.model).resolve()), revision=args.revision, tensor_parallel_size=args.tp,
+                  worker_extension_cls=WORKER_EXTENSION,
                   dtype="bfloat16", kv_cache_dtype="bfloat16", enforce_eager=True, enable_prefix_caching=False,
                   async_scheduling=False, speculative_config=None, logprobs_mode="raw_logprobs", enable_sleep_mode=False,
                   max_num_seqs=1, max_model_len=maximum,
@@ -172,7 +174,7 @@ def open_engine(args, root, plan):
     settings = engine_kwargs(args, root, plan)
     began = time.perf_counter()
     llm = LLM(**settings)
-    replies = llm.collective_rpc(worker_geometry, args=(args.revision,))
+    replies = llm.collective_rpc("inkling_geometry", args=(args.revision,))
     _require(sorted(r["rank"] for r in replies) == list(range(args.tp))
              and len({digest({k: v for k, v in r.items() if k != "rank"}) for r in replies}) == 1,
              "worker geometry/identity disagreement")
@@ -228,7 +230,7 @@ def capture_stage(args, plan, root):
         if args.role == "mini":
             path = stage / f"{artifact}.embeddings.pt"
             if not path.exists():
-                replies = llm.collective_rpc(embedding_rpc, args=(ids[:n], 1, str(stage), artifact))
+                replies = llm.collective_rpc("inkling_embeddings", args=(ids[:n], 1, str(stage), artifact))
                 _require(sorted(r["rank"] for r in replies) == list(range(args.tp))
                          and len({digest({k: v for k, v in r.items() if k != "rank"}) for r in replies}) == 1,
                          "native embedding TP replicas disagree")

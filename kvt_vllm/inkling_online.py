@@ -38,7 +38,7 @@ import torch
 
 from kvt_vllm import inkling_pilot as pilot
 from kvt_vllm.inkling_map import _layout, _provenance, read_envelopes, save_translated, translate
-from kvt_vllm.inkling_training import embedding_rpc, tensor_digest
+from kvt_vllm.inkling_training import tensor_digest
 from kvt_vllm.inkling_transfer import atomic_write, digest, file_digest, verify_ranks
 from kvt_vllm.inkling_worker import VERSION, _require
 from scripts.inkling_ridge_apply import ResidentRidge
@@ -96,7 +96,7 @@ def placement_rpc(worker):
 def implementation_digest():
     package = Path(__file__).parent
     paths = [package / name for name in ("inkling_online.py", "inkling_pilot.py", "inkling_map.py", "inkling_worker.py",
-                                         "inkling_training.py", "inkling_connector.py", "inkling_transfer.py")]
+                                         "inkling_training.py", "inkling_connector.py", "inkling_transfer.py", "inkling_rpc.py")]
     paths.append(package.parent / "scripts" / "inkling_ridge_apply.py")
     return digest({path.name: file_digest(path) for path in paths})
 
@@ -126,7 +126,7 @@ class NativeService:
         # A capacity descriptor, not an inference warmup or synthetic result.
         capacity = pilot.prepare_raw([{"id": "capacity", "input_ids": [0, 1]}], kind="latency")
         self.llm, self.info = pilot.open_engine(args, self.stage, capacity)
-        placements = self.llm.collective_rpc(placement_rpc)
+        placements = self.llm.collective_rpc("inkling_placement")
         _require(sorted(v["rank"] for v in placements) == list(range(args.tp)), "incomplete placement telemetry")
         _require(all(p["actual_max_model_len"] == self.maximum and p["actual_max_num_batched_tokens"] == args.batch_tokens
                      and p["actual_enable_prefix_caching"] is False for p in placements), "actual native capacity/cache settings differ")
@@ -149,7 +149,7 @@ class NativeService:
             pilot.native_generate(self.llm, ids, {}, capture=True,
                                   transfer={"inkling_action": "capture", "inkling_artifact": artifact})
             ranks = verify_ranks(self.stage, artifact, self.info["identity"], len(ids), digest(ids), self.info["identity"]["world"])
-            replies = self.llm.collective_rpc(embedding_rpc, args=(ids, 1, str(self.stage), artifact))
+            replies = self.llm.collective_rpc("inkling_embeddings", args=(ids, 1, str(self.stage), artifact))
             _require(sorted(r["rank"] for r in replies) == list(range(self.info["identity"]["world"]))
                      and len({digest({k: v for k, v in r.items() if k != "rank"}) for r in replies}) == 1,
                      "Mini embedding replicas differ")

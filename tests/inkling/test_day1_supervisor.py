@@ -119,3 +119,21 @@ def test_evaluation_release_requires_readback_and_idle(tmp_path, monkeypatch):
     assert events[-3:] == ["readback", "idle", "complete"]
     assert release["all_primary_gpus"] and release["revision"] == "pinned"
     assert release["index_sha256"] == supervisor.file_hash(tmp_path / "ridge" / "index.json")
+
+
+@pytest.mark.parametrize("role", ["mini", "small"])
+def test_capture_only_stage_never_fits_or_releases_evaluation(tmp_path, role):
+    runner = object.__new__(supervisor.Supervisor)
+    runner.root = tmp_path
+    runner.args = NS(stage=f"capture-{role}")
+    runner.train = [{"input_ids": [1, 2]}]
+    events = []
+    runner.wait_handoff = lambda: events.append("handoff")
+    runner.gate = lambda value: events.append(("gate", value))
+    runner.capture = lambda value: events.append(("capture", value))
+    runner.idle = lambda: events.append("idle")
+    runner.status = lambda stage, **kwargs: events.append(stage)
+    runner.fit = lambda: pytest.fail("capture-only must not fit")
+    runner.run()
+    assert events == ["handoff", ("gate", role), ("capture", role), "idle", "capture_stage_complete"]
+    assert not (tmp_path / "eval-release.json").exists()

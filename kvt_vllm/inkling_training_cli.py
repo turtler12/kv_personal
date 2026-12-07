@@ -25,7 +25,8 @@ from pathlib import Path
 
 import torch
 
-from kvt_vllm.inkling_training import MAX_CHUNK, embedding_rpc, merge_document, tensor_digest
+from kvt_vllm.inkling_rpc import WORKER_EXTENSION
+from kvt_vllm.inkling_training import MAX_CHUNK, merge_document, tensor_digest
 from kvt_vllm.inkling_transfer import atomic_write, digest
 from kvt_vllm.inkling_worker import _require
 from scripts.inkling_ridge_capture import documents
@@ -66,6 +67,7 @@ def main():
     from vllm.inputs import TokensPrompt
 
     config = dict(model=str(args.model.resolve()), revision=args.revision, tensor_parallel_size=args.tp,
+                  worker_extension_cls=WORKER_EXTENSION,
                   dtype="bfloat16", kv_cache_dtype="bfloat16", enforce_eager=True, enable_prefix_caching=False,
                   async_scheduling=False, speculative_config=None, max_num_seqs=1, max_model_len=args.length + 1,
                   max_num_batched_tokens=args.chunk_size, enable_chunked_prefill=True, generation_config="vllm",
@@ -86,7 +88,7 @@ def main():
     for row in train:
         artifact, embeddings = digest(row["id"]), None
         if args.role == "mini":
-            replies = llm.collective_rpc(embedding_rpc, args=(row["input_ids"], args.stride, str(raw), artifact))
+            replies = llm.collective_rpc("inkling_embeddings", args=(row["input_ids"], args.stride, str(raw), artifact))
             _require(len(replies) == args.tp and sorted(r["rank"] for r in replies) == list(range(args.tp))
                      and len({digest({k: v for k, v in r.items() if k != "rank"}) for r in replies}) == 1,
                      "embedding TP replicas disagree")

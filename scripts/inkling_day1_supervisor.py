@@ -131,8 +131,9 @@ class Supervisor:
         while not sentinel.exists():
             time.sleep(20)
         handoff = json.loads(sentinel.read_text())
-        require(handoff.get("released_by") == "/root/real_state_bridge" and handoff.get("all_primary_gpus") is True,
-                "GPU handoff must explicitly release all primary GPUs from real_state_bridge")
+        require(handoff.get("released_by") in {"/root/real_state_bridge", "/root"}
+                and (handoff.get("all_primary_gpus") is True or handoff.get("all_gpus") is True),
+                "GPU handoff must explicitly release all host GPUs from real_state_bridge or root")
         self.idle(allow_owned=True)
         # Finish/reap durable jobs from a prior supervisor process before replanning
         # missing documents, otherwise a partially completed lane could be duplicated.
@@ -334,6 +335,20 @@ class Supervisor:
             write(self.root / "engine.json", {"language_model_only": True})
             write(self.root / "gate-ids.json", self.train[0]["input_ids"][:2048])
             self.wait_handoff()
+            stage = self.args.stage
+            if stage.startswith("capture-"):
+                role = stage.removeprefix("capture-")
+                self.gate(role)
+                self.capture(role)
+                self.idle()
+                self.status("capture_stage_complete", role=role, documents=24)
+                return
+            if stage == "assemble-fit":
+                require(all(verify_capture(self.root / "captures", role, row)
+                            for role in ("mini", "small") for row in self.train),
+                        "assembly requires all 48 hash-verified captures")
+                self.fit()
+                return
             self.gate("mini")
             self.gate("small")
             self.capture("mini")
@@ -350,6 +365,7 @@ def main():
     parser.add_argument("--models", type=Path, required=True)
     parser.add_argument("--documents", type=Path, required=True)
     parser.add_argument("--tag", default="inkling-day1-train")
+    parser.add_argument("--stage", choices=("all", "capture-mini", "capture-small", "assemble-fit"), default="all")
     args = parser.parse_args()
     supervisor = Supervisor(args)
     try:

@@ -186,7 +186,11 @@ def test_native_capture_accepts_single_prefix_and_generates_one_terminal_token(t
     service.maximum, service.stage, service.role = 1024, tmp_path, "mini"
     service.info = {"identity": {"world": 1}}
     service.metadata = {"deployment_sha256": "native"}
-    service.llm = NS(collective_rpc=lambda *args, **kwargs: [{"rank": 0, "sha256": "embedding"}])
+    def rpc(method, **kwargs):
+        assert method == "inkling_embeddings"
+        return [{"rank": 0, "sha256": "embedding"}]
+
+    service.llm = NS(collective_rpc=rpc)
     calls = []
 
     def native(llm, ids, generation, **kwargs):
