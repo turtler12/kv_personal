@@ -85,12 +85,15 @@ def prepare_quality(manifest, ledger, config):
                         "quality": {"manifest": manifest, "ledger": ledger, "config": config}})
 
 
-def prepare_raw(rows, *, kind):
+def prepare_raw(rows, *, kind, window="daytime"):
     _require(kind in {"latency", "selection"}, "invalid raw plan kind")
+    _require(window in {"daytime", "overnight"} and (kind == "latency" or window == "daytime"), "invalid raw plan window")
     jobs = []
     for row in rows:
         ids = row["prompt_ids"] if kind == "selection" else row["input_ids"]
-        _require(1 < len(ids) <= 262144, "raw daytime prefix needs 2..262144 tokens")
+        _require(1 < len(ids) <= (262144 if window == "daytime" else 1048575), f"raw {window} prompt exceeds its timing window")
+        if window == "overnight":
+            _require(len(ids) in {524288, 1048575}, "overnight requires exact 524288 or 1048575 IDs; never truncate")
         if kind == "selection":
             _require(row["prefix_length"] == len(ids) - 1, "selection must hold out last token and retain one native token")
             _require(type(row["target_token_id"]) is int and row["target_token_id"] >= 0
@@ -104,7 +107,7 @@ def prepare_raw(rows, *, kind):
         if kind == "selection":
             generation.update(top_p=1.0, top_k=-1, logprob_token_ids=[row["target_token_id"]])
         jobs.append(_job(row["id"], boundary, generation, selection_case=row if kind == "selection" else None))
-    return freeze_plan({"kind": kind, "items": jobs})
+    return freeze_plan({"kind": kind, "items": jobs, **({"window": "overnight"} if window == "overnight" else {})})
 
 
 def freeze_plan(body):
@@ -459,6 +462,7 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     prep = sub.add_parser("prepare")
     prep.add_argument("--kind", choices=["quality", "latency", "selection"], required=True)
+    prep.add_argument("--window", choices=["daytime", "overnight"], default="daytime")
     for name in ("manifest", "ledger", "config", "inputs", "documents"):
         prep.add_argument("--" + name, type=Path)
     prep.add_argument("--output", type=Path, required=True)
@@ -494,8 +498,10 @@ def main():
             plan = prepare_raw(selection_cases(args.documents), kind="selection")
         else:
             with args.inputs.open() as stream:
-                rows = [r for r in map(json.loads, stream) if len(r["input_ids"]) <= 262144]
-            plan = prepare_raw(rows, kind="latency")
+                rows = list(map(json.loads, stream))
+            if args.window == "daytime":
+                rows = [r for r in rows if len(r["input_ids"]) <= 262144]
+            plan = prepare_raw(rows, kind="latency", window=args.window)
         _require(not args.output.exists(), "frozen plan already exists")
         args.output.parent.mkdir(parents=True, exist_ok=True)
         atomic_write(args.output, plan)

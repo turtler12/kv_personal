@@ -3,7 +3,7 @@
 import json
 import threading
 import time
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from http.server import HTTPServer
 from types import SimpleNamespace as NS
 
@@ -58,7 +58,7 @@ def test_one_real_client_clock_includes_every_delayed_phase():
         result = online.first_token_request(url, request_body())
     assert result["status"] == "ok"
     assert service.phases == ["capture", "map", "transport", "tail"]
-    assert result["client_ttft_ms"] >= 100
+    assert result["client_ttft_ms"] >= result["server_elapsed_to_first_token_ms"] >= 100
     assert result["request_wall_seconds"] * 1000 >= result["client_ttft_ms"]
     assert result["token"]["token_ids"] == [42]
     assert any("[DONE]" in line for line in result["raw_sse"])
@@ -121,7 +121,8 @@ def test_resident_constructor_checks_real_checkpoint_and_shared_deployments(trai
         online.MappedService(args)
 
 
-def test_online_real_resident_map_unique_artifacts_and_same_layout_controls(trained, tmp_path):
+@pytest.mark.parametrize("target_http", [False, True])
+def test_online_real_resident_map_unique_artifacts_and_same_layout_controls(trained, tmp_path, target_http):
     directory, sources, kwargs = arguments(trained, length=9)
     source_identity, target_identity = sources[0]["identity"], kwargs["target_identity"]
     service = online.MappedService.__new__(online.MappedService)
@@ -132,6 +133,7 @@ def test_online_real_resident_map_unique_artifacts_and_same_layout_controls(trai
     (tmp_path / "mini").mkdir()
     (tmp_path / "small").mkdir()
     calls = []
+    target_stage = tmp_path / ("remote-small" if target_http else "small")
 
     class Mini:
         metadata = {"identity": source_identity}
@@ -151,7 +153,7 @@ def test_online_real_resident_map_unique_artifacts_and_same_layout_controls(trai
 
         def request(self, route, body):
             calls.append(("small", route, list(body["input_ids"])))
-            ranks = verify_ranks(tmp_path / "small", body["artifact"], target_identity, 9,
+            ranks = verify_ranks(target_stage, body["artifact"], target_identity, 9,
                                  digest(list(range(9))), target_identity["world"]) if "artifact" in body else None
             return {"input_ids_sha256": digest(body["input_ids"]), "token_ids": [42], "text": "small",
                     "load_receipts": ranks}
@@ -159,7 +161,15 @@ def test_online_real_resident_map_unique_artifacts_and_same_layout_controls(trai
     service.mini, service.small = Mini(), Small()
     body = dict(request_body(), input_ids=list(range(10)))
     try:
-        with serving(service) as url:
+        with ExitStack() as stack:
+            if target_http:
+                receiver = target_fixture(target_stage, kwargs)
+                target_request, native_request = receiver.request, service.small.request
+                receiver.request = lambda route, payload: (dict(native_request(route, payload), deployment_sha256="target")
+                                                            if route == "/generate" else target_request(route, payload))
+                service.small = online.NativeClient(stack.enter_context(serving(receiver, streaming=False)))
+                service.target_transport = "http-files"
+            url = stack.enter_context(serving(service))
             result = online.first_token_request(url, body)
             assert result["status"] == "ok"
             duplicate = online.first_token_request(url, body)
@@ -176,7 +186,8 @@ def test_online_real_resident_map_unique_artifacts_and_same_layout_controls(trai
         assert calls == [("mini", "/capture", list(range(9))), ("small", "/generate", list(range(10))),
                          ("small", "/generate", list(range(10))), ("mini", "/generate", list(range(10)))]
         saved = json.loads((tmp_path / "online-attempts" / ("a" * 32 + ".json")).read_text())
-        assert saved == receipt
+        assert all(receipt[key] == value for key, value in saved.items())
+        assert receipt["server_elapsed_to_first_token_ms"] >= saved["pipeline_wall_seconds"] * 1000
     finally:
         service.mapper.close()
 
@@ -220,6 +231,8 @@ def test_measured_summary_uses_observed_requests_and_has_no_ratio(tmp_path):
     summary = json.loads((args.output / "summary.json").read_text())
     assert summary["attempts"] == summary["successful"] == 2 and summary["ratio"] is None
     assert summary["per_length_median_client_ttft_ms"]["mapped"]["3"] >= 100
+    assert len(summary["paired_same_deployment_client_ttft"]) == 1
+    assert summary["pure_engine_prefill_ms"] is None
 
 
 def test_capacity_preflight_rejects_entire_plan_before_any_request(tmp_path, monkeypatch):
@@ -233,3 +246,220 @@ def test_capacity_preflight_rejects_entire_plan_before_any_request(tmp_path, mon
     with pytest.raises(ValueError, match="room for one output"):
         online.measure(NS(url="unused", plan=path, output=output, arms=["mapped"]))
     assert not output.exists()
+
+
+def export_service(directory, *, delay=0):
+    service = online.NativeService.__new__(online.NativeService)
+    service.stage, service.role = directory, "mini"
+    service.info = {"identity": {"world": 1}}
+    service.metadata = {"deployment_sha256": "export", "identity": service.info["identity"]}
+    artifact = "d" * 64
+    directory.mkdir()
+    for suffix, data in (("rank0.pt", bytes(range(256)) * 4096), ("rank0.json", b'{"fixture":true}'),
+                         ("embeddings.pt", bytes(range(128)) * 4096)):
+        (directory / (artifact + "." + suffix)).write_bytes(data)
+    original = service.artifact_response
+
+    def delayed(route):
+        time.sleep(delay)
+        return original(route)
+
+    service.artifact_response = delayed
+    return service, artifact
+
+
+def test_actual_source_bytes_and_transport_delay_remain_inside_client_ttft(tmp_path):
+    source, artifact = export_service(tmp_path / "donor", delay=.04)
+    with serving(source, streaming=False) as donor_url:
+        client = online.NativeClient(donor_url)
+
+        class Pipeline(DelayedFixture):
+            def request(self, route, body):
+                transfer = client.pull_source(artifact, tmp_path / "receiver")
+                result = super().request(route, body)
+                result["source_transport"] = transfer
+                return result
+
+        with serving(Pipeline()) as url:
+            result = online.first_token_request(url, request_body())
+    assert result["status"] == "ok" and result["client_ttft_ms"] >= 220
+    transfer = result["receipt"]["source_transport"]
+    assert transfer["downloaded_file_bytes"] == sum(p.stat().st_size for p in (tmp_path / "donor").iterdir())
+    assert transfer["encrypted_wire_bytes"] is None and transfer["compression"] == "none"
+    for entry in transfer["files"]:
+        assert (tmp_path / "receiver" / entry["name"]).read_bytes() == (tmp_path / "donor" / entry["name"]).read_bytes()
+    assert not list((tmp_path / "receiver").glob("*.partial"))
+
+
+def test_remote_manifest_cannot_write_unexpected_paths(tmp_path):
+    source, artifact = export_service(tmp_path / "donor")
+    with serving(source, streaming=False) as url:
+        client = online.NativeClient(url)
+        manifest = source.export_manifest(artifact)
+        manifest["files"][0]["name"] = "../escape"
+        client.request = lambda *args, **kwargs: manifest
+        with pytest.raises(ValueError, match="unexpected paths"):
+            client.pull_source(artifact, tmp_path / "incoming")
+    assert not (tmp_path / "escape").exists()
+
+
+def test_transferred_same_size_corruption_is_rejected(tmp_path):
+    source, artifact = export_service(tmp_path / "donor")
+    original = source.artifact_response
+
+    def changed(route):
+        path, entry = original(route)
+        path.write_bytes(b"x" * entry["bytes"])
+        return path, entry
+
+    source.artifact_response = changed
+    with serving(source, streaming=False) as url:
+        client = online.NativeClient(url)
+        with pytest.raises(ValueError, match="digest/length differs"):
+            client.pull_source(artifact, tmp_path / "incoming")
+    assert not (tmp_path / "incoming" / (artifact + ".rank0.pt")).exists()
+
+
+def target_fixture(tmp_path, kwargs):
+    service = online.NativeService.__new__(online.NativeService)
+    service.maximum, service.stage, service.role = 1024, tmp_path, "small"
+    tmp_path.mkdir()
+    service.info = {"identity": kwargs["target_identity"], "signature": kwargs["target_signature"]}
+    service.metadata = {"deployment_sha256": "target", **service.info}
+    return service
+
+
+def test_actual_target_rank_upload_is_verified_before_publish_and_inside_clock(trained, tmp_path):
+    directory, sources, kwargs = arguments(trained, length=9)
+    envelopes, _ = online.translate(directory, sources, **kwargs)
+    artifact = "e" * 64
+    saved = online.save_translated(tmp_path / "mapped", artifact, envelopes)
+    target = target_fixture(tmp_path / "target", kwargs)
+    original = target.receive_file
+
+    def delayed(*args):
+        time.sleep(.01)
+        return original(*args)
+
+    target.receive_file = delayed
+    with serving(target, streaming=False) as target_url:
+        client = online.NativeClient(target_url)
+
+        class Pipeline(DelayedFixture):
+            def request(self, route, body):
+                transfer = client.push_target(artifact, tmp_path / "mapped", list(range(10)), saved["rank_receipts"])
+                result = super().request(route, body)
+                result["target_transport"] = transfer
+                return result
+
+        with serving(Pipeline()) as url:
+            result = online.first_token_request(url, request_body())
+    assert result["status"] == "ok", result
+    transfer = result["receipt"]["target_transport"]
+    assert result["client_ttft_ms"] >= 100 + 10 * len(transfer["files"])
+    assert transfer["uploaded_file_bytes"] == sum(e["bytes"] for e in transfer["files"])
+    assert transfer["encrypted_wire_bytes"] is None
+    assert all("embeddings" not in e["name"] for e in transfer["files"])
+    assert verify_ranks(target.stage, artifact, kwargs["target_identity"], 9, digest(list(range(9))),
+                        kwargs["target_identity"]["world"]) == saved["rank_receipts"]
+    assert not target.pending
+
+
+def test_target_rejects_changed_payload_and_never_publishes(trained, tmp_path):
+    directory, sources, kwargs = arguments(trained, length=9)
+    envelopes, _ = online.translate(directory, sources, **kwargs)
+    artifact = "f" * 64
+    saved = online.save_translated(tmp_path / "mapped", artifact, envelopes)
+    target = target_fixture(tmp_path / "target", kwargs)
+    path = tmp_path / "mapped" / (artifact + ".rank0.pt")
+    path.write_bytes(b"x" * path.stat().st_size)
+    with serving(target, streaming=False) as url:
+        with pytest.raises(ValueError, match="upload hash differs"):
+            online.NativeClient(url).push_target(artifact, tmp_path / "mapped", list(range(10)), saved["rank_receipts"])
+    assert not list(target.stage.glob(artifact + ".rank*"))
+
+
+def test_engine_timestamps_are_not_kernel_prefill():
+    output = NS(metrics=NS(arrival_time=1.0, first_scheduled_time=1.2, first_token_time=1.7, finished_time=1.8))
+    timing = online.engine_timing(output, .9)
+    assert timing["engine_arrival_to_first_token_ms"] == pytest.approx(700)
+    assert timing["native_generate_call_wall_seconds"] == .9
+    assert timing["pure_engine_prefill_ms"] is None
+    assert online.engine_timing(NS(), .1)["engine_arrival_to_first_token_ms"] is None
+
+
+def test_overnight_manual_time_boundary_and_exact_lengths():
+    from datetime import timedelta
+    with pytest.raises(ValueError, match="manual-only"):
+        online.validate_window_run("overnight", now=online.OVERNIGHT_NOT_BEFORE - timedelta(seconds=1))
+    assert online.validate_window_run("overnight", now=online.OVERNIGHT_NOT_BEFORE) == 1048576
+    assert online.validate_window_run("daytime") == 262145
+    for length in (524288, 1048575):
+        ids = [7] * length
+        plan = pilot.prepare_raw([{"id": "long", "input_ids": ids}], kind="latency", window="overnight")
+        assert plan["window"] == "overnight" and plan["items"][0]["boundary"]["input_ids"] == ids
+        assert plan["items"][0]["prefix_length"] == length - 1
+    for length in (1024, 524287, 1048576):
+        with pytest.raises(ValueError):
+            pilot.prepare_raw([{"id": "wrong", "input_ids": [7] * length}], kind="latency", window="overnight")
+
+
+def test_profile_gate_rejects_official_or_cpu_request_before_capture(tmp_path):
+    service = online.MappedService.__new__(online.MappedService)
+    service.maximum, service.metadata = 1024, {"deployment_sha256": "deployment"}
+    service.profile_next_smoke, service.mapper = True, NS(device=torch.device("cpu"))
+    service.root = tmp_path
+    for smoke in (False, True):
+        with pytest.raises(ValueError, match="short explicit nonpublic"):
+            service.request("/generate", dict(request_body(), infrastructure_smoke=smoke))
+    assert not (tmp_path / "online-attempts").exists()
+
+
+@pytest.mark.parametrize("domain_matches", [True, False])
+def test_native_prefill_clock_handshake_and_missing_domain(trained, tmp_path, monkeypatch, domain_matches):
+    _, _, kwargs = arguments(trained, length=9)
+    service = target_fixture(tmp_path / "target", kwargs)
+    nonce = "a" * 32
+    calls = []
+    world = kwargs["target_identity"]["world"]
+    monkeypatch.setattr(online, "clock_domain", lambda: "fixture-clock")
+
+    def rpc(method, *, args):
+        calls.append(method)
+        assert args == (nonce,)
+        base = [{"rank": rank, "nonce": nonce, "domain": "fixture-clock", "supported": True} for rank in range(world)]
+        if method == "inkling_arm_prefill_clock":
+            return base
+        assert method == "inkling_read_prefill_clock"
+        return [{**r, "domain": "fixture-clock" if domain_matches else "different-boot", "calls": 1,
+                 "has_logits": r["rank"] == 0, "logits_ready_ns": service.prefill_attempts[nonce]["start_ns"] + 125000000}
+                for r in base]
+
+    service.llm = NS(collective_rpc=rpc)
+    monkeypatch.setattr(pilot, "native_generate", lambda *a, **k: NS(request_id="fixture", outputs=[
+        NS(token_ids=[42], text="fixture", finish_reason="length")]))
+    arm = service.request("/prefill-start", {"request_nonce": nonce, "deployment_sha256": "target"})
+    assert arm["start_ns"] > 0 and arm["arm_records"][0]["supported"]
+    result = service.request("/generate", {"request_nonce": nonce, "deployment_sha256": "target", "input_ids": [1, 2]})
+    assert calls == ["inkling_arm_prefill_clock", "inkling_read_prefill_clock"]
+    assert result["prefill_to_logits_ms"] == (125 if domain_matches else None)
+    assert result["timing"]["pure_engine_prefill_ms"] is None
+    with pytest.raises(ValueError, match="already used"):
+        service.request("/prefill-start", {"request_nonce": nonce, "deployment_sha256": "target"})
+
+
+def test_prefill_rpc_failure_remains_explicitly_missing(tmp_path, monkeypatch):
+    service = online.NativeService.__new__(online.NativeService)
+    service.info, service.metadata = {"identity": {"world": 1}}, {"deployment_sha256": "fixture"}
+    monkeypatch.setattr(online, "clock_domain", lambda: "fixture-clock")
+
+    def unsupported(*args, **kwargs):
+        raise AttributeError("fixture has no CUDA timing hook")
+
+    service.llm = NS(collective_rpc=unsupported)
+    nonce = "b" * 32
+    service.start_prefill(nonce)
+    result = service.finish_prefill(nonce)
+    assert result["prefill_to_logits_ms"] is None
+    assert result["reason"] == "prefill RPC unsupported or failed"
+    assert "no CUDA timing hook" in result["clock"]["arm_error"]
