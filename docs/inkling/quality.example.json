@@ -1,0 +1,34 @@
+{
+  "generation": {
+    "temperature": 0,
+    "seed": 42,
+    "reasoning_effort": "none"
+  },
+  "arms": {
+    "small": {
+      "model": "thinkingmachines/Inkling-2-Mini",
+      "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "url": "https://mini.example.invalid/v1/chat/completions",
+      "kind": "openai",
+      "chat": "inkling2"
+    },
+    "big": {
+      "model": "thinkingmachines/Inkling-2-Small",
+      "revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
+      "url": "https://small.example.invalid/v1/chat/completions",
+      "kind": "openai",
+      "chat": "inkling2"
+    },
+    "mapped": {
+      "model": "thinkingmachines/Inkling-2-Small",
+      "revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
+      "source_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "mapper_digest": "REPLACE_WITH_TRAINED_ADAPTER_SHA256",
+      "capabilities_url": "https://transfer.example.invalid/capabilities",
+      "url": "https://transfer.example.invalid/transfer/chat",
+      "kind": "transfer_http",
+      "chat": "inkling2",
+      "response_format": "inkling-final-content-v1"
+    }
+  }
+}

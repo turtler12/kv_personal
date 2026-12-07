@@ -2,7 +2,9 @@
 
 **Goal.** Let Mini read a long text context once and let Small answer from translated state. Choose the translator that comes closest to native Small on real tasks while reducing cold-request time to first token (TTFT). Quality and speedup on this pair are open experimental questions.
 
-**What happens on a request.** Mini reads the chat opening and document or prior conversation. The translator constructs Small’s state for the context. Small supplies its own opening state, reads the final question and assistant opening, then generates the answer. Mini finishes at the handoff. During training, native Small also reads the full input to provide reference states and predictions. [Existing prompt protocol](CANONICAL_RECIPE.md#2-the-mapping-protocol--what-the-source-does-vs-the-receiver)
+The [paired baseline](INKLING_BASELINE.md) freezes 64 real quality questions and 18 exact-length timing prompts. It defines how to measure native prefill and transfer, archive all three answers and inspect individual regressions.
+
+**What happens on a request.** Mini reads the chat opening and document or prior conversation. The translator constructs Small’s state for the context. Small supplies its own opening state, reads the remaining question and control tokens, then generates its response. Use the pinned Inkling template exactly. During training, native Small also reads the full input to provide reference states and predictions. [Existing prompt protocol](CANONICAL_RECIPE.md#2-the-mapping-protocol--what-the-source-does-vs-the-receiver)
 
 ## 1. Prove the handoff before fitting a map
 

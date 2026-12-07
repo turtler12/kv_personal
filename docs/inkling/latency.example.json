@@ -1,0 +1,24 @@
+{
+  "tokenizer": "thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+  "arms": {
+    "mini_native": {
+      "model": "thinkingmachines/Inkling-2-Mini",
+      "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "url": "https://mini.example.invalid/v1/completions"
+    },
+    "small_native": {
+      "model": "thinkingmachines/Inkling-2-Small",
+      "revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
+      "url": "https://small.example.invalid/v1/completions"
+    },
+    "mini_to_small": {
+      "model": "thinkingmachines/Inkling-2-Small",
+      "revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
+      "source_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "mapper_digest": "REPLACE_WITH_TRAINED_ADAPTER_SHA256",
+      "capabilities_url": "https://transfer.example.invalid/capabilities",
+      "url": "https://transfer.example.invalid/transfer/stream",
+      "mapped": true
+    }
+  }
+}
