@@ -14,6 +14,7 @@ from collections import Counter
 from kvt_vllm.inkling_evidence_replay import STOP, merge_ranges
 from kvt_vllm.inkling_linked_evidence import POLICY as LINKED_POLICY
 from kvt_vllm.inkling_linked_evidence import rank_cells
+from kvt_vllm.inkling_linked_evidence import select as linked_select
 from kvt_vllm.inkling_selective_donor import selected_job
 
 POLICY = dict(
@@ -122,6 +123,12 @@ def select(job, tokenizer):
     cells = [(p, min(p + width, end)) for p in range(head, end, width)]
     texts = tokenizer.decode_batch([ids[a:z] for a, z in cells], skip_special_tokens=False)
     chosen, scores, diagnostic = choose(texts, tokenizer.decode(ids[end:], skip_special_tokens=False), budget // width)
+    if not diagnostic["anchors"]:
+        # No rare query match: preserve the established graph/uniform policy exactly.
+        baseline = linked_select(job, tokenizer)
+        chosen = baseline["linked_evidence"]["selected_cells"]
+        diagnostic["selected_cells"] = chosen
+        diagnostic["no_anchor_baseline_fallback"] = True
     selection = dict(
         ranges=merge_ranges(cells[i] for i in chosen),
         ranking=[dict(range=list(span), score=scores[i]) for i, span in enumerate(cells)],
