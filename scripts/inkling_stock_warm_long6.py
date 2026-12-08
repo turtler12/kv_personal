@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 from scripts import inkling_stock_warm64 as common
-from scripts.inkling_confirmation_run import read, save
+from scripts.inkling_confirmation_run import publish_file, read, save, sha
 from scripts.inkling_quality import digest
 
 ORDERS = [[0, 1, 2, 3, 4, 5], [3, 2, 5, 4, 1, 0], [4, 5, 0, 1, 2, 3]]
@@ -120,6 +120,24 @@ def summarize(records, warmup, startup_seconds, predeclaration_sha):
     )
 
 
+def prepare_inputs(config):
+    root = Path(config["output"])
+    root.mkdir(parents=True, exist_ok=True)
+    declaration = freeze(read(Path(config["baseline_root"]) / "runtime-only.json"), {})
+    path = root / "input-predeclaration.json"
+    if path.exists():
+        if read(path) != declaration:
+            raise ValueError("pre-query stock long6 inputs changed")
+    else:
+        save(path, declaration, exclusive=True)
+    publish_file(path, config["archive"] + "/freeze/input-predeclaration.json")
+    save(
+        root / "input-freeze-verified.json",
+        dict(readback_verified=True, input_predeclaration_sha256=sha(path), model_queries=0),
+    )
+    publish_file(root / "input-freeze-verified.json", config["archive"] + "/freeze/input-verified.json")
+
+
 def wait_priority(config):
     root = Path(config["output"])
     root.mkdir(parents=True, exist_ok=True)
@@ -152,6 +170,7 @@ def main():
     a = p.parse_args()
     config = read(a.config)
     try:
+        prepare_inputs(config)
         wait_priority(config)
         common.run(config, build_freeze=freeze, summarize=summarize, window=262144, orders=ORDERS, scope=SCOPE)
     except BaseException as error:
