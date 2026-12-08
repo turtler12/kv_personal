@@ -130,6 +130,23 @@ The timing sweep uses raw text completions to control length precisely. Mini map
 - **TTFT** is client request start to the first content or reasoning token arriving in the stream. Keep network, queuing and receiver first-token work in this number. At every length report native Mini, native Small and mapped milliseconds, the median matched native-Small/mapped ratio, and milliseconds saved. Plot engine prefill and TTFT separately. Three observations per length support an exploratory median and individual timings. If an arm hits a capacity limit, report the failure and the other arms’ successful timings. Compute speedup only from successful matched native-Small and mapped trials.
 - Record GPU SKU/count, tensor-parallel layout, placement, runtime/kernel build, dtype, batch, concurrency and cache settings for each route. Keep total hardware budget comparable and disclose donor hardware. An absent engine timing stays missing. Exclude unmatched, cached or failed observations from speedup and retain them in the raw log.
 
+### Completed daytime sweep
+
+Three mapped requests completed per length. The two-region route used Mini TP4, a dedicated FP32 mapper GPU and Small TP8. The second column is native Small’s standalone engine counter. The third includes the entire mapped pipeline through synchronized receiver logits. The last column uses one matched prompt in the **same** receiver deployment per indicated length. It divides mapped client TTFT by native Small client TTFT. Larger numbers mean translation took longer.
+
+| Tokens | Standalone Small engine prefill (s) | Mapped start to logits (s) | Mapped client TTFT (s) | Paired TTFT slowdown |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,024 | 0.068 | 12.798 | 12.923 | 56.8× |
+| 4,096 | 0.118 | 17.021 | 17.143 | 41.1× |
+| 8,192 | 0.206 | 24.101 | 24.181 | — |
+| 16,384 | 0.417 | 36.534 | 36.625 | — |
+| 32,768 | 0.861 | 59.060 | 59.208 | 22.8× |
+| 65,536 | 1.879 | 105.529 | 105.659 | 22.0× |
+| 131,072 | 4.421 | 198.694 | 198.882 | 17.5× |
+| 262,144 | 11.707 | 394.973 | 395.338 | 13.4× |
+
+Only 1K yielded a paired receiver-clock prefill ratio (native/mapped **0.01284**). On longer native prompts the timing hook fired once per chunk but saved only its first timestamp. Those terminal prefill ratios are unavailable. Their paired client TTFT timestamps remain valid. Raw samples, per-length medians and strictly paired ratios are in the run’s R2 `timing-comparison/` snapshots. The faster single-node 32K route is reported separately.
+
 ## Run from the repository root
 
 The [training supervisor](../scripts/inkling_day1_supervisor.py) accepts separate `capture-small` and `assemble-fit` stages. It verifies the document, token positions, model identity and file hashes before fitting. The [staged evaluator](../kvt_vllm/inkling_pilot.py) runs held-out selection and mapped QA with explicit native suffixes. The [native answer importer](../scripts/inkling_reuse_natives.py) checks prompt and deployment provenance before joining the original native generations to the mapped output. The [resident timing client](../kvt_vllm/inkling_online.py) times a single cold request through the donor, mapper, handoff and Small's first output token. Disk-based staged generation has a separate timing record.
