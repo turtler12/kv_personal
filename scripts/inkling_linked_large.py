@@ -80,6 +80,8 @@ def prepare(config):
         prior,
         format=SCOPE,
         policy=POLICY,
+        base_selector_sha256=prior["selector_sha256"],
+        selector_sha256=sha(Path(select.__code__.co_filename)),
         mapper_sha256=digest([POLICY, CHECKPOINT]),
         runtime_sha256=digest(bundle),
         eligible_intervention_windows=list(WINDOWS),
@@ -230,6 +232,9 @@ def run(config):
     prior = Path(config["coverage_root"])
     with (root / "supervisor.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        for name, pin in config["source_sha256"].items():
+            if sha(Path(config["code"]) / name) != pin:
+                raise ValueError("larger-evidence source changed: " + name)
         bundle = read(root / "runtime-only.json")
         decl = read(root / "predeclaration.json")
         assert digest(bundle) == decl["runtime_sha256"] and digest(decl) == config["declaration_sha256"]
