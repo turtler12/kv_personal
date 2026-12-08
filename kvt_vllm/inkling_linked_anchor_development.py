@@ -14,7 +14,7 @@ from kvt_vllm.inkling_transfer import atomic_write, digest, file_digest, verify_
 from kvt_vllm.inkling_worker import _require
 
 
-def verify(plan, root, native, tokenizer, opening, checkpoint):
+def verify(plan, root, native, tokenizer, opening, checkpoint, *, expected_n=32):
     from tokenizers import Tokenizer
 
     original = json.loads(native.read_text())
@@ -24,7 +24,7 @@ def verify(plan, root, native, tokenizer, opening, checkpoint):
     tok.no_padding()
     tok.no_truncation()
     rows = [j for j in original["items"] if j["boundary"]["mapped_context_tokens"] >= 1024]
-    _require(len(rows) == len(plan["items"]) == 32, "fixed original long32 required")
+    _require(len(rows) == len(plan["items"]) == expected_n, "fixed original long population required")
     notes = []
     for job, frozen in zip(rows, plan["items"], strict=True):
         _require(job["uid"] == frozen["uid"], "case order changed")
@@ -45,7 +45,8 @@ def verify(plan, root, native, tokenizer, opening, checkpoint):
     )
 
 
-def completion(plan, root):
+def completion(plan, root, *, expected_n=32, posthoc=True):
+    _require(len(plan["items"]) == expected_n, "wrong declared candidate population")
     capture = json.loads((root / "mini/capture.json").read_text())
     mapping = json.loads((root / "mapping.json").read_text())
     _require(
@@ -109,10 +110,10 @@ def completion(plan, root):
         root / "completion.json",
         dict(
             complete=True,
-            n=32,
-            answers=64,
+            n=expected_n,
+            answers=2 * expected_n,
             plan_sha256=plan["plan_sha256"],
-            posthoc_development=True,
+            posthoc_development=posthoc,
             sealed_access=False,
             exact_same_evidence_control=True,
             native_baseline_requests=0,
@@ -125,6 +126,8 @@ def main():
     p.add_argument("mode", choices=["verify", "capture", "map", "completion"])
     for name in ("directory", "native-plan", "tokenizer", "opening", "checkpoint", "engine-config"):
         p.add_argument("--" + name, type=Path)
+    p.add_argument("--expected-n", type=int, default=32)
+    p.add_argument("--prospective", action="store_true")
     p.add_argument("--model")
     p.add_argument("--revision")
     p.add_argument("--tp", type=int, default=1)
@@ -140,13 +143,13 @@ def main():
         "selector pin differs",
     )
     if a.mode == "verify":
-        verify(plan, root, a.native_plan, a.tokenizer, a.opening, a.checkpoint)
+        verify(plan, root, a.native_plan, a.tokenizer, a.opening, a.checkpoint, expected_n=a.expected_n)
     elif a.mode == "capture":
         donor.capture(a, plan, root)
     elif a.mode == "map":
         donor.map_memory(a, plan, root, policy=selector.POLICY)
     else:
-        completion(plan, root)
+        completion(plan, root, expected_n=a.expected_n, posthoc=not a.prospective)
 
 
 if __name__ == "__main__":
