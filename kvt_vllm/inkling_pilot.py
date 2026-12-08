@@ -285,6 +285,18 @@ def map_stage(args, plan, root):
             resident.close()
 
 
+def loaded_request_id(result, artifact, prefix_length, prompt_length):
+    """Correlate the externally named output with its scheduler completion reply."""
+    reply = getattr(result, "kv_transfer_params", None)
+    _require(isinstance(reply, dict)
+             and reply.get("inkling_loaded") == artifact
+             and reply.get("injected_tokens") == prefix_length
+             and reply.get("native_prompt_tokens") == prompt_length - prefix_length
+             and isinstance(reply.get("internal_request_id"), str)
+             and bool(reply["internal_request_id"]), "missing/mismatched scheduler load completion reply")
+    return reply["internal_request_id"]
+
+
 def verify_loaded(root, artifact, ranks, job, request_id, started_ns):
     ids, n = job["boundary"]["input_ids"], job["prefix_length"]
     results = []
@@ -364,9 +376,14 @@ def generate_stage(args, plan, root):
             output = result.outputs[0]
             attempt["raw_generation"] = {"request_id": result.request_id, "token_ids": list(output.token_ids),
                                          "text": output.text, "finish_reason": output.finish_reason,
-                                         "stop_reason": output.stop_reason}
+                                         "stop_reason": output.stop_reason,
+                                         "kv_transfer_params": getattr(result, "kv_transfer_params", None)}
+            if getattr(output, "logprobs", None):
+                attempt["raw_generation"]["logprobs"] = [
+                    {str(k): float(v.logprob) for k, v in row.items()} for row in output.logprobs]
             if mapping:
-                attempt["load_receipts"] = verify_loaded(root / role, artifact, ranks, job, result.request_id, started_ns)
+                internal_id = loaded_request_id(result, artifact, job["prefix_length"], len(job["boundary"]["input_ids"]))
+                attempt["load_receipts"] = verify_loaded(root / role, artifact, ranks, job, internal_id, started_ns)
                 attempt["mapping_receipt"] = entry
             if plan["kind"] == "quality":
                 response = parsed_quality(llm, job, output, args.revision)

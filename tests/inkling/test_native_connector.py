@@ -49,7 +49,8 @@ def test_scheduler_all_groups_n_minus_one_then_one_native_token(completed_ranks)
     assert loads["loaded"].native_tokens == 1 and len(loads["loaded"].receipts) == world
     assert planner.drain(NS(num_scheduled_tokens={})) == ({}, {})
     held, reply = planner.finished(request, ())
-    assert held is False and reply == {"inkling_loaded": "prefix4", "injected_tokens": 4, "native_prompt_tokens": 1}
+    assert held is False and reply == {"inkling_loaded": "prefix4", "injected_tokens": 4, "native_prompt_tokens": 1,
+                                      "internal_request_id": request.request_id}
     for receipt in loads["loaded"].receipts:
         assert load_rank(root, "prefix4", receipt)["rank"] == receipt["rank"]
 

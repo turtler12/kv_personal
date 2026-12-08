@@ -295,3 +295,23 @@ def test_capture_waits_for_every_atomic_receipt(tmp_path, monkeypatch):
     assert waits == [0.1]
     with pytest.raises(ValueError, match='timed out'):
         transfer.wait_capture_receipts(tmp_path, 'missing', 2, timeout=0)
+
+
+def test_scheduler_reply_correlates_external_and_internal_ids(tmp_path):
+    job = p.prepare_quality(*quality_inputs())["items"][0]
+    rank, path, receipt = suffix_receipt(tmp_path, job)
+    receipt['request_id'] = '3-b504eced'
+    write(path, receipt)
+    reply = {'inkling_loaded': 'mapped', 'injected_tokens': job['prefix_length'],
+             'native_prompt_tokens': len(job['boundary']['input_ids']) - job['prefix_length'],
+             'internal_request_id': receipt['request_id']}
+    result = NS(request_id='3', kv_transfer_params=reply)
+    identity = p.loaded_request_id(result, 'mapped', job['prefix_length'], len(job['boundary']['input_ids']))
+    assert p.verify_loaded(tmp_path, 'mapped', [rank], job, identity, 0) == [receipt]
+    for changed in ({'inkling_loaded': 'wrong'}, {'injected_tokens': 0},
+                    {'native_prompt_tokens': 0}, {'internal_request_id': None}):
+        with pytest.raises(ValueError, match='scheduler load completion'):
+            p.loaded_request_id(NS(kv_transfer_params={**reply, **changed}), 'mapped', job['prefix_length'],
+                                len(job['boundary']['input_ids']))
+    with pytest.raises(ValueError, match='native suffix receipt'):
+        p.verify_loaded(tmp_path, 'mapped', [rank], job, '3-another', 0)

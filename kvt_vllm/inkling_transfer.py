@@ -254,7 +254,8 @@ class SchedulerPlans:
             _require(load.native_tokens == load.prompt_length - load.prefix_length,
                      "request finished before its native suffix completed")
         return False, ({"inkling_loaded": load.artifact, "injected_tokens": load.prefix_length,
-                        "native_prompt_tokens": load.native_tokens} if load else None)
+                        "native_prompt_tokens": load.native_tokens,
+                        "internal_request_id": request.request_id} if load else None)
 
     def drain(self, scheduler_output):
         scheduled = scheduler_output.num_scheduled_tokens

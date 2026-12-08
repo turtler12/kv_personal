@@ -338,9 +338,11 @@ class NativeService:
         receipts = None
         if artifact:
             job = {"boundary": {"input_ids": ids}, "prefix_length": len(ids) - 1}
-            receipts = pilot.verify_loaded(self.stage, artifact, ranks, job, result.request_id, began)
+            internal_id = pilot.loaded_request_id(result, artifact, len(ids) - 1, len(ids))
+            receipts = pilot.verify_loaded(self.stage, artifact, ranks, job, internal_id, began)
         return {"request_id": result.request_id, "token_ids": list(output.token_ids), "text": output.text,
                 "finish_reason": output.finish_reason, "load_receipts": receipts, "timing": timing,
+                "kv_transfer_params": getattr(result, "kv_transfer_params", None),
                 "prefill_to_logits_ms": prefill_timing["prefill_to_logits_ms"], "prefill_timing": prefill_timing,
                 "deployment_sha256": self.metadata["deployment_sha256"], "input_ids_sha256": digest(ids)}
 
