@@ -27,7 +27,7 @@ def sha(path):
     return h.hexdigest()
 
 
-def verify_quality(manifest, paired, *, expected_manifest=DEVELOPMENT_MANIFEST_SHA256):
+def verify_quality(manifest, paired, *, expected_manifest=DEVELOPMENT_MANIFEST_SHA256, require_qualified=True):
     validate_manifest(manifest)
     if (
         manifest["manifest_sha256"] != expected_manifest
@@ -86,7 +86,7 @@ def verify_quality(manifest, paired, *, expected_manifest=DEVELOPMENT_MANIFEST_S
         mappers.add(trans["mapper_sha256"])
     if not transfers or len(mappers) != 1 or any(p != policies[0] for p in policies):
         raise ValueError("inconsistent or absent genuine transfer branch")
-    if not quality["operational_near_target_point_estimate"]:
+    if require_qualified and not quality["operational_near_target_point_estimate"]:
         raise ValueError("development quality fails gap>=-3pp and retention>=95%")
     return dict(
         quality=quality, donor_policy=policies[0], mapper_sha256=next(iter(mappers)), genuine_transfer_n=transfers
@@ -122,7 +122,7 @@ def timing_members(directory):
     return result, complete, receipt
 
 
-def verify_timing(deployment, summary, attempts, quality):
+def verify_deployment(deployment, quality):
     policy = quality["donor_policy"]
     if (
         deployment["policy"] != policy
@@ -143,7 +143,106 @@ def verify_timing(deployment, summary, attempts, quality):
         or deployment["implementation_sha256"] != small["implementation_sha256"]
     ):
         raise ValueError("timing services use different implementations")
-    identity = digest([mini, small, CHECKPOINT_SHA256, policy])
+    return digest([mini, small, CHECKPOINT_SHA256, policy])
+
+
+def verify_transfer_pair(native, mapped, deployment, quality, *, context_tokens):
+    identity = verify_deployment(deployment, quality)
+    policy = quality["donor_policy"]
+    small = deployment["small"]
+    for row in (native, mapped):
+        if (
+            row["status"] != "ok"
+            or row["deployment_sha256"] != identity
+            or row["policy"] != policy
+            or not isinstance(row["client_ttft_ms"], (int, float))
+            or not math.isfinite(row["client_ttft_ms"])
+            or row["client_ttft_ms"] <= 0
+            or row["terminal"]["token_ids"] != row["token_ids"]
+        ):
+            raise ValueError("failed/unmatched actual timing request")
+    if (
+        native["original_input_ids_sha256"] != mapped["original_input_ids_sha256"]
+        or native["prompt_tokens"] != mapped["prompt_tokens"]
+        or native["prompt_tokens"] != context_tokens
+        or native["terminal"]["injected_tokens"] != 0
+        or native["terminal"]["native_prompt_tokens"] != native["prompt_tokens"]
+    ):
+        raise ValueError("native timing is not the same full original prompt")
+    selective, capture = mapped["selective"], mapped["capture"]
+    donor = selective["donor_input_ids"]
+    target = mapped["actual_target_input_ids"]
+    if (
+        selective["policy"] != policy
+        or selective["original_input_ids_sha256"] != native["original_input_ids_sha256"]
+        or not 0 < len(donor) <= 2048
+        or capture["source_prompt_tokens"] != len(donor)
+        or capture["original_full_prompt_forwarded"]
+        or mapped["translation"]["mapper_sha256"] != quality["mapper_sha256"]
+        or mapped["translation"]["source_total_forward_tokens"] != len(donor)
+        or mapped["compact_input_ids_sha256"] != digest(target)
+        or mapped["native_head_amortized"]
+    ):
+        raise ValueError("timing omits source/head work or changes mapping")
+    proofs = capture["actual_qkv_proofs"]
+    if len(proofs) != 1 or proofs[0]["rank"] != 0:
+        raise ValueError("missing actual donor rank proof")
+    proof = proofs[0]
+    if (
+        proof["length"] != len(donor)
+        or proof["input_ids_sha256"] != digest(donor)
+        or proof["selection_used_attention"]
+        or not proof["visits"]
+    ):
+        raise ValueError("source proof is not the bounded donor")
+    for visit in proof["visits"]:
+        ranges = proof["ranges"][str(visit)]
+        if (
+            ranges[0][0] != 0
+            or ranges[-1][1] != len(donor)
+            or any(a[1] != b[0] for a, b in zip(ranges[:-1], ranges[1:], strict=True))
+        ):
+            raise ValueError("source prefill has gaps/replayed positions")
+        samples = proof["samples"][str(visit)]
+        if [s["position"] for s in samples] != proof["sample_positions"] or any(
+            set(s) != {"position", "q", "k", "v"} for s in samples
+        ):
+            raise ValueError("incomplete actual source QKV samples")
+    loaded = mapped["terminal"]["load_receipts"]
+    if sorted(r["rank"] for r in loaded) != list(range(8)):
+        raise ValueError("missing receiver rank proof")
+    for row in loaded:
+        expected = len(target) - 44
+        if (
+            row["identity"] != small["identity"]
+            or row["prefix_length"] != 44
+            or row["prefix_sha256"] != digest(target[:44])
+            or row["prompt_length"] != len(target)
+            or not row["prefill_complete"]
+            or any(
+                row[k] != expected
+                for k in ("native_tokens_expected", "native_tokens_scheduled", "native_tokens_observed")
+            )
+        ):
+            raise ValueError("receiver suffix was not fully and correctly computed")
+        position = 44
+        for i, chunk in enumerate(row["native_prefill_chunks"]):
+            if (
+                chunk["start"] != position
+                or chunk["stop"] <= position
+                or not (chunk["scheduled"] == chunk["observed"] == chunk["stop"] - position)
+                or chunk["scheduled"] != chunk["stop"] - position
+                or chunk["restored_prefix"] != (i == 0)
+            ):
+                raise ValueError("receiver suffix gap/duplicate work")
+            position = chunk["stop"]
+        if position != len(target):
+            raise ValueError("receiver suffix incomplete")
+    return native["client_ttft_ms"] / mapped["client_ttft_ms"]
+
+
+def verify_timing(deployment, summary, attempts, quality):
+    verify_deployment(deployment, quality)
     indexed = {(r["uid"], r["arm"]): r for r in attempts}
     uids = {r["uid"] for r in attempts}
     if (
@@ -156,95 +255,9 @@ def verify_timing(deployment, summary, attempts, quality):
     ratios = []
     for uid in uids:
         native, mapped = indexed[uid, "native-small"], indexed[uid, "selective-transfer"]
-        for row in (native, mapped):
-            if (
-                row["status"] != "ok"
-                or row["deployment_sha256"] != identity
-                or row["policy"] != policy
-                or not isinstance(row["client_ttft_ms"], (int, float))
-                or not math.isfinite(row["client_ttft_ms"])
-                or row["client_ttft_ms"] <= 0
-                or row["terminal"]["token_ids"] != row["token_ids"]
-            ):
-                raise ValueError("failed/unmatched actual timing request")
-        if (
-            native["original_input_ids_sha256"] != mapped["original_input_ids_sha256"]
-            or native["prompt_tokens"] != mapped["prompt_tokens"]
-            or native["prompt_tokens"] != summary["context_tokens"]
-            or native["terminal"]["injected_tokens"] != 0
-            or native["terminal"]["native_prompt_tokens"] != native["prompt_tokens"]
-        ):
-            raise ValueError("native timing is not the same full original prompt")
-        selective, capture = mapped["selective"], mapped["capture"]
-        donor = selective["donor_input_ids"]
-        target = mapped["actual_target_input_ids"]
-        if (
-            selective["policy"] != policy
-            or selective["original_input_ids_sha256"] != native["original_input_ids_sha256"]
-            or not 0 < len(donor) <= 2048
-            or capture["source_prompt_tokens"] != len(donor)
-            or capture["original_full_prompt_forwarded"]
-            or mapped["translation"]["mapper_sha256"] != quality["mapper_sha256"]
-            or mapped["translation"]["source_total_forward_tokens"] != len(donor)
-            or mapped["compact_input_ids_sha256"] != digest(target)
-            or mapped["native_head_amortized"]
-        ):
-            raise ValueError("timing omits source/head work or changes mapping")
-        proofs = capture["actual_qkv_proofs"]
-        if len(proofs) != 1 or proofs[0]["rank"] != 0:
-            raise ValueError("missing actual donor rank proof")
-        proof = proofs[0]
-        if (
-            proof["length"] != len(donor)
-            or proof["input_ids_sha256"] != digest(donor)
-            or proof["selection_used_attention"]
-            or not proof["visits"]
-        ):
-            raise ValueError("source proof is not the bounded donor")
-        for visit in proof["visits"]:
-            ranges = proof["ranges"][str(visit)]
-            if (
-                ranges[0][0] != 0
-                or ranges[-1][1] != len(donor)
-                or any(a[1] != b[0] for a, b in zip(ranges[:-1], ranges[1:], strict=True))
-            ):
-                raise ValueError("source prefill has gaps/replayed positions")
-            samples = proof["samples"][str(visit)]
-            if [s["position"] for s in samples] != proof["sample_positions"] or any(
-                set(s) != {"position", "q", "k", "v"} for s in samples
-            ):
-                raise ValueError("incomplete actual source QKV samples")
-        loaded = mapped["terminal"]["load_receipts"]
-        if sorted(r["rank"] for r in loaded) != list(range(8)):
-            raise ValueError("missing receiver rank proof")
-        for row in loaded:
-            expected = len(target) - 44
-            if (
-                row["identity"] != small["identity"]
-                or row["prefix_length"] != 44
-                or row["prefix_sha256"] != digest(target[:44])
-                or row["prompt_length"] != len(target)
-                or not row["prefill_complete"]
-                or any(
-                    row[k] != expected
-                    for k in ("native_tokens_expected", "native_tokens_scheduled", "native_tokens_observed")
-                )
-            ):
-                raise ValueError("receiver suffix was not fully and correctly computed")
-            position = 44
-            for i, chunk in enumerate(row["native_prefill_chunks"]):
-                if (
-                    chunk["start"] != position
-                    or chunk["stop"] <= position
-                    or not (chunk["scheduled"] == chunk["observed"] == chunk["stop"] - position)
-                    or chunk["scheduled"] != chunk["stop"] - position
-                    or chunk["restored_prefix"] != (i == 0)
-                ):
-                    raise ValueError("receiver suffix gap/duplicate work")
-                position = chunk["stop"]
-            if position != len(target):
-                raise ValueError("receiver suffix incomplete")
-        ratios.append(native["client_ttft_ms"] / mapped["client_ttft_ms"])
+        ratios.append(
+            verify_transfer_pair(native, mapped, deployment, quality, context_tokens=summary["context_tokens"])
+        )
     medians = {
         arm: statistics.median(r["client_ttft_ms"] for r in attempts if r["arm"] == arm)
         for arm in ("native-small", "selective-transfer")

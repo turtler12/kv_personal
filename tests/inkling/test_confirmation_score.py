@@ -80,3 +80,34 @@ def test_confirmation_rejects_wrong_or_incomplete_evidence(failure):
         expected = manifest["manifest_sha256"]
     with pytest.raises(ValueError):
         pair_confirmation(*args, expected_manifest=expected)
+
+
+def test_lexical_confirmation_preserves_long_native_fallback_and_zero_donor():
+    from scripts.inkling_lexical_route import POLICY
+
+    args = fixture()
+    native, candidate, _, _, _, release = args
+    candidate["plan_sha256"] = "candidate"
+    release["routing_policy"] = POLICY
+    long_uid = candidate["items"][0]["uid"]
+    decisions = {}
+    for job in native["items"]:
+        b = job["boundary"]
+        if job["uid"] != long_uid:
+            b["mapped_context_tokens"] = 2000
+        decisions[job["uid"]] = dict(
+            route="transfer" if job["uid"] == long_uid else "native",
+            reason="concentrated" if job["uid"] == long_uid else "diffuse",
+            original_input_ids_sha256=b["input_ids_sha256"],
+        )
+    routing = dict(native_plan_sha256="native", candidate_plan_sha256="candidate", policy=POLICY, by_uid=decisions)
+    summary, paired = pair_confirmation(
+        *args, expected_manifest=native["quality"]["manifest"]["manifest_sha256"], routing=routing
+    )
+    fallback = next(r for r in paired if r["uid"] != long_uid)["answers"]["mapped"]
+    assert summary["native_fallback_n"] == 1
+    assert fallback["selected_component"] == "native_diffuse_fallback"
+    assert fallback["policy_work"]["mini_selected_capture_input_tokens"] == 0
+    routing["by_uid"][long_uid]["original_input_ids_sha256"] = "wrong"
+    with pytest.raises(ValueError, match="another original"):
+        pair_confirmation(*args, expected_manifest=native["quality"]["manifest"]["manifest_sha256"], routing=routing)

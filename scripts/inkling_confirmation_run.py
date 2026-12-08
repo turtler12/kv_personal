@@ -62,7 +62,7 @@ def publish_file(path, target):
         raise ValueError("R2 readback differs")
 
 
-def qualify(request, config):
+def verify_runtime(request, config):
     """Public development/timing IO only. No sealed archive access in this function."""
     if request["runtime_config_sha256"] != digest(config):
         raise ValueError("release request does not pin this runtime configuration")
@@ -83,6 +83,11 @@ def qualify(request, config):
         relative = Path(item["path"])
         if relative.is_absolute() or ".." in relative.parts or sha(checkpoint / relative) != item["sha256"]:
             raise ValueError("checkpoint payload differs")
+
+
+def qualify(request, config):
+    """Public development/timing IO only. No sealed archive access in this function."""
+    verify_runtime(request, config)
     dev = Path(request["development_directory"])
     receipt = read(dev / "verified.json")
     if (
@@ -173,6 +178,21 @@ def extract_released(archive, destination, freeze):
 
 
 class Runner:
+    publication_scope = "confirmation"
+    preparation_module = "kvt_vllm.inkling_confirmation_selective"
+    scoring_module = "scripts.inkling_confirmation_score"
+
+    def remote(self, suffix):
+        return R2 + "/" + self.publication_scope + "/" + suffix
+
+    def claim_release(self, freeze):
+        save(
+            self.root / "release-intent.json",
+            dict(freeze_sha256=freeze["freeze_sha256"], released_unix=time.time(), once_only=True),
+            exclusive=True,
+        )
+        publish_file(self.root / "release-intent.json", self.remote("release-intent.json"))
+
     def __init__(self, root, config):
         self.root, self.config = root, config
         self.freeze = None
@@ -206,7 +226,7 @@ class Runner:
                 if not path.exists():
                     save(path, dict(partial_unscored=True, arm=arm, n=8, records=group), exclusive=True)
                 try:
-                    publish_file(path, R2 + "/confirmation/incremental/" + directory + "/" + path.name)
+                    publish_file(path, self.remote("incremental/" + directory + "/" + path.name))
                 except (subprocess.SubprocessError, ValueError) as error:
                     save(self.root / "incremental-backup-error.json", dict(error=str(error), retry_pending=True))
                     continue
@@ -296,13 +316,8 @@ class Runner:
     def execute(self, freeze):
         self.freeze = freeze
         save(self.root / "freeze.json", freeze, exclusive=True)
-        publish_file(self.root / "freeze.json", R2 + "/confirmation/freeze.json")
-        save(
-            self.root / "release-intent.json",
-            dict(freeze_sha256=freeze["freeze_sha256"], released_unix=time.time(), once_only=True),
-            exclusive=True,
-        )
-        publish_file(self.root / "release-intent.json", R2 + "/confirmation/release-intent.json")
+        publish_file(self.root / "freeze.json", self.remote("freeze.json"))
+        self.claim_release(freeze)
         # First and only sealed archive access occurs after both gates and durable release intent.
         archive = self.root / "sealed-panels.tar.gz"
         command(["rclone", "copyto", R2 + "/frozen-panels/panels.tar.gz", archive, "--immutable"])
@@ -329,7 +344,7 @@ class Runner:
             "select",
             [
                 "-m",
-                "kvt_vllm.inkling_confirmation_selective",
+                self.preparation_module,
                 "--native-plan",
                 "/run/native-plan.json",
                 "--tokenizer",
@@ -435,7 +450,7 @@ class Runner:
             [
                 sys.executable,
                 "-m",
-                "scripts.inkling_confirmation_score",
+                self.scoring_module,
                 "--run",
                 self.root,
                 "--wrapper",
@@ -458,7 +473,7 @@ class Runner:
                     shutil.copyfile(path, target)
         for name in ("freeze.json", "release-intent.json", "native-plan.json", "runtime-config.json", "source.tar.gz"):
             shutil.copyfile(self.root / name, out / name)
-        target = R2 + "/confirmation/final"
+        target = self.remote("final")
         command(["rclone", "copy", out, target, "--immutable", "--checksum"])
         command(["rclone", "check", out, target, "--download", "--one-way"])
         save(

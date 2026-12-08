@@ -45,7 +45,7 @@ def write_rows(path, values):
 
 
 def pair_confirmation(
-    native_plan, candidate_plan, mini, small, mapped, release, *, expected_manifest=SEALED_MANIFEST_SHA256
+    native_plan, candidate_plan, mini, small, mapped, release, *, expected_manifest=SEALED_MANIFEST_SHA256, routing=None
 ):
     manifest = native_plan["quality"]["manifest"]
     validate_manifest(manifest)
@@ -65,7 +65,26 @@ def pair_confirmation(
     originals = {j["uid"]: j["boundary"] for j in native_plan["items"]}
     jobs = {j["uid"]: j for j in candidate_plan["items"]}
     transfers = {r["uid"]: r for r in mapped}
-    long = {u for u, o in originals.items() if o["mapped_context_tokens"] >= 1024}
+    if routing is not None:
+        from scripts.inkling_lexical_route import POLICY
+
+        if (
+            routing["native_plan_sha256"] != native_plan["plan_sha256"]
+            or routing["candidate_plan_sha256"] != candidate_plan["plan_sha256"]
+            or routing["policy"] != release["routing_policy"]
+            or routing["policy"] != POLICY
+            or set(routing["by_uid"]) != expected
+        ):
+            raise ValueError("confirmation routing differs from its frozen policy and inputs")
+        for uid, decision in routing["by_uid"].items():
+            if decision["original_input_ids_sha256"] != originals[uid]["input_ids_sha256"] or decision["route"] not in {
+                "native",
+                "transfer",
+            }:
+                raise ValueError("route belongs to another original prompt")
+        long = {uid for uid, d in routing["by_uid"].items() if d["route"] == "transfer"}
+    else:
+        long = {u for u, o in originals.items() if o["mapped_context_tokens"] >= 1024}
     if (
         any(set(v) != expected for v in refs.values())
         or set(transfers) != long
@@ -103,6 +122,8 @@ def pair_confirmation(
                 mini_full_routing_input_tokens=0,
                 target_native_original_context_tokens=original["mapped_context_tokens"],
                 mapped_cache_slots=0,
+                target_native_head_prefill_tokens=0,
+                target_native_suffix_prefill_tokens=len(original["input_ids"]),
             )
         else:
             attempt = chosen["runtime_attempt"]
@@ -114,11 +135,21 @@ def pair_confirmation(
             ):
                 raise ValueError("confirmation mapper or rank proof differs")
             work = selective_work(jobs[uid], chosen, original, release["donor_policy"])
+        work.update(
+            original_prompt_tokens=len(original["input_ids"]),
+            original_context_tokens=original["mapped_context_tokens"],
+            target_total_native_prefill_tokens=work["target_native_head_prefill_tokens"]
+            + work["target_native_suffix_prefill_tokens"],
+        )
         chosen.update(
             arm="mapped",
             candidate_kind="native_full_prompt_fallback" if fallback else "cache_transfer",
             execution_mode="native_full_prompt_fallback" if fallback else "genuine_cache_transfer",
-            selected_component="native_short_fallback" if fallback else "selective_long",
+            selected_component=(
+                "native_" + routing["by_uid"][uid]["reason"] + "_fallback" if routing else "native_short_fallback"
+            )
+            if fallback
+            else "selective_long",
             policy_work=work,
             confirmation_freeze_sha256=release["freeze_sha256"],
             response_reused=fallback,
@@ -188,7 +219,13 @@ def main():
     small = score_source(a.run / "native-small", "big", out / "native-small", scoring, a.wrapper)
     mapped = score_source(a.run / "candidate", "mapped_replay", out / "candidate", scoring, a.wrapper)
     summary, paired = pair_confirmation(
-        read(a.run / "native-plan.json"), read(a.run / "candidate/plan.json"), mini, small, mapped, release
+        read(a.run / "native-plan.json"),
+        read(a.run / "candidate/plan.json"),
+        mini,
+        small,
+        mapped,
+        release,
+        routing=read(a.run / "candidate/routing.json") if "routing_policy" in release else None,
     )
     write_rows(out / "paired.jsonl", paired)
     write_rows(out / "interesting.jsonl", [r for r in paired if len(r["flags"]) > 1])
