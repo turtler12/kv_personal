@@ -46,3 +46,32 @@ def test_all_phrase_value_neighbors_precede_distracting_singletons():
         texts, "What are all the special magic numbers for good-opening mentioned in the provided text?", 24
     )
     assert {12, 13, 25, 26, 38, 39, 54, 55} <= set(selected)
+
+
+def test_budget_token_order_and_labels_do_not_change_selection():
+    import copy
+
+    from test_selective_donor import Tokenizer, original
+
+    from kvt_vllm.inkling_linked_anchors import select
+    from kvt_vllm.inkling_selective_donor import validate_job
+
+    class BatchTokenizer(Tokenizer):
+        def decode_batch(self, rows, **kwargs):
+            return [self.decode(row, **kwargs) for row in rows]
+
+    job = original()
+    first = select(job, BatchTokenizer())
+    changed = copy.deepcopy(job)
+    changed["uid"] = changed["item_id"] = "not-a-task-label"
+    changed["gold"] = "a different answer"
+    changed["messages"] = [{"answer": "do not read"}]
+    changed["boundary"]["eval_id"] = "unrelated"
+    second = select(changed, BatchTokenizer())
+    assert first["memory"] == second["memory"]
+    assert first["selective"] == second["selective"]
+    assert first["phrase_anchors"] == second["phrase_anchors"]
+    assert first["memory"]["native_evidence_tokens"] <= 3072
+    assert len(first["selective"]["donor_input_ids"]) <= 1024
+    assert len(first["memory"]["bins"]) == 32
+    validate_job(first)
