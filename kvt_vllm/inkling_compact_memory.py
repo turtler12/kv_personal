@@ -12,7 +12,7 @@ import torch
 
 from kvt_vllm import inkling_map as mapping
 from kvt_vllm import inkling_pilot as pilot
-from kvt_vllm.inkling_evidence_replay import select_spans
+from kvt_vllm.inkling_evidence_replay import merge_ranges, select_spans
 from kvt_vllm.inkling_training import STATES
 from kvt_vllm.inkling_transfer import atomic_write, digest
 from kvt_vllm.inkling_worker import FORMAT, VERSION, _require
@@ -20,7 +20,43 @@ from scripts.inkling_ridge_apply import _check_index, _load_map
 from scripts.inkling_ridge_capture import source_visits
 
 
-def compact_job(job, tokenizer, slots, budget, short_fraction=0.75):
+def salience_spans(selection, probe, head, end):
+    rows = selection["ranking"]
+    count = len(rows)
+    _require(
+        probe["head"] == head
+        and probe["end"] == end
+        and probe["chunk"] == 256
+        and len(probe["mass"]) == 4
+        and all(len(m) == count for m in probe["mass"]),
+        "unaligned salience evidence",
+    )
+
+    def ranks(values):
+        order = sorted(range(count), key=lambda i: (-values[i], i))
+        return {idx: rank for rank, idx in enumerate(order)}
+
+    lexical = [r["score"] for r in rows]
+    word = ranks(lexical)
+    # Prevent frequent prompt-opening attention sinks in a single layer from
+    # dominating the ordering. Normalize mass by source chunk width.
+    layers = [ranks([m[i] / (r["range"][1] - r["range"][0]) for i, r in enumerate(rows)]) for m in probe["mass"]]
+    score = [
+        sum(1 / (5 + rank[i]) for rank in layers) / len(layers) + (1 / (5 + word[i]) if lexical[i] > 0 else 0)
+        for i in range(count)
+    ]
+    budget = selection["budget_tokens"]
+    tail = min(256, budget // 8)
+    opening = min(64, budget // 8)
+    spans = merge_ranges([[head, head + opening], [end - tail, end]])
+    for i in sorted(range(count), key=lambda i: (-score[i], i)):
+        proposed = merge_ranges([*spans, rows[i]["range"]])
+        if sum(b - a for a, b in proposed) <= budget:
+            spans = proposed
+    return spans
+
+
+def compact_job(job, tokenizer, slots, budget, short_fraction=0.75, salience=None):
     boundary = job["boundary"]
     ids = boundary["input_ids"]
     head, end = boundary["native_head_tokens"], job["prefix_length"]
@@ -31,7 +67,10 @@ def compact_job(job, tokenizer, slots, budget, short_fraction=0.75):
         spans = [[end - replay, end]]
         memory_end = end - replay
     else:
-        spans = select_spans(ids, head, end, tokenizer, budget=budget)["ranges"]
+        selection = select_spans(ids, head, end, tokenizer, budget=budget)
+        if salience is not None:
+            _require(salience["original_ids_sha256"] == digest(ids), "salience from another prompt")
+        spans = salience_spans(selection, salience, head, end) if salience is not None else selection["ranges"]
         memory_end = end
     count = min(slots, max(1, (memory_end - head) // 16))
     edges = [head + (memory_end - head) * i // count for i in range(count + 1)]
@@ -81,6 +120,9 @@ def compact_job(job, tokenizer, slots, budget, short_fraction=0.75):
         "native_suffix_tokens": len(suffix),
         "pooling": "arithmetic mean over each half-open original position range",
     }
+    if salience is not None:
+        actual["memory"]["salience_sha256"] = digest(salience)
+        actual["memory"]["mini_query_tokens"] = len(salience["q_positions"])
     return actual
 
 
@@ -212,6 +254,7 @@ def main():
     p.add_argument("--directory", type=Path, required=True)
     p.add_argument("--tokenizer", type=Path)
     p.add_argument("--checkpoint", type=Path)
+    p.add_argument("--salience", type=Path)
     p.add_argument("--slots", type=int, default=32)
     p.add_argument("--budget", type=int, default=2048)
     p.add_argument("--per-eval", type=int, default=1)
@@ -227,12 +270,16 @@ def main():
     native = json.loads(args.plan.read_text())
     pilot.check_plan(native)
     tokenizer = Tokenizer.from_file(str(args.tokenizer))
+    probes = json.loads(args.salience.read_text()) if args.salience else None
+    if probes:
+        _require(probes["plan_sha256"] == native["plan_sha256"], "foreign salience plan")
     counts = Counter()
     items = []
     for j in native["items"]:
         task = j["boundary"]["eval_id"]
         if counts[task] < args.per_eval:
-            items.append(compact_job(j, tokenizer, args.slots, args.budget, args.short_fraction))
+            probe = probes["items"][j["uid"]] if probes and j["boundary"]["mapped_context_tokens"] >= 1024 else None
+            items.append(compact_job(j, tokenizer, args.slots, args.budget, args.short_fraction, probe))
             counts[task] += 1
     plan = pilot.freeze_plan(
         dict(
@@ -240,7 +287,12 @@ def main():
             quality=native["quality"],
             items=items,
             source_plan_sha256=native["plan_sha256"],
-            policy=dict(slots=args.slots, budget=args.budget, short_fraction=args.short_fraction),
+            policy=dict(
+                slots=args.slots,
+                budget=args.budget,
+                short_fraction=args.short_fraction,
+                salience_policy="native-mini-qk-rrf" if probes else None,
+            ),
         )
     )
     pilot.bind_root(args.directory, plan)

@@ -57,3 +57,19 @@ def test_linear_projection_commutes_with_mean_pooling():
     w = torch.tensor([[3.0, 0.0], [2.0, 2.0], [1.0, 2.0]])
     bins = [[1, 4], [4, 10]]
     torch.testing.assert_close(pool(x, bins) @ w, pool(x @ w, bins))
+
+
+def test_salience_replays_a_query_attended_chunk_without_lexical_matches():
+    job = make_job(8192)
+    b = job["boundary"]
+    salience = {
+        "head": 12,
+        "end": job["prefix_length"],
+        "chunk": 256,
+        "mass": [[float(i == 16) for i in range(32)] for _ in range(4)],
+        "original_ids_sha256": b["input_ids_sha256"],
+        "q_positions": [job["prefix_length"]],
+    }
+    j = compact_job(job, Tokenizer(), 32, 2048, salience=salience)
+    assert any(a <= 12 + 16 * 256 and stop >= 12 + 17 * 256 for a, stop in j["memory"]["native_evidence_spans"])
+    assert j["memory"]["native_evidence_tokens"] <= 2048
