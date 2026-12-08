@@ -25,6 +25,46 @@ def decide_from_prompt(job, rule):
     return "transfer", None, False
 
 
+def subset_quality(by_task, candidate_arm):
+    """Keep case-weighted and task-weighted scores distinct after routing."""
+    rows = [answers for group in by_task.values() for answers in group]
+    if not rows:
+        return {
+            "n": 0,
+            "mean_score": None,
+            "macro_mean_score": None,
+            "paired_wins": 0,
+            "paired_losses": 0,
+            "paired_ties": 0,
+        }
+    arms = {"native_mini": "small", "native_small": "big", "selected": candidate_arm}
+    target_full = sum(a["big"]["score"] == 1 for a in rows)
+    lost = sum(a["big"]["score"] == 1 and a[candidate_arm]["score"] < 1 for a in rows)
+    return {
+        "n": len(rows),
+        "tasks": sorted(by_task),
+        "n_by_task": {task: len(group) for task, group in by_task.items()},
+        "mean_score": {label: mean(a[arm]["score"] for a in rows) for label, arm in arms.items()},
+        "macro_mean_score": {
+            label: mean(mean(a[arm]["score"] for a in group) for group in by_task.values())
+            for label, arm in arms.items()
+        },
+        "mean_score_by_arm_and_task": {
+            label: {task: mean(a[arm]["score"] for a in group) for task, group in by_task.items()}
+            for label, arm in arms.items()
+        },
+        "candidate_minus_target_mean_pp": 100 * mean(a[candidate_arm]["score"] - a["big"]["score"] for a in rows),
+        "candidate_minus_target_macro_pp": 100
+        * mean(mean(a[candidate_arm]["score"] - a["big"]["score"] for a in group) for group in by_task.values()),
+        "paired_wins": sum(a[candidate_arm]["score"] > a["big"]["score"] for a in rows),
+        "paired_losses": sum(a[candidate_arm]["score"] < a["big"]["score"] for a in rows),
+        "paired_ties": sum(a[candidate_arm]["score"] == a["big"]["score"] for a in rows),
+        "target_full_credit": target_full,
+        "lost_target_full_credit": lost,
+        "target_full_credit_retained": (target_full - lost) / target_full if target_full else None,
+    }
+
+
 def route_development(manifest, paired, policy, attention_plan=None):
     validate_manifest(manifest)
     if manifest["provenance"].get("panel_policy", {}).get("label") != "development":
@@ -61,6 +101,7 @@ def route_development(manifest, paired, policy, attention_plan=None):
         raise ValueError("routing policy must pin the exact candidate source plans")
     routed, quality_rows = [], []
     transfer_tasks = defaultdict(list)
+    fallback_tasks = defaultdict(list)
     fallback_tokens = total_tokens = fallback_n = transfer_full = transfer_lost = 0
     for item in manifest["items"]:
         original = indexed[item["uid"]]
@@ -97,6 +138,8 @@ def route_development(manifest, paired, policy, attention_plan=None):
         total_tokens += tokens
         fallback_tokens += tokens if is_fallback else 0
         fallback_n += is_fallback
+        if is_fallback:
+            fallback_tasks[item["eval_id"]].append(answers)
         if not is_fallback:
             transfer_tasks[item["eval_id"]].append(answers)
             if answers["big"]["score"] == 1:
@@ -104,6 +147,17 @@ def route_development(manifest, paired, policy, attention_plan=None):
                 transfer_lost += transfer["score"] < 1
         effective = dict(chosen, arm="mapped", execution_mode=mode, response_reused=True)
         quality_rows.extend([answers["small"], answers["big"], effective])
+        selected_delta = chosen["score"] - answers["big"]["score"]
+        selected_flags = ["native_full_prompt_fallback"] if is_fallback else ["genuine_cache_transfer"]
+        selected_flags.append(
+            "selected_beats_native_small"
+            if selected_delta > 0
+            else "selected_loses_to_native_small"
+            if selected_delta < 0
+            else "selected_ties_native_small"
+        )
+        if answers["big"]["score"] == 1 and chosen["score"] < 1:
+            selected_flags.append("lost_target_full_credit")
         routed.append(
             dict(
                 uid=item["uid"],
@@ -117,10 +171,14 @@ def route_development(manifest, paired, policy, attention_plan=None):
                 selected_answer=effective,
                 original_answers=answers,
                 native_full_prompt_tokens=tokens if is_fallback else 0,
-                flags=[*original.get("flags", []), *(["native_full_prompt_fallback"] if is_fallback else [])],
+                selected_minus_native_small=selected_delta,
+                unconditional_transfer_minus_native_small=transfer["score"] - answers["big"]["score"],
+                unconditional_candidate_flags=original.get("flags", []),
+                flags=selected_flags,
             )
         )
     transfer_summary = {
+        **subset_quality(transfer_tasks, "mapped"),
         "n": len(paired) - fallback_n,
         "tasks": sorted(transfer_tasks),
         "mean_score_by_task": {task: mean(a["mapped"]["score"] for a in rows) for task, rows in transfer_tasks.items()},
@@ -140,11 +198,21 @@ def route_development(manifest, paired, policy, attention_plan=None):
         policy=policy,
         hybrid_service_quality=summarize(manifest, quality_rows),
         genuine_transfer_quality=transfer_summary,
+        native_fallback_quality=subset_quality(fallback_tasks, "big"),
+        genuine_transfer_case_fraction=(len(paired) - fallback_n) / len(paired),
+        genuine_transfer_original_prompt_tokens=total_tokens - fallback_tokens,
+        genuine_transfer_prompt_token_fraction=(total_tokens - fallback_tokens) / total_tokens
+        if total_tokens
+        else None,
         native_fallback_n=fallback_n,
         native_fallback_case_fraction=fallback_n / len(paired),
         native_fallback_prompt_tokens=fallback_tokens,
         original_native_prompt_tokens=total_tokens,
         native_fallback_prompt_token_fraction=fallback_tokens / total_tokens if total_tokens else None,
+        donor_prefill_before_fallback_n=sum(r["donor_prefill_before_fallback"] is True for r in routed),
+        selected_service_paired_wins=sum(r["selected_minus_native_small"] > 0 for r in routed),
+        selected_service_paired_losses=sum(r["selected_minus_native_small"] < 0 for r in routed),
+        selected_service_paired_ties=sum(r["selected_minus_native_small"] == 0 for r in routed),
         latency_evaluated=False,
         near_target_claim=False,
         confirmation_validated=False,

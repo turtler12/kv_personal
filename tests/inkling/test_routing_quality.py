@@ -3,7 +3,7 @@ import copy
 import pytest
 
 from scripts.inkling_quality import digest, freeze_manifest
-from scripts.inkling_routing_quality import route_development
+from scripts.inkling_routing_quality import route_development, subset_quality
 
 
 def inputs():
@@ -45,10 +45,43 @@ def test_fallback_separates_quality_and_case_vs_token_coverage():
     report, rows = route_development(*inputs())
     assert report["native_fallback_case_fraction"] == 0.5
     assert report["native_fallback_prompt_token_fraction"] == 0.9
+    assert report["genuine_transfer_prompt_token_fraction"] == 0.1
+    assert report["genuine_transfer_original_prompt_tokens"] == 100
     assert report["genuine_transfer_quality"]["n"] == 1
+    assert report["genuine_transfer_quality"]["mean_score"]["selected"] == 1
+    assert report["native_fallback_quality"]["n"] == 1
+    assert report["native_fallback_quality"]["mean_score"]["selected"] == 1
     assert report["hybrid_service_quality"]["macro_mean_score"]["mapped"] == 1
     assert not report["latency_evaluated"] and not report["near_target_claim"]
     assert {r["execution_mode"] for r in rows} == {"native_fallback", "transfer"}
+
+
+def test_fallback_flags_describe_selected_service_not_discarded_transfer():
+    manifest, paired, policy = inputs()
+    for row in paired:
+        row["flags"] = ["lost_target_full_credit"]
+    report, rows = route_development(manifest, paired, policy)
+    fallback = next(row for row in rows if row["execution_mode"] == "native_fallback")
+    assert fallback["selected_minus_native_small"] == 0
+    assert fallback["unconditional_transfer_minus_native_small"] == -1
+    assert "lost_target_full_credit" not in fallback["flags"]
+    assert fallback["unconditional_candidate_flags"] == ["lost_target_full_credit"]
+    assert report["selected_service_paired_losses"] == 0
+    assert report["selected_service_paired_ties"] == 2
+
+
+def test_routed_subset_reports_case_and_task_weighting_separately():
+    def answer(native, transferred):
+        return {"small": {"score": 0}, "big": {"score": native}, "mapped": {"score": transferred}}
+
+    out = subset_quality({"a": [answer(1, 0)], "b": [answer(0, 1), answer(1, 1), answer(1, 1)]}, "mapped")
+    assert out["n_by_task"] == {"a": 1, "b": 3}
+    assert out["mean_score"]["selected"] == 0.75
+    assert out["macro_mean_score"]["selected"] == 0.5
+    assert out["candidate_minus_target_mean_pp"] == 0
+    assert out["candidate_minus_target_macro_pp"] == pytest.approx(-100 / 3)
+    assert (out["paired_wins"], out["paired_losses"], out["paired_ties"]) == (1, 1, 2)
+    assert out["target_full_credit_retained"] == 2 / 3
 
 
 def test_routing_decisions_do_not_depend_on_answer_scores():
