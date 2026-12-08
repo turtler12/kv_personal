@@ -264,6 +264,9 @@ def open_source(a, root, plan, originals):
         "source model or TP differs",
     )
     sizing = dict(plan, items=[dict(j, generation=dict(max_tokens=1)) for j in originals])
+    # The native connector checks its shared directory during LLM construction.
+    # Create it before workers initialize, including a fresh first capture.
+    (root / "mini").mkdir(parents=True, exist_ok=True)
     settings = pilot.engine_kwargs(a, root / "mini", sizing)
     settings["worker_extension_cls"] = "kvt_vllm.inkling_skim_donor.SkimWorker"
     settings["language_model_only"] = True

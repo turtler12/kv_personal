@@ -143,3 +143,24 @@ def test_native_hook_really_stops_at_twelve_and_restores_all_fortyeight(monkeypa
     assert calls == list(range(48))
     with pytest.raises(ValueError, match="noncontiguous"):
         inner.forward(torch.tensor([0, 2, 3, 4]), x)
+
+
+def test_fresh_source_directory_exists_before_native_engine_initialization(tmp_path, monkeypatch):
+    expected = tmp_path / "mini"
+    called = []
+
+    class LLM:
+        def __init__(self, **settings):
+            assert expected.is_dir()
+            called.append(settings)
+
+        def collective_rpc(self, method, args):
+            return [dict(rank=0, identity=dict(model_revision="revision"))]
+
+    monkeypatch.setitem(sys.modules, "vllm", SimpleNamespace(LLM=LLM))
+    monkeypatch.setattr(s.importlib.metadata, "version", lambda name: s.VERSION)
+    monkeypatch.setattr(s.pilot, "engine_kwargs", lambda a, path, plan: {"directory": str(path)})
+    plan = dict(quality=dict(config=dict(arms=dict(small=dict(revision="revision")))))
+    a = SimpleNamespace(tp=1, revision="revision")
+    s.open_source(a, tmp_path, plan, [])
+    assert called and (expected / "engine.json").exists()
