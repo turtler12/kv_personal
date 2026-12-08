@@ -70,3 +70,15 @@ def test_stock_controls_preserve_three_exact_ids_and_real_metric_snapshots(tmp_p
     summary = json.loads((tmp_path / "summary.json").read_text())
     assert summary["n"] == 3 and len(list(tmp_path.glob("*.metrics.gz"))) == 6
     assert all(r["engine_prefill_verified"] for r in summary["rows"])
+
+
+def test_standalone_resume_preserves_failed_attempt(tmp_path):
+    root = tmp_path / "standalone" / "65536" / "mini"
+    root.mkdir(parents=True)
+    result = root / "outcome.json"
+    result.write_text(json.dumps({"status": "error"}))
+    with pytest.raises(ValueError, match="prior standalone attempt failed"):
+        r.standalone({}, {"length": 65536}, tmp_path, "mini")
+    assert not (root / "intent.json").exists()
+    result.write_text(json.dumps({"status": "complete"}))
+    r.standalone({}, {"length": 65536}, tmp_path, "mini")

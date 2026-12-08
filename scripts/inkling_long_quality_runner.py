@@ -62,6 +62,8 @@ def standalone(config, spec, root, role):
     directory = root / "standalone" / str(spec["length"]) / role
     directory.mkdir(parents=True, exist_ok=True)
     if (directory / "outcome.json").exists():
+        if json.loads((directory / "outcome.json").read_text())["status"] != "complete":
+            raise ValueError("prior standalone attempt failed")
         return
     if (directory / "intent.json").exists():
         raise ValueError("interrupted standalone attempt; no automatic repeat")
