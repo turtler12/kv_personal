@@ -182,23 +182,25 @@ def capture_document(model, row, root, *, role, model_pin, stride=16, chunk_size
         return metadata
 
 
-def assemble(rows, captures, output):
+def assemble(rows, captures, output, *, shard_split="train"):
     """Pair persisted captures one map/document at a time, with bounded CPU reads."""
     output.mkdir(parents=True, exist_ok=True)
     with ridge.output_lock(output):
         ridge.require(not (output / "features.json").exists(),
                       "feature manifest already exists; keep fitted captures immutable and choose a fresh output")
-        return _assemble(rows, captures, output)
+        return _assemble(rows, captures, output, shard_split=shard_split)
 
 
-def _assemble(rows, captures, output):
+def _assemble(rows, captures, output, *, shard_split="train"):
     manifest = {"format": ridge.FORMAT, "documents": [], "maps": []}
     reference = None
     for row in rows:
         doc = {"id": row["id"], "split": "selection" if row["split"] == "select" else row["split"],
                "text_sha256": row["prompt_sha256"]}
+        if shard_split == "selection" and doc["split"] != shard_split:
+            continue
         manifest["documents"].append(doc)
-        if doc["split"] != "train":
+        if doc["split"] != shard_split:
             continue
         loaded, shared = {}, {}
         for role in ("mini", "small"):
@@ -251,7 +253,7 @@ def _assemble(rows, captures, output):
             ridge.aligned_rows(shared_value, paired, doc, spec)
             spec["shards"].append({"document_id": doc["id"], **save_ref(output, f"{key}/{spec['id']}.pt", paired)})
     manifest["manifest_sha256"] = ridge.digest(manifest)
-    ridge.validate_manifest(manifest)
+    ridge.validate_manifest(manifest, shard_split=shard_split)
     ridge.atomic_save(output / "features.json", manifest)
     return manifest
 
@@ -296,6 +298,7 @@ def main():
     capture.add_argument("--chunk-size", type=int, default=512)
     capture.add_argument("--document", action="append", help="capture only these training document IDs")
     combine = commands.add_parser("assemble")
+    combine.add_argument("--shard-split", choices=("train", "selection"), default="train")
     combine.add_argument("--captures", type=Path, required=True)
     for command in (capture, combine):
         command.add_argument("--documents", type=Path, required=True)
@@ -304,7 +307,7 @@ def main():
     args = parser.parse_args()
     rows = documents(args.documents, length=args.length)
     if args.command == "assemble":
-        manifest = assemble(rows, args.captures, args.output)
+        manifest = assemble(rows, args.captures, args.output, shard_split=args.shard_split)
         print(json.dumps({"manifest": str(args.output / "features.json"), "maps": len(manifest["maps"])}))
         return
     train = [row for row in rows if row["split"] == "train"]

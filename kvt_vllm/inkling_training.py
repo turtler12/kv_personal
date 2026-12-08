@@ -215,11 +215,12 @@ def checked_chunks(root, row, *, world, stride, identity=None):
     return identity, signature, chunks
 
 
-def merge_document(raw, row, output, *, role, world, stride=16, chunk_size=1024, embeddings=None, identity=None):
+def merge_document(raw, row, output, *, role, world, stride=16, chunk_size=1024, embeddings=None, identity=None, expected_split="train"):
     from scripts import inkling_ridge_fit as ridge
     from scripts.inkling_ridge_capture import CAPTURE_FORMAT, save_ref
 
-    _require(row["split"] == "train" and role in {"mini", "small"}, "capture only train Mini/Small documents")
+    _require(expected_split in {"train", "select"} and row["split"] == expected_split and role in {"mini", "small"},
+             "capture document outside requested split or model role")
     identity, signature, chunks = checked_chunks(raw, row, world=world, stride=stride, identity=identity)
     root = Path(output) / role / digest(row["id"])
     root.mkdir(parents=True, exist_ok=True)
@@ -238,6 +239,8 @@ def merge_document(raw, row, output, *, role, world, stride=16, chunk_size=1024,
                 "stride": stride, "chunk_size": chunk_size, "runtime": identity,
                 "config_sha256": identity["config_sha256"], "capture_revision": capture_revision(),
                 "precision": "native packed-vLLM BF16 persistent states; exact BF16 hidden replicas"}
+    if expected_split != "train":
+        settings["split"] = expected_split
     meta = {"settings": settings, "shared": save_ref(root, "shared.pt", shared), "states": {},
             "visits": [{"physical_layer": v["physical"], "cache_slot": v["visit"],
                         "type": "full_attention" if v["window"] is None else "sliding_attention"}

@@ -92,7 +92,8 @@ def is_sha(value):
     return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
 
 
-def validate_manifest(manifest):
+def validate_manifest(manifest, *, shard_split="train"):
+    require(shard_split in {"train", "selection"}, "invalid requested shard split")
     require(manifest.get("format") == FORMAT, "unsupported feature manifest format")
     body = {k: v for k, v in manifest.items() if k != "manifest_sha256"}
     require(manifest.get("manifest_sha256") == digest(body), "manifest provenance digest mismatch")
@@ -131,7 +132,8 @@ def validate_manifest(manifest):
         require(bool(spec["shards"]), "map has no training shards")
         for shard in spec["shards"]:
             doc_id = shard["document_id"]
-            require(doc_id in docs and docs[doc_id]["split"] == "train", "only training documents may be fitted")
+            require(doc_id in docs and docs[doc_id]["split"] == shard_split,
+                    "only training documents may be fitted" if shard_split == "train" else "unexpected evaluation split")
             require(doc_id not in seen, "duplicate document shard in map; store one aligned shard per document")
             seen.add(doc_id)
             for ref in (shard, docs[doc_id]["shared"]):

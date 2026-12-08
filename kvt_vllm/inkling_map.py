@@ -145,7 +145,7 @@ def _provenance(provenance, source_identity, target_identity, source_layout, tar
 @torch.no_grad()
 def translate(checkpoint, sources, *, provenance, source_input_ids, target_input_ids, embedding_bundle,
               target_identity, target_signature, head_input_ids=(), heads=None, request_id="ridge-translated",
-              batch_rows=512, device=None, output_device="cpu"):
+              batch_rows=512, device=None, output_device="cpu", adapter=None):
     """Return (Small rank envelopes, receipt), without any receiver model call."""
     started = time.perf_counter()
     _require(type(batch_rows) is int and batch_rows > 0 and isinstance(request_id, str) and request_id,
@@ -203,6 +203,8 @@ def translate(checkpoint, sources, *, provenance, source_input_ids, target_input
                 value = _load_map(directory, index, map_id, ref)
                 yield map_id, ref, value["metadata"], value["W"].to(device)
 
+    if adapter is not None and hasattr(adapter, "bind"):
+        adapter.bind(src_ids)
     used, seen = [], set()
     for map_id, ref, metadata, weights in maps():
         spec = metadata["map"]
@@ -230,7 +232,13 @@ def translate(checkpoint, sources, *, provenance, source_input_ids, target_input
             features = [_slice(sources, v, state, offset, stop, device, replicate=state in REPLICAS) for v in neighbors]
             features.append(embeddings[offset:stop].flatten(1).to(device, torch.float32))
             x = torch.cat(features, dim=-1)
-            prediction = (x @ weights).to(torch.bfloat16)
+            prediction = x @ weights
+            if adapter is not None:
+                if hasattr(adapter, "apply"):
+                    prediction = adapter.apply(map_id, x, prediction, offset, stop)
+                else:
+                    prediction = adapter.predict(map_id, x, prediction)
+            prediction = prediction.to(torch.bfloat16)
             finite.logical_and_(torch.isfinite(x).all() & torch.isfinite(prediction).all())
             for rank in range(world):
                 part = prediction if state in REPLICAS else prediction[:, rank * local_width:(rank + 1) * local_width]
@@ -265,6 +273,11 @@ def translate(checkpoint, sources, *, provenance, source_input_ids, target_input
                "resident_load_wall_seconds": resident.load_wall_seconds if resident else None,
                "translation_wall_seconds": time.perf_counter() - started,
                "timing_scope": "validation, embedding hash, map IO if reference, matmul and output transfers; excludes rank file IO"}
+    if adapter is not None:
+        receipt["baseline_sha256"] = receipt["mapper_sha256"]
+        receipt["adapter_format"] = adapter.format
+        receipt["adapter_sha256"] = adapter.adapter_sha256
+        receipt["mapper_sha256"] = digest([receipt["baseline_sha256"], adapter.adapter_sha256])
     for snapshot in snapshots:
         snapshot["translation"] = receipt
     return [{"identity": copy.deepcopy(target_identity), "prefix_sha256": digest(tgt_ids), "snapshot": s}

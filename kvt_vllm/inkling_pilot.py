@@ -256,6 +256,15 @@ def map_stage(args, plan, root):
     mini = json.loads((root / "mini" / "engine.json").read_text())
     target_signature = [{**s, "streams": [tuple(pair) for pair in s["streams"]]} for s in small["signature"]]
     report = {"plan_sha256": plan["plan_sha256"], "mapper_digest": digest(index), "items": {}}
+    adapter = None
+    if getattr(args, "adapter", None):
+        settings = json.loads((args.adapter / "index.json").read_text())
+        if settings.get("design", {}).get("format") in {"inkling-lexical-kv-v1", "inkling-joint-lexical-kv-v1"}:
+            from kvt_vllm.inkling_lexical import ResidentLexical as Adapter
+        else:
+            from kvt_vllm.inkling_residual import ResidentResidual as Adapter
+        adapter = Adapter(args.adapter, args.checkpoint, provenance, device=args.device)
+        report["mapper_digest"] = digest([digest(index), adapter.adapter_sha256])
     resident = ResidentRidge(args.checkpoint, provenance, device=args.device) if args.resident else None
     try:
         for job in plan["items"]:
@@ -276,7 +285,7 @@ def map_stage(args, plan, root):
                 envelopes, receipt = translate(resident or args.checkpoint, sources, provenance=provenance,
                     source_input_ids=ids[:n], target_input_ids=ids[:n], embedding_bundle=bundle,
                     target_identity=small["identity"], target_signature=target_signature,
-                    head_input_ids=ids[:h], heads=heads, device=args.device, batch_rows=args.batch_rows)
+                    head_input_ids=ids[:h], heads=heads, device=args.device, batch_rows=args.batch_rows, adapter=adapter)
                 stage_receipt = {"reused": False, "translation": receipt,
                                  **save_translated(root / "small", artifact, envelopes)}
             report["items"][job["uid"]] = {"artifact": artifact, **stage_receipt,
@@ -285,6 +294,8 @@ def map_stage(args, plan, root):
     finally:
         if resident:
             resident.close()
+        if adapter:
+            adapter.close()
 
 
 def loaded_request_id(result, artifact, prefix_length, prompt_length):
@@ -515,6 +526,7 @@ def main():
             command.add_argument("--engine-config", type=Path)
         elif name == "map":
             command.add_argument("--checkpoint", type=Path, required=True)
+            command.add_argument("--adapter", type=Path)
             command.add_argument("--device", default="cpu")
             command.add_argument("--resident", action="store_true")
             command.add_argument("--batch-rows", type=int, default=512)
