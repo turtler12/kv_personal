@@ -35,10 +35,20 @@ def rows(path):
     return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
 
 
-def verified_directory(directory, expected):
+def verified_directory(directory, expected, *, native_role=None):
     directory = Path(directory)
     receipt = read(directory / "verified.json")
-    if sha(directory / "verified.json") != expected or not receipt["readback_verified"]:
+    if native_role is None:
+        verified = receipt.get("readback_verified") is True
+    else:
+        verified = (
+            native_role in {"mini", "small"}
+            and receipt.get("r2_readback_verified") is True
+            and receipt.get("fully_scored") is True
+            and receipt.get("n") == 64
+            and receipt.get("role") == native_role
+        )
+    if sha(directory / "verified.json") != expected or not verified:
         raise ValueError("unverified or unpinned official evidence")
     for name, pin in receipt["files"].items():
         p = Path(name)
@@ -229,7 +239,9 @@ def qualify(request, config):
     refs = {}
     for arm in ("small", "big"):
         directory = Path(config["native_reference_directories"][arm])
-        verified_directory(directory, config["native_reference_receipts"][arm])
+        verified_directory(
+            directory, config["native_reference_receipts"][arm], native_role="mini" if arm == "small" else "small"
+        )
         refs[arm] = {r["uid"]: r for r in rows(directory / "bcb-day2-20261208/scored.jsonl")}
     quality = verify_development(
         source, read(config["development_plan"]), read(config["linked_development_plan"]), refs, config["donor_policy"]

@@ -69,3 +69,26 @@ def test_no_full_credit_denominator_cannot_qualify():
         row["answers"]["small"]["score"] = 0.5
         row["answers"]["linked_mapped"]["score"] = 0.5
     assert not linked.long_verdict(summary, rows, 131072)["qualified"]
+
+
+def test_native_receipt_schema_is_explicit_and_still_strict(tmp_path):
+    import json
+
+    path = tmp_path / "verified.json"
+    (tmp_path / "scored.jsonl").write_text("actual")
+    receipt = dict(
+        r2_readback_verified=True,
+        fully_scored=True,
+        n=64,
+        role="mini",
+        files={"scored.jsonl": linked.sha(tmp_path / "scored.jsonl")},
+    )
+    path.write_text(json.dumps(receipt))
+    pin = linked.sha(path)
+    assert linked.verified_directory(tmp_path, pin, native_role="mini") == receipt
+    for role in (None, "small", "unknown"):
+        with pytest.raises(ValueError, match="unverified"):
+            linked.verified_directory(tmp_path, pin, native_role=role)
+    (tmp_path / "scored.jsonl").write_text("changed")
+    with pytest.raises(ValueError, match="published evidence changed"):
+        linked.verified_directory(tmp_path, pin, native_role="mini")

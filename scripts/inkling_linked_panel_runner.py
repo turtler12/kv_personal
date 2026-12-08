@@ -35,7 +35,9 @@ def references(config):
     result = {}
     for arm, path in config["native_reference_directories"].items():
         directory = Path(path)
-        verified_directory(directory, config["native_reference_receipts"][arm])
+        verified_directory(
+            directory, config["native_reference_receipts"][arm], native_role="mini" if arm == "small" else "small"
+        )
         result[arm] = {r["uid"]: r for r in rows(directory / "bcb-day2-20261208/scored.jsonl")}
     return result
 
