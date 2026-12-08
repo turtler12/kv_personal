@@ -35,3 +35,7 @@ The checkpoints, per-document measurements and query probes’ evaluation report
 ## Paired 32-question development replay
 
 All 32 genuine transfer items used the original passages and output budgets. Average task scores were 75.74% for calibrated keys, 69.87% for original keys, 73.66% for passages alone, 73.51% for native Small and 68.60% for native Mini. Both translated arms preserved 20/22 native Small full-credit answers. Four item scores improved, two declined and 26 tied. Five changes came from a single LoCoMo conversation; LongBench v2 contributed the sixth. No score changed on QuALITY or RULER. All 32 outputs were scored with the original scorer and checked against physical receiver-load receipts. The full paired answers and flags are in `results/plato-scored.json` under the run’s R2 prefix.
+
+## End-to-end time to first token
+
+On three distinct cold RULER prompts per window, 128K native Small averaged 4.803 s versus 3.025 s with scaled transfer (1.59×). At 256K, native Small averaged 11.991 s versus 3.423 s (3.50×). Both include the first request and use the original prompt IDs and frozen selector. The previous unscaled measurements were 3.021 s and 3.235 s respectively, in a different run. These small samples support a speedup over native Small; they do not resolve a small speed difference between mapper variants.

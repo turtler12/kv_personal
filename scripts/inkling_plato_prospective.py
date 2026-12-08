@@ -95,9 +95,9 @@ def run(a):
             (str(BASE / "models"), "/models", True),
             (c["checkpoint"], "/checkpoint", True),
             (str(BASE / "selective-reference-head"), "/opening", True),
-            (str(BASE / "inputs/gate-engine.json"), "/engine.json", True),
+            (str(BASE / "day2-native-small/engine.json"), "/engine.json", True),
             (c["adapter"], "/adapter", True),
-            (str(BASE / "kernel-cache"), "/root/.cache/flashinfer", False),
+            (str(BASE / "day2-cross/kernel-cache"), "/root/.cache/flashinfer", False),
         ]:
             cmd += ["-v", host + ":" + target + (":ro" if ro else "")]
         cmd += ["--entrypoint", "python3", c["image"], "-P", *argv]
@@ -219,13 +219,116 @@ def run(a):
     save(a.output / "status.json", dict(stage="generation_complete", n=16, arms=5, official_scoring_pending=True))
 
 
+def audit(a):
+    from kvt_vllm.inkling_linked_anchor_development import completion
+    from kvt_vllm.inkling_transfer import digest, verify_ranks
+
+    plan = read(a.output / "baseline/plan.json")
+    completion(plan, a.output / "baseline", expected_n=16, posthoc=False)
+    if plan != read(a.output / "scaled/plan.json"):
+        raise ValueError("baseline/scaled prompts differ")
+    for arm in ["baseline", "scaled"]:
+        root = a.output / arm
+        maps = read(root / "mapping.json")["items"]
+        for job in plan["items"]:
+            entry = maps[job["uid"]]
+            n = job["prefix_length"]
+            ids = job["boundary"]["input_ids"]
+            refs = verify_ranks(
+                root / "small", entry["artifact"], entry["translation"]["target_identity"], n, digest(ids[:n]), 8
+            )
+            record = read(root / "replay-responses/mapped_replay" / (digest(job["uid"]) + ".json"))
+            if record["mapping_receipt"] != entry or refs != entry["rank_receipts"]:
+                raise ValueError("mapping bytes or loaded receipt differs")
+            loads = record["load_receipts"]
+            if sorted(r["rank"] for r in loads) != list(range(8)):
+                raise ValueError("incomplete rank loads")
+            for row in loads:
+                if (
+                    row["rank_sha256"] != refs[row["rank"]]["sha256"]
+                    or not row["prefill_complete"]
+                    or row["prefix_length"] != n
+                    or row["native_tokens_observed"] != len(ids) - n
+                ):
+                    raise ValueError("incorrect cache load or suffix prefill")
+    paths = [
+        p
+        for p in a.output.rglob("*.json")
+        if not p.is_symlink() and p.name != "audit.json" and "receiver-cache" not in p.parts
+    ]
+    save(
+        a.output / "audit.json", dict(complete=True, n=16, files={str(p.relative_to(a.output)): sha(p) for p in paths})
+    )
+
+
+def score(a):
+    from kvt_vllm.inkling_transfer import digest
+    from scripts.inkling_paired_quality import summarize
+    from scripts.inkling_score_candidate import export_records
+
+    receipt = read(a.output / "audit.json")
+    if not receipt["complete"] or receipt["n"] != 16:
+        raise ValueError("missing physical audit")
+    for name, pin in receipt["files"].items():
+        if sha(a.output / name) != pin:
+            raise ValueError("audited file changed: " + name)
+    native = read(a.output / "native-plan.json")
+    candidate = read(a.output / "baseline/plan.json")
+    exported = {}
+    for label, folder, variant, plan in [
+        ("small", "native-mini/responses/small", "small", native),
+        ("big", "native-small/responses/big", "big", native),
+        ("baseline", "baseline/replay-responses/mapped_replay", "mapped_replay", candidate),
+        ("mapped", "scaled/replay-responses/mapped_replay", "mapped_replay", candidate),
+        ("evidence_only", "baseline/replay-responses/evidence_only", "evidence_only", candidate),
+    ]:
+        actual = {j["uid"]: read(a.output / folder / (digest(j["uid"]) + ".json")) for j in plan["items"]}
+        rows = export_records(plan, actual, variant)
+        if len(rows) != 16 or any(r["score_status"] != "scored" for r in rows):
+            raise ValueError("incomplete scoring")
+        exported[label] = {r["uid"]: r for r in rows}
+    paired = []
+    for job in native["items"]:
+        uid = job["uid"]
+        answers = {k: v[uid] for k, v in exported.items()}
+        flags = []
+        for label in ["big", "baseline", "evidence_only"]:
+            delta = answers["mapped"]["score"] - answers[label]["score"]
+            if delta:
+                flags.append(("improves_" if delta > 0 else "hurts_") + label)
+        paired.append(
+            dict(
+                uid=uid, question=answers["big"]["question"], gold=answers["big"]["gold"], answers=answers, flags=flags
+            )
+        )
+    metrics = {}
+    for label in ["baseline", "mapped", "evidence_only"]:
+        rows = [
+            dict(r["answers"][src], arm=dst)
+            for r in paired
+            for src, dst in [("small", "small"), ("big", "big"), (label, "mapped")]
+        ]
+        metrics[label] = summarize(native["quality"]["manifest"], rows)
+    save(
+        a.output / "scored.json",
+        dict(
+            n=16,
+            arms=5,
+            mean_score={k: sum(v["score"] for v in rows.values()) / 16 for k, rows in exported.items()},
+            metrics=metrics,
+            paired=paired,
+        ),
+    )
+    print(json.dumps({k: sum(v["score"] for v in rows.values()) / 16 for k, rows in exported.items()}))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=["prepare", "run"])
+    p.add_argument("mode", choices=["prepare", "run", "audit", "score"])
     for name in ["source", "output", "code", "adapter", "selection"]:
         p.add_argument("--" + name, type=Path, required=name == "output")
     a = p.parse_args()
-    (prepare if a.mode == "prepare" else run)(a)
+    {"prepare": prepare, "run": run, "audit": audit, "score": score}[a.mode](a)
 
 
 if __name__ == "__main__":
