@@ -43,7 +43,7 @@ def export_completed(config):
     runs = [(backend, root) for backend, roots in config["runs"].items()
             for root in (roots if isinstance(roots, list) else [roots])]
     for backend, root_string in runs:
-        if backend not in {"file-staged", "gpu-pooled", "gpu-pooled-wan-tp8", "early24-gpu-pooled", "routed-questions", "fresh-head-arena"}:
+        if backend not in {"file-staged", "gpu-pooled", "gpu-pooled-wan-tp8", "early24-gpu-pooled", "routed-questions", "fresh-head-arena", "parallel-head-wide", "parallel-head-routed", "bounded-selective-panel"}:
             raise ValueError("unknown timing backend")
         root = Path(root_string)
         for outcome in sorted((root / "profiles").glob("*/outcome.json")):
@@ -119,7 +119,7 @@ def reduce_profiles(roots):
         reserved = {(r.get("uid"), r.get("arm")) for r in intents}
         deployment_path = root / "profile/measurements/deployment.json"
         deployment = json.loads(deployment_path.read_text()) if deployment_path.exists() else None
-        routed = backend == "routed-questions"
+        routed = backend in {"routed-questions", "parallel-head-routed", "bounded-selective-panel"}
         expected = (deployment or {}).get("ordered_uids", []) if routed else [f"realtext-{i}-{length}" for i in range(3)]
         mapped_arm = "routed" if routed else "compact-wide"
         expected_count = 8 if routed else 3
@@ -145,7 +145,7 @@ def reduce_profiles(roots):
             metrics = {}
             for field in ("client_ttft_ms", "prefill_to_logits_ms", "pure_engine_prefill_ms"):
                 values = [r[field] for r in good if isinstance(r.get(field), (int, float))]
-                metrics[field] = dict(samples=len(values), median=statistics.median(values) if values else None)
+                metrics[field] = dict(samples=len(values), median=statistics.median(values) if values else None, mean=statistics.mean(values) if values else None)
             arms[arm] = dict(attempted=len(actual), successful=len(good), failed=len(actual) - len(good),
                              unrecorded_count=max(0, expected_count - len(actual)),
                              reserved_without_result_ids=[uid for uid in expected if (uid, arm) in reserved and (uid, arm) not in seen],
@@ -188,8 +188,28 @@ def reduce_profiles(roots):
                 first_token_agree=old["token_ids"] == new["token_ids"] if old and new else None,
                 ratio=None, reason="cross-instance comparison is descriptive; use within-profile native paired ratios"
                       if old and new else "matching successful baseline or pooled sample unavailable"))
+    runtime_parity = []
+    for old_backend, new_backend, arm in (("gpu-pooled", "parallel-head-wide", "compact-wide"),
+                                           ("routed-questions", "parallel-head-routed", "routed")):
+        for new in samples:
+            if new["backend"] != new_backend or new["arm"] != arm or new["status"] != "ok":
+                continue
+            old = next((r for r in samples if r["backend"] == old_backend and r["uid"] == new["uid"]
+                        and r["arm"] == arm and r["status"] == "ok"), None)
+            native_route = new.get("route") == "native_fallback"
+            equivalent = bool(old and old["original_input_ids_sha256"] == new["original_input_ids_sha256"]
+                              and old.get("route") == new.get("route")
+                              and (native_route or (old.get("compact_input_ids_sha256") == new.get("compact_input_ids_sha256")
+                                   and old.get("memory") == new.get("memory"))))
+            audits = new.get("native_head_capture", {}).get("audits", [])
+            runtime_parity.append(dict(uid=new["uid"], baseline=old_backend, candidate=new_backend,
+                baseline_available=old is not None, original_prompt_route_and_evidence_agree=equivalent,
+                first_token_agree=old["token_ids"] == new["token_ids"] if old else None,
+                native_head_rank_audits=len(audits),
+                all_reported_head_audits_bitwise_equal=all(a.get("all_states_bitwise_equal") for a in audits) if audits else None,
+                comparison_scope="independent deployment; raw deployment placement preserved; no cross-instance speedup ratio"))
     return dict(format="inkling-compact-timing-comparison-v1", profiles=profiles, samples=samples, paired=pairs,
-                backend_comparison=comparisons,
+                backend_comparison=comparisons, runtime_parity=runtime_parity,
                 uncompleted_profiles=[dict(backend=b, length=n, status="no completed profile artifact yet")
                     for b, lengths in sorted(planned.items()) for n in sorted(lengths)
                     if not any(p["backend"] == b and p["length"] == n for p in profiles)],

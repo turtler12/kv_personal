@@ -46,7 +46,16 @@ def route_after_capture(actual, probe):
     }
 
 
-def measure(args):
+def measure(
+    args,
+    *,
+    measure_one_fn=fast.measure_one,
+    scope=SCOPE,
+    implementation=implementation_sha,
+    policy=RULE,
+    route_fn=route_after_capture,
+    mapper_class=fast.ResidentPooled,
+):
     from tokenizers import Tokenizer
 
     plan = json.loads(Path("/development.json").read_text())
@@ -61,22 +70,22 @@ def measure(args):
     _require(
         mini.metadata["hostname"] == small.metadata["hostname"] == os.uname().nodename
         and mini.metadata["directory"] == small.metadata["directory"] == str(args.directory)
-        and all(c.metadata["implementation_sha256"] == implementation_sha() for c in (mini, small)),
+        and all(c.metadata["implementation_sha256"] == implementation() for c in (mini, small)),
         "deployment differs",
     )
     args.output.mkdir(parents=True)
-    mapper = fast.ResidentPooled(args.checkpoint, mini.metadata, small.metadata, args.device)
+    mapper = mapper_class(args.checkpoint, mini.metadata, small.metadata, args.device)
     tok = Tokenizer.from_file(str(args.tokenizer))
     atomic_write(
         args.output / "deployment.json",
         dict(
-            scope=SCOPE,
+            scope=scope,
             mini=mini.metadata,
             small=small.metadata,
             plan_sha256=DEV,
-            policy=RULE,
+            policy=policy,
             ordered_uids=[j["uid"] for j in jobs.values()],
-            implementation_sha256=implementation_sha(),
+            implementation_sha256=implementation(),
             mapper_sha256=mapper.checkpoint_sha256,
             mapper_resident_bytes=mapper.resident_bytes,
         ),
@@ -89,15 +98,15 @@ def measure(args):
                 json.dump(dict(uid=j["uid"], arm=arm), f)
             short = j["boundary"]["mapped_context_tokens"] < RULE["minimum_context_tokens"]
             if arm == "native-small" or short:
-                r = fast.measure_one(
-                    j, "native-small", mini, small, mapper, tok, args.directory, scope=SCOPE, evidence_policy=RULE
+                r = measure_one_fn(
+                    j, "native-small", mini, small, mapper, tok, args.directory, scope=scope, evidence_policy=policy
                 )
                 r.update(
                     route="native_control" if arm == "native-small" else "native_fallback",
                     donor_prefill_performed=False,
                 )
             else:
-                r = fast.measure_one(
+                r = measure_one_fn(
                     j,
                     "compact-wide",
                     mini,
@@ -105,9 +114,9 @@ def measure(args):
                     mapper,
                     tok,
                     args.directory,
-                    scope=SCOPE,
-                    evidence_policy=RULE,
-                    route_after_capture=route_after_capture,
+                    scope=scope,
+                    evidence_policy=policy,
+                    route_after_capture=route_fn,
                 )
             r["arm"] = arm
             atomic_write(args.output / (r["nonce"] + ".json"), r)
@@ -135,13 +144,17 @@ def measure(args):
     atomic_write(
         args.output / "summary.json",
         dict(
-            scope=SCOPE,
+            scope=scope,
             pairs=pairs,
             complete_pairs=len(pairs),
             planned_pairs=8,
             ratio_of_total_elapsed=speed,
+            mean_native_client_ttft_ms=sum(p["native_ms"] for p in pairs) / len(pairs) if pairs else None,
+            mean_service_client_ttft_ms=sum(p["routed_ms"] for p in pairs) / len(pairs) if pairs else None,
+            mean_actual_prompt_tokens=sum(p["tokens"] for p in pairs) / len(pairs) if pairs else None,
+            mean_scope="equally weighted complete pairs from the frozen original eight-question panel; not synthetic length samples",
             median_paired_speedup=median(p["ttft_speedup"] for p in pairs) if pairs else None,
-            policy=RULE,
+            policy=policy,
             selection="first frozen question per task; batch one; arm order alternates",
             confirmation_used=False,
         ),

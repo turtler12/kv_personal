@@ -116,7 +116,8 @@ def test_export_combines_existing_32k_with_new_remaining_sweep(tmp_path):
     assert len(report["profiles"]) == 2 and not report["uncompleted_profiles"]
 
 
-def test_routed_development_is_not_forced_into_three_32k_ids(tmp_path):
+@pytest.mark.parametrize("backend", ["routed-questions", "parallel-head-routed", "bounded-selective-panel"])
+def test_routed_development_is_not_forced_into_three_32k_ids(tmp_path, backend):
     root, profile = run(tmp_path, "routed")
     uids = [f"task{i}@first" for i in range(8)]
     p.save(profile / "measurements/deployment.json", {"ordered_uids": uids, "plan_sha256": "frozen-dev"})
@@ -129,11 +130,12 @@ def test_routed_development_is_not_forced_into_three_32k_ids(tmp_path):
             row["prompt_tokens"] = 777
             p.save(path, row)
     p.save(profile / "measurements/summary.json", {"complete_pairs": 8, "pairs": []})
-    roots = p.export_completed(dict(export=str(tmp_path / "export"), runs={"routed-questions": str(root)}))
+    roots = p.export_completed(dict(export=str(tmp_path / "export"), runs={backend: str(root)}))
     report = p.reduce_profiles(roots)
     assert len(report["paired"]) == 8 and len(report["samples"]) == 16
     assert all(row["length"] == 777 and row["profile_capacity_tokens"] == 32768 for row in report["samples"])
     assert report["profiles"][0]["arms"]["routed"]["successful"] == 8
+    assert report["profiles"][0]["arms"]["routed"]["metrics"]["client_ttft_ms"]["mean"] == 10
     assert all(not pair["production_speedup_claim_supported"] for pair in report["paired"])
 
 
@@ -180,3 +182,13 @@ def test_fresh_head_arena_publication_is_separate(tmp_path):
     report = p.reduce_profiles(roots)
     assert report["profiles"][0]["backend"] == "fresh-head-arena"
     assert report["paired"][0]["native_over_compact_client_ttft"] == 2 / 3
+
+
+def test_parallel_runtime_parity_does_not_invent_missing_baseline(tmp_path):
+    root, profile = run(tmp_path, "parallel-head-wide")
+    sample(profile, "realtext-0-32768", "compact-wide", ttft=3)
+    roots = p.export_completed(dict(export=str(tmp_path / "export"), runs={"parallel-head-wide": str(root)}))
+    parity = p.reduce_profiles(roots)["runtime_parity"][0]
+    assert not parity["baseline_available"]
+    assert parity["first_token_agree"] is None
+    assert parity["all_reported_head_audits_bitwise_equal"] is None
