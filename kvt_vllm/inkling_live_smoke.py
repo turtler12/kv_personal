@@ -51,7 +51,7 @@ def engine_settings(args):
                 worker_extension_cls=WORKER_EXTENSION, dtype="bfloat16", kv_cache_dtype="bfloat16",
                 enforce_eager=True, enable_prefix_caching=False, async_scheduling=False,
                 speculative_config=None, enable_sleep_mode=False, max_num_seqs=1,
-                max_model_len=32769, max_num_batched_tokens=8192, enable_chunked_prefill=True,
+                max_model_len=32769, max_num_batched_tokens=1024, enable_chunked_prefill=True,
                 generation_config="vllm", gpu_memory_utilization=args.memory_utilization,
                 kv_cache_memory_bytes=args.kv_bytes, seed=42,
                 kv_transfer_config={"kv_connector": "InklingLiveConnector", "kv_role": "kv_both",

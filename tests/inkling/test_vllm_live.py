@@ -145,7 +145,7 @@ def test_smoke_explicit_cache_configuration_and_attempt_caps(tmp_path):
         config = engine_settings(NS(role=role, tp=tp, kv_bytes=size, memory_utilization=0.7,
                                     model="/models/" + role, revision="pin", arena_root=tmp_path))
         assert config["kv_cache_memory_bytes"] == size
-        assert config["max_model_len"] == 32769 and config["max_num_batched_tokens"] == 8192
+        assert config["max_model_len"] == 32769 and config["max_num_batched_tokens"] == 1024
         assert config["enforce_eager"] and not config["enable_prefix_caching"] and config["max_num_seqs"] == 1
         assert config["kv_transfer_config"]["kv_connector"] == "InklingLiveConnector"
     reserve_case(tmp_path, "nonpublic-sanity", "first")

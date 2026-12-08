@@ -12,7 +12,7 @@ Small first, then Mini, then the mapper. Stop only these candidate containers
 before releasing the lease. There is no retry loop or background waiter.
 
 - Small: TP8, GPUs 0–7, native packed weights, BF16 caches, explicit 3.5 GiB cache
-  per rank, max model length 32769, prefill chunks 8192, eager execution.
+  per rank in the first allocation trial, max model length 32769, eager execution. Small rejected the original 8,192-token chunk configuration at startup: it required 12.32 GiB per rank. The revised trial uses 1,024-token chunks and 6 GiB per rank for each model.
 - Mini: TP4, GPUs 0–3, native packed weights, BF16 caches, explicit 2 GiB cache
   per rank, otherwise the same context/chunk policy.
 - Mapper: physical GPU 4 (`CUDA_VISIBLE_DEVICES=4`, process device `cuda:0`).
