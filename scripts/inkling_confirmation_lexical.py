@@ -95,9 +95,9 @@ def panel_members(directory, expected_receipt):
     return result
 
 
-def verify_panel(native, frozen, deployment, summary, attempts, quality, *, require_benefit=True):
+def verify_panel(native, frozen, deployment, summary, attempts, quality, *, require_benefit=True, allowed_scopes=None):
     if (
-        deployment["scope"] not in SCOPES
+        deployment["scope"] not in (SCOPES if allowed_scopes is None else allowed_scopes)
         or summary["scope"] != deployment["scope"]
         or deployment["plan_sha256"] != native["plan_sha256"]
         or deployment["frozen_route_sha256"] != FROZEN

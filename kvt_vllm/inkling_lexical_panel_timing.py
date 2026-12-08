@@ -34,7 +34,17 @@ class Service(selective.Service):
 
 
 def run_request(
-    j, arm, mini, small, mapper, tokenizer, directory, *, clock=time.perf_counter, measure=selective.measure_one
+    j,
+    arm,
+    mini,
+    small,
+    mapper,
+    tokenizer,
+    directory,
+    *,
+    clock=time.perf_counter,
+    measure=selective.measure_one,
+    prepare_job=None,
 ):
     start = clock()
     nonce = uuid.uuid4().hex
@@ -75,7 +85,7 @@ def run_request(
         directory,
         clock=first_clock,
         begun_nonce=nonce,
-        prepare_job=lambda job, tok: selected_job(job, tok, selection),
+        prepare_job=prepare_job or (lambda job, tok: selected_job(job, tok, selection)),
     )
     r.update(arm=arm, scope=SCOPE, route=decision, lexical_routing_ms=charged_ms)
     if r["status"] == "ok":
@@ -110,7 +120,17 @@ def summarize(pairs):
     )
 
 
-def measure(args, *, measurement=selective.measure_one, scope=SCOPE, identity=implementation):
+def measure(
+    args,
+    *,
+    measurement=selective.measure_one,
+    scope=SCOPE,
+    identity=implementation,
+    prepare_job=None,
+    donor_policy=None,
+    expected_selections=None,
+    canonical_plan_sha=None,
+):
     from tokenizers import Tokenizer
 
     # The input bundle contains only the frozen original plan and precomputed
@@ -123,7 +143,14 @@ def measure(args, *, measurement=selective.measure_one, scope=SCOPE, identity=im
 
     assert hashlib.sha256(routes).hexdigest() == FROZEN
     frozen = json.loads(routes)
-    assert len(plan["items"]) == 64 and plan["plan_sha256"] == frozen["original_plan_sha256"]
+    plan_sha = canonical_plan_sha or plan["plan_sha256"]
+    assert len(plan["items"]) == 64 and plan_sha == frozen["original_plan_sha256"]
+    if canonical_plan_sha is not None:
+        assert (
+            plan["source_plan_sha256"] == canonical_plan_sha
+            and plan["reference_data_excluded"]
+            and "quality" not in plan
+        )
     assert frozen["policy"] == POLICY and not args.output.exists()
     mini, small = base.Client(args.mini_port), base.Client(args.small_port)
     assert mini.metadata["hostname"] == small.metadata["hostname"] == os.uname().nodename
@@ -135,6 +162,8 @@ def measure(args, *, measurement=selective.measure_one, scope=SCOPE, identity=im
     assert mini.metadata["settings"]["max_model_len"] == 2049
     args.output.mkdir(parents=True)
     mapper = selective.ResidentSelective(args.checkpoint, mini.metadata, small.metadata, args.device)
+    if donor_policy is not None:
+        mapper.adapter_id = digest([donor_policy, mapper.checkpoint_sha256])
     tok = Tokenizer.from_file(str(args.tokenizer))
     tok.no_padding()
     tok.no_truncation()
@@ -144,7 +173,8 @@ def measure(args, *, measurement=selective.measure_one, scope=SCOPE, identity=im
             scope=scope,
             mini=mini.metadata,
             small=small.metadata,
-            plan_sha256=plan["plan_sha256"],
+            plan_sha256=plan_sha,
+            runtime_plan_sha256=plan["plan_sha256"],
             frozen_route_sha256=FROZEN,
             implementation_sha256=identity(),
             mapper_sha256=mapper.checkpoint_sha256,
@@ -159,7 +189,24 @@ def measure(args, *, measurement=selective.measure_one, scope=SCOPE, identity=im
         for arm in ("native-small", "routed") if i % 2 == 0 else ("routed", "native-small"):
             with (args.output / (digest([j["uid"], arm]) + ".intent.json")).open("x") as f:
                 json.dump(dict(uid=j["uid"], arm=arm), f)
-            r = run_request(j, arm, mini, small, mapper, tok, args.directory, measure=measurement)
+            r = run_request(
+                j, arm, mini, small, mapper, tok, args.directory, measure=measurement, prepare_job=prepare_job
+            )
+            if donor_policy is not None:
+                r.update(
+                    policy=donor_policy,
+                    deployment_sha256=digest([mini.metadata, small.metadata, mapper.checkpoint_sha256, donor_policy]),
+                )
+            if (
+                expected_selections is not None
+                and arm == "routed"
+                and r["status"] == "ok"
+                and r["route"]["route"] == "transfer"
+            ):
+                expected = expected_selections[j["uid"]]
+                assert r["selective"]["donor_input_ids_sha256"] == expected["donor"]
+                assert r["compact_input_ids_sha256"] == expected["receiver"]
+                assert r["memory"]["native_evidence_spans"] == expected["spans"]
             r["scope"] = scope
             atomic_write(args.output / (r["nonce"] + ".json"), r)
             assert r["status"] == "ok", r.get("error")
