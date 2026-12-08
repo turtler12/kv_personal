@@ -205,3 +205,11 @@ On the same three original inputs, optimized standalone Small took **36.233 s** 
 ### Hidden-state replay on generated answers
 
 On four original long development prompts, one each from LoCoMo, LongBench2, QuALITY and RULER, the learned upper-12 replay and the unchanged whole-ridge translator both scored **50.00%**. All four individual scores tied. Native Small scored **91.67%** and Mini **66.67%**. Both transfer arms used identical lower-36 caches and preserved the original input positions. This pilot gives no reason to expand this checkpoint to the full panel. A second rank-64 token-embedding correction reduced held-out residual-bank squared error, but changed one held-out token’s functional loss only from 0.00911858 to 0.00911964. The scored QA archive is `development-diagnostics/layer36-qa-long4/`.
+
+### Covering repeated query phrases within the same budget
+
+The next selector reserved evidence spans for repeated, distinctive phrases from the question and their neighboring text. It kept the 3,072-token Small evidence budget, the 1,024-token total Mini budget and the 32 translated slots. We designed this change after inspecting development errors and froze its source and input selections before generating its answers.
+
+Across all **32 genuine transfers**, the candidate preserved **20 of 22** native full-credit answers, up from 17. It recovered both four-number retrieval questions and a QuALITY question. Its mean score was **69.87%**, versus **70.05%** for the previous selector, **73.51%** for Small and **73.66%** for the new passages-only control. The extra full-credit retention came with losses on some questions where native Small had also been wrong. It missed the genuine-only promotion threshold.
+
+The unchanged 22-transfer / 42-native service retained **48/49** native full-credit answers and scored **77.12%**, against **78.94%** for Small. The previous linked service retained 45/49. On the 22 genuine transfers the new method retained **16/17**. Service retention and broad all-transfer retention have different denominators. The exact Q/A joins are in `development-diagnostics/policy-linked-anchor-v2-22-native42-dev64/`. Same-policy latency and independent confirmation are separate tests.
