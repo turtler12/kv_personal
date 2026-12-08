@@ -58,6 +58,16 @@ def verified_directory(directory, expected, *, native_role=None):
     return receipt
 
 
+def verify_router_snapshot(source):
+    # The official union republishes JSON with sorted formatting. Bind its entire
+    # semantic content to the original pre-answer router, as well as its source pin.
+    if (
+        digest(read(source / "router-freeze.json")) != ROUTER_CONTENT
+        or read(source / "summary.json")["dispatch_sha256"] != FROZEN
+    ):
+        raise ValueError("dispatch changed")
+
+
 def verify_development(source, native, linked_plan, references, policy):
     manifest = native["quality"]["manifest"]
     if manifest["manifest_sha256"] != DEVELOPMENT_MANIFEST_SHA256 or len(native["items"]) != 64:
@@ -69,13 +79,7 @@ def verify_development(source, native, linked_plan, references, policy):
         raise ValueError("linked development plan differs")
     if linked_plan["selective_policy"] != policy or linked_plan["linked_selector_sha256"] != SELECTOR:
         raise ValueError("linked policy differs")
-    # The official union republishes JSON with sorted formatting. Bind its entire
-    # semantic content to the original pre-answer router, as well as its source pin.
-    if (
-        digest(read(source / "router-freeze.json")) != ROUTER_CONTENT
-        or read(source / "summary.json")["dispatch_sha256"] != FROZEN
-    ):
-        raise ValueError("dispatch changed")
+    verify_router_snapshot(source)
     done = read(source / "completion-audit.json")
     if not done["complete"] or done["n"] != 32 or done["answers"] != 64:
         raise ValueError("linked32 raw pairs incomplete")

@@ -92,3 +92,17 @@ def test_native_receipt_schema_is_explicit_and_still_strict(tmp_path):
     (tmp_path / "scored.jsonl").write_text("changed")
     with pytest.raises(ValueError, match="published evidence changed"):
         linked.verified_directory(tmp_path, pin, native_role="mini")
+
+
+def test_router_snapshot_accepts_only_formatting_of_pinned_content(tmp_path, monkeypatch):
+    import json
+
+    route = dict(routes={"original": dict(route="transfer", score=0.75)}, policy=dict(frozen=True))
+    monkeypatch.setattr(linked, "ROUTER_CONTENT", linked.digest(route))
+    (tmp_path / "router-freeze.json").write_text(json.dumps(route, indent=4))
+    (tmp_path / "summary.json").write_text(json.dumps(dict(dispatch_sha256=linked.FROZEN)))
+    linked.verify_router_snapshot(tmp_path)
+    route["routes"]["original"]["route"] = "native"
+    (tmp_path / "router-freeze.json").write_text(json.dumps(route, indent=4))
+    with pytest.raises(ValueError, match="dispatch changed"):
+        linked.verify_router_snapshot(tmp_path)
