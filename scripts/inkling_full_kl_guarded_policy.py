@@ -42,7 +42,7 @@ def metrics(teacher, student, targets):
     if teacher.shape[1] < 2:
         raise ValueError("at least two vocabulary entries required")
     native = teacher.float().topk(2, dim=-1)
-    native_class = native.indices[:, 0]
+    native_class = teacher.float().argmax(-1)
     native_margin = (native.values[:, 0] - native.values[:, 1]).clamp(max=1.0)
     actual = student.float()
     top = actual.topk(2, dim=-1)

@@ -105,3 +105,12 @@ def test_supervisor_targets_only_new_module_and_donor_revision():
     cpu = command(config, "fresh-map", False)
     assert "--gpus" not in cpu
     assert "--runtime=runc" in cpu
+
+
+def test_teacher_ties_follow_argmax_class_not_topk_tie_order():
+    teacher = torch.ones(1, 8)
+    student = torch.tensor([[0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]])
+    result = metrics(teacher, student, [0])
+    assert result["teacher_top1"] == [0]
+    assert result["teacher_margin_shortfall"] == 2.0
+    assert result["top1_disagreement"] == 1.0
