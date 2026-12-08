@@ -30,7 +30,7 @@ sudo -n docker run --rm --cpus 3 --memory 12g --name inkling-long9-generator \
  -v "$run:/run" -v "$run/code:/code:ro" -v "$base/models:/models:ro" \
  --entrypoint bash "$image" -lc '
  set -euo pipefail
- python3 -m pip install --disable-pip-version-check --target /run/generator-deps --no-deps wonderwords==2.2.0 nltk==3.9.1 tenacity==9.1.2
+ python3 -m pip install --disable-pip-version-check --target /run/generator-deps --no-deps scipy==1.17.0 joblib==1.5.3 wonderwords==2.2.0 nltk==3.9.1 tenacity==9.1.2
  mkdir -p /run/generator-bin
  ln -sf "$(command -v python3)" /run/generator-bin/python
  export PATH=/run/generator-bin:$PATH
