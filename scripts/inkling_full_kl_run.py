@@ -175,6 +175,25 @@ def run(config):
             index = Path(config["basis"]) / "adapter/index.json"
             if index.exists() and read(index).get("complete"):
                 break
+            upstream = Path(config["basis"]).parent / "status.json"
+            if upstream.exists() and read(upstream).get("stage") in {
+                "model_complete",
+                "negative_stop",
+                "not_triggered",
+                "failed",
+            }:
+                save(
+                    root / "status.json",
+                    dict(
+                        stage="negative_stop",
+                        public_requests=0,
+                        reason="upstream rank16 terminated without a complete basis",
+                        upstream_status_sha256=sha(upstream),
+                        upstream_status=read(upstream),
+                    ),
+                )
+                publish(config)
+                return
             time.sleep(30)
         for name in ("init", "parity", "fit", "excluded", "qa-prepare", "qa", "qa-check", "score"):
             gpu = name in ("parity", "fit", "excluded", "qa")

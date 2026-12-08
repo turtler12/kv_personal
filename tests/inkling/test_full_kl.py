@@ -307,3 +307,23 @@ def test_public_score_join_requires_verified_same_evidence_and_budgets(tmp_path,
     (refs / "status.json").write_text('{"stage":"running"}')
     with pytest.raises(ValueError, match="receipt differs"):
         scorer.score(qa, refs, {})
+
+
+@pytest.mark.parametrize("stage", ["model_complete", "negative_stop", "not_triggered", "failed"])
+def test_terminal_rank16_without_basis_releases_downstream(tmp_path, monkeypatch, stage):
+    from scripts import inkling_full_kl_run as host
+
+    upstream = tmp_path / "rank16"
+    upstream.mkdir()
+    host.save(upstream / "status.json", {"stage": stage})
+    config = {"root": str(tmp_path / "full-kl"), "basis": str(upstream / "results"), "source_sha256": {}}
+    published = []
+    monkeypatch.setattr(host, "freeze", lambda _: None)
+    monkeypatch.setattr(host, "publish", lambda c: published.append(c))
+    monkeypatch.setattr(host.time, "sleep", lambda _: pytest.fail("terminal basis must not wait"))
+    monkeypatch.setattr(host, "phase", lambda *_: pytest.fail("missing basis must not launch"))
+    host.run(config)
+    result = host.read(Path(config["root"]) / "status.json")
+    assert result["stage"] == "negative_stop" and result["public_requests"] == 0
+    assert result["upstream_status_sha256"] == host.sha(upstream / "status.json")
+    assert published == [config]
