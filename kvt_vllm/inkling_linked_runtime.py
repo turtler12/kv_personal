@@ -2,7 +2,9 @@
 
 import json
 import os
+import time
 import uuid
+from functools import partial
 from pathlib import Path
 
 from tokenizers import Tokenizer
@@ -13,8 +15,10 @@ from kvt_vllm import inkling_long_quality_runtime as long
 from kvt_vllm import inkling_selective_timing as selective
 from kvt_vllm.inkling_linked_evidence import POLICY, select
 from kvt_vllm.inkling_pilot import check_plan
+from kvt_vllm.inkling_selective_donor import lexical_evidence
 from kvt_vllm.inkling_transfer import atomic_write, digest, file_digest
 from kvt_vllm.inkling_worker import _require
+from scripts.inkling_lexical_route import route
 from scripts.inkling_long_quality_inputs import CHECKPOINT, MODEL_PINS
 from scripts.inkling_long_quality_score import PLAN
 
@@ -31,6 +35,22 @@ def implementation():
             POLICY,
         ]
     )
+
+
+def routed_selection(job, tokenizer, receipt):
+    """Dispatch against the original full input before building linked memory."""
+    b = job["boundary"]
+    head, end = b["native_head_tokens"], job["prefix_length"]
+    start = time.perf_counter()
+    lexical = lexical_evidence(b["input_ids"], head, end, tokenizer)
+    decision = route(lexical["ranking"], lexical["ranges"], head, end)
+    receipt.update(
+        route=decision["route"],
+        reason=decision["reason"],
+        full_original_cpu_routing_ms=1000 * (time.perf_counter() - start),
+    )
+    _require(decision["route"] == "transfer", "fixed lexical service routes this question to native")
+    return select(job, tokenizer)
 
 
 class Service(long.Service, packed.Service):
@@ -111,6 +131,8 @@ def measure(args):
                 )
             else:
                 receiver = small if arm == "timing" else long.AnswerClient(small, job)
+                dispatch = {}
+                prepare = select if args.length == 65536 else partial(routed_selection, receipt=dispatch)
                 result = selective.measure_one(
                     job,
                     "selective-transfer",
@@ -119,7 +141,7 @@ def measure(args):
                     mapper,
                     tok,
                     args.directory,
-                    prepare_job=select,
+                    prepare_job=prepare,
                     parallel_head=True,
                 )
                 _require(
@@ -129,6 +151,8 @@ def measure(args):
                     and result["memory"]["native_evidence_spans"] == expected["spans"],
                     "changed physical candidate inputs",
                 )
+                if dispatch:
+                    result["original_router"] = dispatch
                 if arm == "mapped":
                     result = long.answer_record(result, scope=scope)
             result.update(

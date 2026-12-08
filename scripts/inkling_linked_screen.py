@@ -363,6 +363,13 @@ def score(root, tokenizer):
                 stock_over_linked_ttft=originals[uid]["stock_client_ttft_ms"] / timing["client_ttft_ms"],
             )
         )
+    if window != WINDOW:
+        for row in paired:
+            audit = row["timing"]["original_router"]
+            if audit["route"] != "transfer" or not (
+                0 < audit["full_original_cpu_routing_ms"] <= row["timing"]["client_ttft_ms"]
+            ):
+                raise ValueError("full context dispatch was not charged inside the cold candidate measurement")
     out = root / "quality"
     out.mkdir(exist_ok=True)
     (out / "paired.jsonl").write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in paired))
