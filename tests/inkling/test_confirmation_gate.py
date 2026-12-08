@@ -1,5 +1,6 @@
 import pytest
 
+from scripts import inkling_confirmation_gate as gate
 from scripts.inkling_confirmation_gate import PIN_FIELDS, freeze_decision
 from scripts.inkling_quality import freeze_manifest
 
@@ -39,12 +40,30 @@ def inputs():
     return manifest, paired, decision, receipt, "paired-sha"
 
 
+@pytest.fixture(autouse=True)
+def pin_synthetic_test_panel(monkeypatch):
+    monkeypatch.setattr(gate, "DEVELOPMENT_MANIFEST_SHA256", inputs()[0]["manifest_sha256"])
+
+
 def test_qualifying_freeze_contains_only_preexisting_sealed_hashes():
     result = freeze_decision(*inputs())
     assert result["sealed_payloads_read"] is False
     assert result["confirmation_queried"] is False
     assert result["once_only"] and not result["speed_qualified"]
     assert result["development_qualification"]["native_small_full_credit_retained"] == 1
+
+
+def test_combined_transfer_requires_exact_feature_dispatch_freeze():
+    args = list(inputs())
+    _, paired, decision, _, _ = args
+    decision["candidate_variant"] = "wide_patch"
+    decision["inference_spec"]["dispatch_freeze_sha256"] = "b" * 64
+    for row in paired:
+        row["answers"]["mapped"].update(policy_variant="wide_patch", policy_dispatch_sha256="b" * 64)
+    freeze_decision(*args)
+    paired[0]["answers"]["mapped"]["policy_dispatch_sha256"] = "c" * 64
+    with pytest.raises(ValueError, match="feature dispatch"):
+        freeze_decision(*args)
 
 
 @pytest.mark.parametrize("failure", ["partial", "gap", "retention", "pending", "missing_pin", "wrong_receipt"])
