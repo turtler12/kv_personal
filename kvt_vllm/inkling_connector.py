@@ -57,7 +57,8 @@ class InklingNativeConnector(KVConnectorBase_V1, SupportsHMA):
                          "model_revision": extra["model_revision"], "world": self.world,
                          "config_sha256": digest(vllm_config.model_config.hf_config.to_dict()),
                          "precision": str(vllm_config.model_config.dtype)}
-        self.plans = SchedulerPlans(self.root, self.identity, self.world)
+        self.plans = SchedulerPlans(self.root, self.identity, self.world,
+                                    allow_batched_loads=bool(extra.get("per_request_batch_proofs", False)))
         self.pending_saves, self.saved, self.known_finished = set(), set(), set()
         self.bridge = None
         self.capture_now = {}

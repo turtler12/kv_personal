@@ -157,6 +157,8 @@ def engine_kwargs(args, root, plan):
                   kv_transfer_config={"kv_connector": "InklingNativeConnector", "kv_role": "kv_both",
                       "kv_connector_module_path": "kvt_vllm.inkling_connector",
                       "kv_connector_extra_config": {"directory": str(root), "model_revision": args.revision}})
+    if getattr(args, "quality_batch", 1) > 1:
+        result["kv_transfer_config"]["kv_connector_extra_config"]["per_request_batch_proofs"] = True
     if args.engine_config:
         extra = json.loads(args.engine_config.read_text())
         _require(not set(extra).intersection(result), "engine overrides change pilot safeguards")

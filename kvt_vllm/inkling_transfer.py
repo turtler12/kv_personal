@@ -204,7 +204,8 @@ def observe_native_suffix(plan, receipt, previous, observed_tokens, request_ids)
 
 
 class SchedulerPlans:
-    def __init__(self, root, identity, world):
+    def __init__(self, root, identity, world, *, allow_batched_loads=False):
+        self.allow_batched_loads = allow_batched_loads
         self.root, self.identity, self.world = Path(root), identity, world
         self.loads, self.captures, self.completed_loads = {}, {}, {}
         self.requests = {}
@@ -276,7 +277,7 @@ class SchedulerPlans:
                 _require(count == 1, "load step must schedule exactly one native token")
             _require(start == expected and count > 0 and start + count <= load.prompt_length,
                      "native suffix skipped positions or scheduled decode tokens during prefill")
-            _require(len(scheduled) == 1, "native suffix requires a single request per worker step")
+            _require(self.allow_batched_loads or len(scheduled) == 1, "native suffix requires a single request per worker step")
             stop = start + count
             steps[req_id] = replace(load, native_tokens=count, native_start=start, native_stop=stop,
                                     restore=start == load.prefix_length)
