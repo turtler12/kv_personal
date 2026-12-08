@@ -31,3 +31,7 @@ The calibrated serving ridge won on calibration attention KL. The chosen scales 
 The rotation lost to its same-input control. The modest benefit of scaling is consistent with a change in attention concentration. Scores average equally across the six documents and eight global visits, using one sampled query head per KV head. See [all seven candidates and metrics](plato-query-results.csv). Serving replay scales the archived BF16 keys and rounds again; the offline diagnostic applies the scale just before BF16 rounding. This is a small numerical difference between the two paths.
 
 The checkpoints, per-document measurements and query probes’ evaluation reports for this run are archived under `r2:onetriangle-research/inkling-2/mini-to-small/day2-20261208/plato-keys-20261208/`.
+
+## Paired 32-question development replay
+
+All 32 genuine transfer items used the original passages and output budgets. Average task scores were 75.74% for calibrated keys, 69.87% for original keys, 73.66% for passages alone, 73.51% for native Small and 68.60% for native Mini. Both translated arms preserved 20/22 native Small full-credit answers. Four item scores improved, two declined and 26 tied. Five changes came from a single LoCoMo conversation; LongBench v2 contributed the sixth. No score changed on QuALITY or RULER. All 32 outputs were scored with the original scorer and checked against physical receiver-load receipts. The full paired answers and flags are in `results/plato-scored.json` under the run’s R2 prefix.
