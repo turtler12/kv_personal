@@ -362,7 +362,7 @@ def fetch_public_window(root, window, remote):
     if complete.exists():
         return directory
     process = subprocess.run(["rclone", "cat", remote + "/complete.json"], capture_output=True)
-    if process.returncode:
+    if process.returncode or not process.stdout.strip():
         return None
     receipt = json.loads(process.stdout)
     if (
