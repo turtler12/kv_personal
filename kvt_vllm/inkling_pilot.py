@@ -151,7 +151,7 @@ def engine_kwargs(args, root, plan):
                   worker_extension_cls=WORKER_EXTENSION,
                   dtype="bfloat16", kv_cache_dtype="bfloat16", enforce_eager=True, enable_prefix_caching=False,
                   async_scheduling=False, speculative_config=None, logprobs_mode="raw_logprobs", enable_sleep_mode=False,
-                  max_num_seqs=1, max_model_len=maximum,
+                  max_num_seqs=getattr(args,"quality_batch",1), max_model_len=maximum,
                   max_num_batched_tokens=args.batch_tokens, enable_chunked_prefill=True, generation_config="vllm",
                   gpu_memory_utilization=args.gpu_memory_utilization, seed=42,
                   kv_transfer_config={"kv_connector": "InklingNativeConnector", "kv_role": "kv_both",

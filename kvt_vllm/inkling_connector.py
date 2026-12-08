@@ -107,8 +107,29 @@ class InklingNativeConnector(KVConnectorBase_V1, SupportsHMA):
         for plan in metadata.loads.values():
             _require(len(plan.receipts) == self.world, "incomplete TP/native-tail plan")
             receipt = plan.receipts[self.bridge.rank]
-            trace = observe_native_suffix(plan, receipt, self.loaded_progress.get(plan.request_id),
-                                          kwargs.get("num_tokens"), kwargs.get("request_ids", ()))
+            batch_ids = list(kwargs.get("request_ids", ()))
+            count = kwargs.get("num_tokens")
+            if len(batch_ids) > 1:
+                # Bind worker query offsets to this request's actual physical
+                # cache pages. A scheduler token count alone cannot prove which
+                # request was restored when several decoders share a batch.
+                import torch
+                from kvt_vllm.inkling_training import selected_slots
+                visit = next(v for v in self.bridge.visits if v.window is None)
+                meta = kwargs.get("attn_metadata", forward_context.attn_metadata)[visit.attention_name]
+                with gpu_sync_allowed():
+                    offsets = meta.query_start_loc[:len(batch_ids)+1].cpu().tolist()
+                    _require(len(set(batch_ids)) == len(batch_ids) and offsets[0] == 0 and offsets[-1] == count,
+                             "worker request order or token count differs")
+                    i = batch_ids.index(plan.request_id)
+                    a, b = offsets[i:i+2]
+                    tables = tables_from_groups(self._kv_cache_config, plan.block_ids)
+                    positions = torch.arange(plan.native_start, plan.native_stop, dtype=torch.int64)
+                    blocks, slots = selected_slots(visit.kv, tables[visit.attention_name], positions)
+                    _require(torch.equal(meta.slot_mapping[a:b].cpu(), (blocks * visit.kv.shape[2] + slots).cpu()),
+                             "batched native suffix physical pages do not match this request")
+                    count, batch_ids = b-a, [plan.request_id]
+            trace = observe_native_suffix(plan, receipt, self.loaded_progress.get(plan.request_id), count, batch_ids)
             if plan.restore:
                 snapshot = load_rank(self.root, plan.artifact, receipt)
                 tables = tables_from_groups(self._kv_cache_config, plan.block_ids)
