@@ -1,5 +1,15 @@
 # Inkling Mini → Small retention experiment
 
+## Results as of December 8
+
+- **Mixed benchmark quality.** Repeated-phrase retrieval with a fixed router kept **48/49** native Small full-credit answers. The service scored **77.12%** versus Small’s **78.94%** on 64 development questions. It translated 22 and ran Small natively on 42. On all 32 long questions forced through translation, it retained **20/22** native wins and scored **69.87%** against **73.51%** for Small. [Repeated-phrase experiment](#covering-repeated-query-phrases-within-the-same-budget)
+- **Long-prompt speed.** With the earlier linked selector, Mini→Small and native Small both scored **3/3** at 128K and **3/3** at 256K on RULER. Fresh-process speedups were **1.38×** and **2.93×**. After a synthetic warm-up, the same fresh prompts ran **5.73×** and **10.34×** faster, including dispatch and the entire transfer. Only three unique questions contributed per length. [Matched timings](#repeated-cold-prompts-on-warmed-services-at-128k-and-256k)
+- **Natural long-context retention.** Forcing that earlier method on two 200K-token natural documents matched native Small’s **1/2** average while preserving **0/1** native correct answers. The next runs test a larger evidence budget and train the cache against Small’s attention readouts and multi-token output distribution. [Natural answers](#what-happened-on-two-natural-documents-in-the-256k-window)
+
+The mixed-quality and long-speed figures above come from different selectors. An independent same-policy quality and speed result is the promotion criterion.
+
+## Starting point
+
 The day-one translator earned 23.44% against native Small's 72.45% on 64 questions. It preserved full credit on 12 of the 44 questions Small got entirely right. The largest identified failure was the sliding-window attention cache. On one held-out chat, replacing only that cache with native Small state cut next-token loss from 12.650 to 1.287 nats. Restoring the final 64 tokens natively improved boundary loss across six documents, but rescued only one of three tested full answers. [Baseline and source records](INKLING_BASELINE.md)
 
 ## How a candidate earns promotion
