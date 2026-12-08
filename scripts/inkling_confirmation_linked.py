@@ -28,6 +28,7 @@ ELIGIBILITY = "834f2256f62469164620c539e1f8f5707b387136d9ed2de59b5b97b806a79752"
 PLAN = "8796a62c7e4ba6ba6a80fa39fc91135300b4c16c3e27084e5f9af19816df2544"
 MAPPER = "93df63701b0e8b7be207e318271e84ac57cdddb5022e9fd0753cce8009677cf7"
 SELECTOR = "6cfc8e81fbab18a2df20b919f6f7add5eb0b208a675fb5b81dc552b0048711fe"
+ROUTER_CONTENT = "c01070c6e45920416bb69898a61795cb81e508249e26aa3c2abecdbfaea1c1d9"
 LONG_FREEZE = "f579eced9df5c0bb362c000bccfda233a1c7c29f84ebb3afcf6858b5e4e64ce3"
 
 
@@ -68,7 +69,12 @@ def verify_development(source, native, linked_plan, references, policy):
         raise ValueError("linked development plan differs")
     if linked_plan["selective_policy"] != policy or linked_plan["linked_selector_sha256"] != SELECTOR:
         raise ValueError("linked policy differs")
-    if sha(source / "router-freeze.json") != FROZEN:
+    # The official union republishes JSON with sorted formatting. Bind its entire
+    # semantic content to the original pre-answer router, as well as its source pin.
+    if (
+        digest(read(source / "router-freeze.json")) != ROUTER_CONTENT
+        or read(source / "summary.json")["dispatch_sha256"] != FROZEN
+    ):
         raise ValueError("dispatch changed")
     done = read(source / "completion-audit.json")
     if not done["complete"] or done["n"] != 32 or done["answers"] != 64:
