@@ -55,7 +55,7 @@ def run(config):
                     length=262144,
                     small_kv_bytes=config.get("small_kv_bytes", 13 * 2**30),
                     mini_kv_bytes=config.get("mini_kv_bytes", 6 * 2**30),
-                    receiver_max_model_len=8192,
+                    receiver_max_model_len=config.get("receiver_max_model_len", 8192),
                 ),
                 root,
             )
