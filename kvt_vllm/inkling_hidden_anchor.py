@@ -41,36 +41,48 @@ def features(record, visit, stream, anchors, lags=4):
     return values.flatten(1)
 
 
-@torch.inference_mode()
-def predict_anchors(directory, record, *, device="cpu"):
-    """Return sparse GLOBAL cache rows at original positions for a memory builder.
+class HiddenAnchorProjector:
+    """Verify/load the immutable adapter once for a complete mapping stage.
 
     This does not fabricate local cache/conv state or restore a full prefix.
     A receiver must explicitly supply native opening/suffix repair and retain
     the original-position ledger when packing these rows into memory slots.
     """
-    root = Path(directory)
-    index = json.loads((root / "index.json").read_text())
-    design = index["design"]
-    _require(index["complete"] is True and design["format"] == "inkling-hidden-anchor-global-kv-v1",
-             "incomplete or foreign hidden anchor adapter")
-    _require(record["format"] == FORMAT and record["identity"]["model_revision"] == design["source"]["revision"]
-             and record["lags"] == design["lags"], "hidden anchor source/semantics mismatch")
-    positions = record.get("anchors")
-    if positions is None:
-        positions, _ = anchor_positions(record["length"], record["stride"], record["lags"])
-    states = {}
-    for key, ref in index["maps"].items():
-        path = root / ref["path"]
-        _require(file_digest(path) == ref["sha256"], "hidden anchor weights changed")
-        weights = torch.load(path, weights_only=True, mmap=True, map_location="cpu")
-        x = features(record, weights["source_visit"], weights["stream"], positions, weights["lags"])
-        result = (x.to(device) @ weights["W"].to(device)).bfloat16().cpu()
-        _require(bool(torch.isfinite(result).all()), "nonfinite predicted memory anchors")
-        states[key] = result
-    return {"positions": positions, "states": states, "source_identity": record["identity"],
-            "input_ids_sha256": record["input_ids_sha256"], "adapter_index_sha256": file_digest(root / "index.json"),
-            "target": design["target"], "scope": "sparse global anchors; native local state repair required"}
+
+    def __init__(self, directory, *, device="cpu"):
+        root = Path(directory)
+        index = json.loads((root / "index.json").read_text())
+        self.design, self.device = index["design"], device
+        _require(index["complete"] is True and self.design["format"] == "inkling-hidden-anchor-global-kv-v1",
+                 "incomplete or foreign hidden anchor adapter")
+        self.index_sha256 = file_digest(root / "index.json")
+        self.weights = {}
+        for key, ref in index["maps"].items():
+            path = root / ref["path"]
+            _require(file_digest(path) == ref["sha256"], "hidden anchor weights changed")
+            weights = torch.load(path, weights_only=True, mmap=True, map_location="cpu")
+            self.weights[key] = {**weights, "W": weights["W"].to(device)}
+
+    @torch.inference_mode()
+    def predict(self, record):
+        _require(record["format"] == FORMAT and record["identity"]["model_revision"] == self.design["source"]["revision"]
+                 and record["lags"] == self.design["lags"], "hidden anchor source/semantics mismatch")
+        positions = record.get("anchors")
+        if positions is None:
+            positions, _ = anchor_positions(record["length"], record["stride"], record["lags"])
+        states = {}
+        for key, weights in self.weights.items():
+            x = features(record, weights["source_visit"], weights["stream"], positions, weights["lags"])
+            result = (x.to(self.device) @ weights["W"]).bfloat16().cpu()
+            _require(bool(torch.isfinite(result).all()), "nonfinite predicted memory anchors")
+            states[key] = result
+        return {"positions": positions, "states": states, "source_identity": record["identity"],
+                "input_ids_sha256": record["input_ids_sha256"], "adapter_index_sha256": self.index_sha256,
+                "target": self.design["target"], "scope": "sparse global anchors; native local state repair required"}
+
+
+def predict_anchors(directory, record, *, device="cpu"):
+    return HiddenAnchorProjector(directory, device=device).predict(record)
 
 
 class HiddenAnchorWorker(InklingRPCWorkerExtension):

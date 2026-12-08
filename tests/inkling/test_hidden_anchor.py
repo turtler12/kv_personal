@@ -94,7 +94,7 @@ def test_real_module_prehook_samples_k_v_not_q_and_tracks_loop_passes(tmp_path, 
     assert not attention._forward_pre_hooks
 
 
-def test_real_file_fit_selection_predict_and_resume(tmp_path):
+def test_real_file_fit_selection_predict_and_resume(tmp_path, monkeypatch):
     from scripts import inkling_hidden_anchor_fit as fit
     from scripts import inkling_ridge_fit as ridge
 
@@ -154,5 +154,10 @@ def test_real_file_fit_selection_predict_and_resume(tmp_path):
     prediction = anchor.predict_anchors(roots['adapter'], hidden)
     assert prediction['positions'].tolist() == [0, 8, 16]
     torch.testing.assert_close(prediction['states']['1.cached_k'].float(), target[anchors], atol=0.07, rtol=0.03)
+    resident = anchor.HiddenAnchorProjector(roots['adapter'])
+    with monkeypatch.context() as patch:
+        patch.setattr(anchor.torch, 'load', lambda *a, **k: pytest.fail('resident prediction reloaded adapter'))
+        patch.setattr(anchor, 'file_digest', lambda *a: pytest.fail('resident prediction rehashed adapter'))
+        assert torch.equal(resident.predict(hidden)['states']['1.cached_k'], prediction['states']['1.cached_k'])
     fit.run(args)
     assert json.loads((roots['adapter']/'index.json').read_text()) == report

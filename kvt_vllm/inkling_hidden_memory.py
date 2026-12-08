@@ -21,8 +21,7 @@ import torch
 from kvt_vllm import inkling_map as mapping
 from kvt_vllm import inkling_pilot as pilot
 from kvt_vllm.inkling_hidden_anchor import FORMAT as HIDDEN_FORMAT
-from kvt_vllm.inkling_hidden_anchor import predict_anchors
-from kvt_vllm.inkling_sparse_memory import anchor_positions
+from kvt_vllm.inkling_hidden_anchor import HiddenAnchorProjector
 from kvt_vllm.inkling_training import STATES
 from kvt_vllm.inkling_transfer import atomic_write, digest, file_digest
 from kvt_vllm.inkling_worker import FORMAT, VERSION, _require
@@ -30,6 +29,8 @@ from kvt_vllm.inkling_worker import FORMAT, VERSION, _require
 
 def prepare(template, tokenizer):
     pilot.check_plan(template)
+    _require(template.get("policy", {}).get("sparse") is True,
+             "require an existing genuine sparse-anchor comparison plan")
     items = []
     for job in template["items"]:
         original = job["replay"]["original_boundary"]
@@ -39,8 +40,12 @@ def prepare(template, tokenizer):
         _require(end == head + original["mapped_context_tokens"] and digest(ids[:end]) == memory["source_ids_sha256"],
                  "wide evidence source prefix differs from original document")
         spans = memory["native_evidence_spans"]
-        budget = template["policy"]["slots"]
-        selected = anchor_positions(ids, head, end, spans, tokenizer, budget)
+        bins = memory["bins"]
+        _require(all(type(a) is int and type(b) is int and head <= a < end and b == a + 1 for a, b in bins),
+                 "comparison must contain actual unpooled source positions")
+        selected = [a for a, _ in bins]
+        _require(selected == sorted(set(selected)) and 0 < len(selected) <= template["policy"]["slots"],
+                 "comparison anchor positions/budget mismatch")
         _require(all(not any(a <= p < b for a, b in spans) for p in selected), "anchor duplicates native evidence")
         suffix = job["boundary"]["input_ids"][job["prefix_length"]:]
         new_ids = ids[:head] + [ids[p] for p in selected] + suffix
@@ -62,7 +67,7 @@ def prepare(template, tokenizer):
         items.append(actual)
     return pilot.freeze_plan({"kind": "quality", "quality": template["quality"], "items": items,
                               "source_plan_sha256": template.get("source_plan_sha256"),
-                              "wide_evidence_plan_sha256": template["plan_sha256"],
+                              "sparse_anchor_comparison_plan_sha256": template["plan_sha256"],
                               "policy": {**template["policy"], "hidden_anchors": True,
                                          "sparse": True, "local_conv_initialization": "zero_then_native_suffix_repair"}})
 
@@ -143,7 +148,10 @@ def map_memory(args, plan, root):
     target = [{**s, "streams": [tuple(pair) for pair in s["streams"]]} for s in small["signature"]]
     adapter_sha = file_digest(args.adapter / "index.json")
     adapter_id = digest(["genuine-hidden-global-anchors-v1", adapter_sha])
-    report = dict(plan_sha256=plan["plan_sha256"], mapper_digest=adapter_id, items={})
+    started_load = time.perf_counter()
+    projector = HiddenAnchorProjector(args.adapter, device=args.device)
+    report = dict(plan_sha256=plan["plan_sha256"], mapper_digest=adapter_id, items={},
+                  adapter_load_and_verify_wall_seconds=time.perf_counter() - started_load)
     for job in plan["items"]:
         started = time.perf_counter()
         ref = capture_index["records"][job["uid"]]
@@ -153,7 +161,7 @@ def map_memory(args, plan, root):
         m = job["memory"]
         _require(record["input_ids_sha256"] == m["source_ids_sha256"] and record["length"] == m["source_length"]
                  and record["anchors"].tolist() == m["source_anchor_positions"], "hidden source positions/prefix mismatch")
-        predicted = predict_anchors(args.adapter, record, device=args.device)
+        predicted = projector.predict(record)
         _require(predicted["target"]["revision"] == small["identity"]["model_revision"], "hidden Small revision mismatch")
         ids = job["boundary"]["input_ids"][:job["prefix_length"]]
         head = job["boundary"]["native_head_tokens"]

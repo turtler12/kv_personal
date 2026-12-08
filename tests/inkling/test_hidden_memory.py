@@ -23,8 +23,8 @@ def test_prepare_preserves_exact_wide_evidence_and_omitted_anchor_positions():
     boundary = dict(input_ids=ids, input_ids_sha256=digest(ids), native_head_tokens=12,
                     mapped_context_tokens=128, native_suffix_tokens=7, prompt_sha256='canonical')
     original = _job('dev', boundary, {'max_tokens': 2048}, item_id='dev', messages=[])
-    wide = compact_job(original, Tokenizer(), 32, 2048, short_fraction=0.9)
-    plan = freeze_plan(dict(kind='quality', quality={}, items=[wide], policy={'slots': 32}))
+    wide = compact_job(original, Tokenizer(), 32, 2048, short_fraction=0.9, sparse=True)
+    plan = freeze_plan(dict(kind='quality', quality={}, items=[wide], policy={'slots': 32, 'sparse': True}))
     changed = memory.prepare(plan, Tokenizer())
     actual = changed['items'][0]
     assert actual['boundary']['input_ids'][actual['prefix_length']:] == wide['boundary']['input_ids'][wide['prefix_length']:]
@@ -33,10 +33,14 @@ def test_prepare_preserves_exact_wide_evidence_and_omitted_anchor_positions():
     assert m['source_length'] == original['prefix_length']
     assert m['source_ids_sha256'] == digest(ids[:original['prefix_length']])
     assert m['source_future_lookahead'] is False
+    assert m['bins'] == wide['memory']['bins']
     assert all(not any(a <= pos < b for a, b in m['native_evidence_spans']) for pos in m['source_anchor_positions'])
     assert all(0 <= pos < m['source_length'] for pos in m['source_anchor_positions'])
     assert len(m['source_anchor_positions']) <= 32
     assert actual['generation'] == original['generation']
+    invalid = freeze_plan(dict(kind='quality', quality={}, items=[wide], policy={'slots': 32}))
+    with pytest.raises(ValueError, match='existing genuine sparse'):
+        memory.prepare(invalid, Tokenizer())
 
 
 def test_eight_rank_snapshot_global_values_opening_and_zero_local_repair():
