@@ -49,6 +49,15 @@ def quality_inputs():
     return manifest, ledger, config
 
 
+def test_repair_counts_context_moved_into_native_suffix():
+    original = quality_inputs()[1]["items"][0]
+    assert p.recomputed_context_tokens(original, original) == 0
+    repaired = dict(original, native_suffix_tokens=6, mapped_context_tokens=2)
+    assert p.recomputed_context_tokens(repaired, original) == 2
+    with pytest.raises((RuntimeError, ValueError), match="native suffix"):
+        p.recomputed_context_tokens(dict(repaired, native_suffix_tokens=5), original)
+
+
 def test_quality_keeps_head_document_positions_and_variable_native_suffix():
     plan = p.prepare_quality(*quality_inputs())
     job = plan["items"][0]

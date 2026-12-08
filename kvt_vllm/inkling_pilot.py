@@ -346,7 +346,19 @@ def parsed_quality(llm, job, output, revision):
     return response
 
 
+def recomputed_context_tokens(boundary, original):
+    """Count frozen document tokens that moved into the receiver's suffix."""
+    _require(boundary["input_ids_sha256"] == original["input_ids_sha256"]
+             and boundary["native_head_tokens"] == original["native_head_tokens"],
+             "repair must preserve the frozen prompt and opening")
+    count = original["mapped_context_tokens"] - boundary["mapped_context_tokens"]
+    _require(0 <= count == boundary["native_suffix_tokens"] - original["native_suffix_tokens"],
+             "repair must move mapped context into the native suffix")
+    return count
+
+
 def generate_stage(args, plan, root):
+    originals = {b["uid"]: b for b in plan["quality"]["ledger"]["items"]} if plan["kind"] == "quality" else {}
     role = "mini" if args.arm == "small" else "small"
     llm, info = open_engine(args, root / role, plan)
     mapping = json.loads((root / "mapping.json").read_text()) if args.arm == "mapped" else None
@@ -392,7 +404,8 @@ def generate_stage(args, plan, root):
                 if mapping:
                     response["transfer"] = {"mapper_digest": mapping["mapper_digest"],
                         "source_revision": entry["translation"]["source_identity"]["model_revision"],
-                        "target_revision": args.revision, "target_native_context_tokens": 0,
+                        "target_revision": args.revision, "target_native_context_tokens":
+                            recomputed_context_tokens(job["boundary"], originals[job["uid"]]),
                         **{k: job["boundary"][k] for k in ("mapped_context_tokens", "native_head_tokens",
                            "native_suffix_tokens", "input_ids_sha256", "prompt_sha256", "rendered_prompt_sha256")}}
                 attempt["response"] = response
