@@ -48,11 +48,15 @@ the service total. This is a panel-specific result, not a claim about other leng
 The separate `frozen_question_bearing_length` gate uses the frozen generated RULER
 screen: three fixed task families at each of 64K, 128K and 256K. It requires all three
 original questions at the claimed length, at least one genuine routed transfer, and
-positive aggregate benefit both across all three and within genuine transfers. It
+at least 1.5× aggregate speedup over stock native Small across all three, plus
+positive benefit within genuine transfers and against the co-resident baseline. It
 checks co-resident controls, dedicated eager controls, and stock compiled native
 Small separately. The stock baseline must prove uncached original-token computation
 from its archived before/after metrics. Forced-transfer diagnostics cannot qualify
-the router. Full answer requests cannot substitute for streamed first-token timing.
+the router. Full answer requests cannot substitute for streamed first-token timing. The same
+three officially scored answers must retain every native Small full-credit result
+(with at least one such result) and average within 3 percentage points of native.
+Score ties and the three-case denominator are explicit; no population claim is made.
 This gate explicitly makes **no full development-panel throughput claim** and no
 claim to reproduce official website quality scores. It pins the original nine-case
 plan, route freeze and input manifest before using the measured results.
@@ -73,7 +77,8 @@ created by preparation. A later explicit selection writes `release-request.json`
 
 For a length-specific request, set `timing_claim_scope: frozen_question_bearing_length`
 and pin `timing_window`, `long_context_plan_sha256`, `long_context_route_sha256` and
-`long_context_input_manifest_sha256`. Its timing directory contains the complete
+`long_context_input_manifest_sha256`, plus `long_quality_directory` and
+`long_quality_receipt_sha256`. Its timing directory contains the complete
 `long9-evidence.tar.gz` and `verified.json`; standalone evidence is inside this archive,
 so separate standalone-directory fields are not used for this scope.
 
@@ -88,3 +93,25 @@ QA/interesting flags are uploaded with SHA readback verification under
 `day2-20261208/confirmation/lexical/`.
 
 Length-only runtime, sealed archive and original development artifacts remain unchanged.
+
+## Frozen automatic selection
+
+The pre-answer selection policy is immutable at
+`confirmation-lexical/selection-policy.json` (SHA
+`a8f7ab4b4511a34fb6e5cd0fc24b02b6e74e20cbafb2fcacf9dc4d10ca555480`).
+It was frozen before any long9 answer files existed. The detached
+`scripts.inkling_confirmation_select` first checks the complete matched development
+panel, then the smallest qualifying long window: 64K, 128K, 256K. Failed criteria
+are recorded. It writes a hashed request only after all gates pass; the independent
+runner recomputes every gate before claiming the shared once-only release guard.
+If no candidate qualifies, confirmation stays sealed.
+
+Long-window quality is recomputed from the actual archived full answers and the
+pre-query reference manifest. The repository RULER harness score is primary
+(non-stop or looped responses score zero); the raw canonical substring-match score
+is retained separately. Native Mini, native Small, routed and explicitly reused
+forced diagnostics keep their full text, token IDs and finish/cap metadata. The
+three-case gate requires at least one native Small full-credit result, no loss of
+any such result, and an average quality gap no worse than 3 percentage points.
+Ties do not imply identical answers. Passing the sealed64 panel can test general
+retention; it cannot establish long-window generalization from three examples.

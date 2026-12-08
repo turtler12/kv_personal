@@ -332,8 +332,38 @@ def verify_standalone(directory, expected_receipt, native, timing, timing_deploy
     )
 
 
+def verify_long_quality(request):
+    from scripts.inkling_long_quality_score import load_archive, qualify_window, score_members
+
+    root = Path(request["long_quality_directory"])
+    receipt = read(root / "verified.json")
+    names = ("summary.json", "paired.jsonl", "source-receipt.json", "scorer-pins.json")
+    if (
+        sha(root / "verified.json") != request["long_quality_receipt_sha256"]
+        or not receipt["readback_verified"]
+        or any(receipt["files"][name] != sha(root / name) for name in names)
+    ):
+        raise ValueError("same-window quality lacks pinned official readback")
+    members, source, _ = load_archive(Path(request["timing_directory"]))
+    if read(root / "source-receipt.json") != source:
+        raise ValueError("long quality and timing use different evidence archives")
+    summary, paired = score_members(members)
+    if (
+        read(root / "summary.json") != summary
+        or [json.loads(line) for line in (root / "paired.jsonl").read_text().splitlines()] != paired
+    ):
+        raise ValueError("saved long quality differs from canonical recomputation")
+    qualification = qualify_window(paired, request["timing_window"])
+    if not qualification["qualified"]:
+        raise ValueError("same-window n3 quality fails predeclared retention/gap rule")
+    return qualification
+
+
 def qualify(request, config):
     verify_runtime(request, config)
+    selection_pin = "a8f7ab4b4511a34fb6e5cd0fc24b02b6e74e20cbafb2fcacf9dc4d10ca555480"
+    if request["selection_policy_sha256"] != selection_pin or sha(config["selection_policy_file"]) != selection_pin:
+        raise ValueError("pre-answer release-selection rule changed")
     source = Path(request["development_directory"])
     receipt = read(source / "verified.json")
     if (
@@ -358,6 +388,7 @@ def qualify(request, config):
 
         members = archive_members(request["timing_directory"], request["timing_receipt_sha256"])
         timing = verify_length(members, request, quality)
+        timing["same_window_quality"] = verify_long_quality(request)
         standalone = dict(
             scope="same three question-bearing originals at the declared length",
             deployment=timing["standalone_deployment"],

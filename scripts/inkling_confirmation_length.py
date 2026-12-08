@@ -303,7 +303,10 @@ def verify_length(members, request, quality, *, require_benefit=True):
         }
         for name, rows in [("all_three", pairs), ("genuine_transfers", transferred)]
     }
-    benefit = all(v > 1 for group in ratios.values() for v in group.values())
+    benefit = (
+        all(v > 1 for group in ratios.values() for v in group.values())
+        and ratios["all_three"]["optimized_native_ms"] >= 1.5
+    )
     if require_benefit and not benefit:
         raise ValueError("no measured length-specific service AND transfer benefit against both native baselines")
     return dict(
@@ -321,6 +324,7 @@ def verify_length(members, request, quality, *, require_benefit=True):
         standalone_optimized=not standalone["settings"]["enforce_eager"],
         optimized_native_deployment=stock_deployment,
         optimized_native_comparison_required=True,
+        minimum_total_optimized_native_speedup=1.5,
         development_panel_speed_claim=False,
         official_website_score_claim=False,
         synthetic_diagnostic=True,
