@@ -5,8 +5,11 @@ from __future__ import annotations
 import copy
 
 from scripts import inkling_quality as quality
-from scripts.inkling_confirmation_release import CHECKPOINT_SHA256, MINI_REVISION, SMALL_REVISION
 from scripts.inkling_score_candidate import plan_digest
+
+CHECKPOINT_SHA256 = "485065f8099b4abf9582553f2a25f38e1f4af20c69e90f548d2d57f596ff4b80"
+MINI_REVISION = "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
+SMALL_REVISION = "885d78bfca61a7e9a498e33cfa7ad35850533b8c"
 
 PLAN = "a409b3d84e47e57f1d44905e7187f03337f6fcab56cb3dffd40d0b588f81b3f0"
 ORIGINAL = "2837f7b788336c5244f3113b097747cf2c71b2e71f6d9478e879561689875d93"
