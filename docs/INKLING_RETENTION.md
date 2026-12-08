@@ -242,3 +242,9 @@ At **256K**, the same frozen service took **9.704 s** versus native **36.011 s**
 
 
 On the same selector’s **64 development prompts**, stock Small took **17.850 s** versus **28.173 s** for the routed service (**0.634×**). The 22 genuine transfers cost **20.602 s** versus stock **7.434 s**. The other 42 went to native Small. Transfer covered **58.6%** of the original input tokens. Each prompt contributed one first-token timing per service, and the native control used the same eight H100s. The long-window gain and the mixed-workload slowdown describe different prompt distributions.
+
+### Ranking natural passages by Mini’s likelihood of the question
+
+On the same six LongBench2 documents, Mini scored the original question after each of 32 candidate passages. Half came from lexical retrieval and half from uniformly spaced locations. Small received up to 3,072 selected evidence tokens. The mapped arm also loaded 32 translated cache slots. Ranking took an average of **1.438 s** per document, plus **0.056 s** for the CPU shortlist.
+
+With 128 output tokens, native Mini scored **0/6**, native Small **1/6**, passages alone **3/6**, and mapped **2/6**. The slots helped one answer and hurt two. On the company-report question, both native Small and passages alone answered C correctly. Adding the slots exhausted the output budget and lost credit. The production router used native Small on all six documents. The ranking and mapped results describe a forced intervention. The original Q/As and flags are archived under private R2 `development-diagnostics/query-likelihood-natural6-v1/`.
