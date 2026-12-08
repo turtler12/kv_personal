@@ -70,7 +70,11 @@ def main(config):
                 fcntl.flock(lease, fcntl.LOCK_UN)
                 time.sleep(15)
             save(root / "status.json", dict(stage="timing_the_frozen_dev64_pairs"))
-            run_profile(config, dict(length=32768, small_kv_bytes=6 * 1024**3, mini_kv_bytes=6 * 1024**3), root)
+            run_profile(
+                config,
+                dict(length=32768, small_kv_bytes=config.get("small_kv_bytes", 6 * 1024**3), mini_kv_bytes=6 * 1024**3),
+                root,
+            )
         profile = root / "profiles/32768"
         outcome = json.loads((profile / "outcome.json").read_text())
         pkg = root / "paired-panel.tar.gz"
