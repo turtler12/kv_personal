@@ -151,3 +151,24 @@ def test_publisher_checks_all_members_and_publishes_receipt_last(tmp_path, monke
     assert result["readback_verified"] is True and result["window"] == 131072
     assert [c[0] for c in calls] == ["evidence.tar.gz", "complete.json"]
     assert (tmp_path / "publication.json").is_file()
+
+
+def test_export_preserves_pinned_baseline_inspection_but_omits_live_environment(tmp_path):
+    out = tmp_path / "131072"
+    for name, value in [
+        ("baseline/source/standalone/131072/mini/measurement-inspect.json", {"pinned_reference": True}),
+        ("profiles/131072/measurement-inspect.json", {"live_environment": "omit"}),
+        ("preflight.json", {"frozen": True}),
+        ("status.json", {"stage": "complete"}),
+    ]:
+        path = out / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        runner.save(path, value)
+    (tmp_path / "code.tar.gz").write_bytes(b"code-pin")
+    code = tmp_path / "code/scripts"
+    code.mkdir(parents=True)
+    (code / "inkling_anchor_speed_verify.py").write_text("verifier")
+    runner.export(dict(output=str(tmp_path), export=str(tmp_path / "exports"), code=str(tmp_path / "code")), out)
+    with tarfile.open(tmp_path / "exports/131072/evidence.tar.gz") as stream:
+        assert "baseline/source/standalone/131072/mini/measurement-inspect.json" in stream.getnames()
+        assert "profiles/131072/measurement-inspect.json" not in stream.getnames()

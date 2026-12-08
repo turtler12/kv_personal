@@ -226,7 +226,7 @@ def export(config, out):
             if p.is_file()
             and "reference-extracted" not in p.parts
             and "store" not in p.parts
-            and not p.name.endswith("-inspect.json")
+            and (not p.name.endswith("-inspect.json") or p.relative_to(out).parts[:2] == ("baseline", "source"))
             and p.suffix not in (".pt", ".bin")
         ]
         for p in sorted(candidates):
