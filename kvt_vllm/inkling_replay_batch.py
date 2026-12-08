@@ -169,7 +169,7 @@ def run(args, engine=None, receiver_root=None):
                                 source_revision=t["entry"]["translation"]["source_identity"]["model_revision"],
                                 target_revision=args.revision,
                                 target_native_context_tokens=pilot.recomputed_context_tokens(
-                                    boundary, originals[job["uid"]]
+                                    boundary, originals[job["uid"]], mapping_entry=t["entry"]
                                 ),
                                 **{
                                     k: boundary[k]

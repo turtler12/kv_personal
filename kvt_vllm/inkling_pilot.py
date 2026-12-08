@@ -363,14 +363,44 @@ def parsed_quality(llm, job, output, revision):
     return response
 
 
-def recomputed_context_tokens(boundary, original):
-    """Count frozen document tokens that moved into the receiver's suffix."""
+def recomputed_context_tokens(boundary, original, *, mapping_entry=None):
+    """Count exact frozen context moved into native opening and/or suffix."""
     _require(boundary["input_ids_sha256"] == original["input_ids_sha256"]
-             and boundary["native_head_tokens"] == original["native_head_tokens"],
-             "repair must preserve the frozen prompt and opening")
+             and boundary["input_ids"] == original["input_ids"]
+             and digest(boundary["input_ids"]) == original["input_ids_sha256"],
+             "repair must preserve the exact frozen prompt IDs")
+    for value in (boundary, original):
+        parts = [value[k] for k in ("native_head_tokens", "mapped_context_tokens", "native_suffix_tokens")]
+        _require(all(type(p) is int for p in parts) and parts[0] >= 0 and min(parts[1:]) > 0
+                 and sum(parts) == len(value["input_ids"]), "repair native suffix/head partition is invalid")
+    head = boundary["native_head_tokens"] - original["native_head_tokens"]
+    suffix = boundary["native_suffix_tokens"] - original["native_suffix_tokens"]
     count = original["mapped_context_tokens"] - boundary["mapped_context_tokens"]
-    _require(0 <= count == boundary["native_suffix_tokens"] - original["native_suffix_tokens"],
-             "repair must move mapped context into the native suffix")
+    _require(head >= 0 and suffix >= 0 and 0 <= count == head + suffix,
+             "repair must move mapped context into the native suffix/head")
+    if head:
+        _require(isinstance(mapping_entry, dict) and "interior" in mapping_entry,
+                 "expanded native head requires physical interior audit")
+        audit, receipt = mapping_entry["interior"], mapping_entry["translation"]
+        a, b = boundary["native_head_tokens"], len(boundary["input_ids"]) - boundary["native_suffix_tokens"]
+        identity = receipt["target_identity"]
+        world = identity["world"]
+        _require(audit["coverage"]["native_head"] == [0, a]
+                 and audit["coverage"]["translated"] == [a, b]
+                 and audit["coverage"]["native_suffix"] == [b, len(boundary["input_ids"])]
+                 and audit["coverage"]["original_ids_sha256"] == original["input_ids_sha256"]
+                 and receipt["native_head_tokens"] == a and receipt["translated_context_tokens"] == b-a
+                 and len(audit["bitwise_native_rows_per_rank"]) == world
+                 and all(n > 0 for n in audit["bitwise_native_rows_per_rank"]), "interior native head coverage mismatch")
+        for field, length in (("native_head_rank_receipts", a), ("translated_rank_receipts", b)):
+            ranks = audit[field]
+            _require(len(ranks) == world and all(r["rank"] == i and r["world"] == world
+                     and r["identity"] == identity and r["prefix_length"] == length
+                     and r["prefix_sha256"] == digest(boundary["input_ids"][:length])
+                     and r["bytes"] > 0 and len(r["sha256"]) == 64 for i, r in enumerate(ranks)),
+                     "interior physical rank receipts mismatch")
+        _require(audit["translated_rank_receipts"] == mapping_entry["rank_receipts"],
+                 "interior audit describes another mapped artifact")
     return count
 
 
@@ -423,7 +453,7 @@ def generate_stage(args, plan, root, *, engine=None, receiver_root=None):
                     response["transfer"] = {"mapper_digest": mapping["mapper_digest"],
                         "source_revision": entry["translation"]["source_identity"]["model_revision"],
                         "target_revision": args.revision, "target_native_context_tokens":
-                            recomputed_context_tokens(job["boundary"], originals[job["uid"]]),
+                            recomputed_context_tokens(job["boundary"], originals[job["uid"]], mapping_entry=entry),
                         **{k: job["boundary"][k] for k in ("mapped_context_tokens", "native_head_tokens",
                            "native_suffix_tokens", "input_ids_sha256", "prompt_sha256", "rendered_prompt_sha256")}}
                 attempt["response"] = response
