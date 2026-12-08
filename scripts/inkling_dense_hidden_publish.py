@@ -25,6 +25,9 @@ def remote_sha(remote):
 def publish(config):
     cache = Path(config["cache"])
     cache.mkdir(parents=True, exist_ok=True)
+    directory = config.get("export_name", "dense-hidden-local-methodology")
+    if Path(directory).name != directory or directory in {"", ".", ".."}:
+        raise ValueError("invalid export directory")
     deadline = time.monotonic() + 172800
     while time.monotonic() < deadline:
         pulled = sp.run(
@@ -35,7 +38,7 @@ def publish(config):
                 "--delay-updates",
                 "-e",
                 config["rsync_ssh"],
-                config["primary"] + ":dense-hidden-local-methodology/",
+                config["primary"] + ":" + directory + "/",
                 str(cache) + "/",
             ]
         )
