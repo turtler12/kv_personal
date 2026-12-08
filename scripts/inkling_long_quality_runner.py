@@ -71,7 +71,7 @@ def standalone(config, spec, root, role):
             phase=phase,
             window=spec["length"],
             answers=3,
-            timing_controls=0,
+            timing_controls=3 if role == "small" else 0,
             full_original_inputs=True,
             donor_capture=False,
         ),

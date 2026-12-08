@@ -199,35 +199,46 @@ def standalone(args, bundle, jobs, role):
     records = []
     for job in jobs:
         uid = job["uid"]
-        phase = "answer"
-        nonce = uuid.uuid4().hex
-        name = digest([uid, phase, "standalone-" + role])
-        with (args.output / (name + ".intent.json")).open("x") as f:
-            json.dump(dict(uid=uid, phase=phase, role=role), f)
-        body = dict(nonce=nonce, input_ids=job["boundary"]["input_ids"])
-        began = time.perf_counter()
-        terminal = client.call("/answer", dict(body, job=job))
-        receipt = dict(client_ttft_ms=None, answer_end_to_end_ms=1000 * (time.perf_counter() - began))
-        receipt.update(
-            uid=uid,
-            source_task=job["source_task"],
-            scope=SCOPE,
-            arm="native_" + role,
-            measurement_kind=phase,
-            standalone=True,
-            standalone_mode="eager native API",
-            deployment_sha256=client.metadata["deployment_sha256"],
-            identity=client.metadata["identity"],
-            nonce=nonce,
-            status="ok",
-            terminal=terminal,
-            original_input_ids_sha256=job["boundary"]["input_ids_sha256"],
-            actual_input_ids=job["boundary"]["input_ids"],
-            full_original_input=True,
-            full_native_reference_never_used_as_donor=True,
-        )
-        atomic_write(args.output / (name + ".json"), receipt)
-        records.append(dict(uid=uid, phase=phase, file=name + ".json"))
+        for phase in ["timing", "answer"] if role == "small" else ["answer"]:
+            nonce = uuid.uuid4().hex
+            name = digest([uid, phase, "standalone-" + role])
+            with (args.output / (name + ".intent.json")).open("x") as f:
+                json.dump(dict(uid=uid, phase=phase, role=role), f)
+            body = dict(nonce=nonce, input_ids=job["boundary"]["input_ids"])
+            began = time.perf_counter()
+            if phase == "answer":
+                terminal = client.call("/answer", dict(body, job=job))
+                receipt = dict(client_ttft_ms=None, answer_end_to_end_ms=1000 * (time.perf_counter() - began))
+            else:
+                client.call("/begin", dict(nonce=nonce))
+                receipt = {}
+
+                def first(tokens, receipt=receipt, began=began):
+                    receipt.update(client_ttft_ms=1000 * (time.perf_counter() - began), token_ids=tokens)
+
+                terminal = client.generate(body, first)
+                _require(receipt["token_ids"] == terminal["token_ids"], "native stream mismatch")
+                receipt["prefill_to_logits_ms"] = terminal["prefill_timing"]["prefill_to_logits_ms"]
+            receipt.update(
+                uid=uid,
+                source_task=job["source_task"],
+                scope=SCOPE,
+                arm="native_" + role,
+                measurement_kind=phase,
+                standalone=True,
+                standalone_mode="eager native API",
+                deployment_sha256=client.metadata["deployment_sha256"],
+                identity=client.metadata["identity"],
+                nonce=nonce,
+                status="ok",
+                terminal=terminal,
+                original_input_ids_sha256=job["boundary"]["input_ids_sha256"],
+                actual_input_ids=job["boundary"]["input_ids"],
+                full_original_input=True,
+                full_native_reference_never_used_as_donor=True,
+            )
+            atomic_write(args.output / (name + ".json"), receipt)
+            records.append(dict(uid=uid, phase=phase, file=name + ".json"))
     atomic_write(
         args.output / "summary.json",
         dict(
@@ -237,7 +248,7 @@ def standalone(args, bundle, jobs, role):
             declared_window=args.length,
             records=records,
             complete_answers=3,
-            complete_timing_controls=0,
+            complete_timing_controls=3 if role == "small" else 0,
             plan_sha256=bundle["plan"]["plan_sha256"],
         ),
     )
