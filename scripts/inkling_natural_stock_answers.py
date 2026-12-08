@@ -10,10 +10,21 @@ from scripts import inkling_vllm_native_timing as native
 from scripts.inkling_compact_timing_runner import save
 
 
-def collect(root, jobs, deployment, *, opener=urllib.request.urlopen, clock=time.perf_counter):
+def collect(
+    root,
+    jobs,
+    deployment,
+    *,
+    opener=urllib.request.urlopen,
+    clock=time.perf_counter,
+    answer_budget=128,
+    maximum_answer_seconds=None,
+):
     root = root / "answers"
     root.mkdir(exist_ok=False)
     for job in jobs:
+        if job["generation"] != dict(max_tokens=answer_budget, temperature=0, seed=42):
+            raise ValueError("stock answer generation differs from declared budget")
         ids = job["boundary"]["input_ids"]
         key = native.sha(native.canonical(job["uid"]))
         with (root / (key + ".intent.json")).open("x") as f:
@@ -23,7 +34,7 @@ def collect(root, jobs, deployment, *, opener=urllib.request.urlopen, clock=time
             prompt=ids,
             stream=True,
             stream_options=dict(include_usage=True),
-            max_tokens=128,
+            max_tokens=answer_budget,
             temperature=0,
             seed=42,
             n=1,
@@ -48,6 +59,7 @@ def collect(root, jobs, deployment, *, opener=urllib.request.urlopen, clock=time
             scope="stock compiled native Small full answer; independent of one-token timing",
         )
         tokens = []
+        milestones = {}
         done = False
         finish = None
         usage = {}
@@ -57,8 +69,10 @@ def collect(root, jobs, deployment, *, opener=urllib.request.urlopen, clock=time
                 data=json.dumps(payload).encode(),
                 headers={"Content-Type": "application/json", "Accept": "text/event-stream"},
             )
-            with opener(request, timeout=1800) as response:
+            with opener(request, timeout=min(1800, maximum_answer_seconds or 1800)) as response:
                 for raw in response:
+                    if maximum_answer_seconds is not None and clock() - started > maximum_answer_seconds:
+                        raise TimeoutError("bounded native answer exceeded measured wall-time allowance")
                     line = raw.decode().strip()
                     if not line.startswith("data:"):
                         continue
@@ -77,12 +91,16 @@ def collect(root, jobs, deployment, *, opener=urllib.request.urlopen, clock=time
                         if new and row["answer_streamed_first_token_ms"] is None:
                             row["answer_streamed_first_token_ms"] = 1000 * (clock() - started)
                         tokens.extend(new)
+                        if answer_budget != 128:
+                            for count in (128, 256, 512, 1024, 2048):
+                                if len(tokens) >= count and count not in milestones:
+                                    milestones[count] = 1000 * (clock() - started)
                         if choice.get("finish_reason"):
                             finish = choice["finish_reason"]
             if not (
                 done
                 and finish in {"stop", "length"}
-                and 0 < len(tokens) <= 128
+                and 0 < len(tokens) <= answer_budget
                 and usage.get("prompt_tokens") == len(ids)
                 and usage.get("completion_tokens") == len(tokens)
             ):
@@ -91,12 +109,20 @@ def collect(root, jobs, deployment, *, opener=urllib.request.urlopen, clock=time
         except Exception as e:
             row["error"] = repr(e)
         row["answer_end_to_end_ms"] = 1000 * (clock() - started)
+        if answer_budget != 128:
+            row["stream_profile"] = dict(
+                token_milestones_ms=milestones,
+                milestone_semantics="first received frame reaching token count",
+                maximum_answer_seconds=maximum_answer_seconds,
+                observed_token_count=len(tokens),
+                observed_token_ids=tokens,
+            )
         save(root / (key + ".raw.json"), row)
         if row["status"] != "ok":
             raise ValueError(row)
 
 
-def parse(directory, inputs, model):
+def parse(directory, inputs, model, *, expected_count=2):
     from types import SimpleNamespace
 
     from transformers import AutoTokenizer
@@ -108,8 +134,8 @@ def parse(directory, inputs, model):
     tokenizer = AutoTokenizer.from_pretrained(str(model), trust_remote_code=True, local_files_only=True)
     token_provider = SimpleNamespace(get_tokenizer=lambda: tokenizer)
     files = list((directory / "answers").glob("*.raw.json"))
-    if len(files) != 2:
-        raise ValueError("expected exactly two stock natural answers")
+    if len(files) != expected_count:
+        raise ValueError("stock natural answer count differs from frozen request subset")
     for file in files:
         raw = json.loads(file.read_text())
         job = jobs[raw["uid"]]
@@ -135,5 +161,6 @@ if __name__ == "__main__":
     p.add_argument("--directory", type=Path, required=True)
     p.add_argument("--inputs", type=Path, required=True)
     p.add_argument("--model", type=Path, required=True)
+    p.add_argument("--expected-count", type=int, default=2)
     a = p.parse_args()
-    parse(a.directory, a.inputs, a.model)
+    parse(a.directory, a.inputs, a.model, expected_count=a.expected_count)

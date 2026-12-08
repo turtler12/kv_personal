@@ -129,7 +129,12 @@ def test_standalone_native_answers_cannot_capture_or_load(tmp_path, monkeypatch)
     monkeypatch.setattr(r, "implementation", lambda: "pin")
     monkeypatch.setattr(r.base, "Client", Client)
     jobs = [
-        dict(uid=str(i), source_task=t, boundary=dict(input_ids=[1, i, 2], input_ids_sha256=r.digest([1, i, 2])))
+        dict(
+            uid=str(i),
+            source_task=t,
+            generation=dict(max_tokens=128, temperature=0, seed=42),
+            boundary=dict(input_ids=[1, i, 2], input_ids_sha256=r.digest([1, i, 2])),
+        )
         for i, t in enumerate(r.TASKS)
     ]
     r.standalone(args, dict(plan=dict(plan_sha256="frozen")), jobs, "mini", identity=lambda: "pin")

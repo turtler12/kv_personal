@@ -98,7 +98,7 @@ def run(config, spec, root, bundle):
             f,
         )
     native.configure_profile("small")
-    native.MAX_MODEL_LEN = spec["length"] + 1
+    native.MAX_MODEL_LEN = spec.get("native_max_model_len", spec["length"] + 1)
     native.CONTAINER = config.get("stock_container_prefix", "inkling-long9-stock-small") + "-" + str(spec["length"])
     native.URL = "http://127.0.0.1:" + str(config["stock_port"])
     command = [
@@ -123,7 +123,7 @@ def run(config, spec, root, bundle):
         "--tensor-parallel-size",
         "8",
         "--max-model-len",
-        str(spec["length"] + 1),
+        str(native.MAX_MODEL_LEN),
         "--gpu-memory-utilization",
         "0.96",
         "--max-num-seqs",
@@ -174,7 +174,16 @@ def run(config, spec, root, bundle):
         if config.get("stock_full_answers", False):
             from scripts.inkling_natural_stock_answers import collect as collect_answers
 
-            collect_answers(directory, jobs, deployment)
+            if "stock_answer_budget" in config:
+                collect_answers(
+                    directory,
+                    jobs,
+                    deployment,
+                    answer_budget=config["stock_answer_budget"],
+                    maximum_answer_seconds=config.get("maximum_answer_seconds"),
+                )
+            else:
+                collect_answers(directory, jobs, deployment)
             parse_command = [
                 "sudo",
                 "-n",
@@ -209,6 +218,8 @@ def run(config, spec, root, bundle):
                 "/inputs.json",
                 "--model",
                 "/model",
+                "--expected-count",
+                str(len(jobs)),
             ]
             with (directory / "answer-parse.log").open("w") as stream:
                 sp.run(parse_command, stdout=stream, stderr=sp.STDOUT, check=True)

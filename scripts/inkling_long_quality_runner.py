@@ -101,7 +101,7 @@ def standalone(config, spec, root, role):
             "--tp",
             str(tp),
             "--max-model-len",
-            str(spec["length"] + 1),
+            str(spec.get("native_max_model_len", spec["length"] + 1)),
             "--kv-bytes",
             str(spec["standalone_" + role + "_kv_bytes"]),
             "--batch-tokens",

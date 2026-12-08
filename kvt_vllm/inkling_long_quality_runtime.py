@@ -58,6 +58,7 @@ def validate_bundle(bundle, length):
 
 class Service(selective.Service):
     scope = SCOPE
+    answer_budget = 128
 
     def implementation_digest(self):
         return implementation()
@@ -72,10 +73,12 @@ class Service(selective.Service):
             isinstance(ids, list)
             and all(type(t) is int and t >= 0 for t in ids)
             and 1 < len(ids)
-            and len(ids) + 128 <= self.maximum,
+            and len(ids) + self.answer_budget <= self.maximum,
             "answer exceeds actual engine capacity",
         )
-        _require(job["generation"] == {"temperature": 0, "seed": 42, "max_tokens": 128}, "generation differs")
+        _require(
+            job["generation"] == {"temperature": 0, "seed": 42, "max_tokens": self.answer_budget}, "generation differs"
+        )
         _require(not any(k in job for k in ("references", "answers", "gold")), "reference leakage")
         # This endpoint is deliberately blocking and never emits a first-token event.
         self.clocks.pop(nonce, None)
@@ -89,7 +92,7 @@ class Service(selective.Service):
             _require(prefix == 0, "unbacked transferred prefix")
         began, started_ns = time.perf_counter(), time.time_ns()
         result = base.pilot.native_generate(self.llm, ids, job["generation"], transfer=transfer)
-        _require(0 < len(result.outputs[0].token_ids) <= 128, "missing/over-budget native answer")
+        _require(0 < len(result.outputs[0].token_ids) <= self.answer_budget, "missing/over-budget native answer")
         loaded = []
         actual = dict(job, boundary=dict(job["boundary"], input_ids=ids, input_ids_sha256=digest(ids)))
         if artifact:
@@ -236,6 +239,7 @@ def standalone(args, bundle, jobs, role, *, scope=SCOPE, identity=implementation
                 actual_input_ids=job["boundary"]["input_ids"],
                 full_original_input=True,
                 full_native_reference_never_used_as_donor=True,
+                generation=dict(job["generation"]),
             )
             atomic_write(args.output / (name + ".json"), receipt)
             records.append(dict(uid=uid, phase=phase, file=name + ".json"))

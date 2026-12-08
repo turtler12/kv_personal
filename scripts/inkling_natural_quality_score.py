@@ -24,18 +24,19 @@ ARMS = ("mini", "small", "routed", "forced_bounded", "eager_small_auxiliary")
 PREFIX = R2 + "/long-context-quality-latency/natural-longbench6-f5012fa29/quality"
 
 
-def score_answer(record, job, ref, arm, expected_ids, revision, stock_deployment=None):
+def score_answer(record, job, ref, arm, expected_ids, revision, stock_deployment=None, *, generation_cap=128):
     terminal = record["terminal"]
     response, tokens = terminal["response"], terminal["token_ids"]
     if (
-        record["uid"] != job["uid"]
+        job["generation"] != dict(max_tokens=generation_cap, temperature=0, seed=42)
+        or record["uid"] != job["uid"]
         or record["status"] != "ok"
         or record["client_ttft_ms"] is not None
         or terminal["actual_input_ids"] != expected_ids
         or response["input_ids_sha256"] != digest(expected_ids)
         or response["raw_output_ids"] != tokens
         or response["gen_tokens"] != len(tokens)
-        or not 0 < len(tokens) <= 128
+        or not 0 < len(tokens) <= generation_cap
         or response["finish"] not in ("stop", "length")
     ):
         raise ValueError("answer lacks exact input/raw-output/finish proof")
@@ -93,7 +94,7 @@ def score_answer(record, job, ref, arm, expected_ids, revision, stock_deployment
         outcome=result,
         finish=response["finish"],
         cap_reached=response["finish"] == "length",
-        generation_cap=128,
+        generation_cap=generation_cap,
         original_benchmark_generation_cap=ref["spec"]["budget_first"],
         raw_output_ids=tokens,
         raw_output_text=response["raw_output_text"],
