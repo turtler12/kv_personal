@@ -201,6 +201,8 @@ def native_generate(llm, ids, generation, *, transfer=None, capture=False):
     settings = dict(generation)
     template = settings.pop("chat_template_kwargs", None)
     _require(template in (None, {"reasoning_effort": "none"}), "frozen thinking-off template cannot be overridden")
+    effort = settings.pop("reasoning_effort", None)
+    _require(effort in (None, "none"), "native token prompts require frozen thinking-off reasoning effort")
     allowed = {"temperature", "seed", "max_tokens", "top_p", "top_k", "min_p", "repetition_penalty", "logprob_token_ids"}
     _require(set(settings) <= allowed, "unsupported frozen generation setting")
     if capture:

@@ -315,3 +315,21 @@ def test_scheduler_reply_correlates_external_and_internal_ids(tmp_path):
                                 len(job['boundary']['input_ids']))
     with pytest.raises(ValueError, match='native suffix receipt'):
         p.verify_loaded(tmp_path, 'mapped', [rank], job, '3-another', 0)
+
+
+def test_native_generation_accepts_frozen_template_reasoning_metadata(monkeypatch):
+    import sys
+
+    params = []
+    monkeypatch.setitem(sys.modules, 'vllm', NS(SamplingParams=lambda **kw: params.append(kw) or kw))
+    monkeypatch.setitem(sys.modules, 'vllm.inputs', NS(TokensPrompt=lambda **kw: kw))
+    result = NS(prompt_token_ids=[1, 2], finished=True, outputs=[None])
+    llm = NS(generate=lambda *args, **kw: [result])
+    generation = {'temperature': 0, 'seed': 42, 'max_tokens': 2048, 'reasoning_effort': 'none',
+                  'chat_template_kwargs': {'reasoning_effort': 'none'}}
+    assert p.native_generate(llm, [1, 2], generation) is result
+    assert params[0]['max_tokens'] == 2048 and params[0]['temperature'] == 0
+    assert 'reasoning_effort' not in params[0] and 'chat_template_kwargs' not in params[0]
+    assert generation['reasoning_effort'] == 'none'
+    with pytest.raises(ValueError, match='reasoning effort'):
+        p.native_generate(llm, [1, 2], {**generation, 'reasoning_effort': 'high'})
