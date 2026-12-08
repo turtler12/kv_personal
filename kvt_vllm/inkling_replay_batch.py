@@ -31,9 +31,6 @@ def batches(items, width):
 
 
 def main():
-    from vllm import SamplingParams
-    from vllm.inputs import TokensPrompt
-
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("plan", "directory", "engine-config"):
         p.add_argument("--" + name, type=Path, required=True)
@@ -45,14 +42,21 @@ def main():
     p.add_argument("--gpu-memory-utilization", type=float, default=0.96)
     p.add_argument("--quality-batch", type=int, default=8)
     p.add_argument("--max-model-len", type=int)
-    args = p.parse_args()
+    run(p.parse_args())
+
+
+def run(args, engine=None, receiver_root=None):
+    from vllm import SamplingParams
+    from vllm.inputs import TokensPrompt
+
     args.arm = "big"
     _require(1 <= args.quality_batch <= 8, "invalid development batch size")
     plan = json.loads(args.plan.read_text())
     root = pilot.bind_root(args.directory, plan)
     mapping = json.loads((root / "mapping.json").read_text())
     _require(mapping["plan_sha256"] == plan["plan_sha256"], "foreign mapped artifacts")
-    llm, info = pilot.open_engine(args, root / "small", plan)
+    receiver_root = root / "small" if receiver_root is None else receiver_root
+    llm, info = engine or pilot.open_engine(args, receiver_root, plan)
     originals = {b["uid"]: b for b in plan["quality"]["ledger"]["items"]}
     for arm in args.arms:
         jobs = []
@@ -76,7 +80,7 @@ def main():
             ranks = None
             if artifact:
                 ranks = verify_ranks(
-                    root / "small",
+                    receiver_root,
                     artifact,
                     info["identity"],
                     job["prefix_length"],
@@ -155,7 +159,7 @@ def main():
                     if t["artifact"]:
                         internal = pilot.loaded_request_id(result, t["artifact"], job["prefix_length"], len(t["ids"]))
                         rec["load_receipts"] = pilot.verify_loaded(
-                            root / "small", t["artifact"], t["ranks"], job, internal, started_ns
+                            receiver_root, t["artifact"], t["ranks"], job, internal, started_ns
                         )
                         rec["mapping_receipt"] = t["entry"]
                         if arm == "mapped":

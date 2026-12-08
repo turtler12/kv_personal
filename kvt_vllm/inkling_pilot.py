@@ -372,10 +372,11 @@ def recomputed_context_tokens(boundary, original):
     return count
 
 
-def generate_stage(args, plan, root):
+def generate_stage(args, plan, root, *, engine=None, receiver_root=None):
     originals = {b["uid"]: b for b in plan["quality"]["ledger"]["items"]} if plan["kind"] == "quality" else {}
     role = "mini" if args.arm == "small" else "small"
-    llm, info = open_engine(args, root / role, plan)
+    receiver_root = root / role if receiver_root is None else receiver_root
+    llm, info = engine or open_engine(args, receiver_root, plan)
     mapping = json.loads((root / "mapping.json").read_text()) if args.arm == "mapped" else None
     if mapping:
         _require(mapping["plan_sha256"] == plan["plan_sha256"], "mapping belongs to another plan")
@@ -397,7 +398,7 @@ def generate_stage(args, plan, root):
             if mapping:
                 entry = mapping["items"][job["uid"]]
                 artifact = entry["artifact"]
-                ranks = verify_ranks(root / role, artifact, info["identity"], job["prefix_length"],
+                ranks = verify_ranks(receiver_root, artifact, info["identity"], job["prefix_length"],
                                      digest(job["boundary"]["input_ids"][:job["prefix_length"]]), args.tp)
                 transfer = {"inkling_action": "load", "inkling_artifact": artifact,
                             "inkling_prefix_length": job["prefix_length"]}
@@ -412,7 +413,7 @@ def generate_stage(args, plan, root):
                     {str(k): float(v.logprob) for k, v in row.items()} for row in output.logprobs]
             if mapping:
                 internal_id = loaded_request_id(result, artifact, job["prefix_length"], len(job["boundary"]["input_ids"]))
-                attempt["load_receipts"] = verify_loaded(root / role, artifact, ranks, job, internal_id, started_ns)
+                attempt["load_receipts"] = verify_loaded(receiver_root, artifact, ranks, job, internal_id, started_ns)
                 attempt["mapping_receipt"] = entry
             if plan["kind"] == "quality":
                 response = parsed_quality(llm, job, output, args.revision)
