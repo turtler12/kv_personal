@@ -32,7 +32,12 @@ def validate_dispatch(native, coverage, wide_plans, probes, dispatch):
     """Recompute decisions without any answer, gold, or score argument."""
     for plan in [native, coverage, *wide_plans]:
         checked_plan(plan)
-    if coverage["source_plan_sha256"] != native["plan_sha256"] or probes["plan_sha256"] != native["plan_sha256"]:
+    if (
+        coverage["source_plan_sha256"] != native["plan_sha256"]
+        or probes["plan_sha256"] != native["plan_sha256"]
+        or coverage["quality"] != native["quality"]
+        or probes["source_revision"] != native["quality"]["config"]["arms"]["small"]["revision"]
+    ):
         raise ValueError("foreign coverage or Mini salience source")
     expected_policy = dict(
         name="wide-or-original-position-repair-v1",

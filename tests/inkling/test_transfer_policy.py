@@ -46,7 +46,7 @@ def inputs():
             probes[uid] = probe
             memory["salience_sha256"] = digest(probe)
         wide_jobs.append(dict(job, prefix_length=3, memory=memory))
-    quality = dict(manifest=manifest, ledger={"items": boundaries})
+    quality = dict(manifest=manifest, ledger={"items": boundaries}, config={"arms": {"small": {"revision": "mini"}}})
     native = freeze(dict(items=original_jobs, quality=quality))
     wide = freeze(dict(items=wide_jobs, quality=quality, source_plan_sha256=native["plan_sha256"]))
     coverage_jobs = copy.deepcopy(wide_jobs)
@@ -65,7 +65,7 @@ def inputs():
             j["uid"]: ("original_position_patch" if i == 0 else "wide_replay") for i, j in enumerate(original_jobs)
         },
     )
-    probes = dict(plan_sha256=native["plan_sha256"], items=probes)
+    probes = dict(plan_sha256=native["plan_sha256"], items=probes, source_revision="mini")
     return native, coverage, [wide], probes, dispatch
 
 
