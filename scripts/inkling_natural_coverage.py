@@ -50,6 +50,21 @@ def prepare(config):
             raise ValueError("coverage pre-query freeze changed")
         if not path.exists():
             save(path, value)
+    gate = dict(
+        scope=SCOPE,
+        declaration_sha256=digest(declaration),
+        diagnostic_authorized=True,
+        synthetic_speed_gate_applies=False,
+        confirmation_release_authority=False,
+        original_service_transfers=0,
+        planned_unique_original_questions=6,
+        new_timing_requests=0,
+    )
+    path = root / "quality-gate.json"
+    if path.exists() and read(path) != gate:
+        raise ValueError("coverage authorization receipt changed")
+    if not path.exists():
+        save(path, gate)
     return bundle, declaration
 
 
@@ -99,7 +114,7 @@ def run(config):
         if digest(declaration) != config["declaration_sha256"]:
             raise ValueError("configured immutable coverage declaration differs")
         # Freeze and back up exact inputs before any possible model work.
-        for name in ("runtime-only.json", "predeclaration.json", "config.json"):
+        for name in ("runtime-only.json", "predeclaration.json", "quality-gate.json", "config.json"):
             publish_file(root / name, config["archive"] + "/freeze/" + name)
         predecessors = [Path(config[k]) for k in ("original_natural_root", "linked_natural_root")]
         save(
@@ -186,7 +201,25 @@ def run(config):
                     if inputs.exists() and read(inputs) != expected:
                         raise ValueError("previous missing-request set changed")
                     save(inputs, expected)
-                    cfg = dict(config, inputs=str(inputs), backend_module=MODULE, separate_profile_stores=True)
+                    mapped_n = sum(r["arm"] == "mapped" for r in pending)
+                    cfg = dict(
+                        config,
+                        inputs=str(inputs),
+                        backend_module=MODULE,
+                        separate_profile_stores=True,
+                        panel_intent=dict(
+                            planned_prompt_ids=[r["uid"] for r in pending],
+                            planned_native_controls=sum(r["arm"] == "evidence_only" for r in pending),
+                            planned_selective_requests=mapped_n,
+                            planned_native_fallback_requests=0,
+                            additional_native_head_captures=mapped_n,
+                            bounded_donor_forwards=mapped_n,
+                            planned_candidate_arm="forced-linked-answer",
+                            max_donor_tokens=1024,
+                            new_timing_requests=0,
+                            confirmation_release_authority=False,
+                        ),
+                    )
                     save(
                         root / "status.json",
                         dict(stage="waiting_missing_linked_answers", window=window, n=len(pending)),
