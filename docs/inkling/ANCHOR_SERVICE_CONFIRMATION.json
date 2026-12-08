@@ -1,0 +1,86 @@
+{
+  "checkpoint_index_sha256": "485065f8099b4abf9582553f2a25f38e1f4af20c69e90f548d2d57f596ff4b80",
+  "confirmation": {
+    "arms": [
+      "native Mini",
+      "native Small",
+      "actual routed anchor service"
+    ],
+    "eligibility_data": "public development and preregistered long speed only",
+    "generation": "unaltered original task-specific generation settings",
+    "global_lock": "existing GLOBAL_RELEASE exclusive claim",
+    "independent_genuine_only_anchor16": "keeps original threshold and separate lock; no change",
+    "n": 64,
+    "once_only_across_candidates": true,
+    "report": [
+      "all paired answers and flags",
+      "actual routing and per-branch denominators",
+      "task macro scores",
+      "full-credit retention",
+      "paired uncertainty"
+    ],
+    "sealed_archive_sha256": "60e2fd15ba21439ab5da762b25e7b10f4434a7382bcf111fdf645e16ec5caca8",
+    "sealed_manifest_sha256": "45aa40e2a714c7b8705463fff5c1f0e6de47f1b566239cebf4110cb771e64591"
+  },
+  "development_gate": {
+    "actual_transfers": 22,
+    "maximum_native_minus_service_pp": 3,
+    "minimum_native_full_credit_retention": 0.95,
+    "n": 64,
+    "native_fallback": 42
+  },
+  "development_manifest_sha256": "d7347dc7949b313d0b775ac2135a3ba1d23763c615ed7d8c3b9d8a4bddc02751",
+  "development_plan_sha256": "229b3504d4ca6b7ba700036522468641406d9ffbe72091951a71285a17faf4e3",
+  "development_service_receipt_sha256": "19d67cea5b2c1995bb2b0a245274aa14d59bb48adf92544022a0dda687b74a92",
+  "donor_policy": {
+    "chunk_tokens": 128,
+    "direct_fraction": 0.5,
+    "donor_total_budget": 1024,
+    "evidence_budget": 3072,
+    "evidence_fraction": 0.5,
+    "full_donor_used": false,
+    "graph_fraction": 0.625,
+    "graph_hops": 5,
+    "maximum_anchors": 8,
+    "name": "linked-rare-phrase-3072-v2",
+    "neighboring_cells_after": 1,
+    "occurrence_limit": 12,
+    "original_positions_preserved": false,
+    "phrase_words": 4,
+    "posthoc_development": true,
+    "remaining_graph_fraction": 0.5,
+    "slots": 32,
+    "source_attention_used": false,
+    "source_chunk": 64,
+    "stratified_fraction": 0.5
+  },
+  "experiment": "inkling-anchor-v2-service-confirmation64",
+  "mapper_sha256": "a3f65d88042a68f723207f142c6d78e83c24b601f4553e3843cfeab819f8ed09",
+  "router_freeze_sha256": "4f8fe72bb9dc97e07c44c385d94244146dee92ec09616ccfeab044a1e9322263",
+  "selection_uses_confirmation": false,
+  "selector_sha256": "f3f485d7a8a4f03099c6beeec56b4d6c1e27e708117278fc2652256b2582d0fe",
+  "status_at_registration": "development results observed; anchor long-window outputs and original global confirmation answers unseen",
+  "timing_gate": {
+    "canonical_tasks": [
+      "niah_single_1",
+      "vt",
+      "fwe"
+    ],
+    "cold_original_input_for_each": true,
+    "first_qualifying_window": true,
+    "genuine_transfer_fraction": 1,
+    "include_first_request": true,
+    "include_original_cpu_dispatch": true,
+    "maximum_lost_native_full_credit": 0,
+    "maximum_native_minus_transfer_pp": 3,
+    "minimum_native_full_credit": 1,
+    "minimum_ratio_of_summed_stock_to_transfer_ms": 1.5,
+    "same_host_compiled_native_small": true,
+    "source_manifest_sha256": "9b61928fe8b607a06afca2efd1d12d077db15d881195fc6d15b3244daa69a29c",
+    "unique_cases_per_window": 3,
+    "windows_in_order": [
+      131072,
+      262144
+    ]
+  }
+}
