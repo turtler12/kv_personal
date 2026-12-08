@@ -157,6 +157,7 @@ def run(config):
                                 stock_case_count=2,
                                 stock_full_answers=True,
                                 stock_timing=False,
+                                standalone_batch_tokens=1024,
                                 stock_container_prefix="inkling-natural-coverage-native",
                                 backend_module="kvt_vllm.inkling_natural_quality_runtime",
                                 mini_port=config["mini_port"],
