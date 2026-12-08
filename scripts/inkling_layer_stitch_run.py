@@ -31,7 +31,16 @@ def run(config_path):
                     break
                 fcntl.flock(lease, fcntl.LOCK_UN)
             except BlockingIOError:
-                pass
+                # Wait in the OS queue for the next handoff. The inherited
+                # descriptor shares the lock with this process after flock exits.
+                fd = lease.fileno()
+                waited = sp.run(["flock", "-w", "30", str(fd)], pass_fds=(fd,), check=False)
+                if waited.returncode == 0:
+                    if gpu_idle() and not predecessor_running(json.loads(config_path.read_text())["priority_sessions"]):
+                        break
+                    fcntl.flock(lease, fcntl.LOCK_UN)
+                elif waited.returncode != 1:
+                    raise RuntimeError("failed to wait for the shared GPU lease")
         save(status, dict(stage="waiting_priority_and_idle_shared_lease"))
         time.sleep(30)
     else:
