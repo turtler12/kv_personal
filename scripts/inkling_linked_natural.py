@@ -7,6 +7,7 @@ import fcntl
 import json
 import math
 import shutil
+import tarfile
 import time
 from pathlib import Path
 
@@ -99,6 +100,38 @@ def prepare(frozen, tokenizer):
         ),
     )
     return result, declaration
+
+
+def stage_offline(frozen, root):
+    """Publish immutable scorer-only inputs before any per-window completion."""
+    manifest = read(frozen / "manifest.json")
+    target = root / "offline-scoring"
+    target.mkdir(parents=True, exist_ok=True)
+    for name, expected in {**manifest["files"], "manifest.json": sha(frozen / "manifest.json")}.items():
+        if Path(name).name != name or sha(frozen / name) != expected:
+            raise ValueError("scorer input bytes differ from frozen manifest")
+        dest = target / ("input-manifest.json" if name == "manifest.json" else name)
+        if dest.exists() and sha(dest) != expected:
+            raise ValueError("previous scorer input changed")
+        if not dest.exists():
+            shutil.copy2(frozen / name, dest)
+
+
+def publish(config, root):
+    # The live scorer inputs already live under root; archive them exactly once.
+    package = root / "long9-evidence.tar.gz"
+    if not package.exists():
+        with tarfile.open(package.with_suffix(".partial"), "w:gz") as archive:
+            for path in sorted(root.rglob("*")):
+                if (
+                    path.is_file()
+                    and not path.is_relative_to(root / "code")
+                    and path.suffix in {".json", ".jsonl", ".log", ".gz"}
+                    and path not in {package, root / "verified.json"}
+                ):
+                    archive.add(path, arcname=path.relative_to(root))
+        package.with_suffix(".partial").replace(package)
+    common.publish(config, root)
 
 
 def gate(directory, window):
@@ -325,7 +358,7 @@ def run(config):
                     dict(complete=True, n=2, forced_intervention=True, service_transfer_n=0),
                 )
         save(root / "status.json", dict(stage="model_work_complete_gpu_released", confirmation_release_authority=False))
-        common.publish(config, root)
+        publish(config, root)
         save(root / "status.json", dict(stage="complete", readback_verified=True, confirmation_release_authority=False))
 
 
@@ -339,6 +372,7 @@ if __name__ == "__main__":
         bundle, decl = prepare(Path(cfg["frozen_inputs"]), Path(cfg["models"]) / "Mini/tokenizer.json")
         if digest(decl) != cfg["declaration_sha256"]:
             raise ValueError("natural linked pre-query freeze mismatch")
+        stage_offline(Path(cfg["frozen_inputs"]), Path(cfg["output"]))
         save(Path(cfg["output"]) / "runtime-only.json", bundle)
         save(Path(cfg["output"]) / "predeclaration.json", decl)
     else:

@@ -107,7 +107,7 @@ def test_failed_length_gates_launch_no_native_or_candidate_requests(tmp_path, mo
     write(original / "status.json", dict(stage="complete"))
     monkeypatch.setattr(n, "gate", lambda directory, window: dict(qualified=False, declared_window=window))
     monkeypatch.setattr(n.common, "acquire", lambda *a: pytest.fail("unqualified GPU lease"))
-    monkeypatch.setattr(n.common, "publish", lambda *a: None)
+    monkeypatch.setattr(n, "publish", lambda *a: None)
     n.run(
         dict(
             output=str(root),
@@ -205,3 +205,27 @@ def test_actual_runtime_uses_forced_linked_and_matched_controls(tmp_path, monkey
     with pytest.raises(FileExistsError):
         r.measure(args)
     assert len(calls) == 6
+
+
+def test_scoring_manifest_staged_before_live_window_completion(tmp_path):
+    frozen, root = tmp_path / "frozen", tmp_path / "run"
+    write(frozen / "references.json", dict(original="gold never mounted into model"))
+    write(frozen / "manifest.json", dict(files={"references.json": n.sha(frozen / "references.json")}))
+    n.stage_offline(frozen, root)
+    assert n.sha(root / "offline-scoring/input-manifest.json") == n.sha(frozen / "manifest.json")
+    n.stage_offline(frozen, root)
+    write(root / "offline-scoring/references.json", dict(changed=True))
+    with pytest.raises(ValueError, match="previous scorer"):
+        n.stage_offline(frozen, root)
+
+
+def test_live_scoring_inputs_archived_once(tmp_path, monkeypatch):
+    import tarfile
+
+    write(tmp_path / "offline-scoring/input-manifest.json", dict(files={}))
+    write(tmp_path / "offline-scoring/references.json", [])
+    monkeypatch.setattr(n.common, "publish", lambda *a: None)
+    n.publish({}, tmp_path)
+    with tarfile.open(tmp_path / "long9-evidence.tar.gz") as archive:
+        names = archive.getnames()
+    assert len(names) == len(set(names)) == 2
