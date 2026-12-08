@@ -7,6 +7,7 @@ import copy
 import fcntl
 import hashlib
 import json
+import os
 import subprocess as sp
 import tarfile
 import time
@@ -153,6 +154,8 @@ def cpu(config, args, logfile):
         "run",
         "--rm",
         "--runtime=runc",
+        "--user",
+        f"{os.getuid()}:{os.getgid()}",
         "--cpus=8",
         "--memory=64g",
         "-e",
