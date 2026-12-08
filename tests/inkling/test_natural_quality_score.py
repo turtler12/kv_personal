@@ -110,3 +110,45 @@ def test_no_eligible_windows_is_not_zero_accuracy():
 def test_partial_window_cannot_publish():
     with pytest.raises(ValueError, match="partial"):
         summarize([dict(declared_window=65536)], [])
+
+
+def test_frozen_unicode_plan_and_skipped_windows(monkeypatch):
+    import hashlib
+    import json
+
+    from scripts import inkling_natural_quality_score as score
+
+    jobs = [
+        dict(
+            uid=str(i),
+            declared_window=w,
+            messages=["café"],
+            boundary=dict(input_ids=[i], input_ids_sha256=digest([i])),
+            generation=dict(temperature=0, seed=42, max_tokens=128),
+        )
+        for i, w in enumerate([65536, 65536, 131072, 131072, 262144, 262144])
+    ]
+    plan = dict(items=jobs)
+    plan["plan_sha256"] = hashlib.sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    routes = dict(checkpoint_sha256=score.CHECKPOINT_SHA256, routes={j["uid"]: dict(route="native") for j in jobs})
+    routes["route_freeze_sha256"] = digest(routes)
+    monkeypatch.setattr(score, "PLAN", plan["plan_sha256"])
+    monkeypatch.setattr(score, "ROUTES", routes["route_freeze_sha256"])
+    m = {
+        "offline-scoring/input-manifest.json": dict(files={}),
+        "runtime-only.json": dict(plan=plan, routes=routes),
+        "offline-scoring/runtime-plan.json": plan,
+        "offline-scoring/routes.json": routes,
+        "offline-scoring/references.json": [
+            dict(uid=j["uid"], original_input_ids_sha256=j["boundary"]["input_ids_sha256"]) for j in jobs
+        ],
+        "length-gates.json": {
+            str(w): dict(qualified=False, declared_window=w, record=dict(qualified=False, declared_window=w))
+            for w in score.WINDOWS
+        },
+    }
+    summary, rows = score.score_members(m, {})
+    assert not rows and summary["evaluated_n"] == 0 and len(summary["not_evaluated"]) == 6
+    m["standalone/65536/mini/measurements/foreign.json"] = {}
+    with pytest.raises(ValueError, match="unqualified"):
+        score.score_members(m, {})
