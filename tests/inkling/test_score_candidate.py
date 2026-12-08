@@ -86,3 +86,15 @@ def test_changed_question_suffix_rejected(monkeypatch):
     r["response"]["input_ids_sha256"] = r["actual_input_ids_sha256"]
     with pytest.raises(ValueError, match="question suffix"):
         export_records(plan, records, "mapped_replay")
+
+
+def test_donor_draft_cost_provenance_preserved_for_both_arms(monkeypatch):
+    plan, records, uid = fixture(monkeypatch)
+    draft = {"tokens_used": 2, "token_ids": [70, 71], "budget": 32, "source_request_id": "native-donor"}
+    plan["items"][0]["donor_draft"] = draft
+    plan["plan_sha256"] = plan_digest({k: v for k, v in plan.items() if k != "plan_sha256"})
+    records[uid]["plan_sha256"] = plan["plan_sha256"]
+    for variant in ("mapped_replay", "evidence_only"):
+        row = export_records(plan, records, variant)[0]
+        assert row["donor_draft"] == draft
+        assert row["donor_decode_tokens_used"] == 2

@@ -136,6 +136,8 @@ def export_records(plan, records, variant, *, selection=None, scoring=None):
             context_tokens=response.get("context_tokens"),
             runtime_attempt=record,
             transformation=job.get("memory", job.get("replay")),
+            donor_draft=job.get("donor_draft"),
+            donor_decode_tokens_used=job.get("donor_draft", {}).get("tokens_used", 0),
             source_plan_sha256=plan["plan_sha256"],
         )
         row.update(quality.score_response(manifest, item, response, backend, scoring or {}))
