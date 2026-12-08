@@ -39,3 +39,17 @@ All 32 genuine transfer items used the original passages and output budgets. Ave
 ## End-to-end time to first token
 
 On three distinct cold RULER prompts per window, 128K native Small averaged 4.803 s versus 3.025 s with scaled transfer (1.59×). At 256K, native Small averaged 11.991 s versus 3.423 s (3.50×). Both include the first request and use the original prompt IDs and frozen selector. The previous unscaled measurements were 3.021 s and 3.235 s respectively, in a different run. These small samples support a speedup over native Small; they do not resolve a small speed difference between mapper variants.
+
+## Prospective confirmation
+
+We froze the eight scale values before generating any answers on the prospective 16. All five arms ran on identical questions (four per task), with greedy decoding and the original per-question output budget. The scale-strength evaluation reused no questions from development. Four LoCoMo questions reuse historical conversation sources. This pilot estimates performance on forced transfers only.
+
+| Path | Mean score | Native Small full-credit answers retained |
+|---|---:|---:|
+| Native Small | 73.31% | 11/11 |
+| Original mapped keys | 73.14% | 9/11 |
+| Scaled mapped keys | 72.32% | 10/11 |
+| Same passages, no translated slots | 86.61% | 11/11 |
+| Native Mini | 76.79% | — |
+
+Scaling recovered a native-correct LongBench v2 item and lost a different baseline-only LongBench v2 win. Two LoCoMo items lost partial credit. The average change versus the deployed mapper was −0.82 points. The prospective run did not replicate the development gain, and passages alone had the highest observed score. Keep the deployed mapper as the reference; treat query-calibrated key scaling as an ablation. The 16 questions provide limited precision and must be treated as already opened in future experiments.
