@@ -1,4 +1,5 @@
 """Resume a claimed anchor release only when extraction failed before all phases."""
+
 import fcntl
 from pathlib import Path
 
@@ -33,9 +34,17 @@ def main():
         archive = root / "sealed-panels.tar.gz"
         extract_released(archive, root / "sealed", freeze)
         receipt = root / "extraction-recovery.json"
-        save(receipt, dict(freeze_sha256=pin, archive_sha256=sha(archive),
-                           files={p.name: sha(p) for p in (root / "sealed").iterdir()},
-                           supervisor_sha256=sha(Path(__file__)), preexisting_model_intents=0), exclusive=True)
+        save(
+            receipt,
+            dict(
+                freeze_sha256=pin,
+                archive_sha256=sha(archive),
+                files={p.name: sha(p) for p in (root / "sealed").iterdir()},
+                supervisor_sha256=sha(Path(__file__)),
+                preexisting_model_intents=0,
+            ),
+            exclusive=True,
+        )
         publish_file(receipt, runner.remote(receipt.name))
         runner.run_phases()
 
