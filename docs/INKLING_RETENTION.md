@@ -168,3 +168,20 @@ We tested a single learned gain on the values in the virtual global cache. The n
 ### Predicting Small's state before the last 12 attention visits
 
 We trained a map from Mini visit 46 to the eight residual vectors Small needs to start visit 36. Small ran its last 12 visits over the original 2,048 prefix positions and then all 48 visits over a 16-token continuation. The lower 36 visits used Mini's translated caches. On one excluded web document, next-token negative log likelihood was **0.00249 native**, **0.00796 whole-model ridge**, **0.00912 learned upper replay** and **0.01835 native upper cache combined with translated lower caches**. Lower is better. All four paths assigned the gold token over 98% probability. This one easy token establishes that the handoff works on real weights. It gives no evidence of a quality improvement. The four-question answer comparison uses the original benchmark prompts and the same lower cache in both transfer arms. [Four-arm screen](../scripts/inkling_stitch_learned_screen.py)
+
+### Daytime prefill scaling on raw text
+
+Three fresh text prompts at each length measured elapsed time through the first token. The baseline here is **co-resident eager Small**. The candidate is the bounded lexical translator, which uses at most 2,048 Mini tokens. The 1K route uses native Small. Each column reports the median over the same three prompts. Hardware was eight H100s. These runs did not generate or grade answers. The standalone stock comparisons on question-bearing prompts above measure a different deployment.
+
+| Original tokens | Native Small (s) | Bounded service (s) | Ratio of medians |
+|---:|---:|---:|---:|
+| 1,024 | 0.076 | 0.074 | 1.04× |
+| 4,096 | 0.274 | 0.925 | 0.30× |
+| 8,192 | 0.543 | 2.026 | 0.27× |
+| 16,384 | 1.146 | 1.404 | 0.82× |
+| 32,768 | 2.185 | 3.316 | 0.66× |
+| 65,536 | 4.652 | 3.403 | 1.37× |
+| 131,072 | 11.066 | 1.465 | 7.55× |
+| 262,144 | 29.268 | 3.462 | 8.45× |
+
+The first measured speedup on a genuine translation occurs at 65,536 tokens. Absolute time matters here. Candidate medians vary across prompts and process launches, and each point contains only three measurements. The per-request ratios and source paths are archived in R2 at `timing/selective-scaling-daytime/paired-summary.json`. The 512K and maximum-window profiles are scheduled for the overnight run.
