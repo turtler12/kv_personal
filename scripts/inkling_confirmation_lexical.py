@@ -227,7 +227,7 @@ def verify_panel(native, frozen, deployment, summary, attempts, quality, *, requ
     )
 
 
-def verify_standalone(directory, expected_receipt, native, timing, timing_deployment):
+def verify_standalone(directory, expected_receipt, native, timing, timing_deployment, *, require_benefit=True):
     """Compare same original questions to the separately optimized native engine."""
     from scripts import inkling_vllm_native_timing as native_metrics
 
@@ -318,7 +318,7 @@ def verify_standalone(directory, expected_receipt, native, timing, timing_deploy
     overall = sum(r["standalone_native_ms"] for r in paired) / sum(r["routed_ms"] for r in paired)
     transferred = [r for r in paired if r["route"] == "transfer"]
     transfer = sum(r["standalone_native_ms"] for r in transferred) / sum(r["routed_ms"] for r in transferred)
-    if overall <= 1 or transfer <= 1:
+    if require_benefit and (overall <= 1 or transfer <= 1):
         raise ValueError("routed service has no full-panel and transfer benefit versus optimized standalone")
     return dict(
         status="matched_optimized_native64",
