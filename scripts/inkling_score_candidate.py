@@ -93,6 +93,17 @@ def export_records(plan, records, variant, *, selection=None, scoring=None):
                 raise ValueError("native evidence token accounting mismatch")
         elif variant in ("small", "big"):
             native_context = original_context
+        grounding = job.get("grounding")
+        if grounding is not None:
+            covered = endpoint = 0
+            for start, end in sorted([*memory["native_evidence_spans"], *grounding["additional_spans"]]):
+                if not 0 <= start < end:
+                    raise ValueError("invalid grounding evidence span")
+                covered += max(0, end - max(start, endpoint))
+                endpoint = max(endpoint, end)
+            if covered != grounding["unique_evidence_tokens"] or grounding["proposal_given_to_receiver"]:
+                raise ValueError("grounding evidence accounting or proposal policy mismatch")
+            native_context = covered
         if native_context is not None and original_context is not None:
             if not 0 <= native_context <= original_context:
                 raise ValueError("native context count outside original context")
@@ -164,7 +175,9 @@ def export_records(plan, records, variant, *, selection=None, scoring=None):
             transformation=job.get("memory", job.get("replay")),
             donor_draft=job.get("donor_draft"),
             donor_decode_tokens_used=job.get("donor_draft", {}).get("tokens_used", 0),
-            donor_decode_steps=job.get("donor_draft", {}).get("donor_decode_steps"),
+            donor_decode_steps=job.get("donor_draft", grounding or {}).get("donor_decode_steps"),
+            grounding=grounding,
+            grounding_additional_prefill_tokens=grounding["additional_prefill_tokens"] if grounding else 0,
             native_patch=native_patch,
             patched_document_tokens=native_patch["patched_document_tokens"] if native_patch else 0,
             additional_small_prefill_tokens=native_patch["additional_small_prefill_tokens"] if native_patch else 0,

@@ -152,6 +152,27 @@ def test_native_patch_cost_is_separate_from_suffix_recomputation(monkeypatch):
         export_records(plan, records, "mapped")
 
 
+def test_grounding_deduplicates_evidence_but_preserves_repeated_prefill_cost(monkeypatch):
+    plan, records, uid = fixture(monkeypatch)
+    job = plan["items"][0]
+    job["memory"] = {"native_evidence_tokens": 1, "native_evidence_spans": [[1, 2]]}
+    job["grounding"] = dict(
+        donor_decode_steps=32,
+        additional_spans=[[1, 2]],
+        unique_evidence_tokens=1,
+        additional_prefill_tokens=10,
+        proposal_given_to_receiver=False,
+    )
+    plan["plan_sha256"] = plan_digest({k: v for k, v in plan.items() if k != "plan_sha256"})
+    records[uid]["plan_sha256"] = plan["plan_sha256"]
+    row = export_records(plan, records, "mapped_replay")[0]
+    assert row["native_recomputed_original_context_tokens"] == 1
+    assert row["grounding_additional_prefill_tokens"] == 10
+    assert row["donor_decode_steps"] == 32
+    assert row["donor_decode_tokens_used"] == 0
+    assert row["donor_draft"] is None
+
+
 def partitions(monkeypatch):
     base, records, old_uid = fixture(monkeypatch)
     item = dict(id="a", doc="a", context="text", history=[], question="question", options=[], gold="answer", meta={})
