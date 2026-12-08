@@ -27,7 +27,7 @@ status generating_canonical_nine_questions_cpu_only
 sudo -n docker run --rm --cpus 3 --memory 12g --name inkling-long9-generator \
  -e CUDA_VISIBLE_DEVICES= -e PYTHONHASHSEED=0 -e TOKENIZERS_PARALLELISM=false -e RAYON_NUM_THREADS=1 \
  -e OMP_NUM_THREADS=1 -e NLTK_DATA=/run/nltk_data -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 \
- -v "$run:/run" -v "$run/code:/code:ro" -v "$base/models:/models:ro" \
+ -v /usr/bin/git:/usr/local/bin/git:ro -v "$run:/run" -v "$run/code:/code:ro" -v "$base/models:/models:ro" \
  --entrypoint bash "$image" -lc '
  set -euo pipefail
  python3 -m pip install --disable-pip-version-check --target /run/generator-deps --no-deps scipy==1.17.0 joblib==1.5.3 wonderwords==2.2.0 nltk==3.9.1 tenacity==9.1.2
