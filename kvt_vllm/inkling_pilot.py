@@ -38,7 +38,7 @@ import torch
 from kvt_vllm.inkling_map import read_envelopes, save_translated, translate
 from kvt_vllm.inkling_rpc import WORKER_EXTENSION
 from kvt_vllm.inkling_training import tensor_digest
-from kvt_vllm.inkling_transfer import atomic_write, digest, load_rank, verify_ranks
+from kvt_vllm.inkling_transfer import atomic_write, digest, load_rank, verify_ranks, wait_capture_receipts
 from kvt_vllm.inkling_worker import VERSION, _require, from_model
 from scripts import inkling_quality as quality
 from scripts.inkling_quality_tokens import validate_ledger
@@ -229,6 +229,7 @@ def capture_stage(args, plan, root):
         if not reused:
             native_generate(llm, ids[:n], {}, capture=True,
                             transfer={"inkling_action": "capture", "inkling_artifact": artifact})
+            wait_capture_receipts(stage, artifact, args.tp)
         receipts = verify_ranks(stage, artifact, info["identity"], n, digest(ids[:n]), args.tp)
         if args.role == "mini":
             path = stage / f"{artifact}.embeddings.pt"

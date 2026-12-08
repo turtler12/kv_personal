@@ -47,7 +47,7 @@ from kvt_vllm import inkling_pilot as pilot
 from kvt_vllm.inkling_map import _layout, _provenance, read_envelopes, save_translated, translate
 from kvt_vllm.inkling_prefill_clock import clock_domain, prefill_result
 from kvt_vllm.inkling_training import tensor_digest
-from kvt_vllm.inkling_transfer import atomic_write, digest, file_digest, verify_ranks
+from kvt_vllm.inkling_transfer import atomic_write, digest, file_digest, verify_ranks, wait_capture_receipts
 from kvt_vllm.inkling_worker import VERSION, _require
 from scripts.inkling_ridge_apply import ResidentRidge
 
@@ -311,6 +311,7 @@ class NativeService:
             _require(not any(self.stage.glob(artifact + ".*")), "cold source artifact already exists")
             pilot.native_generate(self.llm, ids, {}, capture=True,
                                   transfer={"inkling_action": "capture", "inkling_artifact": artifact})
+            wait_capture_receipts(self.stage, artifact, self.info["identity"]["world"])
             ranks = verify_ranks(self.stage, artifact, self.info["identity"], len(ids), digest(ids), self.info["identity"]["world"])
             replies = self.llm.collective_rpc("inkling_embeddings", args=(ids, 1, str(self.stage), artifact))
             _require(sorted(r["rank"] for r in replies) == list(range(self.info["identity"]["world"]))

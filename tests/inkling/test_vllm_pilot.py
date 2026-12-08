@@ -280,3 +280,18 @@ def test_mapped_export_requires_unchanged_matching_selection_report(tmp_path):
     write(path, tampered)
     with pytest.raises(ValueError, match="selection report"):
         p.export_quality(NS(arms=["mapped"], selection_report=path, output=tmp_path / "quality.jsonl"), plan, tmp_path)
+
+
+def test_capture_waits_for_every_atomic_receipt(tmp_path, monkeypatch):
+    from kvt_vllm import inkling_transfer as transfer
+
+    (tmp_path / 'sample.rank0.json').write_text('{}')
+    waits = []
+    def publish_peer(delay):
+        waits.append(delay)
+        (tmp_path / 'sample.rank1.json').write_text('{}')
+    monkeypatch.setattr(transfer.time, 'sleep', publish_peer)
+    transfer.wait_capture_receipts(tmp_path, 'sample', 2)
+    assert waits == [0.1]
+    with pytest.raises(ValueError, match='timed out'):
+        transfer.wait_capture_receipts(tmp_path, 'missing', 2, timeout=0)

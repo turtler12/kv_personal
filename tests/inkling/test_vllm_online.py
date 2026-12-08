@@ -209,6 +209,7 @@ def test_native_capture_accepts_single_prefix_and_generates_one_terminal_token(t
         return NS(request_id="r", outputs=[NS(token_ids=[42], text="fixture", finish_reason="length")])
 
     monkeypatch.setattr(pilot, "native_generate", native)
+    monkeypatch.setattr(online, "wait_capture_receipts", lambda *args: None)
     monkeypatch.setattr(online, "verify_ranks", lambda *args: [{"bytes": 123}])
     body = {"deployment_sha256": "native", "input_ids": [1], "artifact": "a" * 64}
     service.request("/capture", body)

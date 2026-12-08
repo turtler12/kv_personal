@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import time
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
@@ -124,6 +125,14 @@ def verify_ranks(root, artifact, identity, length, token_hash, world):
     _require(len({receipt["layout_sha256"] for receipt in receipts}) == 1,
              "TP ranks disagree on native visit/slot geometry")
     return receipts
+
+
+def wait_capture_receipts(root, artifact, world, timeout=300):
+    """The one-token response can arrive before the connector publishes its files."""
+    deadline = time.monotonic() + timeout
+    while not all(rank_paths(root, artifact, rank)[1].is_file() for rank in range(world)):
+        _require(time.monotonic() < deadline, "timed out waiting for all TP capture receipts")
+        time.sleep(0.1)
 
 
 def load_rank(root, artifact, receipt):
