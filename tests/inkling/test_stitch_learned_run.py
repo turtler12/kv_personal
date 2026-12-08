@@ -43,7 +43,6 @@ def test_missing_targets_are_captured_then_fit_and_screen_under_owned_stages(tmp
     path = config(tmp_path)
     commands = []
     monkeypatch.setattr(runner, "gpu_idle", lambda: True)
-    monkeypatch.setattr(runner, "predecessor_running", lambda _: False)
 
     def launch(command, **kwargs):
         commands.append(command)
@@ -67,3 +66,44 @@ def test_missing_targets_are_captured_then_fit_and_screen_under_owned_stages(tmp
     assert json.loads((tmp_path / "run/status.json").read_text())["stage"] == "complete"
     runner.run(path)
     assert len(commands) == 5  # Completed stages are not repeated.
+
+
+def test_lease_queues_before_idle_probe_and_preserves_external_owner(tmp_path, monkeypatch):
+    import time
+    from contextlib import contextmanager
+
+    events = []
+
+    @contextmanager
+    def lease(cfg, deadline):
+        events.append("queued")
+        try:
+            yield
+        finally:
+            events.append("released")
+
+    probes = iter([False, True])
+
+    def idle():
+        assert events[-1] == "queued"
+        value = next(probes)
+        events.append("idle" if value else "busy")
+        return value
+
+    monkeypatch.setattr(runner, "queued_gpu_lease", lease)
+    monkeypatch.setattr(runner, "gpu_idle", idle)
+    monkeypatch.setattr(runner.time, "sleep", lambda _: events.append("yield"))
+    with runner.acquire_gpu(dict(priority_sessions=["unused-waiter"]), time.monotonic() + 5, tmp_path / "status.json"):
+        events.append("launch")
+    assert events == ["queued", "busy", "released", "yield", "queued", "idle", "launch", "released"]
+
+
+def test_incomplete_dense_source_never_starts_teacher(tmp_path, monkeypatch):
+    path = config(tmp_path)
+    cfg = json.loads(path.read_text())
+    cfg["wait_seconds"] = 0
+    path.write_text(json.dumps(cfg))
+    (tmp_path / "source/index.json").write_text('{"complete":false}')
+    monkeypatch.setattr(runner.sp, "check_output", lambda *a, **k: pytest.fail("source prerequisite bypassed"))
+    with pytest.raises(TimeoutError, match="prerequisite"):
+        runner.run(path)

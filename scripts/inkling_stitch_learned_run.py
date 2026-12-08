@@ -12,9 +12,26 @@ import json
 import signal
 import subprocess as sp
 import time
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
-from scripts.inkling_compact_timing_runner import gpu_idle, predecessor_running, save
+from scripts.inkling_compact_timing_runner import gpu_idle, save
+from scripts.inkling_dense_hidden_run import queued_gpu_lease
+
+
+@contextmanager
+def acquire_gpu(cfg, deadline, status):
+    while time.monotonic() < deadline:
+        save(status, dict(stage="queued_for_shared_gpu_leases"))
+        with queued_gpu_lease(cfg, deadline):
+            # The lease serializes actual stages. Waiting tmux supervisors are
+            # not active model owners and must not prevent joining its queue.
+            if gpu_idle():
+                yield
+                return
+        save(status, dict(stage="waiting_for_external_gpu_processes"))
+        time.sleep(30)
+    raise TimeoutError("bounded shared lease wait expired")
 
 
 def run(path):
@@ -45,32 +62,6 @@ def run(path):
         if time.monotonic() >= deadline:
             raise TimeoutError("real prerequisite wait expired without starting models")
         time.sleep(30)
-    lease = Path(cfg["host_lock"]).open("a")
-    device = Path(cfg["device_lock"]).open("a")
-
-    def acquire():
-        while time.monotonic() < deadline:
-            save(status, dict(stage="waiting_priority_and_shared_leases"))
-            if predecessor_running(json.loads(path.read_text()).get("priority_sessions", [])):
-                time.sleep(30)
-                continue
-            try:
-                fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                try:
-                    fcntl.flock(device, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                except BlockingIOError:
-                    fcntl.flock(lease, fcntl.LOCK_UN)
-                    time.sleep(30)
-                    continue
-                if gpu_idle():
-                    return
-                fcntl.flock(device, fcntl.LOCK_UN)
-                fcntl.flock(lease, fcntl.LOCK_UN)
-            except BlockingIOError:
-                pass
-            time.sleep(30)
-        raise TimeoutError("bounded shared lease wait expired")
-
     rel = "/run"
     common = [
         "-v",
@@ -200,10 +191,11 @@ def run(path):
         intent = root / (name + "-intent.json")
         if intent.exists():
             raise RuntimeError("previous incomplete stage; no automatic retry: " + name)
-        if gpus:
-            acquire()
+        resources = ExitStack()
         cid = None
         try:
+            if gpus:
+                resources.enter_context(acquire_gpu(cfg, deadline, status))
             with intent.open("x") as f:
                 json.dump(dict(stage=name, started_unix=time.time(), no_automatic_retry=True), f)
             command = (
@@ -230,9 +222,7 @@ def run(path):
                 with (root / (name + ".log")).open("w") as log:
                     sp.run(["sudo", "-n", "docker", "logs", cid], stdout=log, stderr=sp.STDOUT, check=False)
                 sp.run(["sudo", "-n", "docker", "stop", "-t", "20", cid], stdout=sp.DEVNULL, check=False)
-            if gpus:
-                fcntl.flock(device, fcntl.LOCK_UN)
-                fcntl.flock(lease, fcntl.LOCK_UN)
+            resources.close()
     save(
         status,
         dict(stage="complete", scope="nonbenchmark learned bank reconstruction and one original2K prefix screen"),
