@@ -18,6 +18,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from scripts.inkling_anchor_reference_repair import repair_reference
 from scripts.inkling_bounded_service import native_equivalent, selective_work
 from scripts.inkling_confirmation_gate import DEVELOPMENT_MANIFEST_SHA256, SEALED_MANIFEST_SHA256
 from scripts.inkling_confirmation_lexical import FROZEN, GLOBAL_RELEASE, LexicalRunner
@@ -225,6 +226,7 @@ def verify_long(directory, pin, window, config):
                 raise ValueError("anchor evidence archive membership differs")
         if sha(root / "preflight.json") != receipt["preflight_sha256"]:
             raise ValueError("pre-answer registration proof changed")
+        repair_reference(root, BASE / "long9-preliminary" / str(window))
         # The pinned verifier recomputes every score from original references and
         # actual generations and validates source/head/target + stock metrics.
         subprocess.run(
