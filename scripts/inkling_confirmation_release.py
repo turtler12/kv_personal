@@ -122,7 +122,7 @@ def timing_members(directory):
     return result, complete, receipt
 
 
-def verify_deployment(deployment, quality):
+def verify_deployment(deployment, quality, *, mini_world=1):
     policy = quality["donor_policy"]
     if (
         deployment["policy"] != policy
@@ -135,7 +135,7 @@ def verify_deployment(deployment, quality):
         mini["identity"]["model_revision"] != MINI_REVISION
         or small["identity"]["model_revision"] != SMALL_REVISION
         or small["identity"]["world"] != 8
-        or mini["identity"]["world"] != 1
+        or mini["identity"]["world"] != mini_world
     ):
         raise ValueError("timing model deployment differs")
     if (
@@ -146,8 +146,8 @@ def verify_deployment(deployment, quality):
     return digest([mini, small, CHECKPOINT_SHA256, policy])
 
 
-def verify_transfer_pair(native, mapped, deployment, quality, *, context_tokens):
-    identity = verify_deployment(deployment, quality)
+def verify_transfer_pair(native, mapped, deployment, quality, *, context_tokens, mini_world=1):
+    identity = verify_deployment(deployment, quality, mini_world=mini_world)
     policy = quality["donor_policy"]
     small = deployment["small"]
     for row in (native, mapped):
@@ -185,29 +185,29 @@ def verify_transfer_pair(native, mapped, deployment, quality, *, context_tokens)
     ):
         raise ValueError("timing omits source/head work or changes mapping")
     proofs = capture["actual_qkv_proofs"]
-    if len(proofs) != 1 or proofs[0]["rank"] != 0:
+    if sorted(p["rank"] for p in proofs) != list(range(mini_world)):
         raise ValueError("missing actual donor rank proof")
-    proof = proofs[0]
-    if (
-        proof["length"] != len(donor)
-        or proof["input_ids_sha256"] != digest(donor)
-        or proof["selection_used_attention"]
-        or not proof["visits"]
-    ):
-        raise ValueError("source proof is not the bounded donor")
-    for visit in proof["visits"]:
-        ranges = proof["ranges"][str(visit)]
+    for proof in proofs:
         if (
-            ranges[0][0] != 0
-            or ranges[-1][1] != len(donor)
-            or any(a[1] != b[0] for a, b in zip(ranges[:-1], ranges[1:], strict=True))
+            proof["length"] != len(donor)
+            or proof["input_ids_sha256"] != digest(donor)
+            or proof["selection_used_attention"]
+            or not proof["visits"]
         ):
-            raise ValueError("source prefill has gaps/replayed positions")
-        samples = proof["samples"][str(visit)]
-        if [s["position"] for s in samples] != proof["sample_positions"] or any(
-            set(s) != {"position", "q", "k", "v"} for s in samples
-        ):
-            raise ValueError("incomplete actual source QKV samples")
+            raise ValueError("source proof is not the bounded donor")
+        for visit in proof["visits"]:
+            ranges = proof["ranges"][str(visit)]
+            if (
+                ranges[0][0] != 0
+                or ranges[-1][1] != len(donor)
+                or any(a[1] != b[0] for a, b in zip(ranges[:-1], ranges[1:], strict=True))
+            ):
+                raise ValueError("source prefill has gaps/replayed positions")
+            samples = proof["samples"][str(visit)]
+            if [s["position"] for s in samples] != proof["sample_positions"] or any(
+                set(s) != {"position", "q", "k", "v"} for s in samples
+            ):
+                raise ValueError("incomplete actual source QKV samples")
     loaded = mapped["terminal"]["load_receipts"]
     if sorted(r["rank"] for r in loaded) != list(range(8)):
         raise ValueError("missing receiver rank proof")

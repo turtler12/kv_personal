@@ -108,7 +108,8 @@ def verify_panel(native, frozen, deployment, summary, attempts, quality, *, requ
     ):
         raise ValueError("timing names another routed service, panel, or checkpoint")
     donor_deployment = dict(deployment, policy=quality["donor_policy"], checkpoint_sha256=CHECKPOINT_SHA256)
-    identity = verify_deployment(donor_deployment, quality)
+    mini_world = 4 if deployment["scope"] == SCOPE else 1
+    identity = verify_deployment(donor_deployment, quality, mini_world=mini_world)
     originals = {j["uid"]: j for j in native["items"]}
     if len(originals) != 64 or set(frozen["routes"]) != set(originals):
         raise ValueError("full-panel timing requires frozen64")
@@ -160,7 +161,9 @@ def verify_panel(native, frozen, deployment, summary, attempts, quality, *, requ
                 ):
                     raise ValueError("actual CPU dispatch features differ")
         if route["route"] == "transfer":
-            verify_transfer_pair(n, c, donor_deployment, quality, context_tokens=len(b["input_ids"]))
+            verify_transfer_pair(
+                n, c, donor_deployment, quality, context_tokens=len(b["input_ids"]), mini_world=mini_world
+            )
             expected = quality["source_jobs"][uid]
             if (
                 c["selective"]["donor_input_ids"] != expected["selective"]["donor_input_ids"]

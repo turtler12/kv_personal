@@ -21,6 +21,8 @@ def fixture():
         frozen_route_sha256=lexical.FROZEN,
         mapper_sha256=CHECKPOINT_SHA256,
     )
+    deployment["mini"]["identity"]["world"] = 4
+    identity = digest([deployment["mini"], deployment["small"], CHECKPOINT_SHA256, quality["donor_policy"]])
     native = dict(plan_sha256="plan", items=[])
     frozen = {"routes": {}}
     attempts = []
@@ -57,6 +59,10 @@ def fixture():
             c = copy.deepcopy(n)
             c["client_ttft_ms"] = 110
         c.update(arm="routed", scope=lexical.SCOPE, route=decision, lexical_routing_ms=1)
+        n["deployment_sha256"] = c["deployment_sha256"] = identity
+        if i < 22:
+            proof = c["capture"]["actual_qkv_proofs"][0]
+            c["capture"]["actual_qkv_proofs"] = [dict(copy.deepcopy(proof), rank=rank) for rank in range(4)]
         attempts.extend([n, c])
         pairs.append(
             dict(
