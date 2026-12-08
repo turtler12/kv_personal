@@ -50,6 +50,7 @@ def measure(
     selector=None,
     policy=None,
     bundle_validator=None,
+    mapper_factory=None,
 ):
     selector = selector or select
     policy = policy or POLICY
@@ -75,7 +76,9 @@ def measure(
             and client.metadata["implementation_sha256"] == identity(),
             "wrong serving deployment",
         )
-    mapper = selective.ResidentSelective(args.checkpoint, mini.metadata, small.metadata, args.device)
+    mapper = (mapper_factory or selective.ResidentSelective)(
+        args.checkpoint, mini.metadata, small.metadata, args.device
+    )
     _require(mapper.checkpoint_sha256 == CHECKPOINT, "wrong mapper")
     mapper.adapter_id = digest([policy, mapper.checkpoint_sha256])
     tok = Tokenizer.from_file(str(args.tokenizer))

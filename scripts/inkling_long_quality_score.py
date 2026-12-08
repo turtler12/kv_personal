@@ -89,7 +89,9 @@ def scored_answer(record, job, ref, arm, *, expected_ids, revision):
     )
 
 
-def verify_mapped_answer(record, frozen, mapper_sha256):
+def verify_mapped_answer(record, frozen, mapper_sha256, *, prefix_length=44):
+    if type(prefix_length) is not int or prefix_length not in (16, 44):
+        raise ValueError("unsupported frozen receiver prefix")
     target = record["actual_target_input_ids"]
     capture = record["capture"]
     donor = record["selective"]["donor_input_ids"]
@@ -127,11 +129,11 @@ def verify_mapped_answer(record, frozen, mapper_sha256):
             ):
                 raise ValueError("source proof contains gaps or duplicate positions")
     for p in loaded:
-        suffix = len(target) - 44
+        suffix = len(target) - prefix_length
         if (
             p["identity"] != terminal["identity"]
-            or p["prefix_length"] != 44
-            or p["prefix_sha256"] != digest(target[:44])
+            or p["prefix_length"] != prefix_length
+            or p["prefix_sha256"] != digest(target[:prefix_length])
             or p["prompt_length"] != len(target)
             or not p["prefill_complete"]
             or any(
@@ -139,7 +141,7 @@ def verify_mapped_answer(record, frozen, mapper_sha256):
             )
         ):
             raise ValueError("receiver did not restore the genuine prefix and compute full suffix")
-        position = 44
+        position = prefix_length
         for i, chunk in enumerate(p["native_prefill_chunks"]):
             if (
                 chunk["start"] != position

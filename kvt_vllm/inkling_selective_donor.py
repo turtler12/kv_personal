@@ -250,6 +250,12 @@ def validate_job(job):
         and s["dropped_by_both_models"] == complement(h, end, merge_ranges([*spans, *evidence])),
         "incomplete exact dropped/selected ledger",
     )
+    slots = s["policy"]["slots"]
+    _require(type(slots) is int and slots in (4, 32), "unsupported frozen virtual-slot count")
+    _require(
+        job["boundary"]["mapped_context_tokens"] == slots and job["prefix_length"] == h + slots,
+        "virtual prefix partition differs",
+    )
     context_end = len(donor) - (len(ids) - end)
     expected_positions, offset = [], h
     for a, b in spans:
@@ -262,7 +268,7 @@ def validate_job(job):
         "selective source positions changed",
     )
     _require(
-        len(m["bins"]) == 32
+        len(m["bins"]) == slots
         and m["bins"][0][0] == h
         and m["bins"][-1][1] == context_end
         and all(a < b for a, b in m["bins"])
@@ -283,7 +289,7 @@ def validate_job(job):
         ledger.append(
             dict(
                 original=[a, b],
-                receiver=[h + 32 + begin, h + 32 + len(appendix)],
+                receiver=[h + slots + begin, h + slots + len(appendix)],
                 control=[h + begin, h + len(appendix)],
             )
         )
