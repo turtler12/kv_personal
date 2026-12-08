@@ -98,6 +98,13 @@ class SkimWorker(SelectiveWorker):
             self.skim_installed = True
         self.skim_steps, self.skim_cut = [], bool(cut)
 
+    def inkling_selective_read(self):
+        return dict(
+            super().inkling_selective_read(),
+            selection_used_attention=True,
+            selection_attention_scope="separate twelve-visit original-prompt skim",
+        )
+
     def inkling_skim_steps(self):
         from vllm.distributed import get_tensor_model_parallel_rank
 

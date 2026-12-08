@@ -91,7 +91,7 @@ cpu -m kvt_vllm.inkling_skim_donor map --plan /run/results/plan.json --directory
 mirror
 python3 - "$run/round.json" <<'PY'
 import json,sys
-with open(sys.argv[1],'w')as f:json.dump([dict(directory='/run/results',arms=['mapped_replay','evidence_only'],mapped_batch=1)],f)
+with open(sys.argv[1],'w')as f:json.dump([dict(directory='/run/results',arms=['mapped_replay','evidence_only'],mapped_batch=8)],f)
 PY
 acquire
 intent receiver
