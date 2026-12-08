@@ -33,7 +33,7 @@ exec 9>>"$base/postqa-gpu.lock"
 acquire() {
  while true; do
   status waiting_for_exclusive_gpu_lease
-  if ! flock -w 30 9; then continue; fi
+  flock -x 9
   if test -z "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader)"; then return; fi
   flock -u 9
   sleep 30
@@ -56,6 +56,15 @@ monitor() {
 }
 old_cid=$(cat "$run/receiver-container-id.txt")
 test "$(sudo -n docker inspect "$old_cid" --format '{{.State.Running}}')" = false
+if test "${1:-}" = "--resume-mapped"; then
+ test ! -e "$recovery/receiver-container-id.txt"
+ python3 - "$recovery/map-inspect.json" "$run/results/mapping.json" <<'PYCODE'
+import json,sys
+container=json.load(open(sys.argv[1]))[0]
+assert container["State"]["ExitCode"]==0 and not container["State"]["Running"]
+assert len(json.load(open(sys.argv[2]))["items"])==30
+PYCODE
+else
 python3 - "$recovery/intent.json" <<'PYCODE'
 import json,sys,time
 with open(sys.argv[1],'x')as f:json.dump(dict(reason='rsync24 killed supervisor during CPU mapping',queued_unix=time.time(),new_capture_requests=0),f)
@@ -68,6 +77,7 @@ owned_cid=$(sudo -n docker run -d --name inkling-logit-distill-map-recovery --ru
  -m kvt_vllm.inkling_logit_distillation resume-map --directory /run/results --checkpoint /checkpoint)
 monitor map
 flock -u 9
+fi
 mirror
 acquire
 status recovery_running_previously_unattempted_teacher_and_student_logits
