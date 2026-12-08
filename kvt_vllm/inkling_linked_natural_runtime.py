@@ -49,6 +49,7 @@ def measure(
     extra_bundle_keys=(),
     selector=None,
     policy=None,
+    bundle_validator=None,
 ):
     selector = selector or select
     policy = policy or POLICY
@@ -60,7 +61,7 @@ def measure(
         and args.length in bundle["windows"],
         "foreign natural linked bundle",
     )
-    jobs, _ = validate_natural(bundle["natural"], args.length)
+    jobs, _ = (bundle_validator or validate_natural)(bundle["natural"], args.length)
     plan = bundle["natural"]["plan"]
     _require(
         len(bundle["freeze"]) == 2 * len(windows) and all(j["uid"] in bundle["freeze"] for j in jobs),

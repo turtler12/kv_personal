@@ -16,12 +16,13 @@ def implementation():
     return digest([common.implementation(), file_digest(Path(__file__))])
 
 
-def validate_bundle(bundle, length):
+def validate_bundle(bundle, length, *, expected_plan=PLAN, expected_routes=ROUTES):
     _require(set(bundle) == {"plan", "routes", "index", "predeclaration"}, "natural runtime must exclude gold")
     plan, frozen, index = (bundle[k] for k in ("plan", "routes", "index"))
     common.check_plan(plan)
     _require(
-        plan["plan_sha256"] == index["plan_sha256"] == frozen["original_plan_sha256"] == PLAN, "foreign natural plan"
+        plan["plan_sha256"] == index["plan_sha256"] == frozen["original_plan_sha256"] == expected_plan,
+        "foreign natural plan",
     )
     _require(
         index["source_sha256"] == SOURCE_SHA and index["source_revision"] == REVISION, "wrong canonical natural source"
@@ -33,7 +34,7 @@ def validate_bundle(bundle, length):
     _require(
         digest({k: v for k, v in frozen.items() if k != "route_freeze_sha256"})
         == frozen["route_freeze_sha256"]
-        == ROUTES,
+        == expected_routes,
         "natural route freeze differs",
     )
     _require(

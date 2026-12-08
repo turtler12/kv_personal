@@ -18,7 +18,7 @@ from scripts.inkling_quality import digest
 from scripts.inkling_score_candidate import plan_digest
 
 
-def score_window(root, window, *, scope=SCOPE, mapper=MAPPER):
+def score_window(root, window, *, scope=SCOPE, mapper=MAPPER, plan_sha256=PLAN, routes_sha256=ROUTES):
     config = read(root / "config.json")
     bundle, declaration = read(root / "runtime-only.json"), read(root / "predeclaration.json")
     require(
@@ -32,8 +32,8 @@ def score_window(root, window, *, scope=SCOPE, mapper=MAPPER):
     natural = bundle["natural"]
     plan, routes = natural["plan"], natural["routes"]
     require(
-        plan["plan_sha256"] == PLAN == plan_digest({k: v for k, v in plan.items() if k != "plan_sha256"})
-        and routes["route_freeze_sha256"] == ROUTES
+        plan["plan_sha256"] == plan_sha256 == plan_digest({k: v for k, v in plan.items() if k != "plan_sha256"})
+        and routes["route_freeze_sha256"] == routes_sha256
         and window in WINDOWS,
         "natural originals changed",
     )
@@ -115,7 +115,7 @@ def score_window(root, window, *, scope=SCOPE, mapper=MAPPER):
             require(
                 deployment["adapter_id"] == mapper
                 and deployment["policy"] == declaration["policy"]
-                and deployment["plan_sha256"] == PLAN
+                and deployment["plan_sha256"] == plan_sha256
                 and record["uid"] == uid
                 and record["arm"] == arm
                 and record["original_route"] == "native"

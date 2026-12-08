@@ -204,10 +204,10 @@ def reference_state(directory):
     return "missing"
 
 
-def validate_reference(directory, phase, jobs, revision):
+def validate_reference(directory, phase, jobs, revision, *, plan_sha256=natural.PLAN):
     """Check original physical requests before accepting a completed phase for reuse."""
     summary = read(directory / ("summary.json" if phase == "stock-small" else "measurements/summary.json"))
-    if summary["plan_sha256"] != natural.PLAN:
+    if summary["plan_sha256"] != plan_sha256:
         raise ValueError("native reference belongs to a different plan")
     if phase == "stock-small":
         if summary["n"] != len(jobs):
