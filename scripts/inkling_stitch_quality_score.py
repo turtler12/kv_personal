@@ -215,6 +215,18 @@ def score(plan, native, completion, records, references, scoring):
                 gen_tokens=record["response"]["gen_tokens"],
                 client_ttft_ms=None,
                 changed_prompt=False,
+                injected_prefix_tokens=jobs[uid]["prefix_length"],
+                native_input_tokens=costs["native_suffix_tokens"],
+                native_recomputed_original_context_tokens=(
+                    originals[uid]["boundary"]["mapped_context_tokens"]
+                    - max(0, jobs[uid]["prefix_length"] - originals[uid]["boundary"]["native_head_tokens"])
+                ),
+                native_recomputed_original_context_fraction=(
+                    1
+                    - max(0, jobs[uid]["prefix_length"] - originals[uid]["boundary"]["native_head_tokens"])
+                    / originals[uid]["boundary"]["mapped_context_tokens"]
+                ),
+                native_context_accounting_scope="Full-depth native suffix only; learned upper12 prefix is counted separately in source_and_target_work.",
             )
             row.update(quality.score_response(manifest, items[uid], record["response"], backend, scoring))
             require(row["score_status"] == "scored", "official scorer incomplete")
