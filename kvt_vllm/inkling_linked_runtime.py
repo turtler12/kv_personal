@@ -63,6 +63,7 @@ def measure(args):
         )
     mapper = selective.ResidentSelective(args.checkpoint, mini.metadata, small.metadata, args.device)
     _require(mapper.checkpoint_sha256 == CHECKPOINT, "wrong mapper")
+    mapper.adapter_id = digest([POLICY, mapper.checkpoint_sha256])
     tok = Tokenizer.from_file(str(args.tokenizer))
     tok.no_padding()
     tok.no_truncation()
@@ -73,6 +74,10 @@ def measure(args):
             mini=mini.metadata,
             small=small.metadata,
             mapper_sha256=CHECKPOINT,
+            checkpoint_sha256=CHECKPOINT,
+            adapter_id=mapper.adapter_id,
+            plan_sha256=plan["plan_sha256"],
+            implementation_sha256=implementation(),
             policy=POLICY,
             scope=SCOPE,
             freeze_sha256=digest(bundle["freeze"]),
