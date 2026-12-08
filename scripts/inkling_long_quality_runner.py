@@ -280,6 +280,8 @@ def main(config):
                             raise RuntimeError(outcome)
                     else:
                         standalone(config, spec, root, phase.removeprefix("native-"))
+                save(root / "status.json", dict(stage="yielding_between_phases", phase=phase, length=spec["length"]))
+                time.sleep(config.get("yield_between_phases_seconds", 30))
         save(root / "status.json", dict(stage="all_model_requests_complete_gpu_released"))
         publish(config, root)
         save(root / "status.json", dict(stage="complete", readback_verified=True))
