@@ -17,12 +17,14 @@ from scripts.inkling_natural_budget import verify_source
 from scripts.inkling_natural_quality_score import score_answer
 
 
-def score(root, native_root):
+def score(root, native_root, expected_declaration=None):
     old = {r["uid"]: r for r in verify_source(native_root)}
     done = read(root / "complete.json")
     bundle = read(root / "runtime-only.json")
     decl = read(root / "predeclaration.json")
     selected = read(root / "selection-complete.json")
+    if expected_declaration is not None:
+        assert digest(decl) == expected_declaration, "pre-query declaration changed"
     assert done["complete"] and done["n"] == 6 and done["answers"] == 12 and done["rerank_requests"] == 192
     assert done["runtime_sha256"] == digest(bundle) == selected["runtime_sha256"]
     assert selected["declaration_sha256"] == digest(decl) and decl["uids"] == sorted(old)
@@ -142,7 +144,10 @@ def run(config):
                 "rsync",
                 "-rt",
                 "-e",
-                "ssh -i " + config["reader_key"] + " -o BatchMode=yes",
+                "ssh -i "
+                + config["reader_key"]
+                + " -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="
+                + config["primary_hostkey"],
                 config["remote_source"],
                 str(root) + "/",
             ],
@@ -152,7 +157,7 @@ def run(config):
             raise RuntimeError("primary reranker failed; preserve actual attempts, no automatic model retries")
         if not (root / "complete.json").exists():
             time.sleep(30)
-    paired, summary = score(root, Path(config["native_root"]))
+    paired, summary = score(root, Path(config["native_root"]), config["declaration_sha256"])
     out = root / "quality"
     out.mkdir(exist_ok=True)
     save(out / "summary.json", summary)
