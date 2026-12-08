@@ -23,6 +23,7 @@ def test_phases_hold_lease_only_for_owned_gpu_jobs(tmp_path, monkeypatch):
     @contextlib.contextmanager
     def lease(*args):
         assert not state["lease"]
+        assert json.loads((tmp_path / "status.json").read_text())["stage"] == "waiting_shared_lease"
         state["lease"] = True
         yield
         state["lease"] = False

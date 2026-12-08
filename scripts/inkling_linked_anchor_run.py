@@ -225,6 +225,8 @@ def run(config):
                 ):
                     save(root / "status.json", dict(stage="waiting_priority_quality", phase=name))
                     time.sleep(15)
+            if gpu:
+                save(root / "status.json", dict(stage="waiting_shared_lease", phase=name))
             with acquire(config, root) if gpu else contextlib.nullcontext():
                 save(root / "status.json", dict(stage="running", phase=name))
                 phase(config, name, args, gpu)
