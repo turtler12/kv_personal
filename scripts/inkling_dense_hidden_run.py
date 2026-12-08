@@ -31,7 +31,7 @@ def sha(path):
 
 def ready(config):
     if any(
-        sp.run(["tmux", "has-session", "-t", name], stdout=sp.DEVNULL, stderr=sp.DEVNULL).returncode == 0
+        sp.run(["tmux", "has-session", "-t", "=" + name.lstrip("=")], stdout=sp.DEVNULL, stderr=sp.DEVNULL).returncode == 0
         for name in config["priority_sessions"]
     ):
         return False

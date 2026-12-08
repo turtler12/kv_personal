@@ -206,3 +206,14 @@ def test_future_profiles_can_reuse_flashinfer_cache_without_changing_gpu_flags()
     command = base_command(config, Path("/output"), "4")
     assert "/fixture/compiled-kernels:/root/.cache/flashinfer" in command
     assert command[command.index("--gpus") + 1] == '"device=4"'
+
+
+def test_predecessor_matches_exact_tmux_session(monkeypatch):
+    from scripts import inkling_compact_timing_runner as runner
+    calls=[]
+    def check(command,**kwargs):
+        calls.append(command)
+        return NS(returncode=0 if command[-1]=="timing" else 1)
+    monkeypatch.setattr(runner.sp,"run",check)
+    assert not runner.predecessor_running(["timing", "=timing"])
+    assert all(call[-1] == "=timing" for call in calls)

@@ -28,7 +28,7 @@ def save(path, value):
 
 
 def predecessor_running(names):
-    return any(sp.run(["tmux", "has-session", "-t", name], stdout=sp.DEVNULL, stderr=sp.DEVNULL).returncode == 0 for name in names)
+    return any(sp.run(["tmux", "has-session", "-t", "=" + name.lstrip("=")], stdout=sp.DEVNULL, stderr=sp.DEVNULL).returncode == 0 for name in names)
 
 
 def quality_pending(config_path):

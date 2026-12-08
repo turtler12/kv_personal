@@ -86,3 +86,17 @@ def test_archive_verifies_every_file_and_publishes_manifest_last(tmp_path, monke
     )
     assert copied == ["r2:fixture/experiment/weights.pt", "r2:fixture/experiment/complete.json"]
     assert json.loads((tmp_path / "status.json").read_text())["full_readback_verified"]
+
+
+def test_priority_session_matching_is_exact_not_exporter_prefix(monkeypatch):
+    calls = []
+
+    def check(command, **kwargs):
+        calls.append(command)
+        # Only the persistent export session exists; a bare prefix would match it.
+        return NS(returncode=0 if command[-1] == "model" else 1)
+
+    monkeypatch.setattr(runner.sp, "run", check)
+    monkeypatch.setattr(runner.sp, "check_output", lambda *a, **kw: "")
+    assert runner.ready(dict(priority_sessions=["model"], gpu=0))
+    assert calls[0][-1] == "=model"
