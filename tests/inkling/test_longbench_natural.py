@@ -27,3 +27,19 @@ def test_band_reserves_full_answer_capacity_without_padding_or_clipping():
     assert n.band(49151) is None and n.band(65536 - 127) is None
     assert n.band(98304) == 131072 and n.band(196608) == 262144
     assert n.band(262145) is None
+
+
+def test_prospective_exclusion_precedes_rendering_or_label_access():
+    import hashlib
+
+    rows = [dict(_id=str(i), context="doc" + str(i), answer="unused", length=55000) for i in range(3)]
+    seen = []
+
+    def measure(row):
+        seen.append(row["_id"])
+        assert "answer" not in row
+        return row["length"], None
+
+    excluded = {hashlib.sha256(b"doc0").hexdigest()}
+    selected, _ = n.select_blind(rows, measure, excluded_documents=excluded)
+    assert seen == ["1", "2"] and [r["_id"] for r, _ in selected[65536]] == ["1", "2"]

@@ -20,10 +20,10 @@ def band(length):
     return next((n for n in WINDOWS if 0.75 * n <= length <= n - 128), None)
 
 
-def select_blind(rows, measure):
+def select_blind(rows, measure, *, excluded_documents=()):
     """The callback sees no answer; only IDs, source documents and exact length matter."""
     selected = {n: [] for n in WINDOWS}
-    seen = set()
+    seen = set(excluded_documents)
     audit = []
     for row in sorted(rows, key=lambda r: r["_id"]):
         public = {k: v for k, v in row.items() if k != "answer"}
@@ -48,7 +48,7 @@ def save(path, value):
         f.write("\n")
 
 
-def freeze(source, development, output):
+def freeze(source, development, output, *, excluded_documents=()):
     from tokenizers import Tokenizer
 
     from kvt.config.load import build
@@ -111,6 +111,9 @@ def freeze(source, development, output):
         native_model_and_tokenizer_pins=tokenizer_manifest["models"],
         implementation_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
     )
+    if excluded_documents:
+        declaration["excluded_original_document_sha256"] = sorted(set(excluded_documents))
+        declaration["prospective_disjoint_document_selection"] = True
     save(output / "predeclaration.json", declaration)
     rows = json.loads(raw.read_text())
 
@@ -128,7 +131,7 @@ def freeze(source, development, output):
         boundary = partition(item, spec, tokenizer, template)
         return boundary["prompt_tokens"], (item, boundary)
 
-    selected, audit = select_blind(rows, measure)
+    selected, audit = select_blind(rows, measure, excluded_documents=excluded_documents)
     save(
         output / "selection-audit.json",
         dict(
