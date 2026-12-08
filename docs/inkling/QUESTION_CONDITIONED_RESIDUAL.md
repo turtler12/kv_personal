@@ -83,3 +83,13 @@ its registration is
 `cbc59e7919cc7d5af0259ea350ec04b1dad4e7aff8a8fb1698e7e57bed7a46d3`.
 Generated files are currently local at
 `/tmp/inkling-question-residual-freeze/` and have made zero model requests.
+
+## Executable implementation
+
+`scripts.inkling_question_residual_run` is a detached CPU supervisor. It requires the complete, readback-verified official linked32 union and the exact registered failure condition before any candidate GPU phase. It yields to declared native/linked256, natural, confirmation and warmed-timing priorities, then takes the existing shared host lease. Per-phase exclusive intents prevent automatic model-request retries. Negative tune or excluded outcomes terminate before public QA.
+
+`kvt_vllm.inkling_question_capture.ResidualReadouts` uses the pinned native H100 Small TP8 attention hooks. It captures head zero for each rank's single KV head, over the aligned final64 positions at all eight global visits. The target is the actual native kernel output multiplied by its actual sink normalization, before output gating. It retains raw output/LSE, exact student sheared bias, and real student K/V. This is a local readout objective, not full-model training. Before fitting, the CPU reconstruction must match the real baseline kernel readout within0.0025 relative MSE. No target is reconstructed from stride-sampled teacher states.
+
+`kvt_vllm.inkling_question_pipeline` fits only18 documents, selects local checkpoints on6 tune documents, and never loads the excluded6 readouts for fitting or normalization. The fixed native evidence attention contribution is cached algebraically; CPU tests check output and gradient equivalence to the full registered attention objective. Terminal acceptance uses existing exact native top128+other labels and genuinely new baseline/candidate Small forwards. Greedy actual sampled IDs provide true teacher-top1 disagreement, including when the student's argmax lies outside the teacher's top128 support.
+
+Deployment corrects only32 virtual global K/V rows, with physical preservation digests for the native12-token head and every local/convolution stream. Question conditioning reads the genuinely observed donor question; virtual memory is not labeled as an original-position causal cache. Public QA uses the fixed four first-long-task original UIDs, identical linked donor/evidence/question IDs and original2048 budgets. It reuses actual linked32 donor/head files and existing baseline/evidence answers; only four new Small answers are authorized. The QA mirror includes full pilot records, checkpoint identity, eight load proofs, and completion metadata for independent official scoring. No latency improvement or retained-answer result follows from CPU tests.
