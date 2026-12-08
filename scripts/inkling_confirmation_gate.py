@@ -15,7 +15,7 @@ from scripts.inkling_routing_quality import route_development
 DEVELOPMENT_MANIFEST_SHA256 = "d7347dc7949b313d0b775ac2135a3ba1d23763c615ed7d8c3b9d8a4bddc02751"
 SEALED_MANIFEST_SHA256 = "45aa40e2a714c7b8705463fff5c1f0e6de47f1b566239cebf4110cb771e64591"
 SEALED_MANIFEST_FILE_SHA256 = "ed2d879bef27d0ec2f05c6b8ea413a076f49fb04b38569937b34a62e2d1cd4ac"
-SEALED_LEDGER_FILE_SHA256 = "11045bd20e363a69a48905630c03a4e31166d22f7b48c2ceee450a828b757e7f"
+SEALED_LEDGER_SHA256 = "11045bd20e363a69a48905630c03a4e31166d22f7b48c2ceee450a828b757e7f"
 PIN_FIELDS = (
     "training_manifest_sha256",
     "checkpoint_index_sha256",
@@ -98,7 +98,7 @@ def freeze_decision(manifest, paired, decision, receipt, paired_sha256):
         ),
         sealed_manifest_sha256=SEALED_MANIFEST_SHA256,
         sealed_manifest_file_sha256=SEALED_MANIFEST_FILE_SHA256,
-        sealed_ledger_file_sha256=SEALED_LEDGER_FILE_SHA256,
+        sealed_ledger_sha256=SEALED_LEDGER_SHA256,
         sealed_payloads_read=False,
         confirmation_queried=False,
         speed_qualified=False,

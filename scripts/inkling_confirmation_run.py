@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 
 from scripts.inkling_confirmation_gate import (
-    SEALED_LEDGER_FILE_SHA256,
+    SEALED_LEDGER_SHA256,
     SEALED_MANIFEST_FILE_SHA256,
     SEALED_MANIFEST_SHA256,
 )
@@ -165,13 +165,17 @@ def extract_released(archive, destination, freeze):
         raise ValueError("sealed archive incomplete")
     pins = {
         "confirmation.json": SEALED_MANIFEST_FILE_SHA256,
-        "confirmation-tokens.json": SEALED_LEDGER_FILE_SHA256,
+        "confirmation-tokens.json": "6056203a0d4f575d0c633ef23db024fc3a4c038d4a2ec55a70fff4a55dfce16c",
         "quality-config.json": freeze["runtime_config"]["quality_config_sha256"],
         "scorer-pins.json": freeze["runtime_config"]["scorer_pins_sha256"],
     }
     for name, data in selected.items():
         if hashlib.sha256(data).hexdigest() != pins[name]:
             raise ValueError("sealed member hash differs")
+    ledger = json.loads(selected["confirmation-tokens.json"])
+    canonical = ledger.pop("ledger_sha256")
+    if canonical != SEALED_LEDGER_SHA256 or digest(ledger) != canonical:
+        raise ValueError("sealed canonical ledger differs")
     destination.mkdir(exist_ok=False)
     for name, data in selected.items():
         (destination / name).write_bytes(data)
@@ -322,6 +326,9 @@ class Runner:
         archive = self.root / "sealed-panels.tar.gz"
         command(["rclone", "copyto", R2 + "/frozen-panels/panels.tar.gz", archive, "--immutable"])
         extract_released(archive, self.root / "sealed", freeze)
+        self.run_phases()
+
+    def run_phases(self):
         self.container(
             "prepare",
             [
