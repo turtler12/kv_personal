@@ -110,6 +110,7 @@ def receiver(args, plan, root):
 
     began = time.perf_counter()
     args.arm = "big"
+    args.quality_batch = args.mapped_batch = 8
     engine = pilot.open_engine(args, root / "small", plan)
     llm, info = engine
     captures = []
@@ -133,7 +134,7 @@ def receiver(args, plan, root):
         atomic_write(root / "small" / "capture.json", dict(plan_sha256=plan["plan_sha256"], records=captures))
     pilot.map_stage(args, plan, root)
     audit_mapping(root, plan, info)
-    args.arms, args.quality_batch, args.mapped_batch = ["mapped"], 8, 1
+    args.arms = ["mapped"]
     run(args, engine=engine)
     outputs = []
     for job in plan["items"]:
