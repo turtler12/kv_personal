@@ -1,7 +1,7 @@
 import pytest
 
 from scripts import inkling_quality as quality
-from scripts.inkling_score_candidate import export_records
+from scripts.inkling_score_candidate import export_records, plan_digest
 
 
 def fixture(monkeypatch):
@@ -30,7 +30,8 @@ def fixture(monkeypatch):
             "config": {"generation": {"seed": 42}, "arms": {"big": backend, "small": backend}},
         },
     }
-    plan["plan_sha256"] = quality.digest(plan)
+    plan["unicode_provenance"] = "π résumé"
+    plan["plan_sha256"] = plan_digest(plan)
     actual = [12, 50, 99, 51]
     record = {
         "uid": uid,

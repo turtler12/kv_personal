@@ -21,8 +21,13 @@ def file_sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def plan_digest(value):
+    # Match inkling_transfer.digest exactly without importing CUDA/torch on CPU scorers.
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), default=str).encode()).hexdigest()
+
+
 def export_records(plan, records, variant, *, selection=None, scoring=None):
-    if quality.digest({k: v for k, v in plan.items() if k != "plan_sha256"}) != plan["plan_sha256"]:
+    if plan_digest({k: v for k, v in plan.items() if k != "plan_sha256"}) != plan["plan_sha256"]:
         raise ValueError("candidate plan hash mismatch")
     manifest = plan["quality"]["manifest"]
     quality.validate_manifest(manifest)
