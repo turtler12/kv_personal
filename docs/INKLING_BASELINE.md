@@ -130,6 +130,8 @@ The timing sweep uses raw text completions to control length precisely. Mini map
 - **TTFT** is client request start to the first content or reasoning token arriving in the stream. Keep network, queuing and receiver first-token work in this number. At every length report native Mini, native Small and mapped milliseconds, the median matched native-Small/mapped ratio, and milliseconds saved. Plot engine prefill and TTFT separately. Three observations per length support an exploratory median and individual timings. If an arm hits a capacity limit, report the failure and the other arms’ successful timings. Compute speedup only from successful matched native-Small and mapped trials.
 - Record GPU SKU/count, tensor-parallel layout, placement, runtime/kernel build, dtype, batch, concurrency and cache settings for each route. Keep total hardware budget comparable and disclose donor hardware. An absent engine timing stays missing. Exclude unmatched, cached or failed observations from speedup and retain them in the raw log.
 
+![Median time to first token for Mini, Small and the two-region translated path at ten context lengths.](inkling/day1-latency.png)
+
 ### Completed daytime sweep
 
 Three mapped requests completed per length. The two-region route used Mini TP4, a dedicated FP32 mapper GPU and Small TP8. The second column is native Small’s standalone engine counter. The third includes the entire mapped pipeline through synchronized receiver logits. The last column uses one matched prompt in the **same** receiver deployment per indicated length. It divides mapped client TTFT by native Small client TTFT. Larger numbers mean translation took longer.
