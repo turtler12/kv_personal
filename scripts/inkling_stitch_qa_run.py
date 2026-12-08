@@ -82,8 +82,11 @@ def container(config, mode, gpu):
             "--gpus",
             "all" if mode == "small" else '"device=0"',
             "-v",
-            config["models"] + ("/Small" if mode == "small" else "/Mini") + ":/model:ro",
+            config["models"] + ":/models:ro",
         ]
+        if mode == "small" and json.loads((root / "mini/engine.json").read_text())["identity"]["model"] == "/model":
+            # Preserve the original Mini capture identity while Small loads its canonical path.
+            command += ["-v", config["models"] + "/Mini:/model:ro"]
     else:
         command += [
             "--runtime=runc",
@@ -106,7 +109,7 @@ def container(config, mode, gpu):
         "--checkpoint",
         "/checkpoint",
     ]
-    command += ["--model", "/model"] if gpu else ["--original", "/original.json"]
+    command += ["--model", "/models/Small" if mode == "small" else "/models/Mini"] if gpu else ["--original", "/original.json"]
     with intent.open("x") as f:
         json.dump(dict(mode=mode, command=command, no_automatic_retry=True, started_unix=time.time()), f)
     cid = None
