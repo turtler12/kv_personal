@@ -199,7 +199,13 @@ def publish(config, root):
         with tarfile.open(package.with_suffix(".partial"), "w:gz") as tf:
             for p in sorted(files):
                 tf.add(p, arcname=p.relative_to(root))
-            tf.add(Path(config["frozen_inputs"]) / "references.json", arcname="offline-scoring/references.json")
+            frozen = Path(config["frozen_inputs"])
+            manifest = json.loads((frozen / "manifest.json").read_text())
+            tf.add(frozen / "manifest.json", arcname="offline-scoring/input-manifest.json")
+            for name, expected in manifest["files"].items():
+                if Path(name).name != name or sha(frozen / name) != expected:
+                    raise ValueError("pre-query frozen input changed before archive")
+                tf.add(frozen / name, arcname="offline-scoring/" + name)
         package.with_suffix(".partial").replace(package)
     dest = config["archive"].rstrip("/") + "/long9-evidence.tar.gz"
     sp.run(["rclone", "copyto", "--immutable", str(package), dest], check=True)
