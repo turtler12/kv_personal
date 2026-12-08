@@ -59,30 +59,47 @@ def break_even(stock_ms, candidate_ms, stock_overhead_ms, candidate_overhead_ms)
     )
 
 
-def compare(stock, candidate):
+def compare(
+    stock,
+    candidate,
+    *,
+    selected_jobs=None,
+    orders=ORDERS,
+    profile_window=65536,
+    previous_qa=PRIOR_QA,
+    require_dispatch=False,
+):
     native.configure_profile("small")
     freeze = stock["predeclaration.json"]
     jobs = freeze["jobs"]
     bundle = candidate["runtime-only.json"]
-    selected = [j for j in bundle["plan"]["items"] if j["declared_window"] == 65536]
+    selected = (
+        selected_jobs
+        if selected_jobs is not None
+        else [j for j in bundle["plan"]["items"] if j["declared_window"] == 65536]
+    )
+    width = len(selected)
+    count = sum(map(len, orders))
+    if len(orders) != 3 or any(sorted(order) != list(range(width)) for order in orders):
+        raise ValueError("not three balanced cycles")
     if (
         freeze["original_plan_sha256"] != PLAN
         or selected != jobs
-        or freeze["orders"] != ORDERS
+        or freeze["orders"] != orders
         or freeze["warmup"]["input_ids_sha256"] != WARM_SHA
-        or candidate["quality-gate.json"]["previous_receipt_sha256"] != PRIOR_QA
+        or (previous_qa is not None and candidate["quality-gate.json"]["previous_receipt_sha256"] != previous_qa)
     ):
         raise ValueError("changed inputs, order, synthetic warmup or quality pin")
     sprefix = "measurements/"
-    cprefix = "profiles/65536/measurements/"
+    cprefix = f"profiles/{profile_window}/measurements/"
     sdep = stock["deployment.json"]
     cdep = candidate[cprefix + "deployment.json"]
     cs = candidate[cprefix + "summary.json"]
     if (
         cs["warmup_prompt_sha256"] != WARM_SHA
-        or cs["order"] != ORDERS
-        or cs["measured_requests"] != 9
-        or len(cs["records"]) != 10
+        or cs["order"] != orders
+        or cs["measured_requests"] != count
+        or len(cs["records"]) != count + 1
         or not cs["complete"]
         or cdep["plan_sha256"] != PLAN
         or cdep["freeze_sha256"] != digest(bundle["freeze"])
@@ -107,11 +124,11 @@ def compare(stock, candidate):
         for k, v in stock.items()
         if k.startswith(sprefix) and k.endswith(".json") and isinstance(v, dict) and "client_request_id" in v
     ]
-    if len(sr) != 10 or len({r["client_request_id"] for r in sr}) != 10:
+    if len(sr) != count + 1 or len({r["client_request_id"] for r in sr}) != count + 1:
         raise ValueError("stock request count/identity differs")
     sw = next(r for r in sr if r["phase"] == "warmup")
     srows = {(r["cycle"], r["position"]): r for r in sr if r["phase"] == "benchmark"}
-    if len(srows) != 9 or sw["input_ids_sha256"] != WARM_SHA:
+    if len(srows) != count or sw["input_ids_sha256"] != WARM_SHA:
         raise ValueError("stock warmup or schedule differs")
     for r in sr:
         rid = r["client_request_id"]
@@ -144,9 +161,9 @@ def compare(stock, candidate):
         original = (
             freeze["warmup"]["input_ids"]
             if i == 0
-            else jobs[ORDERS[(i - 1) // 3][(i - 1) % 3]]["boundary"]["input_ids"]
+            else jobs[orders[(i - 1) // width][(i - 1) % width]]["boundary"]["input_ids"]
         )
-        uid = "synthetic-kernel-warmup" if i == 0 else jobs[ORDERS[(i - 1) // 3][(i - 1) % 3]]["uid"]
+        uid = "synthetic-kernel-warmup" if i == 0 else jobs[orders[(i - 1) // width][(i - 1) % width]]["uid"]
         donor = r["selective"]["donor_input_ids"]
         target = r["actual_target_input_ids"]
         head = r["native_head_capture"]
@@ -157,6 +174,10 @@ def compare(stock, candidate):
             forced_native_evidence_spans=r["memory"]["native_evidence_spans"],
         )
         if i:
+            if require_dispatch:
+                audit = r["original_router"]
+                if audit["route"] != "transfer" or not 0 < audit["full_original_cpu_routing_ms"] <= r["client_ttft_ms"]:
+                    raise ValueError("actual original CPU dispatch omitted from warmed request")
             want = bundle["freeze"][uid]
             expected.update(
                 bounded_donor_ids_sha256=want["donor"],
@@ -196,11 +217,11 @@ def compare(stock, candidate):
         seen_target.add(target_id)
         seen_head.add(head["artifact"])
     pairs = []
-    for cycle, order in enumerate(ORDERS):
+    for cycle, order in enumerate(orders):
         for position, index in enumerate(order):
             job = jobs[index]
             s = srows[cycle, position]
-            c = allc[1 + cycle * 3 + position]
+            c = allc[1 + cycle * width + position]
             if (
                 s["uid"] != job["uid"]
                 or s["actual_input_ids"] != job["boundary"]["input_ids"]
@@ -211,6 +232,7 @@ def compare(stock, candidate):
                 dict(
                     uid=job["uid"],
                     task=job["source_task"],
+                    declared_window=job["declared_window"],
                     cycle=cycle,
                     position=position,
                     original_input_ids_sha256=job["boundary"]["input_ids_sha256"],
@@ -231,13 +253,17 @@ def compare(stock, candidate):
     cs_start = 1000 * candidate["startup.json"]["profile_start_to_warmup_seconds"]
     cw = allc[0]["client_ttft_ms"]
     result = dict(
-        scope="forced linked-transfer path after synthetic warmup; original lexical routing decision is excluded",
-        deployed_cpu_dispatch_included=False,
+        scope=(
+            "linked service including original CPU dispatch after synthetic warmup"
+            if require_dispatch
+            else "forced linked-transfer path after synthetic warmup; original lexical routing decision is excluded"
+        ),
+        deployed_cpu_dispatch_included=require_dispatch,
         complete=True,
-        n_timing_pairs=9,
-        unique_original_questions=3,
+        n_timing_pairs=count,
+        unique_original_questions=width,
         repeats_per_question=3,
-        order=ORDERS,
+        order=orders,
         total_native_ms=sn,
         total_candidate_ms=cn,
         native_over_candidate_total=sn / cn,
@@ -264,14 +290,14 @@ def compare(stock, candidate):
             candidate_launch_to_first_warmup_ms=cs_start,
             boundary_caveat="Native begins at Docker container start; candidate begins immediately before its launch helper. Both end at first synthetic request.",
         ),
-        break_even_warmup_only=break_even(sn / 9, cn / 9, sw["ttft_ms"], cw),
-        break_even_startup_and_warmup=break_even(sn / 9, cn / 9, ss + sw["ttft_ms"], cs_start + cw),
+        break_even_warmup_only=break_even(sn / count, cn / count, sw["ttft_ms"], cw),
+        break_even_startup_and_warmup=break_even(sn / count, cn / count, ss + sw["ttft_ms"], cs_start + cw),
         old_zero_warm_native_triplet_ms=freeze["baseline"]["zero_warm_total_ms"],
         caches_cold_every_request=True,
         new_quality_queries=0,
-        prior_quality_receipt_sha256=PRIOR_QA,
+        prior_quality_receipt_sha256=previous_qa,
         confirmation_release_authority=False,
-        uncertainty="Three questions, repeated three times; repetitions are not nine independent quality examples.",
+        uncertainty=f"{width} questions, repeated three times; repetitions are not {count} independent quality examples.",
     )
     return result, pairs
 

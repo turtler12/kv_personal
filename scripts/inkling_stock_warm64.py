@@ -143,19 +143,19 @@ def summary(records, warmup, startup_seconds, predeclaration_sha):
     )
 
 
-def prepare(config):
+def prepare(config, *, build_freeze=freeze, baseline_window=65536):
     root = Path(config["output"])
     root.mkdir(parents=True, exist_ok=True)
     source = Path(config["baseline_root"])
     bundle = read(source / "runtime-only.json")
-    old = source / "stock-small/65536"
+    old = source / "stock-small" / str(baseline_window)
     baseline = dict(
         deployment_sha256=sha(old / "deployment.json"),
         summary_sha256=sha(old / "summary.json"),
         launch_sha256=sha(old / "launch.json"),
         zero_warm_total_ms=read(old / "summary.json")["total_client_ttft_ms"],
     )
-    value = freeze(bundle, baseline)
+    value = build_freeze(bundle, baseline)
     path = root / "predeclaration.json"
     if path.exists():
         if read(path) != value:
@@ -182,21 +182,26 @@ def prepare(config):
     return value
 
 
-def run(config):
+def run(config, *, build_freeze=freeze, summarize=summary, window=65536, orders=ORDERS, scope=SCOPE):
     root = Path(config["output"])
-    value = prepare(config)
+    value = prepare(config, build_freeze=build_freeze, baseline_window=window)
+    benchmark_requests = sum(map(len, orders))
     with (root / "supervisor.lock").open("a") as owner:
         fcntl.flock(owner, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if (root / "intent.json").exists():
             raise ValueError("existing attempt: no automatic repeat")
-        save(root / "status.json", dict(stage="waiting_shared_gpu_lease", requests=10))
+        save(root / "status.json", dict(stage="waiting_shared_gpu_lease", requests=benchmark_requests + 1))
         with acquire(config, root):
             save(
                 root / "intent.json",
-                dict(predeclaration_sha256=sha(root / "predeclaration.json"), requests=10, automatic_retry=False),
+                dict(
+                    predeclaration_sha256=sha(root / "predeclaration.json"),
+                    requests=benchmark_requests + 1,
+                    automatic_retry=False,
+                ),
             )
             native.configure_profile("small")
-            native.MAX_MODEL_LEN = 65537
+            native.MAX_MODEL_LEN = window + 1
             native.CONTAINER = config["container"]
             native.URL = "http://127.0.0.1:" + str(config["port"])
             command = read(root / "baseline-launch.json")["command"][:]
@@ -234,7 +239,7 @@ def run(config):
                     raise ValueError("actual stock launch or host differs from original baseline")
                 save(root / "deployment.json", deployment)
                 save(root / "startup.json", dict(seconds=startup))
-                run_id = digest([SCOPE, sha(root / "predeclaration.json")])[:16]
+                run_id = digest([scope, sha(root / "predeclaration.json")])[:16]
                 save(root / "status.json", dict(stage="synthetic_warmup", benchmark_requests_completed=0))
                 warm = collect_one(
                     root / "measurements",
@@ -244,7 +249,7 @@ def run(config):
                     deployment,
                     "warmup",
                 )
-                for cycle, order in enumerate(ORDERS):
+                for cycle, order in enumerate(orders):
                     for position, index in enumerate(order):
                         job = value["jobs"][index]
                         rid = f"{run_id}-c{cycle}-p{position}"
@@ -269,8 +274,11 @@ def run(config):
                                 position,
                             )
                         )
-                save(root / "summary.json", summary(records, warm, startup, sha(root / "predeclaration.json")))
-                save(root / "outcome.json", dict(status="complete", benchmark_requests=9, synthetic_requests=1))
+                save(root / "summary.json", summarize(records, warm, startup, sha(root / "predeclaration.json")))
+                save(
+                    root / "outcome.json",
+                    dict(status="complete", benchmark_requests=benchmark_requests, synthetic_requests=1),
+                )
             finally:
                 if cid:
                     sp.run(["sudo", "-n", "docker", "stop", "-t", "20", cid], check=True, stdout=sp.DEVNULL, timeout=40)
