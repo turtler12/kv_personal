@@ -6,6 +6,7 @@ import argparse
 import contextlib
 import fcntl
 import json
+import shutil
 import signal
 import subprocess as sp
 import tarfile
@@ -113,6 +114,21 @@ def publish(config):
         for path in sorted(files):
             tar.add(path, arcname=str(path.relative_to(root)), recursive=False)
     archive.with_suffix(".tmp").replace(archive)
+    if config.get("publish_via_mirror"):
+        target = Path(config["mirror"])
+        target.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(archive, target / "evidence.tar.gz")
+        save(
+            target / "complete.json",
+            dict(
+                files={"evidence.tar.gz": dict(sha256=sha(archive), bytes=archive.stat().st_size)},
+                posthoc_development=True,
+                scores_pending_separate_official_graders=True,
+                plan_sha256=config["approved_plan_sha256"],
+                source_revision=config["source_revision"],
+            ),
+        )
+        return
     copy_readback(archive, config["archive"] + "/evidence.tar.gz")
     receipt = dict(
         readback_verified=True,
@@ -202,13 +218,27 @@ def run(config):
         ]
         for name, args, gpu in stages:
             save(root / "status.json", dict(stage="waiting_shared_lease" if gpu else "running_cpu", phase=name))
+            if gpu:
+                while any(
+                    sp.run(["tmux", "has-session", "-t", "=" + session], capture_output=True).returncode == 0
+                    for session in config.get("priority_sessions", [])
+                ):
+                    save(root / "status.json", dict(stage="waiting_priority_quality", phase=name))
+                    time.sleep(15)
             with acquire(config, root) if gpu else contextlib.nullcontext():
                 save(root / "status.json", dict(stage="running", phase=name))
                 phase(config, name, args, gpu)
         save(root / "status.json", dict(stage="complete_gpu_released", answers=64, posthoc_development=True))
         publish(config)
         backup(config)
-        save(root / "status.json", dict(stage="complete_archived", answers=64, posthoc_development=True))
+        save(
+            root / "status.json",
+            dict(
+                stage="complete_exported" if config.get("publish_via_mirror") else "complete_archived",
+                answers=64,
+                posthoc_development=True,
+            ),
+        )
 
 
 def main():
