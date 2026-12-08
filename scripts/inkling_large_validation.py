@@ -178,6 +178,9 @@ def run(config):
         while (
             not (source / "quality-six/status.json").exists()
             or read(source / "quality-six/status.json")["stage"] != "complete"
+            or not (source / "status.json").exists()
+            or read(source / "status.json").get("stage") != "complete"
+            or not read(source / "status.json").get("readback_verified")
         ):
             time.sleep(30)
         verdict = gate(source)
