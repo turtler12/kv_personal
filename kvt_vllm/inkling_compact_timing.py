@@ -338,15 +338,16 @@ class Client:
         return receipt
 
 
-def measure_one(job, arm, mini, small, mapper, tokenizer, directory, *, clock=time.perf_counter):
-    nonce = uuid.uuid4().hex
+def measure_one(job, arm, mini, small, mapper, tokenizer, directory, *, clock=time.perf_counter, begun_nonce=None):
+    nonce = begun_nonce or uuid.uuid4().hex
     ids = job["boundary"]["input_ids"]
     result = dict(scope=SCOPE, uid=job["uid"], arm=arm, nonce=nonce, status="error", prompt_tokens=len(ids),
                   original_input_ids_sha256=digest(ids), client_ttft_ms=None, pure_engine_prefill_ms=None,
                   deployment_sha256=digest([mini.metadata, small.metadata, mapper.checkpoint_sha256, POLICY]))
     started = clock()
     try:
-        small.call("/begin", {"nonce": nonce})
+        if begun_nonce is None:
+            small.call("/begin", {"nonce": nonce})
         body = {"nonce": nonce, "input_ids": ids}
         if arm == "compact-wide":
             head = small.call("/head-capture", {"nonce": nonce, "input_ids": ids[:12]})

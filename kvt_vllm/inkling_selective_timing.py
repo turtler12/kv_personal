@@ -198,7 +198,7 @@ class ResidentSelective(fast.ResidentPooled):
 
 
 def measure_one(
-    job, arm, mini, small, mapper, tokenizer, directory, *, clock=time.perf_counter, prepare_job=None
+    job, arm, mini, small, mapper, tokenizer, directory, *, clock=time.perf_counter, prepare_job=None, begun_nonce=None
 ):
     if arm == "native-fallback":
         started = clock()
@@ -227,7 +227,17 @@ def measure_one(
         )
         return value
     if arm == "native-small":
-        value = base.measure_one(job, arm, mini, small, mapper, tokenizer, directory, clock=clock)
+        value = base.measure_one(
+            job,
+            arm,
+            mini,
+            small,
+            mapper,
+            tokenizer,
+            directory,
+            clock=clock,
+            **({"begun_nonce": begun_nonce} if begun_nonce else {}),
+        )
         value.update(
             scope=SCOPE,
             policy=POLICY,
@@ -236,7 +246,7 @@ def measure_one(
         return value
     _require(arm == "selective-transfer", "unknown selective timing arm")
     original = job["boundary"]["input_ids"]
-    nonce = uuid.uuid4().hex
+    nonce = begun_nonce or uuid.uuid4().hex
     result = dict(
         scope=SCOPE,
         uid=job["uid"],
@@ -253,7 +263,8 @@ def measure_one(
     source = target = None
     started = clock()
     try:
-        small.call("/begin", dict(nonce=nonce))
+        if begun_nonce is None:
+            small.call("/begin", dict(nonce=nonce))
         phase = clock()
         actual = (prepare_job or selective_job)(job, tokenizer)
         result["full_original_lexical_preprocessing_ms"] = (clock() - phase) * 1000

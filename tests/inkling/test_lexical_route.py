@@ -15,15 +15,21 @@ def test_concentration_uses_partial_cell_mass_and_rejects_uniform_evidence():
 def test_native_route_clock_includes_dispatch_and_performs_no_donor_work():
     from kvt_vllm.inkling_lexical_panel_timing import run_request, summarize
 
-    times = iter([1.0, 1.2, 1.7])
+    times = iter([1.0, 1.1, 1.3, 1.7])
 
-    def measure(job, arm, mini, small, mapper, tokenizer, directory, *, clock, prepare_job):
+    class Small:
+        def call(self, path, body):
+            assert path == "/begin" and len(body["nonce"]) == 32
+            self.nonce = body["nonce"]
+
+    def measure(job, arm, mini, small, mapper, tokenizer, directory, *, clock, prepare_job, begun_nonce):
+        assert begun_nonce == small.nonce
         assert arm == "native-small"
         start = clock()
         return dict(status="ok", client_ttft_ms=(clock() - start) * 1000)
 
     j = dict(boundary={"native_head_tokens": 12, "input_ids": [1] * 64}, prefix_length=50)
-    result = run_request(j, "routed", None, None, None, None, None, clock=lambda: next(times), measure=measure)
+    result = run_request(j, "routed", None, Small(), None, None, None, clock=lambda: next(times), measure=measure)
     assert result["client_ttft_ms"] == pytest.approx(700)
     assert result["lexical_routing_ms"] == pytest.approx(200)
     assert result["actual_donor_tokens"] == 0

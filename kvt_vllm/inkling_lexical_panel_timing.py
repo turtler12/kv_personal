@@ -3,6 +3,7 @@
 import json
 import os
 import time
+import uuid
 from pathlib import Path
 from statistics import median
 
@@ -36,6 +37,9 @@ def run_request(
     j, arm, mini, small, mapper, tokenizer, directory, *, clock=time.perf_counter, measure=selective.measure_one
 ):
     start = clock()
+    nonce = uuid.uuid4().hex
+    small.call("/begin", dict(nonce=nonce))
+    dispatch_start = clock()
     b = j["boundary"]
     h, end = b["native_head_tokens"], j["prefix_length"]
     decision = dict(route="control", reason="native-control")
@@ -48,7 +52,7 @@ def run_request(
             decision = route(selection["ranking"], selection["ranges"], h, end)
     elif arm != "native-small":
         raise ValueError("unknown treatment")
-    charged_ms = 1000 * (clock() - start)
+    charged_ms = 1000 * (clock() - dispatch_start)
     # Both native fallback and transfer retain the one client clock that began
     # before lexical ranking. Reuse the actual ranking for donor construction.
     first = True
@@ -70,6 +74,7 @@ def run_request(
         tokenizer,
         directory,
         clock=first_clock,
+        begun_nonce=nonce,
         prepare_job=lambda job, tok: selected_job(job, tok, selection),
     )
     r.update(arm=arm, scope=SCOPE, route=decision, lexical_routing_ms=charged_ms)
@@ -170,8 +175,8 @@ def measure(args):
                 native_ms=n["client_ttft_ms"],
                 routed_ms=t["client_ttft_ms"],
                 donor_tokens=t["actual_donor_tokens"],
-                native_receiver_prefill_to_logits_ms=n["prefill_to_logits_ms"],
-                routed_receiver_prefill_to_logits_ms=t["prefill_to_logits_ms"],
+                native_end_to_end_prefill_to_logits_ms=n["prefill_to_logits_ms"],
+                routed_end_to_end_prefill_to_logits_ms=t["prefill_to_logits_ms"],
             )
         )
     atomic_write(
