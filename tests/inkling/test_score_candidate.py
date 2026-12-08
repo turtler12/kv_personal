@@ -1,7 +1,9 @@
+import copy
+
 import pytest
 
 from scripts import inkling_quality as quality
-from scripts.inkling_score_candidate import export_records, plan_digest
+from scripts.inkling_score_candidate import export_partitions, export_records, plan_digest
 
 
 def fixture(monkeypatch):
@@ -91,7 +93,13 @@ def test_changed_question_suffix_rejected(monkeypatch):
 
 def test_donor_draft_cost_provenance_preserved_for_both_arms(monkeypatch):
     plan, records, uid = fixture(monkeypatch)
-    draft = {"tokens_used": 2, "token_ids": [70, 71], "budget": 32, "source_request_id": "native-donor"}
+    draft = {
+        "tokens_used": 2,
+        "token_ids": [70, 71],
+        "budget": 32,
+        "source_request_id": "native-donor",
+        "donor_decode_steps": 500,
+    }
     plan["items"][0]["donor_draft"] = draft
     plan["plan_sha256"] = plan_digest({k: v for k, v in plan.items() if k != "plan_sha256"})
     records[uid]["plan_sha256"] = plan["plan_sha256"]
@@ -99,6 +107,7 @@ def test_donor_draft_cost_provenance_preserved_for_both_arms(monkeypatch):
         row = export_records(plan, records, variant)[0]
         assert row["donor_draft"] == draft
         assert row["donor_decode_tokens_used"] == 2
+        assert row["donor_decode_steps"] == 500
 
 
 def test_native_evidence_fraction_excludes_virtual_slots_and_question(monkeypatch):
@@ -120,3 +129,68 @@ def test_native_evidence_fraction_excludes_virtual_slots_and_question(monkeypatc
     repin()
     with pytest.raises(ValueError, match="accounting mismatch"):
         export_records(plan, records, "mapped_replay")
+
+
+def partitions(monkeypatch):
+    base, records, old_uid = fixture(monkeypatch)
+    item = dict(id="a", doc="a", context="text", history=[], question="question", options=[], gold="answer", meta={})
+    manifest = quality.freeze_manifest(
+        {"task": [item, dict(item, id="b", doc="b")]},
+        2,
+        20261208,
+        base["quality"]["manifest"]["provenance"],
+    )
+    originals = [dict(base["items"][0]["boundary"], uid=i["uid"]) for i in manifest["items"]]
+    base["quality"].update(manifest=manifest, ledger={"items": originals})
+    base["policy"] = dict(
+        protect_literals=True,
+        evidence_fraction=0.5,
+        slots=32,
+        budget=8192,
+        short_fraction=0.9,
+        salience_policy="native-mini-qk-rrf",
+    )
+    base["source_plan_sha256"] = "frozen-original"
+    parts = []
+    for original in originals:
+        uid = original["uid"]
+        plan = copy.deepcopy(base)
+        job = plan["items"][0]
+        job.update(
+            uid=uid,
+            boundary=original,
+            replay={"original_boundary": original},
+            memory={"native_evidence_tokens": 1, "native_evidence_spans": [[1, 2]]},
+        )
+        plan["plan_sha256"] = plan_digest({k: v for k, v in plan.items() if k != "plan_sha256"})
+        entry = {"translation": {"mapper_sha256": "mapper", "memory": job["memory"]}}
+        mapping = {"plan_sha256": plan["plan_sha256"], "mapper_digest": "mapper", "items": {uid: entry}}
+        record = copy.deepcopy(records[old_uid])
+        record.update(uid=uid, plan_sha256=plan["plan_sha256"], mapping_receipt=entry)
+        parts.append((plan, {uid: record}, mapping))
+    return parts
+
+
+def test_partitions_preserve_original_plans_and_combine_complete_panel(monkeypatch):
+    parts = partitions(monkeypatch)
+    rows = export_partitions(parts, "mapped_replay")
+    assert len(rows) == 2
+    assert all(r["evaluation_n"] == 2 and r["partition_evaluation_n"] == 1 for r in rows)
+    assert {r["source_plan_sha256"] for r in rows} == {p[0]["plan_sha256"] for p in parts}
+    assert len({r["evaluation_set_sha256"] for r in rows}) == 1
+
+
+@pytest.mark.parametrize("failure", ["policy", "mapper", "overlap", "receipt"])
+def test_partitions_reject_semantic_drift_and_duplicate_questions(monkeypatch, failure):
+    parts = partitions(monkeypatch)
+    if failure == "policy":
+        parts[1][0]["policy"]["budget"] = 4096
+    elif failure == "mapper":
+        parts[1][2]["mapper_digest"] = "other"
+    elif failure == "overlap":
+        parts[1] = parts[0]
+    else:
+        record = next(iter(parts[1][1].values()))
+        record["mapping_receipt"] = {"wrong": "artifact"}
+    with pytest.raises(ValueError):
+        export_partitions(parts, "mapped_replay")

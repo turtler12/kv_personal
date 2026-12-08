@@ -154,11 +154,67 @@ def export_records(plan, records, variant, *, selection=None, scoring=None):
             transformation=job.get("memory", job.get("replay")),
             donor_draft=job.get("donor_draft"),
             donor_decode_tokens_used=job.get("donor_draft", {}).get("tokens_used", 0),
+            donor_decode_steps=job.get("donor_draft", {}).get("donor_decode_steps"),
             source_plan_sha256=plan["plan_sha256"],
         )
         row.update(quality.score_response(manifest, item, response, backend, scoring or {}))
         exported.append(row)
     return exported
+
+
+def export_partitions(parts, variant, *, scoring=None):
+    """Combine disjoint execution partitions without changing either source plan."""
+    if len(parts) != 2:
+        raise ValueError("require two execution partitions")
+    first = parts[0][0]
+    manifest = first["quality"]["manifest"]
+    expected = [item["uid"] for item in manifest["items"]]
+    policy = first.get("policy")
+    required_policy = {"protect_literals", "evidence_fraction", "slots", "budget", "short_fraction", "salience_policy"}
+    if not isinstance(policy, dict) or set(policy) != required_policy:
+        raise ValueError("missing complete semantic memory policy")
+    if any("donor_draft" in j for plan, _, _ in parts for j in plan["items"]):
+        raise ValueError("this partition combination requires the declared no-draft memory policy")
+    mapper = parts[0][2]["mapper_digest"]
+    rows = []
+    seen = set()
+    for plan, records, mapping in parts:
+        if (
+            plan["quality"] != first["quality"]
+            or plan.get("policy") != policy
+            or plan.get("source_plan_sha256") != first.get("source_plan_sha256")
+            or not plan.get("source_plan_sha256")
+        ):
+            raise ValueError("partition semantic policy or frozen source differs")
+        if mapping["plan_sha256"] != plan["plan_sha256"] or mapping["mapper_digest"] != mapper:
+            raise ValueError("partition mapper or mapping plan differs")
+        uids = {job["uid"] for job in plan["items"]}
+        if len(uids) != len(plan["items"]) or seen & uids:
+            raise ValueError("duplicate UID across execution partitions")
+        if set(mapping["items"]) != uids:
+            raise ValueError("incomplete partition mapping")
+        originals = {row["uid"]: row for row in plan["quality"]["ledger"]["items"]}
+        for job in plan["items"]:
+            if job["replay"]["original_boundary"] != originals[job["uid"]]:
+                raise ValueError("partition original prompt differs")
+            entry = mapping["items"][job["uid"]]
+            if entry["translation"]["mapper_sha256"] != mapper or entry["translation"]["memory"] != job["memory"]:
+                raise ValueError("partition mapping receipt differs from semantic job")
+            if variant == "mapped_replay" and records[job["uid"]].get("mapping_receipt") != entry:
+                raise ValueError("actual loaded mapping differs from partition mapping")
+        seen.update(uids)
+        rows.extend(export_records(plan, records, variant, scoring=scoring))
+    if seen != set(expected):
+        raise ValueError("partitions must cover exactly the complete frozen panel")
+    combined = quality.digest({"manifest_sha256": manifest["manifest_sha256"], "uids": expected})
+    for row in rows:
+        row["partition_evaluation_set_sha256"] = row["evaluation_set_sha256"]
+        row["partition_evaluation_n"] = row["evaluation_n"]
+        row["evaluation_set_sha256"] = combined
+        row["evaluation_n"] = len(expected)
+        row["combined_source_plan_sha256"] = [plan["plan_sha256"] for plan, _, _ in parts]
+    indexed = {row["uid"]: row for row in rows}
+    return [indexed[uid] for uid in expected]
 
 
 def main():
