@@ -15,8 +15,7 @@ from typing import TYPE_CHECKING
 from kvt.config.schema import EvalSpec, GlobalsConfig, ModelSpec, PromptTemplate
 from kvt.evals.base import BenchItem, ItemSet
 from kvt.evals.benches.core import RENDERED, BenchBase
-from kvt.models.base import exactly_one_start
-from kvt.models.chat import conversation_ids, encode, for_spec, prompt_ids, seq_prefix_ids
+from kvt.models.chat import conversation_ids, encode, exactly_one_start, for_spec, prompt_ids, seq_prefix_ids
 from kvt.models.thinking import resolve_thinking
 
 if TYPE_CHECKING:

@@ -1,6 +1,8 @@
 """Offline evidence-import checks; no serving endpoints or model inference."""
 import copy
 import json
+import subprocess
+import sys
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -11,6 +13,12 @@ from scripts import inkling_quality as q
 from scripts import inkling_quality_tokens as tokens
 from scripts.inkling_report import report
 from scripts.inkling_reuse_natives import merge, sidecar
+
+
+def test_offline_prompt_validation_without_torch():
+    subprocess.run([sys.executable, '-c',
+                    "import sys; sys.modules['torch'] = None; "
+                    "from kvt.evals.protocol import api_messages; assert callable(api_messages)"], check=True)
 
 
 class CharacterTokenizer:
