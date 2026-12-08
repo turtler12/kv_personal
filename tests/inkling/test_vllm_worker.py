@@ -136,3 +136,30 @@ def test_actual_pilot_source_fingerprints_when_available():
     if root is None:
         pytest.skip("source fingerprint test needs an explicitly supplied pinned source tree")
     verify_source(root, VERSION)
+
+
+@pytest.mark.parametrize('module,name,valid', [
+    ('vllm.models.inkling2.nvidia.model', 'Inkling2ForConditionalGeneration', True),
+    ('vllm.models.inkling2.nvidia.loop', 'Inkling2LoopForConditionalGeneration', True),
+    ('vllm.models.inkling2.nvidia.loop', 'UnknownModel', False),
+    ('other_runtime', 'Inkling2LoopForConditionalGeneration', False),
+])
+def test_from_model_accepts_both_pinned_checkpoint_classes(monkeypatch, module, name, valid):
+    import sys
+
+    from kvt_vllm import inkling_worker as worker
+
+    distribution = SimpleNamespace(version=VERSION, locate_file=lambda path: path)
+    monkeypatch.setattr(worker.importlib.metadata, 'distribution', lambda name: distribution)
+    monkeypatch.setattr(worker, 'verify_source', lambda *args: None)
+    monkeypatch.setitem(sys.modules, 'vllm.distributed', SimpleNamespace(
+        get_tensor_model_parallel_rank=lambda: 0, get_tensor_model_parallel_world_size=lambda: 1))
+    monkeypatch.setattr(worker, 'InklingWorkerState', lambda visits, **kwargs: (visits, kwargs))
+    model = type(name, (), {'__module__': module})()
+    model.text_config = SimpleNamespace(loop_share_cache=False)
+    model.model = SimpleNamespace(layers=[])
+    if valid:
+        assert worker.from_model(model) == ([], {'rank': 0, 'world': 1})
+    else:
+        with pytest.raises(ValueError, match='expected pinned NVIDIA'):
+            worker.from_model(model)

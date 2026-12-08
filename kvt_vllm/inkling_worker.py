@@ -80,12 +80,15 @@ def _require(condition, message):
 
 
 def from_model(model):
-    """Bind the actual pinned vLLM Inkling2ForConditionalGeneration worker model."""
+    """Bind the pinned ordinary or looped Inkling2 worker model."""
     distribution = importlib.metadata.distribution("vllm")
     verify_source(distribution.locate_file("vllm"), distribution.version)
     from vllm.distributed import get_tensor_model_parallel_rank, get_tensor_model_parallel_world_size
 
-    _require(type(model).__module__ == "vllm.models.inkling2.nvidia.model",
+    _require((type(model).__module__, type(model).__name__) in {
+        ("vllm.models.inkling2.nvidia.model", "Inkling2ForConditionalGeneration"),
+        ("vllm.models.inkling2.nvidia.loop", "Inkling2LoopForConditionalGeneration"),
+    },
              "expected pinned NVIDIA Inkling2 worker model")
     config = model.text_config
     _require(not config.loop_share_cache, "shared loop caches cannot represent independent logical visits")
