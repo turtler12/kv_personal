@@ -77,3 +77,51 @@ def test_runtime_only_calls_frozen_requested_answers_and_2048(tmp_path, monkeypa
     inputs.write_text(json.dumps(bundle))
     with pytest.raises(ValueError, match="capped-only"):
         runtime.measure(SimpleNamespace(inputs=inputs, length=65536, output=output))
+
+
+def test_native_join_preserves_wrong_stops_and_flags_lost_wins(tmp_path):
+    from scripts import inkling_query_likelihood_budget_score as score
+
+    quality = tmp_path / "quality-six"
+    quality.mkdir()
+    rows, native = [], []
+    for i in range(6):
+        small = dict(score=int(i == 0), finish="stop", raw_output_ids=[i])
+        mini = dict(score=0, finish="stop", raw_output_ids=[i + 10])
+        mapped = dict(score=0, finish="stop", raw_output_ids=[i + 20])
+        control = dict(score=int(i == 0), finish="stop", raw_output_ids=[i + 30])
+        before = dict(small=small, mini=mini, mapped=mapped, evidence_only=control)
+        rows.append(
+            dict(
+                uid=str(i),
+                original_input_ids_sha256=str(i),
+                cap128=before,
+                candidate2048=dict(mapped=mapped, evidence_only=control),
+                provenance={},
+                flags=[],
+            )
+        )
+        native.append(
+            dict(
+                uid=str(i),
+                original_input_ids_sha256=str(i),
+                cap128=dict(small=small, mini=mini),
+                cap2048=dict(small=small, mini=mini),
+                provenance={a: dict(reused=True) for a in ["mini", "small"]},
+            )
+        )
+    paired = quality / "paired.jsonl"
+    paired.write_text("".join(json.dumps(row) + "\n" for row in native))
+    (quality / "verified.json").write_text(
+        json.dumps(dict(readback_verified=True, files={"paired.jsonl": score.sha(paired)}))
+    )
+    (tmp_path / "status.json").write_text('{"stage":"complete"}')
+    joined, summary = score.join_native(rows, tmp_path)
+    assert len(joined) == 6
+    assert summary["views"]["cap2048"]["native_full_credit"] == 1
+    assert summary["views"]["cap2048"]["lost_native_full_credit"] == 1
+    assert "lost_native_full_credit_at2048" in joined[0]["flags"]
+    assert "mapped_hurts_passages" in joined[0]["flags"]
+    rows[0]["cap128"]["small"] = dict(score=0)
+    with pytest.raises(AssertionError):
+        score.join_native(rows, tmp_path)
