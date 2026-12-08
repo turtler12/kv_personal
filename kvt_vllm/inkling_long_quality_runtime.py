@@ -19,7 +19,7 @@ from kvt_vllm import inkling_selective_timing as selective
 from kvt_vllm.inkling_pilot import check_plan
 from kvt_vllm.inkling_transfer import atomic_write, digest, file_digest
 from kvt_vllm.inkling_worker import _require
-from scripts.inkling_long_quality_inputs import CHECKPOINT, TASKS, WINDOWS, specification
+from scripts.inkling_long_quality_inputs import CHECKPOINT, MODEL_PINS, TASKS, WINDOWS, specification
 
 SCOPE = "question-bearing-generated-ruler-long9-lexical-v1"
 
@@ -89,6 +89,7 @@ class Service(selective.Service):
             _require(prefix == 0, "unbacked transferred prefix")
         began, started_ns = time.perf_counter(), time.time_ns()
         result = base.pilot.native_generate(self.llm, ids, job["generation"], transfer=transfer)
+        _require(0 < len(result.outputs[0].token_ids) <= 128, "missing/over-budget native answer")
         loaded = []
         actual = dict(job, boundary=dict(job["boundary"], input_ids=ids, input_ids_sha256=digest(ids)))
         if artifact:
@@ -180,7 +181,10 @@ def standalone(args, bundle, jobs, role):
         client.metadata["implementation_sha256"] == implementation() and not args.output.exists(),
         "wrong or repeated standalone",
     )
-    _require(client.metadata["role"] == role, "wrong reference model")
+    _require(
+        client.metadata["role"] == role and client.metadata["identity"]["model_revision"] == MODEL_PINS[role],
+        "wrong reference model",
+    )
     args.output.mkdir(parents=True)
     atomic_write(
         args.output / "deployment.json",
@@ -251,6 +255,13 @@ def measure(args):
     mini, small = base.Client(args.mini_port), base.Client(args.small_port)
     _require(mini.metadata["hostname"] == small.metadata["hostname"] == os.uname().nodename, "not same host")
     _require(all(c.metadata["implementation_sha256"] == implementation() for c in (mini, small)), "code differs")
+    _require(
+        all(
+            c.metadata["identity"]["model_revision"] == MODEL_PINS[role]
+            for c, role in [(mini, "mini"), (small, "small")]
+        ),
+        "actual model revision differs",
+    )
     _require(
         mini.metadata["settings"]["max_model_len"] == 2049 and not args.output.exists(), "wrong donor/repeated output"
     )

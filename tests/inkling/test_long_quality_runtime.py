@@ -112,7 +112,10 @@ def test_standalone_native_answers_cannot_capture_or_load(tmp_path, monkeypatch)
 
     class Client:
         metadata = dict(
-            implementation_sha256="pin", role="mini", deployment_sha256="actual", identity={"model_revision": "pin"}
+            implementation_sha256="pin",
+            role="mini",
+            deployment_sha256="actual",
+            identity={"model_revision": r.MODEL_PINS["mini"]},
         )
 
         def __init__(self, port):
