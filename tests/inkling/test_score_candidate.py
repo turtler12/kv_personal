@@ -131,6 +131,27 @@ def test_native_evidence_fraction_excludes_virtual_slots_and_question(monkeypatc
         export_records(plan, records, "mapped_replay")
 
 
+def test_native_patch_cost_is_separate_from_suffix_recomputation(monkeypatch):
+    plan, records, uid = fixture(monkeypatch)
+    records[uid]["response"]["transfer"] = {"target_native_context_tokens": 0}
+    patch = dict(
+        spans=[[1, 2]],
+        patched_document_tokens=1,
+        additional_small_prefill_tokens=6,
+        native_chunk_receipts=[{"receiver_prefill_tokens": 6}],
+    )
+    records[uid]["mapping_receipt"] = {"translation": {"native_patch": patch}}
+    row = export_records(plan, records, "mapped")[0]
+    assert row["native_recomputed_original_context_tokens"] == 0
+    assert row["patched_document_tokens"] == 1
+    assert row["additional_small_prefill_tokens"] == 6
+    assert row["patch_prefill_overhead_tokens"] == 5
+    assert row["native_patch"] == patch
+    patch["additional_small_prefill_tokens"] = 1
+    with pytest.raises(ValueError, match="patch token accounting"):
+        export_records(plan, records, "mapped")
+
+
 def partitions(monkeypatch):
     base, records, old_uid = fixture(monkeypatch)
     item = dict(id="a", doc="a", context="text", history=[], question="question", options=[], gold="answer", meta={})

@@ -96,6 +96,16 @@ def export_records(plan, records, variant, *, selection=None, scoring=None):
         if native_context is not None and original_context is not None:
             if not 0 <= native_context <= original_context:
                 raise ValueError("native context count outside original context")
+        native_patch = record.get("mapping_receipt", {}).get("translation", {}).get("native_patch")
+        if native_patch is not None:
+            patched = native_patch["patched_document_tokens"]
+            additional = native_patch["additional_small_prefill_tokens"]
+            if (
+                patched != sum(end - start for start, end in native_patch["spans"])
+                or additional != sum(c["receiver_prefill_tokens"] for c in native_patch["native_chunk_receipts"])
+                or not 0 <= patched <= additional
+            ):
+                raise ValueError("native patch token accounting mismatch")
         row = dict(
             format="inkling-quality-v1",
             run_key=quality.digest([plan["plan_sha256"], variant, evaluation_set]),
@@ -155,6 +165,14 @@ def export_records(plan, records, variant, *, selection=None, scoring=None):
             donor_draft=job.get("donor_draft"),
             donor_decode_tokens_used=job.get("donor_draft", {}).get("tokens_used", 0),
             donor_decode_steps=job.get("donor_draft", {}).get("donor_decode_steps"),
+            native_patch=native_patch,
+            patched_document_tokens=native_patch["patched_document_tokens"] if native_patch else 0,
+            additional_small_prefill_tokens=native_patch["additional_small_prefill_tokens"] if native_patch else 0,
+            patch_prefill_overhead_tokens=(
+                native_patch["additional_small_prefill_tokens"] - native_patch["patched_document_tokens"]
+                if native_patch
+                else 0
+            ),
             source_plan_sha256=plan["plan_sha256"],
         )
         row.update(quality.score_response(manifest, item, response, backend, scoring or {}))
