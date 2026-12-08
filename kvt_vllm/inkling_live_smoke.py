@@ -36,8 +36,11 @@ from scripts.inkling_ridge_apply import ResidentRidge
 
 def implementation_digest():
     names = ("inkling_live.py", "inkling_live_connector.py", "inkling_live_rpc.py", "inkling_live_smoke.py",
-             "inkling_connector.py", "inkling_worker.py", "inkling_map.py", "inkling_rpc.py", "inkling_transfer.py")
-    return digest({name: file_digest(Path(__file__).with_name(name)) for name in names})
+             "inkling_connector.py", "inkling_worker.py", "inkling_map.py", "inkling_rpc.py", "inkling_transfer.py",
+             "inkling_pilot.py", "inkling_training.py", "inkling_online.py")
+    files = {name: file_digest(Path(__file__).with_name(name)) for name in names}
+    files["inkling_ridge_apply.py"] = file_digest(Path(__file__).parents[1] / "scripts" / "inkling_ridge_apply.py")
+    return digest(files)
 
 
 def engine_settings(args):
@@ -184,10 +187,30 @@ def reserve_case(audit, kind, artifact):
         os.fsync(stream.fileno())
 
 
+def require_verified_sanity(audit, checkpoint_sha256):
+    path = audit / "attempts.jsonl"
+    _require(path.is_file(), "mapped diagnostics require the verified nonpublic sanity case")
+    attempts = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    sanity = [row for row in attempts if row["kind"] == "nonpublic-sanity"]
+    _require(len(sanity) == 1, "exactly one nonpublic sanity reservation required")
+    report_path = audit / f"{sanity[0]['artifact']}.json"
+    _require(report_path.is_file(), "nonpublic sanity report is incomplete")
+    report = json.loads(report_path.read_text())
+    _require(report.get("status") == "ok" and report.get("reference_audit", {}).get("all_tensors_bitwise_equal") is True
+             and report.get("checkpoint_index_sha256") == checkpoint_sha256
+             and report.get("mini", {}).get("implementation_sha256") == implementation_digest(),
+             "nonpublic sanity must pass exact reference audit with this checkpoint and implementation")
+
+
 def run(args):
     ids = json.loads(args.input_ids.read_text())
     _require(isinstance(ids, list) and len(ids) == 32768 and all(type(t) is int and t >= 0 for t in ids),
              "candidate requires exactly 32768 real token IDs")
+    checkpoint_sha256 = file_digest(args.checkpoint / "index.json")
+    if args.kind == "mapped-diagnostic":
+        require_verified_sanity(args.audit, checkpoint_sha256)
+    else:
+        _require(args.verify_reference, "nonpublic sanity must verify exact staged reference tensors")
     mini, small = Client(args.mini_port), Client(args.small_port)
     _require(mini.metadata["role"] == "mini" and small.metadata["role"] == "small"
              and mini.metadata["arena_root"] == small.metadata["arena_root"] == str(args.arena_root),
@@ -209,7 +232,7 @@ def run(args):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             reserve_case(args.audit, args.kind, artifact)
             result = {"artifact": artifact, "kind": args.kind, "status": "running",
-                      "checkpoint_index_sha256": file_digest(args.checkpoint / "index.json"),
+                      "checkpoint_index_sha256": checkpoint_sha256,
                       "mini": mini.metadata, "small": small.metadata, "mapper_placement": placement,
                       "mapper_resident_bytes": resident.resident_bytes, "shared_bytes": arena.config["bytes"],
                       "input_ids_sha256": digest(ids), "comparison": "no native same-placement control measured"}

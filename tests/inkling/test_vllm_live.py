@@ -158,6 +158,25 @@ def test_smoke_explicit_cache_configuration_and_attempt_caps(tmp_path):
     assert len((tmp_path / "attempts.jsonl").read_text().splitlines()) == 4
 
 
+def test_diagnostics_require_same_checkpoint_verified_sanity(tmp_path):
+    from kvt_vllm.inkling_live_smoke import implementation_digest, require_verified_sanity, reserve_case
+
+    with pytest.raises(ValueError, match="sanity"):
+        require_verified_sanity(tmp_path, "checkpoint")
+    reserve_case(tmp_path, "nonpublic-sanity", "first")
+    report = {"status": "ok", "checkpoint_index_sha256": "checkpoint",
+              "reference_audit": {"all_tensors_bitwise_equal": True},
+              "mini": {"implementation_sha256": implementation_digest()}}
+    (tmp_path / "first.json").write_text(json.dumps(report))
+    require_verified_sanity(tmp_path, "checkpoint")
+    with pytest.raises(ValueError, match="checkpoint"):
+        require_verified_sanity(tmp_path, "another-checkpoint")
+    report["reference_audit"]["all_tensors_bitwise_equal"] = False
+    (tmp_path / "first.json").write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="reference"):
+        require_verified_sanity(tmp_path, "checkpoint")
+
+
 def test_live_connector_native_callback_restores_once_cpu(trained, tmp_path):
     """Execute the actual callback body without importing CUDA-only vLLM."""
     import ast
