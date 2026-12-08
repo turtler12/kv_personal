@@ -1,0 +1,25 @@
+benchmark,label,arm,series,n,mean_score,transfer_n,native_fallback_n,unique_documents,paired_sha256
+arc_chat@off,ARC-C,small,Native Mini,8,1.0,0,8,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+arc_chat@off,ARC-C,mapped,Routed Mini → Small,8,1.0,0,8,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+arc_chat@off,ARC-C,big,Native Small,8,1.0,0,8,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+bcb@off,BigCodeBench,small,Native Mini,8,0.5,0,8,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+bcb@off,BigCodeBench,mapped,Routed Mini → Small,8,0.5,0,8,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+bcb@off,BigCodeBench,big,Native Small,8,0.5,0,8,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+math500@off,MATH-500,small,Native Mini,8,0.875,0,8,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+math500@off,MATH-500,mapped,Routed Mini → Small,8,0.875,0,8,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+math500@off,MATH-500,big,Native Small,8,0.875,0,8,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+zebralogic@off,ZebraLogic,small,Native Mini,8,0.875,0,8,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+zebralogic@off,ZebraLogic,mapped,Routed Mini → Small,8,0.75,0,8,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+zebralogic@off,ZebraLogic,big,Native Small,8,0.75,0,8,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+locomo@off,LoCoMo,small,Native Mini,8,0.4791666666666667,0,8,1,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+locomo@off,LoCoMo,mapped,Routed Mini → Small,8,0.5833333333333334,0,8,1,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+locomo@off,LoCoMo,big,Native Small,8,0.5833333333333334,0,8,1,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+longbench2_chat@off,LongBench v2,small,Native Mini,8,0.5,2,6,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+longbench2_chat@off,LongBench v2,mapped,Routed Mini → Small,8,0.5,2,6,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+longbench2_chat@off,LongBench v2,big,Native Small,8,0.5,2,6,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+quality_chat@off,QuALITY,small,Native Mini,8,0.875,4,4,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+quality_chat@off,QuALITY,mapped,Routed Mini → Small,8,0.875,4,4,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+quality_chat@off,QuALITY,big,Native Small,8,1.0,4,4,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+ruler@off,RULER,small,Native Mini,8,1.0,8,0,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+ruler@off,RULER,mapped,Routed Mini → Small,8,1.0,8,0,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb
+ruler@off,RULER,big,Native Small,8,1.0,8,0,8,5e47d08547e43595dae1fbfb8fb58e812766166fe907a105bcac52e1d6bfa4cb

@@ -1,0 +1,20 @@
+{
+  "requests": 30,
+  "overnight_status": {
+    "selective-scaling-timing": {
+      "stage": "waiting_for_overnight_window",
+      "length": 524288,
+      "pid": 772238
+    },
+    "anchor-v2-overnight": {
+      "stage": "waiting_overnight_window",
+      "length": 524288,
+      "phase": "stock"
+    }
+  },
+  "upper_statistic": "mean paired request time; phase means are additive",
+  "lower_statistic": "median total; stack phases from median-total request; independently native median",
+  "phase_scope": "selection includes dispatch; map includes staging copies; receiver includes native evidence and first token",
+  "raw_quality_scope": "earlier lexical policy; no raw-input answer-quality score",
+  "input_csv_sha256": "431492f73bb43c4e3e097a436b860fe9586595ac5a5715b89948cd0ce2e655db"
+}

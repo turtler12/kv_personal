@@ -1,5 +1,7 @@
 # Inkling Mini → Small retention experiment
 
+[Quality by benchmark, latency by context length, and quality by context length](inkling/figures/README.md)
+
 ## Results as of December 8
 
 - **Independent confirmation.** On 64 fresh questions across eight benchmarks, the frozen repeated-phrase service scored **76.04%** versus **77.60%** for native Small and **76.30%** for native Mini. It retained **48/49** native full-credit answers. The router used genuine transfer on **14/64** requests. On those 14, the service earned **12/14** and Small **13/14**, preserving **12/13** native wins. The remaining 50 used native Small. The equal-task score gap was **−1.56 percentage points** (paired 95% cluster-bootstrap interval **−4.69 to 0**). This meets the prespecified service point-estimate criterion. The genuine branch by itself falls below 95% retention. Private Cloudflare R2 holds the full official records in `confirmation/repeated-anchor-service/final/` and the readable three-arm answers in `confirmation/repeated-anchor-service/qa-export/questions-and-answers.jsonl`.
