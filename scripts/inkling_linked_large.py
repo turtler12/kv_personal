@@ -209,7 +209,7 @@ def timing(root, window, bundle, config):
                 stock_client_ttft_ms=clocks[uid],
                 genuine_client_ttft_ms=elapsed,
                 stock_over_genuine=clocks[uid] / elapsed,
-                actual_source_tokens=record["actual_donor_tokens"],
+                actual_source_tokens=record["capture"]["source_prompt_tokens"],
                 cold_record_sha256=sha(directory / (digest([uid, "timing"]) + ".json")),
             )
         )
@@ -325,9 +325,15 @@ def run(config):
                     assert record
                     key = digest([job["uid"], arm])
                     target = folder / "answers" / key
-                    target.mkdir(parents=True)
+                    target.mkdir(parents=True, exist_ok=True)
                     for field, name in [("path", "record.json"), ("deployment", "deployment.json")]:
-                        shutil.copy2(record[field], target / name)
+                        destination = target / name
+                        if destination.exists():
+                            assert sha(destination) == sha(Path(record[field])), (
+                                "saved answer changed during CPU resume"
+                            )
+                        else:
+                            shutil.copy2(record[field], destination)
                         record[field] = str(target / name)
                     ledger[key] = dict(record, uid=job["uid"], arm=arm, reused=False)
             save(folder / "answer-ledger.json", ledger)
@@ -348,9 +354,20 @@ def run(config):
                 comparison = timing(root, window, bundle, config)
                 save(folder / "timing-comparison.json", comparison)
                 timings.append(comparison)
-            scoring.publish(
-                root, folder / "quality", paired, result, config["archive"] + "/" + str(window) + "/quality"
-            )
+            receipt = folder / "quality/verified.json"
+            if receipt.exists():
+                verified = read(receipt)
+                assert verified["readback_verified"]
+                for name, pin in verified["files"].items():
+                    assert sha(folder / "quality" / name) == pin, "published window changed"
+                assert read(folder / "quality/summary.json") == result
+                assert [
+                    json.loads(line) for line in (folder / "quality/paired.jsonl").read_text().splitlines()
+                ] == paired
+            else:
+                scoring.publish(
+                    root, folder / "quality", paired, result, config["archive"] + "/" + str(window) + "/quality"
+                )
             rows.extend(paired)
         result = scoring.summary(rows)
         result.update(new_timing_requests=4, policy=bundle["policy"], posthoc_same_six=True, timing=timings)

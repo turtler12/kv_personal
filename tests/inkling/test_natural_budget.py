@@ -225,3 +225,42 @@ def test_stock_time_bound_preserves_actual_partial_stream_and_no_retry(tmp_path)
     assert calls == [600] and raw["status"] == "error"
     assert raw["stream_profile"]["observed_token_ids"] == [8] * 128
     assert raw["answer_end_to_end_ms"] == 602000
+
+
+def test_pre_forward_intent_resume_is_exact_and_immutable(tmp_path):
+    p = tmp_path / "intent.json"
+    budget.save_frozen(p, {"requests": [1]})
+    prior = p.read_bytes()
+    budget.save_frozen(p, {"requests": [1]})
+    assert p.read_bytes() == prior
+    with pytest.raises(ValueError, match="differs"):
+        budget.save_frozen(p, {"requests": [2]})
+    assert p.read_bytes() == prior
+
+
+def test_budget_recovery_refuses_any_prior_model_intent(tmp_path):
+    from scripts.inkling_natural_queue_recovery import verify_boundary
+
+    for name in ["request-freeze.json", "release-intent.json"]:
+        (tmp_path / name).write_text("{}")
+    verify_boundary(tmp_path, "budget")
+    d = tmp_path / "standalone/65536/mini"
+    d.mkdir(parents=True)
+    (d / "intent.json").write_text("{}")
+    with pytest.raises(ValueError, match="first model"):
+        verify_boundary(tmp_path, "budget")
+
+
+def test_large_recovery_preserves_completed_windows_only(tmp_path):
+    from scripts.inkling_natural_queue_recovery import verify_boundary
+
+    for w in [65536, 131072]:
+        p = tmp_path / "profiles" / str(w)
+        p.mkdir(parents=True)
+        (p / "outcome.json").write_text('{"status":"complete"}')
+    verify_boundary(tmp_path, "large")
+    p = tmp_path / "profiles/262144"
+    p.mkdir()
+    (p / "intent.json").write_text("{}")
+    with pytest.raises(ValueError, match="already attempted"):
+        verify_boundary(tmp_path, "large")

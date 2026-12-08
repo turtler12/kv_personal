@@ -27,6 +27,15 @@ WINDOWS = (65536, 131072, 262144)
 ARMS = ("mini", "small", "linked_mapped", "linked_evidence_only")
 
 
+def save_frozen(path, value):
+    """Resume a CPU-only pre-forward wait without rewriting its immutable intent."""
+    if path.exists():
+        if read(path) != value:
+            raise ValueError("existing request freeze differs; no automatic replacement")
+    else:
+        save(path, value, exclusive=True)
+
+
 def prefix_check(old, new):
     common = min(len(old), len(new))
     mismatch = next((i for i in range(common) if old[i] != new[i]), None)
@@ -221,21 +230,20 @@ def run(config):
             promotion_authority=False,
             prospective_release_authority=False,
         )
-        save(root / "request-freeze.json", freeze, exclusive=True)
+        save_frozen(root / "request-freeze.json", freeze)
         save(root / "quality-gate.json", freeze)
         publish_file(root / "request-freeze.json", config["archive"] + "/request-freeze.json")
         original.stage_offline(Path(config["frozen_inputs"]), root)
         save(root / "original-runtime.json", bundle)
         (root / "original-paired.jsonl").write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in old_rows))
         if requests:
-            save(
+            save_frozen(
                 root / "release-intent.json",
                 dict(
                     request_freeze_sha256=sha(root / "request-freeze.json"),
                     max_new_answers=len(requests),
                     no_prospective_release=True,
                 ),
-                exclusive=True,
             )
         answers = {}
         provenance = {}
