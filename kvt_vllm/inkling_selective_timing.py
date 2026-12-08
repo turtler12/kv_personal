@@ -211,6 +211,7 @@ def measure_one(
     prepare_job=None,
     begun_nonce=None,
     parallel_head=False,
+    request_started=None,
 ):
     if arm == "native-fallback":
         started = clock()
@@ -273,7 +274,8 @@ def measure_one(
         deployment_sha256=digest([mini.metadata, small.metadata, mapper.checkpoint_sha256, POLICY]),
     )
     source = target = None
-    started = clock()
+    started = clock() if request_started is None else request_started
+    _require(isinstance(started, (int, float)) and started <= clock(), "invalid client request start")
     try:
         if begun_nonce is None:
             small.call("/begin", dict(nonce=nonce))
@@ -341,9 +343,12 @@ def measure_one(
         phase = clock()
 
         def first(tokens):
+            received = clock()
             result.update(
-                client_ttft_ms=(clock() - started) * 1000,
-                receiver_suffix_to_first_token_ms=(clock() - phase) * 1000,
+                client_ttft_ms=(received - started) * 1000,
+                receiver_suffix_to_first_token_ms=(received - phase) * 1000,
+                client_request_start_monotonic=started,
+                first_token_client_monotonic=received,
                 token_ids=tokens,
             )
 

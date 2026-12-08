@@ -10,7 +10,10 @@ from kvt_vllm import inkling_selective_timing as t
 from kvt_vllm.inkling_selective_donor import selective_job
 
 
-def test_clock_charges_full_selection_native_head_real_bounded_source_and_map(tmp_path, monkeypatch):
+@pytest.mark.parametrize("request_started,extra_ms", [(None, 0), (-8.0, 8000)])
+def test_clock_charges_full_selection_native_head_real_bounded_source_and_map(
+    tmp_path, monkeypatch, request_started, extra_ms
+):
     now, calls = [0.0], []
 
     def step(name, seconds):
@@ -72,10 +75,18 @@ def test_clock_charges_full_selection_native_head_real_bounded_source_and_map(tm
     monkeypatch.setattr(t.base.mapping, "read_envelopes", read)
     job = t.base.raw_job("fixture", list(range(8192)))
     result = t.measure_one(
-        job, "selective-transfer", Mini(), Small(), Mapper(), Tokenizer(), tmp_path, clock=lambda: now[0]
+        job,
+        "selective-transfer",
+        Mini(),
+        Small(),
+        Mapper(),
+        Tokenizer(),
+        tmp_path,
+        clock=lambda: now[0],
+        request_started=request_started,
     )
     assert result["status"] == "ok", result
-    assert result["client_ttft_ms"] == 18000 and result["request_through_receipt_ms"] == 25000
+    assert result["client_ttft_ms"] == 18000 + extra_ms and result["request_through_receipt_ms"] == 25000 + extra_ms
     assert calls[:3] == ["/begin", "full-original-lexical", "arena"]
     assert result["full_original_lexical_preprocessing_ms"] == 2000
     assert result["bounded_donor_capture_and_qkv_proof_ms"] == 3000
