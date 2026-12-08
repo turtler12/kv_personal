@@ -56,7 +56,9 @@ def predict_anchors(directory, record, *, device="cpu"):
              "incomplete or foreign hidden anchor adapter")
     _require(record["format"] == FORMAT and record["identity"]["model_revision"] == design["source"]["revision"]
              and record["lags"] == design["lags"], "hidden anchor source/semantics mismatch")
-    positions, _ = anchor_positions(record["length"], record["stride"], record["lags"])
+    positions = record.get("anchors")
+    if positions is None:
+        positions, _ = anchor_positions(record["length"], record["stride"], record["lags"])
     states = {}
     for key, ref in index["maps"].items():
         path = root / ref["path"]
@@ -72,7 +74,7 @@ def predict_anchors(directory, record, *, device="cpu"):
 
 
 class HiddenAnchorWorker(InklingRPCWorkerExtension):
-    def inkling_begin_anchors(self, uid, ids_sha256, length, stride, revision):
+    def inkling_begin_anchors(self, uid, ids_sha256, length, stride, revision, selected_anchors=None):
         from vllm.distributed import get_tensor_model_parallel_world_size
 
         verify_capture_source(importlib.metadata.distribution("vllm").locate_file("vllm"), VERSION)
@@ -83,9 +85,16 @@ class HiddenAnchorWorker(InklingRPCWorkerExtension):
         config = self.vllm_config.model_config
         identity = {"runtime": VERSION, "model": str(config.model), "model_revision": revision,
                     "world": bridge.world, "config_sha256": digest(config.hf_config.to_dict()), "precision": str(config.dtype)}
-        _, expected = anchor_positions(length, stride)
+        anchors, expected = anchor_positions(length, stride)
+        if selected_anchors is not None:
+            _require(isinstance(selected_anchors, list) and selected_anchors
+                     and all(type(p) is int and 0 <= p < length for p in selected_anchors)
+                     and selected_anchors == sorted(set(selected_anchors)), "invalid exact source anchor positions")
+            anchors = torch.tensor(selected_anchors, dtype=torch.int64)
+            neighbors = (anchors[:, None] - torch.arange(4)).flatten()
+            expected = neighbors[neighbors >= 0].unique(sorted=True)
         state = dict(format=FORMAT, uid=uid, input_ids_sha256=ids_sha256, length=length, stride=stride,
-                     lags=4, identity=identity, positions=expected, visits={},
+                     lags=4, identity=identity, positions=expected, anchors=anchors, visits={},
                      semantics="native normalized AttnRes x_k/x_v immediately before qkvr projection")
         self.anchor_state, self.anchor_handles = state, []
         lookup = {(v.physical_layer, v.pass_index): v.logical_visit for v in bridge.visits}
@@ -106,7 +115,7 @@ class HiddenAnchorWorker(InklingRPCWorkerExtension):
                 _require(xk is not None and xv is not None and len(xk) == len(positions),
                          "native global attention projection inputs changed")
                 with gpu_sync_allowed():
-                    rows = torch.where(((stride - positions % stride) % stride < 4) & (positions < length))[0]
+                    rows = torch.where(torch.isin(positions, expected.to(positions.device)))[0]
                     # Index selected rows BEFORE any host copy. No full activation copy.
                     selected = {"positions": positions[rows].long().cpu(),
                                 "k": xk[rows].detach().cpu(), "v": xv[rows].detach().cpu()}

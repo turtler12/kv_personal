@@ -52,7 +52,8 @@ def test_target_alignment_rejects_other_document_and_missing_position():
         selected_indices({**shared, 'positions': torch.arange(0, 17, 3)}, record)
 
 
-def test_real_module_prehook_samples_k_v_not_q_and_tracks_loop_passes(tmp_path, monkeypatch):
+@pytest.mark.parametrize('selected', [None, [2, 7, 16]])
+def test_real_module_prehook_samples_k_v_not_q_and_tracks_loop_passes(tmp_path, monkeypatch, selected):
     class Attention(torch.nn.Module):
         is_local = False
 
@@ -75,7 +76,7 @@ def test_real_module_prehook_samples_k_v_not_q_and_tracks_loop_passes(tmp_path, 
     worker.model_runner = SimpleNamespace(get_model=lambda: model)
     worker.vllm_config = SimpleNamespace(model_config=SimpleNamespace(model='/models/Mini', dtype=torch.bfloat16,
         hf_config=SimpleNamespace(to_dict=lambda: {'native': True})))
-    worker.inkling_begin_anchors('document', 'tokens-sha', 17, 8, 'pinned')
+    worker.inkling_begin_anchors('document', 'tokens-sha', 17, 8, 'pinned', selected)
     for start, stop in ((0, 9), (9, 17)):
         pos = torch.arange(start, stop)
         for pass_idx in range(2):
@@ -84,7 +85,9 @@ def test_real_module_prehook_samples_k_v_not_q_and_tracks_loop_passes(tmp_path, 
     ref = worker.inkling_end_anchors(str(tmp_path))
     record = torch.load(tmp_path / ref['path'], weights_only=True)
     assert record['global_visits'] == [5, 11]
-    assert len(record['positions']) == 9
+    assert record['anchors'].tolist() == (selected or [0, 8, 16])
+    expected = sorted({p-lag for p in record['anchors'].tolist() for lag in range(4) if p-lag >= 0})
+    assert record['positions'].tolist() == expected
     assert torch.equal(record['visits'][5]['k'][:, 0], record['positions'].bfloat16())
     assert torch.equal(record['visits'][11]['v'][:, 0], -(record['positions'] + 100).bfloat16())
     assert not attention._forward_pre_hooks

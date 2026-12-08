@@ -64,6 +64,10 @@ def run(args):
     require(capture["format"] == FORMAT and capture["complete"] is True, "incomplete/non-hidden anchor capture")
     require(capture["revision"] == training["provenance"]["mini"]["revision"] == selection["provenance"]["mini"]["revision"],
             "hidden source revision mismatch")
+    require(training["provenance"]["small"] == selection["provenance"]["small"]
+            == baseline["run"]["provenance"]["small"]
+            and training["provenance"]["mini"] == baseline["run"]["provenance"]["mini"],
+            "baseline/target model provenance mismatch")
     docs = {"train": {d["id"]: d for d in training["documents"] if d.get("shared")},
             "select": {d["id"]: d for d in selection["documents"] if d.get("shared")}}
     require(len(docs["train"]) == 24 and len(docs["select"]) == 6 and set(docs["train"]).isdisjoint(docs["select"]),
@@ -75,7 +79,8 @@ def run(args):
     for split, manifest_path in (("train", args.training), ("select", args.selection)):
         for uid, doc in docs[split].items():
             hidden[uid] = load_shard(args.anchors, records[uid], verified)
-            require(hidden[uid]["format"] == FORMAT and hidden[uid]["uid"] == uid, "foreign hidden tensor")
+            require(hidden[uid]["format"] == FORMAT and hidden[uid]["uid"] == uid
+                    and hidden[uid]["identity"]["model_revision"] == capture["revision"], "foreign hidden tensor")
             shared[uid] = load_shard(manifest_path.parent, doc["shared"], verified)
             selected_indices(shared[uid], hidden[uid])
     layout = training["provenance"]["capture"]["settings"]["visits"]
