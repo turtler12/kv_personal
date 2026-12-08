@@ -1,7 +1,8 @@
 """Use genuine omitted-position hidden anchors with the exact wide-evidence suffix.
 
-prepare/capture/map are separate explicit stages. capture runs Mini over ORIGINAL
-context only, never question-conditioned future K/V. map emits the existing
+prepare/capture/map are separate explicit stages. capture runs Mini over the
+ORIGINAL partition prefix with causal attention, never the appended replay suffix.
+Some canonical partitions already contain the question. map emits the existing
 eight-rank connector format for quality_round, keeping native opening and using
 native evidence/suffix execution to repair initially zero local/conv state.
 """
@@ -87,7 +88,9 @@ def capture(args, plan, root):
         _require(digest(ids) == m["source_ids_sha256"], "original context capture hash mismatch")
         atomic_write(output / (digest(job["uid"]) + ".attempt.json"),
                      dict(uid=job["uid"], status="attempting", input_ids_sha256=digest(ids),
-                          source_length=len(ids), anchor_positions=m["source_anchor_positions"], no_question_forward=True))
+                          source_length=len(ids), anchor_positions=m["source_anchor_positions"],
+                          source_stops_at_original_partition=True,
+                          excluded_original_suffix_tokens=len(job["replay"]["original_boundary"]["input_ids"]) - len(ids)))
         started = time.perf_counter()
         engine.collective_rpc("inkling_begin_anchors", args=(job["uid"], digest(ids), len(ids), 64, args.revision,
                                                               m["source_anchor_positions"]))
