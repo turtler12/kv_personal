@@ -36,7 +36,7 @@ cpu() {
   -v "$checkpoint:/checkpoint:ro" --entrypoint python3 "$image" -P "$@"
 }
 status validating_frozen_remaining28_and_physical_head
-cpu -m kvt_vllm.inkling_selective_development prepare --native-plan /native.json --previous-plan /run/previous-long4.json \
+cpu -m kvt_vllm.inkling_selective_development verify --native-plan /native.json --previous-plan /run/previous-long4.json \
  --tokenizer /tokenizer.json --directory /run/results > "$run/prepare.log" 2>&1
 cpu -m kvt_vllm.inkling_selective_development heads --directory /run/results --opening /opening --checkpoint /checkpoint \
  > "$run/head-audit.log" 2>&1

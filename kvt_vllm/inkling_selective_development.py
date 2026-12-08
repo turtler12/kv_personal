@@ -11,6 +11,8 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import math
+import platform
 import shutil
 from collections import Counter
 from pathlib import Path
@@ -54,6 +56,11 @@ def prepare(native, previous, tokenizer):
             scope="28 additional long development cases; disjoint from prior long4; no sealed data",
         )
     )
+    return plan, policies_for(native, previous, plan)
+
+
+def policies_for(native, previous, plan):
+    old = {j["uid"] for j in previous["items"]}
     shared = dict(
         source_plan_sha256=native["plan_sha256"],
         threshold_original_context_tokens=1024,
@@ -84,7 +91,92 @@ def prepare(native, previous, tokenizer):
             },
         )
         policies[name] = dict(body, policy_sha256=digest(body))
-    return plan, policies
+    return policies
+
+
+MAX_DIAGNOSTIC_ULPS = 4
+REMAINING_SHA = "c9d7c4c1557d302a9ee0aeb732e7bc0796ae3f42c38026bf6b16536fc68764d6"
+
+
+def compare_frozen_job(frozen, regenerated, *, uid, notes, path=()):
+    """Allow only four-ulp BM25 diagnostic scores; every selected byte is exact."""
+    label = uid + "/" + "/".join(map(str, path))
+    _require(type(frozen) is type(regenerated), "regenerated field type changed: " + label)
+    if isinstance(frozen, dict):
+        _require(frozen.keys() == regenerated.keys(), "regenerated keys changed: " + label)
+        for key in frozen:
+            compare_frozen_job(frozen[key], regenerated[key], uid=uid, notes=notes, path=(*path, key))
+    elif isinstance(frozen, list):
+        _require(len(frozen) == len(regenerated), "regenerated length changed: " + label)
+        for index, (a, b) in enumerate(zip(frozen, regenerated, strict=True)):
+            compare_frozen_job(a, b, uid=uid, notes=notes, path=(*path, index))
+    elif frozen != regenerated:
+        diagnostic = (
+            len(path) == 4
+            and path[:2] == ("selective", "evidence_ranking")
+            and type(path[2]) is int
+            and path[3] == "score"
+        )
+        _require(
+            diagnostic
+            and type(frozen) is float
+            and math.isfinite(frozen)
+            and math.isfinite(regenerated)
+            and frozen >= 0
+            and regenerated >= 0,
+            "regenerated selected field changed: " + label,
+        )
+        unit = max(math.ulp(frozen), math.ulp(regenerated))
+        ulps = abs(frozen - regenerated) / unit
+        _require(ulps <= MAX_DIAGNOSTIC_ULPS, "BM25 diagnostic exceeds bounded ulps: " + label)
+        notes.append(dict(uid=uid, path=list(path), frozen=frozen, regenerated=regenerated, ulps=ulps))
+
+
+def verify_frozen(native, previous, remaining, policies, tokenizer):
+    for plan in (native, previous, remaining):
+        pilot.check_plan(plan)
+    regenerated_previous = initial_plan(native, tokenizer)
+
+    def headers(p):
+        return {k: v for k, v in p.items() if k not in {"items", "plan_sha256"}}
+
+    _require(headers(previous) == headers(regenerated_previous), "initial frozen metadata/input provenance changed")
+    old = [j["uid"] for j in previous["items"]]
+    expected = [j for j in native["items"] if j["boundary"]["mapped_context_tokens"] >= 1024 and j["uid"] not in old]
+    _require(
+        len(old) == 4
+        and len(expected) == 28
+        and [j["uid"] for j in remaining["items"]] == [j["uid"] for j in expected]
+        and remaining["source_plan_sha256"] == native["plan_sha256"]
+        and remaining["quality"] == native["quality"]
+        and remaining["selective_policy"] == POLICY
+        and remaining["previous_long4_plan_sha256"] == previous["plan_sha256"]
+        and remaining["excluded_previously_declared_uids"] == old,
+        "remaining28 frozen identity/partition changed",
+    )
+    _require(policies == policies_for(native, previous, remaining), "predeclared route or original input changed")
+    notes = []
+    for frozen, regenerated in zip(previous["items"], regenerated_previous["items"], strict=True):
+        validate_job(frozen)
+        compare_frozen_job(frozen, regenerated, uid=frozen["uid"], notes=notes)
+    for frozen, original in zip(remaining["items"], expected, strict=True):
+        validate_job(frozen)
+        compare_frozen_job(frozen, selective_job(original, tokenizer), uid=frozen["uid"], notes=notes)
+    return dict(
+        valid=True,
+        checked_initial_cases=4,
+        checked_remaining_cases=28,
+        checked_dispatch_routes=64,
+        native_plan_sha256=native["plan_sha256"],
+        previous_plan_sha256=previous["plan_sha256"],
+        remaining_plan_sha256=remaining["plan_sha256"],
+        all_selected_fields_exact=True,
+        frozen_plan_bytes_modified=False,
+        diagnostic_score_max_ulps_allowed=MAX_DIAGNOSTIC_ULPS,
+        diagnostic_score_max_ulps_observed=max((r["ulps"] for r in notes), default=0),
+        diagnostic_score_differences=notes,
+        runtime_python=platform.python_version(),
+    )
 
 
 def stage_heads(plan, opening, destination, checkpoint):
@@ -132,11 +224,11 @@ def stage_heads(plan, opening, destination, checkpoint):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["prepare", "heads"])
+    parser.add_argument("mode", choices=["prepare", "verify", "heads"])
     for name in ["native-plan", "previous-plan", "tokenizer", "directory", "opening", "checkpoint"]:
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
-    if args.mode == "prepare":
+    if args.mode in {"prepare", "verify"}:
         from tokenizers import Tokenizer
 
         tokenizer = Tokenizer.from_file(str(args.tokenizer))
@@ -144,6 +236,35 @@ def main():
         tokenizer.no_truncation()
         native, previous = [json.loads(path.read_text()) for path in [args.native_plan, args.previous_plan]]
         _require(previous["plan_sha256"] == INITIAL_SHA, "unexpected initial long4 plan")
+        if args.mode == "verify":
+            plan = json.loads((args.directory / "plan.json").read_text())
+            _require(plan["plan_sha256"] == REMAINING_SHA, "unexpected frozen remaining28 plan")
+            policies = json.loads((args.directory / "predeclared-policies.json").read_text())
+            tracked = {
+                "native": args.native_plan,
+                "initial4": args.previous_plan,
+                "remaining28": args.directory / "plan.json",
+                "policies": args.directory / "predeclared-policies.json",
+                "tokenizer": args.tokenizer,
+            }
+            before = {name: file_digest(path) for name, path in tracked.items()}
+            report = verify_frozen(native, previous, plan, policies, tokenizer)
+            _require(
+                before == {name: file_digest(path) for name, path in tracked.items()},
+                "frozen source bytes changed during audit",
+            )
+            report["source_file_sha256"] = before
+            report["implementation_sha256"] = {
+                name: file_digest(Path(__file__).with_name(name))
+                for name in [
+                    "inkling_selective_development.py",
+                    "inkling_selective_donor.py",
+                    "inkling_evidence_replay.py",
+                ]
+            }
+            atomic_write(args.directory / "cross-runtime-selection-audit.json", report)
+            print(json.dumps({k: v for k, v in report.items() if k != "diagnostic_score_differences"}))
+            return
         plan, policies = prepare(native, previous, tokenizer)
         root = pilot.bind_root(args.directory, plan)
         atomic_write(root / "predeclared-policies.json", policies)

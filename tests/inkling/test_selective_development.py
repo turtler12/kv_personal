@@ -58,3 +58,55 @@ def test_prior_policy_or_case_change_rejected():
     previous = freeze_plan({k: v for k, v in previous.items() if k not in {"format", "plan_sha256"}})
     with pytest.raises(ValueError, match="initial four"):
         d.prepare(plan, previous, Tokenizer())
+
+
+def test_cross_runtime_score_ulps_preserve_exact_frozen_jobs(monkeypatch):
+    import math
+
+    plan = native()
+    previous = s.prepare(plan, Tokenizer())
+    remaining, policies = d.prepare(plan, previous, Tokenizer())
+    original = d.selective_job
+
+    def drift(job, tokenizer):
+        value = original(job, tokenizer)
+        for row in value["selective"]["evidence_ranking"]:
+            if type(row["score"]) is float:
+                row["score"] = math.nextafter(row["score"], math.inf)
+        return value
+
+    monkeypatch.setattr(d, "selective_job", drift)
+    before = copy.deepcopy((previous, remaining, policies))
+    report = d.verify_frozen(plan, previous, remaining, policies, Tokenizer())
+    assert report["valid"] and report["all_selected_fields_exact"]
+    assert report["diagnostic_score_max_ulps_observed"] == 1
+    assert report["checked_remaining_cases"] == 28 and (previous, remaining, policies) == before
+
+
+@pytest.mark.parametrize("change", ["score", "donor", "evidence", "original", "route"])
+def test_cross_runtime_recovery_rejects_geometry_input_route_or_large_score_changes(monkeypatch, change):
+    import math
+
+    plan = native()
+    previous = s.prepare(plan, Tokenizer())
+    remaining, policies = d.prepare(plan, previous, Tokenizer())
+    original = d.selective_job
+
+    def drift(job, tokenizer):
+        value = original(job, tokenizer)
+        if change == "score":
+            row = next(r for r in value["selective"]["evidence_ranking"] if type(r["score"]) is float)
+            row["score"] += math.ulp(row["score"]) * 5
+        elif change == "donor":
+            value["selective"]["donor_input_ids"][20] += 1
+        elif change == "evidence":
+            value["memory"]["native_evidence_spans"][0][0] += 1
+        elif change == "original":
+            value["replay"]["original_boundary"]["input_ids"][20] += 1
+        return value
+
+    monkeypatch.setattr(d, "selective_job", drift)
+    if change == "route":
+        policies["bounded_selective_service64"]["by_uid"]["0-1"]["route"] = "native_small_reference"
+    with pytest.raises(ValueError):
+        d.verify_frozen(plan, previous, remaining, policies, Tokenizer())
