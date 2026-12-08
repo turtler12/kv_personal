@@ -132,6 +132,22 @@ def same_model_directory(recorded, live):
     return a.is_absolute() and b.is_absolute() and a.is_dir() and b.is_dir() and a.samefile(b)
 
 
+def matching_config_hash(captured, live):
+    if captured.get("config_sha256") == live["config_sha256"]:
+        return True
+    old, new = captured.get("model"), live["model"]
+    if old == new or not same_model_directory(old, new):
+        return False
+    from vllm.transformers_utils.config import get_config
+
+    # HF includes the absolute mount name in its serialized config. Prove both
+    # recorded digests from the same directory, changing exactly that field.
+    config = get_config(new, True, revision=live["model_revision"]).to_dict()
+    if config.get("_name_or_path") != new or digest(config) != live["config_sha256"]:
+        return False
+    return digest({**config, "_name_or_path": old}) == captured.get("config_sha256")
+
+
 def _provenance(provenance, source_identity, target_identity, source_layout, target_layout):
     settings = provenance.get("capture", {}).get("settings", {})
     for role, identity, layout in (("mini", source_identity, source_layout), ("small", target_identity, target_layout)):
@@ -145,7 +161,7 @@ def _provenance(provenance, source_identity, target_identity, source_layout, tar
         captured = settings.get(role, {}).get("runtime", {})
         _require(same_model_directory(captured.get("model"), identity["model"])
                  and all(captured.get(k) == identity.get(k) for k in
-                         ("model_revision", "config_sha256", "runtime", "precision")),
+                         ("model_revision", "runtime", "precision")) and matching_config_hash(captured, identity),
                  f"checkpoint {role} was not captured by this packed runtime/config/precision")
         _require(settings.get("visits", {}).get(role) == layout, "checkpoint logical visit layout mismatch")
     _require((source_identity["model"], source_identity["model_revision"]) !=
