@@ -28,6 +28,8 @@ def chunk_mass(q, k, chunk):
 
 
 class SalienceWorker(InklingRPCWorkerExtension):
+    allowed_tensor_parallel_worlds = (1,)
+
     def inkling_salience_start(self, spec):
         from vllm.utils.gpu_sync_debug import gpu_sync_allowed
 
@@ -38,8 +40,8 @@ class SalienceWorker(InklingRPCWorkerExtension):
         model = self.model_runner.get_model()
         geometry = from_model(model)
         _require(
-            geometry.world == 1 and type(model).__name__ == "Inkling2LoopForConditionalGeneration",
-            "need pinned Mini TP1",
+            geometry.world in self.allowed_tensor_parallel_worlds and type(model).__name__ == "Inkling2LoopForConditionalGeneration",
+            "unsupported pinned Mini tensor-parallel layout",
         )
         chosen = sorted(v.logical_visit for v in geometry.visits if v.window is None)[-4:]
         self.salience_visits = chosen
