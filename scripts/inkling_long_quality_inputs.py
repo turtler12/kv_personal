@@ -48,7 +48,7 @@ def specification():
             for n in WINDOWS
             for t in TASKS
         ],
-        cell_selection="one fixed generated index0 per task and length; no answer-dependent replacement",
+        cell_selection="first and only generated row per task and length; preserve its upstream index",
         tasks_same_at_all_lengths=list(TASKS),
         no_padding_or_truncation=True,
         sealed_access=False,
@@ -135,10 +135,10 @@ def build(raw_root, tokenizers, output, generator):
     for cell in spec["cells"]:
         path = raw_root / str(cell["window"]) / cell["task"] / "validation.jsonl"
         rows = [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
-        if len(rows) != 1 or rows[0]["index"] != 0 or not rows[0]["outputs"]:
+        if len(rows) != 1 or type(rows[0]["index"]) is not int or rows[0]["index"] < 0 or not rows[0]["outputs"]:
             raise ValueError("canonical generated cell incomplete")
         row = rows[0]
-        uid = f"ruler-generated-{RULER_COMMIT[:12]}-{cell['window']}-{cell['task']}-seed{cell['seed']}-0"
+        uid = f"ruler-generated-{RULER_COMMIT[:12]}-{cell['window']}-{cell['task']}-seed{cell['seed']}-{row['index']}"
         b, messages = token_boundary(uid, row["input"], cell["task"], *tokdata["Mini"])
         other, _ = token_boundary(uid, row["input"], cell["task"], *tokdata["Small"])
         if b != other:
@@ -185,6 +185,7 @@ def build(raw_root, tokenizers, output, generator):
             dict(
                 uid=uid,
                 **cell,
+                generator_index=row["index"],
                 actual_prompt_tokens=len(b["input_ids"]),
                 native_head_tokens=h,
                 original_context_tokens=end - h,

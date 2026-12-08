@@ -54,7 +54,7 @@ def test_frozen_runtime_selection_does_not_depend_on_reference_answers(tmp_path,
         d = tmp_path / "raw" / str(c["window"]) / c["task"]
         d.mkdir(parents=True)
         (d / "validation.jsonl").write_text(
-            json.dumps(dict(index=0, input=text, outputs=["ORIGINAL_GOLD"], answer_prefix="Answer:", length=len(text)))
+            json.dumps(dict(index=537 if c["task"] == "niah_single_1" else 0, input=text, outputs=["ORIGINAL_GOLD"], answer_prefix="Answer:", length=len(text)))
             + "\n"
         )
     first = p.build(tmp_path / "raw", tok, tmp_path / "one", dict(upstream_commit=p.RULER_COMMIT))
@@ -70,4 +70,5 @@ def test_frozen_runtime_selection_does_not_depend_on_reference_answers(tmp_path,
     assert first["unique_prompt_ids"] == 9 and first["task_mix_identical_at_every_length"]
     assert "ORIGINAL_GOLD" not in (tmp_path / "one/runtime-plan.json").read_text()
     for row in first["items"]:
+        assert row["uid"].endswith(f"-{row['generator_index']}")
         assert 0.9 * row["window"] <= row["actual_prompt_tokens"] and row["actual_prompt_tokens"] + 128 <= row["window"]
