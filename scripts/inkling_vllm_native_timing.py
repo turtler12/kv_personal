@@ -218,7 +218,7 @@ def diagnostic_inputs(rows):
             for length in (32768, 131072, 262144)]
 
 
-def stream_request(item, *, opener=urllib.request.urlopen, clock=time.perf_counter, return_token_ids=False):
+def stream_request(item, *, opener=urllib.request.urlopen, clock=time.perf_counter, return_token_ids=False, request_id=None):
     payload = {"model": MODEL, "prompt": item["input_ids"], "stream": True,
                "stream_options": {"include_usage": True}, "max_tokens": 1, "temperature": 0,
                "seed": 42, "n": 1, "ignore_eos": True}
@@ -228,6 +228,10 @@ def stream_request(item, *, opener=urllib.request.urlopen, clock=time.perf_count
            "utc_started": datetime.now(timezone.utc).isoformat()}  # noqa: UP017 - endpoint host runs Python 3.10
     if return_token_ids:
         payload["return_token_ids"] = True
+    if request_id is not None:
+        require(isinstance(request_id, str) and bool(request_id), "invalid explicit request ID")
+        payload["request_id"] = request_id
+        row["client_request_id"] = request_id
     body = json.dumps(payload).encode()
     started = clock()
     finished = done = False
@@ -253,6 +257,9 @@ def stream_request(item, *, opener=urllib.request.urlopen, clock=time.perf_count
                         row["ttft_ms"] = (clock() - started) * 1000
                     finished |= choice.get("finish_reason") in {"stop", "length"}
         require(done and finished and row["ttft_ms"] is not None, "missing emitted text/terminal SSE event")
+        if request_id is not None:
+            require(bool(row["frames"]) and all(f.get("id") == "cmpl-" + request_id for f in row["frames"]),
+                    "stream response ID differs from explicit request ID")
         require(row["usage"].get("prompt_tokens") == len(item["input_ids"]), "exact prompt-token mismatch")
         require(row["usage"].get("completion_tokens") == 1, "expected exactly one output token")
         row["status"] = "ok"
