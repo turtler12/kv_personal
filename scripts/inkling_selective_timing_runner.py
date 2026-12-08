@@ -211,7 +211,13 @@ def prerequisites(config):
 
 
 def run_profile(config, spec, root):
-    directory = root / "profiles" / str(spec["length"])
+    length = spec["length"]
+    config = dict(config)
+    if length > 262144:
+        config["inputs"] = config["overnight_inputs"]
+    if config.get("separate_profile_stores"):
+        config["shared_directory"] = config["shared_directory"] + "/" + str(length)
+    directory = root / "profiles" / str(length)
     directory.mkdir(parents=True, exist_ok=True)
     if (directory / "outcome.json").exists():
         return
@@ -220,11 +226,13 @@ def run_profile(config, spec, root):
         return
     intent = {
         "profile": spec,
-        "planned_prompt_ids": [f"realtext-{i}-32768" for i in range(3)],
+        "planned_prompt_ids": [f"realtext-{i}-{length}" for i in range(3)],
         "planned_native_controls": 3,
-        "planned_selective_requests": 3,
-        "additional_native_head_captures": 3,
-        "bounded_donor_forwards": 3,
+        "planned_selective_requests": 0 if length - 13 < 1024 else 3,
+        "planned_native_fallback_requests": 3 if length - 13 < 1024 else 0,
+        "additional_native_head_captures": 0 if length - 13 < 1024 else 3,
+        "bounded_donor_forwards": 0 if length - 13 < 1024 else 3,
+        "planned_candidate_arm": "native-fallback" if length - 13 < 1024 else "selective-transfer",
         "source_full_original_prompt_forwards": 0,
         "max_donor_tokens": 2048,
         "quality_gate_sha256": sha(root / "quality-gate.json"),
@@ -235,7 +243,10 @@ def run_profile(config, spec, root):
     outcome = {"status": "error", "profile": spec, "started_utc": datetime.now(UTC).isoformat()}
     deadline = time.monotonic() + config.get("profile_timeout_seconds", 7200)
     try:
-        for role, devices, tp, port in (("small", "0,1,2,3,4,5,6,7", 8, 18731), ("mini", "0,1,2,3", 4, 18730)):
+        for role, devices, tp, port in (
+            ("small", "0,1,2,3,4,5,6,7", 8, config.get("small_port", 18731)),
+            ("mini", "0,1,2,3", 4, config.get("mini_port", 18730)),
+        ):
             command = docker_command(config, directory, devices)
             command.insert(4, "-d")
             command.extend(
@@ -253,7 +264,7 @@ def run_profile(config, spec, root):
                     "--tp",
                     str(tp),
                     "--max-model-len",
-                    str(spec["length"] + 1),
+                    str(2049 if role == "mini" else length + 1),
                     "--kv-bytes",
                     str(spec[role + "_kv_bytes"]),
                     "--gpu-memory-utilization",
@@ -291,9 +302,9 @@ def run_profile(config, spec, root):
                 "--output",
                 "/result/measurements",
                 "--mini-port",
-                "18730",
+                str(config.get("mini_port", 18730)),
                 "--small-port",
-                "18731",
+                str(config.get("small_port", 18731)),
                 "--device",
                 "cuda:0",
             ]

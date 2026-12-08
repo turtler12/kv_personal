@@ -35,12 +35,14 @@ def test_existing_profile_intent_never_retries(tmp_path, monkeypatch):
     )
 
 
-def test_launch_and_cleanup_only_own_containers_with_true_bounded_intent(tmp_path, monkeypatch):
+@pytest.mark.parametrize("length", [1024, 32768, 1048575])
+def test_launch_and_cleanup_only_own_containers_with_true_bounded_intent(tmp_path, monkeypatch, length):
     config = dict(
         code="/code",
         models="/models",
         checkpoint="/weights",
         inputs="/inputs",
+        overnight_inputs="/overnight",
         image="sha256:pinned",
         revisions=dict(small="small-pin", mini="mini-pin"),
         small_memory_utilization=0.9,
@@ -54,7 +56,7 @@ def test_launch_and_cleanup_only_own_containers_with_true_bounded_intent(tmp_pat
         commands.append(command)
         if "run" in command:
             if "measure" in command:
-                write(tmp_path / "profiles/32768/measurements/summary.json", dict(arms={}))
+                write(tmp_path / f"profiles/{length}/measurements/summary.json", dict(arms={}))
                 return "owned-measure\n"
             return "owned-" + command[command.index("--role") + 1] + "\n"
         return json.dumps(dict(Running=False, ExitCode=0))
@@ -67,17 +69,22 @@ def test_launch_and_cleanup_only_own_containers_with_true_bounded_intent(tmp_pat
     monkeypatch.setattr(runner.sp, "run", run)
     monkeypatch.setattr(runner, "ready", lambda *a: dict(ready=True))
     monkeypatch.setattr(runner, "gpu_idle", lambda: True)
-    runner.run_profile(config, dict(length=32768, small_kv_bytes=6442450944, mini_kv_bytes=6442450944), tmp_path)
+    runner.run_profile(config, dict(length=length, small_kv_bytes=6442450944, mini_kv_bytes=6442450944), tmp_path)
     launches = [c for c in commands if "run" in c]
     assert len(launches) == 3
     assert all(c[c.index("--entrypoint") + 1] == "python3" for c in launches)
     assert all("kvt_vllm.inkling_selective_timing" in c for c in launches)
     assert set(stopped) == {"owned-small", "owned-mini", "owned-measure"}
-    intent = json.loads((tmp_path / "profiles/32768/intent.json").read_text())
-    assert intent["bounded_donor_forwards"] == 3 and intent["source_full_original_prompt_forwards"] == 0
-    assert intent["planned_native_controls"] == intent["planned_selective_requests"] == 3
+    small_command, mini_command = launches[:2]
+    assert small_command[small_command.index("--max-model-len") + 1] == str(length + 1)
+    assert mini_command[mini_command.index("--max-model-len") + 1] == "2049"
+    assert ("/overnight:/inputs.jsonl:ro" in small_command) == (length > 262144)
+    intent = json.loads((tmp_path / f"profiles/{length}/intent.json").read_text())
+    assert intent["bounded_donor_forwards"] == (0 if length == 1024 else 3)
+    assert intent["source_full_original_prompt_forwards"] == 0 and intent["planned_native_controls"] == 3
+    assert intent["planned_selective_requests"] == (0 if length == 1024 else 3)
     assert not intent["automatic_retries"]
-    outcome = json.loads((tmp_path / "profiles/32768/outcome.json").read_text())
+    outcome = json.loads((tmp_path / f"profiles/{length}/outcome.json").read_text())
     assert outcome["status"] == "complete" and outcome["all_primary_gpus_idle_after_cleanup"]
 
 

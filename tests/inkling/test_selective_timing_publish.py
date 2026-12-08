@@ -67,3 +67,44 @@ def test_matching_outer_hash_cannot_hide_corrupted_member(tmp_path, monkeypatch)
     monkeypatch.setattr(p, "copy_readback", lambda *a: pytest.fail("must not publish corrupt data"))
     with pytest.raises(ValueError, match="member hash mismatch"):
         p.publish(dict(cache=str(cache), rsync_ssh="restricted", primary="host", r2="r2:bucket/scoped"))
+
+
+def test_sweep_exports_completed_length_while_other_profiles_run(tmp_path):
+    root, _ = completed(tmp_path)
+    (root / "profiles/32768").rename(root / "profiles/1024")
+    write(root / "status.json", dict(stage="running", length=4096))
+    config = dict(root=str(root), export=str(tmp_path / "sweep"), lengths=[1024, 4096])
+    assert not p.sweep(config, "export-sweep")
+    manifest = json.loads((tmp_path / "sweep/1024/complete.json").read_text())
+    assert manifest["profile_length"] == 1024 and manifest["format"] == "inkling-selective-sweep-export-v1"
+    assert not (tmp_path / "sweep/4096/complete.json").exists()
+
+
+def test_comparison_requires_exact_ids_and_keeps_standalone_scope(tmp_path):
+    root, _ = completed(tmp_path)
+    samples = root / "profiles/32768/measurements"
+    for arm, delay in [("native-small", 20), ("selective-transfer", 10)]:
+        write(
+            samples / (arm + ".json"),
+            dict(
+                uid="case",
+                arm=arm,
+                nonce=arm,
+                status="ok",
+                client_ttft_ms=delay,
+                original_input_ids_sha256="ids",
+                deployment_sha256="same",
+            ),
+        )
+    export = tmp_path / "new-export"
+    assert p.export(root, export)
+    reference = tmp_path / "native.jsonl"
+    reference.write_text(json.dumps(dict(item_id="case", input_ids_sha256="ids", status="ok", ttft_ms=5)) + "\n")
+    config = dict(standalone_reference=str(reference), standalone_sha256=p.sha(reference))
+    report = p.comparison(export, config)
+    assert report["paired"][0]["same_deployment_native_over_service"] == 2
+    assert report["paired"][0]["historical_standalone_over_service"] == 0.5
+    assert report["no_confirmation_release"] and "different deployment" in report["historical_comparison_scope"]
+    config["standalone_sha256"] = "bad"
+    with pytest.raises(ValueError, match="standalone reference changed"):
+        p.comparison(export, config)

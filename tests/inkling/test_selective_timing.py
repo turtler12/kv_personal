@@ -175,3 +175,33 @@ def test_native_qkv_hook_proves_each_actual_chunk_and_rejects_replay(monkeypatch
     worker.selective_proof.update(ranges={3: [[0, 32], [0, 64]]}, samples=proof["samples"])
     with pytest.raises(ValueError, match="missing/replayed"):
         worker.inkling_selective_read()
+
+
+def test_short_service_falls_back_before_any_donor_or_selection(tmp_path, monkeypatch):
+    class Small:
+        metadata = dict(identity={})
+
+        def call(self, route, body):
+            assert route == "/begin"
+
+        def generate(self, body, first):
+            assert body["input_ids"] == list(range(1024)) and "artifact" not in body
+            first([7])
+            return dict(token_ids=[7], prefill_timing=dict(prefill_to_logits_ms=1))
+
+    class Mini:
+        metadata = {}
+
+        def call(self, *args):
+            pytest.fail("short fallback must not run donor")
+
+    monkeypatch.setattr(t, "selective_job", lambda *a: pytest.fail("short fallback must precede lexical selection"))
+    job = t.base.raw_job("realtext-0-1024", list(range(1024)))
+    result = t.measure_one(job, "native-fallback", Mini(), Small(), NS(checkpoint_sha256="pin"), Tokenizer(), tmp_path)
+    assert result["status"] == "ok" and result["arm"] == "native-fallback"
+    assert result["donor_model_requests"] == result["donor_forward_tokens"] == result["transferred_slots"] == 0
+    assert result["full_original_native_prompt"] and result["actual_target_input_ids"] == list(range(1024))
+    with pytest.raises(ValueError, match="restricted"):
+        t.measure_one(
+            t.base.raw_job("long", list(range(4096))), "native-fallback", Mini(), Small(), None, None, tmp_path
+        )

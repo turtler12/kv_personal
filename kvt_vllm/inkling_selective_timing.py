@@ -27,6 +27,7 @@ from kvt_vllm.inkling_transfer import atomic_write, digest, file_digest
 from kvt_vllm.inkling_worker import _require, from_model
 
 SCOPE = "selective-2048-lexical-complement-cold-same-host-v1"
+LENGTHS = (1024, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048575)
 
 
 def implementation_sha():
@@ -197,6 +198,32 @@ class ResidentSelective(fast.ResidentPooled):
 
 
 def measure_one(job, arm, mini, small, mapper, tokenizer, directory, *, clock=time.perf_counter):
+    if arm == "native-fallback":
+        started = clock()
+        _require(
+            job["boundary"]["mapped_context_tokens"] < 1024, "native fallback is restricted to the frozen short route"
+        )
+        first_clock = True
+
+        def routed_clock():
+            nonlocal first_clock
+            if first_clock:
+                first_clock = False
+                return started
+            return clock()
+
+        value = measure_one(job, "native-small", mini, small, mapper, tokenizer, directory, clock=routed_clock)
+        value.update(
+            arm="native-fallback",
+            service_route="native-before-donor",
+            donor_model_requests=0,
+            donor_forward_tokens=0,
+            actual_target_input_ids=job["boundary"]["input_ids"],
+            actual_target_input_ids_sha256=job["boundary"]["input_ids_sha256"],
+            transferred_slots=0,
+            full_original_native_prompt=True,
+        )
+        return value
     if arm == "native-small":
         value = base.measure_one(job, arm, mini, small, mapper, tokenizer, directory, clock=clock)
         value.update(
@@ -238,6 +265,7 @@ def measure_one(job, arm, mini, small, mapper, tokenizer, directory, *, clock=ti
         head = small.call("/head-capture", dict(nonce=nonce, input_ids=original[:12]))
         result["native_head_capture_ms"] = (clock() - phase) * 1000
         phase = clock()
+        result.update(donor_model_request_attempted=True, donor_forward_requested_tokens=len(ids))
         capture = mini.call("/capture", dict(nonce=nonce, input_ids=ids, probe=None))
         result["bounded_donor_capture_and_qkv_proof_ms"] = (clock() - phase) * 1000
         _require(
@@ -310,8 +338,8 @@ def measure(args):
     from tokenizers import Tokenizer
 
     _require(
-        str(args.directory).startswith("/dev/shm/") and args.length == 32768,
-        "selective first profile requires same-host32K",
+        str(args.directory).startswith("/dev/shm/") and args.length in LENGTHS,
+        "selective profile requires same-host frozen length",
     )
     mini, small = base.Client(args.mini_port), base.Client(args.small_port)
     _require(
@@ -321,11 +349,17 @@ def measure(args):
         "selective resident deployment differs",
     )
     rows = [json.loads(x) for x in args.inputs.read_text().splitlines() if x.strip()]
-    rows = [r for r in rows if len(r["input_ids"]) == 32768]
+    rows = [r for r in rows if len(r["input_ids"]) == args.length]
     _require(
-        len(rows) == 3 and {r["id"] for r in rows} == {f"realtext-{i}-32768" for i in range(3)},
-        "exact frozen three32K IDs required",
+        len(rows) == 3 and {r["id"] for r in rows} == {f"realtext-{i}-{args.length}" for i in range(3)},
+        "exact frozen three IDs for requested length required",
     )
+    _require(
+        args.length < small.metadata["settings"]["max_model_len"]
+        and mini.metadata["settings"]["max_model_len"] >= 2049,
+        "receiver full-input or bounded donor engine capacity insufficient",
+    )
+    candidate_arm = "native-fallback" if args.length - 13 < 1024 else "selective-transfer"
     _require(not args.output.exists(), "selective timing output already attempted")
     args.output.mkdir(parents=True)
     mapper = ResidentSelective(args.checkpoint, mini.metadata, small.metadata, args.device)
@@ -346,13 +380,16 @@ def measure(args):
             input_file_sha256=file_digest(args.inputs),
             mapper_startup_seconds=mapper.startup_seconds,
             batch_size=1,
+            service_route=candidate_arm,
+            donor_input_limit=2048,
+            full_original_native_control=True,
             raw_boundary="unchanged12-token original opening and1-token suffix as fixed baseline; semantic quality comes from separate long4",
         ),
     )
     attempts = []
     for row in sorted(rows, key=lambda r: r["id"]):
         job = base.raw_job(row["id"], row["input_ids"])
-        for arm in ["native-small", "selective-transfer"]:
+        for arm in ["native-small", candidate_arm]:
             with (args.output / (digest([row["id"], arm]) + ".intent.json")).open("x") as f:
                 json.dump(dict(uid=row["id"], arm=arm, input_ids_sha256=digest(row["input_ids"])), f)
             result = measure_one(job, arm, mini, small, mapper, tokenizer, args.directory)
@@ -362,7 +399,7 @@ def measure(args):
                 json.dumps({k: result.get(k) for k in ["uid", "arm", "status", "client_ttft_ms", "error"]}), flush=True
             )
     summaries = {}
-    for arm in ["native-small", "selective-transfer"]:
+    for arm in ["native-small", candidate_arm]:
         values = [r["client_ttft_ms"] for r in attempts if r["arm"] == arm and r["status"] == "ok"]
         summaries[arm] = dict(
             attempts=sum(r["arm"] == arm for r in attempts),
@@ -376,25 +413,38 @@ def measure(args):
             pairs.append(
                 dict(
                     uid=row["id"],
+                    candidate_arm=candidate_arm,
                     original_input_ids_sha256=digest(row["input_ids"]),
-                    native_over_selective_client_ttft=pair["native-small"]["client_ttft_ms"]
-                    / pair["selective-transfer"]["client_ttft_ms"],
+                    native_over_service_client_ttft=pair["native-small"]["client_ttft_ms"]
+                    / pair[candidate_arm]["client_ttft_ms"],
                 )
             )
     atomic_write(
         args.output / "summary.json",
         dict(
             scope=SCOPE,
-            context_tokens=32768,
+            context_tokens=args.length,
+            service_route=candidate_arm,
+            actual_donor_request_attempts=sum(bool(r.get("donor_model_request_attempted")) for r in attempts),
+            completed_donor_captures=sum("capture" in r for r in attempts),
             arms=summaries,
             paired=pairs,
-            timing_scope="one cold client clock includes full-original lexical preprocessing, actual selective donorQKV, native head, mapping, copies and streamed Small firsttoken",
-            target_semantics="changed selective donor+32 virtualslots+verbatim lexical evidence; original raw32K controls",
+            timing_scope=(
+                "cold native Small first-token clock starts at length-only routing, no donor work"
+                if candidate_arm == "native-fallback"
+                else "one cold client clock includes full-original lexical preprocessing, actual selective donorQKV, native head, mapping, copies and streamed Small firsttoken"
+            ),
+            target_semantics=(
+                "exact original prompt native fallback and native control"
+                if candidate_arm == "native-fallback"
+                else "changed selective donor+32 virtualslots+verbatim lexical evidence; full original raw controls"
+            ),
             pooling_numerics="same frozen ridge and bins; GPU FP32 reduction order may differ from CPU quality reference",
             native_comparison="co-resident Small control; compare separately to archived standalone Small before production speed claims",
             startup_excluded=True,
             pure_engine_prefill_ms=None,
-            no_native_only_fallback=True,
+            no_native_only_fallback=candidate_arm != "native-fallback",
+            fallback_rule="original mapped context <1024, before any donor or lexical selection",
         ),
     )
 
