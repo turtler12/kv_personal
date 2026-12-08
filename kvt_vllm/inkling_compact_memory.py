@@ -179,7 +179,9 @@ def compact_map(args):
         )
         bins = m["bins"]
         e = pool(emb["embeddings"].flatten(1), bins).to(args.device)
-        artifact = "mapped-" + digest([adapter_id, m["source_ids_sha256"], bins, small["identity"]])
+        artifact = "mapped-" + digest(
+            [adapter_id, m, job["replay"]["original_boundary"]["input_ids_sha256"], small["identity"]]
+        )
         world = small["identity"]["world"]
         snapshots = [
             dict(
@@ -258,6 +260,7 @@ def main():
     p.add_argument("--slots", type=int, default=32)
     p.add_argument("--budget", type=int, default=2048)
     p.add_argument("--per-eval", type=int, default=1)
+    p.add_argument("--skip-per-eval", type=int, default=0)
     p.add_argument("--short-fraction", type=float, default=0.75)
     p.add_argument("--zero", action="store_true")
     p.add_argument("--device", default="cuda:0")
@@ -277,10 +280,11 @@ def main():
     items = []
     for j in native["items"]:
         task = j["boundary"]["eval_id"]
-        if counts[task] < args.per_eval:
+        ordinal = counts[task]
+        counts[task] += 1
+        if args.skip_per_eval <= ordinal < args.skip_per_eval + args.per_eval:
             probe = probes["items"][j["uid"]] if probes and j["boundary"]["mapped_context_tokens"] >= 1024 else None
             items.append(compact_job(j, tokenizer, args.slots, args.budget, args.short_fraction, probe))
-            counts[task] += 1
     plan = pilot.freeze_plan(
         dict(
             kind="quality",

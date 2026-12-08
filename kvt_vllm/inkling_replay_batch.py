@@ -115,7 +115,7 @@ def run(args, engine=None, receiver_root=None):
                     artifact=artifact,
                 )
             )
-        for group in batches(jobs, args.quality_batch):
+        for group in batches(jobs, getattr(args,"mapped_batch",args.quality_batch) if arm!="evidence_only" else args.quality_batch):
             started = time.perf_counter()
             started_ns = time.time_ns()
             for trial in group:

@@ -68,6 +68,7 @@ def main():
         cfg.directory = root
         cfg.plan = root / "plan.json"
         cfg.arms = job["arms"]
+        cfg.mapped_batch = job.get("mapped_batch",cfg.quality_batch)
         print("BEGIN", str(root), cfg.arms, flush=True)
         if plan["kind"] == "selection":
             cfg.arm = "mapped"

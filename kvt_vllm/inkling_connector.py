@@ -124,9 +124,16 @@ class InklingNativeConnector(KVConnectorBase_V1, SupportsHMA):
                              "worker request order or token count differs")
                     i = batch_ids.index(plan.request_id)
                     a, b = offsets[i:i+2]
-                    tables = tables_from_groups(self._kv_cache_config, plan.block_ids)
+                    # The initial allocation contains only the first scheduled
+                    # chunk; subsequent prefill steps may extend its block table.
+                    initial = tables_from_groups(self._kv_cache_config, plan.block_ids)[visit.attention_name]
+                    actual_table = meta.block_table[i].cpu().long()
+                    allocated = initial[initial > 0].numel()
+                    _require(allocated > 0 and torch.equal(actual_table[:allocated], initial[:allocated].long())
+                             and int(meta.seq_lens[i]) == plan.native_stop,
+                             "batched worker row disagrees with allocation or scheduled sequence end")
                     positions = torch.arange(plan.native_start, plan.native_stop, dtype=torch.int64)
-                    blocks, slots = selected_slots(visit.kv, tables[visit.attention_name], positions)
+                    blocks, slots = selected_slots(visit.kv, actual_table, positions)
                     _require(torch.equal(meta.slot_mapping[a:b].cpu(), (blocks * visit.kv.shape[2] + slots).cpu()),
                              "batched native suffix physical pages do not match this request")
                     count, batch_ids = b-a, [plan.request_id]

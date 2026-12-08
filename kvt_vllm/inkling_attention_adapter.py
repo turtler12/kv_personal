@@ -38,7 +38,9 @@ class ResidentAttention:
         value = self.base.apply(key, x, base, start, stop)
         if key not in self.weights:
             return value
-        return apply_head_correction(value.reshape(len(value), 8, 128), self.weights[key]).reshape_as(value)
+        return apply_head_correction(
+            value.bfloat16().float().reshape(len(value), 8, 128), self.weights[key]
+        ).reshape_as(value)
 
     def close(self):
         self.base.close()
