@@ -17,8 +17,11 @@ PREFIX = "r2:onetriangle-research/inkling-2/mini-to-small/day2-20261208/adapters
 
 
 def file_digest(path):
+    result = hashlib.sha256()
     with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            result.update(block)
+    return result.hexdigest()
 
 
 def atomic_write(path, value):
