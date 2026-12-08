@@ -1,41 +1,15 @@
 # Manual 32K shared-memory candidate
 
-Status: CPU implementation and fitted-fixture verification only. No GPU placement,
-real-model tensor equivalence, or speedup has been established for this candidate.
-This does not replace, restart, or queue the baseline or overnight services.
+On December 8 the full trained FP32 adapter, Mini TP4 and Small TP8 ran together on the eight H100s on `deepseek_host`. The three frozen 32,768-token real-text prompts took **9.31, 9.55 and 8.66 seconds** from the donor request to the first Small token. The mapper stage took **4.47, 4.68 and 4.47 seconds**, including state assembly, GPU operations and copies into the host buffer. For every prompt, all eight receiver ranks loaded 32,767 translated tokens and Small processed the final input token. All translated tensors matched the staged reference bit for bit.
+
+Native Small previously delivered a median first token in **0.87 seconds** on the same input set on the other eight-H100 node. Placement and engine configuration differed. The measured 32K shared-memory path is substantially slower. A separate two-host test measures native and mapped requests inside the same receiver deployment.
 
 ## Placement and memory
 
-Use the primary eight H100s only after the current owner explicitly releases its
-lease and the shared `postqa-gpu.lock` is held by this experiment's owner. Start
-Small first, then Mini, then the mapper. Stop only these candidate containers
-before releasing the lease. There is no retry loop or background waiter.
-
-- Small: TP8, GPUs 0–7, native packed weights, BF16 caches, explicit 3.5 GiB cache
-  per rank in the first allocation trial, max model length 32769, eager execution. Small rejected the original 8,192-token chunk configuration at startup: it required 12.32 GiB per rank. The revised trial uses 1,024-token chunks and 6 GiB per rank for each model.
-- Mini: TP4, GPUs 0–3, native packed weights, BF16 caches, explicit 2 GiB cache
-  per rank, otherwise the same context/chunk policy.
-- Mapper: physical GPU 4 (`CUDA_VISIBLE_DEVICES=4`, process device `cuda:0`).
-  All unchanged FP32 fitted matrices, approximately 20.0625 GiB from map shapes.
-  Measure actual `resident_bytes` after loading the completed checkpoint.
-- Shared host storage: approximately 2.619 GiB per one-use 32767-token arena,
-  including donor states, paired embeddings and all eight target ranks. Reserve
-  real tmpfs capacity before the clock; leave arenas intact through validation.
-
-Preserved native logs measured Small consumed weights/nontorch 46.44 GiB/rank
-and transient reservation 2.8 GiB; Mini TP4 measured 4.62 and 3.63 GiB/rank.
-Using those conservatively with the explicit budgets gives about 62.99 GiB on
-GPUs 0–3 and 72.80 GiB on mapper GPU 4 before additional mapper/capture scratch.
-These are estimates, not a demonstrated co-resident peak. The shared target
-outputs are CPU views, so the mapper does not allocate a whole 1.176 GiB output
-on its GPU. Profiling, distributed initialization and allocator behavior may
-still invalidate the estimates. Runtime startup must succeed at the exact
-capacity; never silently shorten the request or reduce checkpoint precision.
-
-Evidence paths on primary:
-`/home/ubuntu/inkling-day1/logs/small-server.final.log`.
-Mini source on secondary:
-`/home/ubuntu/inkling-mini-day1/logs/inkling-donor-diagnostic-20261207/tp4.server.log`.
+- Small used all eight GPUs. Mini shared GPUs 0–3. The mapper shared GPU 4 with Small and held 21,541,945,344 bytes of fitted FP32 weights.
+- Both engines used a 32,769-position limit, 1,024-token prefill chunks and a 6 GiB cache allocation per rank. An earlier startup with 8,192-token chunks and a 3.5 GiB per-rank Small cache failed before inference. The runtime estimated 12.32 GiB per rank for that configuration.
+- Each request used a 2,812,337,152-byte shared host arena. Model startup, mapper loading, arena allocation and the reference comparison occurred outside the timed interval. A separate nonpublic warmup was excluded from the three reported trials.
+- The runner and raw per-request times are under `/home/ubuntu/inkling-mini-day1/live32k/audit/` on the secondary host. The timing receipts distinguish the full request interval from the mapper stage.
 
 ## Transfer and numerical contract
 
