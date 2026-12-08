@@ -23,6 +23,7 @@ def inputs():
                 source_plan_sha256="candidate",
                 variant="mapped",
                 candidate_kind="cache_transfer",
+                runtime_attempt={"mapping_receipt": {"translation": {"mapper_sha256": "a" * 64}}},
             )
             for arm in ("small", "big", "mapped")
         }
@@ -35,6 +36,7 @@ def inputs():
         candidate_variant="mapped",
         runtime_commit="a" * 40,
         inference_spec={"native_replay_fraction": 0.75},
+        mapper_digests=["a" * 64],
     )
     receipt = {"readback_verified": True, "files": {"paired.jsonl": "paired-sha"}}
     return manifest, paired, decision, receipt, "paired-sha"

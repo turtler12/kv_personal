@@ -46,6 +46,13 @@ def freeze_decision(manifest, paired, decision, receipt, paired_sha256):
         raise ValueError("freeze the full runtime commit")
     if not decision.get("candidate_label") or not decision.get("inference_spec"):
         raise ValueError("freeze candidate identity and all transformation/launch settings")
+    actual_mappers = {
+        row["answers"]["mapped"]["runtime_attempt"]["mapping_receipt"]["translation"]["mapper_sha256"] for row in paired
+    }
+    if actual_mappers != set(decision.get("mapper_digests", [])) or any(
+        not re.fullmatch(r"[0-9a-f]{64}", pin) for pin in actual_mappers
+    ):
+        raise ValueError("freeze the actual loaded mapper identities, not only the input plans")
     if set(decision["candidate_source_plan_sha256"]) != {
         row["answers"]["mapped"]["source_plan_sha256"] for row in paired
     }:

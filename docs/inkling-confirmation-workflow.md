@@ -53,7 +53,8 @@ python -m scripts.inkling_confirmation_gate \
 ```
 
 `candidate-decision.json` requires `manifest_sha256`, `candidate_label`,
-`candidate_variant`, `candidate_source_plan_sha256` (list), `inference_spec`,
+`candidate_variant`, `candidate_source_plan_sha256` (list), `mapper_digests` (the
+actual loaded mapper SHA set), `inference_spec`,
 `runtime_commit`, and the eight SHA fields in `PIN_FIELDS` in the gate module.
 Optional `routing_policy` uses the strict schema in
 `scripts/inkling_routing_quality.py`; it must pin the same candidate source plans.
