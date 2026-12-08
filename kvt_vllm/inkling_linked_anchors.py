@@ -19,7 +19,7 @@ from kvt_vllm.inkling_selective_donor import selected_job
 
 POLICY = dict(
     LINKED_POLICY,
-    name="linked-rare-phrase-3072-v1",
+    name="linked-rare-phrase-3072-v2",
     direct_fraction=0.5,
     remaining_graph_fraction=0.5,
     phrase_words=4,
@@ -86,15 +86,21 @@ def choose(texts, question, slots):
     chosen = {0, len(texts) - 1}
     direct_limit = min(slots - 2, int(slots * POLICY["direct_fraction"]))
     added = []
-    # Round-robin among anchors, then occurrences, before adding neighbors.
-    hits = [a["occurrences"] for a in anchors]
-    ordered = [rows[k] for k in range(max(map(len, hits), default=0)) for rows in hits if k < len(rows)]
-    for group in ([r["cells"] for r in ordered], [[r["neighbor"]] for r in ordered]):
-        for cells in group:
-            extra = set(cells) - chosen
+    # Keep each occurrence and its value-neighbor together. Phrase anchors
+    # precede singleton terms; overlapping phrase hits spend the budget once.
+    covered = []
+    for minimum, maximum in ((2, POLICY["phrase_words"]), (1, 1)):
+        hits = [a["occurrences"] for a in anchors if minimum <= len(a["phrase"]) <= maximum]
+        ordered = [rows[k] for k in range(max(map(len, hits), default=0)) for rows in hits if k < len(rows)]
+        for row in ordered:
+            a, b = row["chars"]
+            if any(max(a, c) < min(b, d) for c, d in covered):
+                continue
+            extra = set([*row["cells"], row["neighbor"]]) - chosen
             if len(added) + len(extra) <= direct_limit:
                 chosen.update(extra)
                 added.extend(sorted(extra))
+                covered.append((a, b))
     graph_quota = int((slots - len(chosen)) * POLICY["remaining_graph_fraction"])
     graph = [i for i in ranked if i not in chosen and (i in distance or direct[i] > 0)][:graph_quota]
     chosen.update(graph)

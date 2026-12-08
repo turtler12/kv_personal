@@ -34,3 +34,15 @@ def test_graph_hops_and_uniform_are_still_allocated():
     assert proof["reached"] >= 3
     assert proof["graph_cells"]
     assert len(selected) == len(set(selected)) == 12
+
+
+def test_all_phrase_value_neighbors_precede_distracting_singletons():
+    texts = ["opening text numbers "] + ["unrelated "] * 62 + ["ending "]
+    for i in (12, 25, 38, 54):
+        texts[i] = "one of the special magic numbers for good-opening is 668011"
+        texts[i + 1] = "4. unrelated prose "
+    texts[3], texts[28] = "mentioned only once ", "numbers here "
+    selected, _, _ = choose(
+        texts, "What are all the special magic numbers for good-opening mentioned in the provided text?", 24
+    )
+    assert {12, 13, 25, 26, 38, 39, 54, 55} <= set(selected)
