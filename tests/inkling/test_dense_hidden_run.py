@@ -100,3 +100,44 @@ def test_priority_session_matching_is_exact_not_exporter_prefix(monkeypatch):
     monkeypatch.setattr(runner.sp, "check_output", lambda *a, **kw: "")
     assert runner.ready(dict(priority_sessions=["model"], gpu=0))
     assert calls[0][-1] == "=model"
+
+
+def test_gpu_lease_queues_before_idle_and_releases_both_locks(tmp_path, monkeypatch):
+    import fcntl
+    import time
+
+    locks = {k: str(tmp_path / k) for k in ("host_lock", "device_lock")}
+    calls = []
+    real = fcntl.flock
+
+    def locked(handle, flags):
+        calls.append((handle.name, flags))
+        return real(handle, flags)
+
+    monkeypatch.setattr(runner.fcntl, "flock", locked)
+    with runner.queued_gpu_lease(locks, time.monotonic() + 2):
+        assert calls == [(locks["host_lock"], fcntl.LOCK_EX), (locks["device_lock"], fcntl.LOCK_EX)]
+        for path in locks.values():
+            with open(path, "a") as probe, pytest.raises(BlockingIOError):
+                real(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    for path in locks.values():
+        with open(path, "a") as probe:
+            real(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def test_blocked_gpu_lease_times_out_without_releasing_other_owner(tmp_path):
+    import fcntl
+    import signal
+    import time
+
+    locks = {k: str(tmp_path / k) for k in ("host_lock", "device_lock")}
+    original_handler = signal.getsignal(signal.SIGALRM)
+    with open(locks["host_lock"], "a") as owner:
+        fcntl.flock(owner, fcntl.LOCK_EX)
+        with pytest.raises(TimeoutError, match="bounded lease"):
+            with runner.queued_gpu_lease(locks, time.monotonic() + 0.05):
+                pytest.fail("another owner still holds the GPU host lease")
+        with open(locks["host_lock"], "a") as probe, pytest.raises(BlockingIOError):
+            fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    assert signal.getitimer(signal.ITIMER_REAL)[0] == 0
+    assert signal.getsignal(signal.SIGALRM) == original_handler

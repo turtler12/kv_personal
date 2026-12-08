@@ -11,7 +11,7 @@ import shutil
 import signal
 import subprocess as sp
 import time
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 
@@ -31,13 +31,40 @@ def sha(path):
 
 def ready(config):
     if any(
-        sp.run(["tmux", "has-session", "-t", "=" + name.lstrip("=")], stdout=sp.DEVNULL, stderr=sp.DEVNULL).returncode == 0
+        sp.run(["tmux", "has-session", "-t", "=" + name.lstrip("=")], stdout=sp.DEVNULL, stderr=sp.DEVNULL).returncode
+        == 0
         for name in config["priority_sessions"]
     ):
         return False
     return not sp.check_output(
         ["nvidia-smi", "--id=" + str(config["gpu"]), "--query-compute-apps=pid", "--format=csv,noheader"], text=True
     ).strip()
+
+
+@contextmanager
+def queued_gpu_lease(config, deadline):
+    """Join host/device handoffs before probing idle; never displace their owner."""
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("bounded lease wait ended")
+    if signal.getitimer(signal.ITIMER_REAL)[0]:
+        raise RuntimeError("GPU lease wait cannot replace another active alarm")
+    previous = signal.getsignal(signal.SIGALRM)
+
+    def expired(*_):
+        raise TimeoutError("bounded lease wait ended")
+
+    with ExitStack() as stack:
+        signal.signal(signal.SIGALRM, expired)
+        signal.setitimer(signal.ITIMER_REAL, remaining)
+        try:
+            for path in (config["host_lock"], config["device_lock"]):
+                handle = stack.enter_context(Path(path).open("a"))
+                fcntl.flock(handle, fcntl.LOCK_EX)
+        finally:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, previous)
+        yield
 
 
 def container(config, root, stage, args, gpu):
@@ -196,28 +223,31 @@ def run(config_path):
         fcntl.flock(own, fcntl.LOCK_EX | fcntl.LOCK_NB)
         try:
             for stage, gpu, args in stages:
+                marker = root / (stage + ".json")
+                if marker.exists() and json.loads(marker.read_text()).get("status") == "complete":
+                    continue
                 if not gpu:
                     container(config, root, stage, args, False)
                     continue
                 deadline = time.monotonic() + config.get("wait_timeout_seconds", 172800)
                 while time.monotonic() < deadline:
                     config = json.loads(config_path.read_text())
-                    if ready(config):
-                        with ExitStack() as stack:
-                            try:
-                                for path in (config["host_lock"], config["device_lock"]):
-                                    handle = stack.enter_context(Path(path).open("a"))
-                                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                            except BlockingIOError:
-                                pass
-                            else:
-                                if ready(config):
-                                    save(
-                                        status, dict(stage=stage, status="running", pid=os.getpid(), gpu=config["gpu"])
-                                    )
-                                    container(config, root, stage, args, True)
-                                    break
-                    save(status, dict(stage=stage, status="waiting_for_priority_jobs_and_leases", pid=os.getpid()))
+                    save(
+                        status,
+                        dict(
+                            stage=stage,
+                            status="queued_for_gpu_leases",
+                            pid=os.getpid(),
+                            host_lock=config["host_lock"],
+                            device_lock=config["device_lock"],
+                        ),
+                    )
+                    with queued_gpu_lease(config, deadline):
+                        if ready(config):
+                            save(status, dict(stage=stage, status="running", pid=os.getpid(), gpu=config["gpu"]))
+                            container(config, root, stage, args, True)
+                            break
+                    save(status, dict(stage=stage, status="waiting_for_priority_jobs_or_external_gpu", pid=os.getpid()))
                     time.sleep(30)
                 else:
                     raise TimeoutError("bounded lease wait ended")
