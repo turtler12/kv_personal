@@ -173,6 +173,34 @@ def test_grounding_deduplicates_evidence_but_preserves_repeated_prefill_cost(mon
     assert row["donor_draft"] is None
 
 
+def test_selective_donor_preserves_changed_source_scope_and_checks_budget(monkeypatch):
+    plan, records, uid = fixture(monkeypatch)
+    job = plan["items"][0]
+    donor_ids = [12, 51]
+    job["memory"] = {"source_length": 2, "source_ids_sha256": quality.digest(donor_ids)}
+    job["selective"] = {
+        "donor_input_ids": donor_ids,
+        "donor_input_ids_sha256": quality.digest(donor_ids),
+        "original_input_ids_sha256": job["boundary"]["input_ids_sha256"],
+        "source_state_scope": "causal changed selective input, not native full-context states",
+        "dropped_by_both_models": [[1, 2]],
+    }
+
+    def repin():
+        plan["plan_sha256"] = plan_digest({k: v for k, v in plan.items() if k != "plan_sha256"})
+        records[uid]["plan_sha256"] = plan["plan_sha256"]
+
+    repin()
+    for arm in ("mapped_replay", "evidence_only"):
+        row = export_records(plan, records, arm)[0]
+        assert row["selective_donor"] == job["selective"]
+        assert row["selective_donor_input_tokens"] == 2
+    job["memory"]["source_length"] = 2049
+    repin()
+    with pytest.raises(ValueError, match="selective donor"):
+        export_records(plan, records, "mapped_replay")
+
+
 def partitions(monkeypatch):
     base, records, old_uid = fixture(monkeypatch)
     item = dict(id="a", doc="a", context="text", history=[], question="question", options=[], gold="answer", meta={})

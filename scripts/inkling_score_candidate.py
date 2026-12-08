@@ -87,6 +87,17 @@ def export_records(plan, records, variant, *, selection=None, scoring=None):
         original_context = original.get("mapped_context_tokens")
         native_context = response.get("transfer", {}).get("target_native_context_tokens")
         memory = job.get("memory", {})
+        selective = job.get("selective")
+        if selective is not None:
+            donor_ids = selective["donor_input_ids"]
+            if (
+                not 0 < len(donor_ids) <= 2048
+                or quality.digest(donor_ids) != selective["donor_input_ids_sha256"]
+                or memory["source_ids_sha256"] != selective["donor_input_ids_sha256"]
+                or memory["source_length"] != len(donor_ids)
+                or selective["original_input_ids_sha256"] != original["input_ids_sha256"]
+            ):
+                raise ValueError("selective donor input identity or bounded token count mismatch")
         if "native_evidence_tokens" in memory:
             native_context = memory["native_evidence_tokens"]
             if native_context != sum(end - start for start, end in memory["native_evidence_spans"]):
@@ -173,6 +184,8 @@ def export_records(plan, records, variant, *, selection=None, scoring=None):
             context_tokens=response.get("context_tokens"),
             runtime_attempt=record,
             transformation=job.get("memory", job.get("replay")),
+            selective_donor=selective,
+            selective_donor_input_tokens=len(selective["donor_input_ids"]) if selective else None,
             donor_draft=job.get("donor_draft"),
             donor_decode_tokens_used=job.get("donor_draft", {}).get("tokens_used", 0),
             donor_decode_steps=job.get("donor_draft", grounding or {}).get("donor_decode_steps"),
