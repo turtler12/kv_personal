@@ -57,6 +57,22 @@ if self._stitch_mode != 'off' and i == self._stitch_cut:
     return scope["forward"]
 
 
+def transfer_parameters(action, artifact, prefix_length, prompt_length):
+    """Pin the stored prefix explicitly; scheduler defaults only support a one-token tail."""
+    _require(action in {"capture", "load"} and isinstance(artifact, str) and artifact, "invalid stitch action")
+    _require(
+        type(prefix_length) is int and type(prompt_length) is int and 0 < prefix_length <= prompt_length,
+        "invalid original-prefix boundary",
+    )
+    value = dict(inkling_action=action, inkling_artifact=artifact)
+    if action == "load":
+        _require(prefix_length < prompt_length, "load must leave native continuation tokens")
+        value["inkling_prefix_length"] = prefix_length
+    else:
+        _require(prefix_length == prompt_length, "capture must contain exactly the declared prefix")
+    return value
+
+
 def byte_equal(left, right):
     return (
         left.shape == right.shape

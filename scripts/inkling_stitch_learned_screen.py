@@ -13,6 +13,7 @@ import torch
 
 from kvt_vllm import inkling_map as mapping
 from kvt_vllm import inkling_pilot as pilot
+from kvt_vllm.inkling_layer_stitch import transfer_parameters
 from kvt_vllm.inkling_logit_distillation import MINI_REVISION, RIDGE_SHA, SMALL_REVISION
 from kvt_vllm.inkling_stitch_adapter import StitchAdapter
 from kvt_vllm.inkling_transfer import (
@@ -164,9 +165,7 @@ def run(args):
         )
         report["requests"].append(row)
         atomic_write(root / "screen.json", report)
-        transfer = dict(inkling_action=action, inkling_artifact=artifact)
-        if action == "load":
-            transfer["inkling_prefix_length"] = 2048
+        transfer = transfer_parameters(action, artifact, len(prefix), len(tokens))
         start = time.time_ns()
         out = pilot.native_generate(
             llm,
