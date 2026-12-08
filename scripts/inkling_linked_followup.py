@@ -47,7 +47,7 @@ def follow(root, base, baseline):
             + "/development-diagnostics/linked-long6/"
             + str(window),
             profiles=[
-                dict(length=window, small_kv_bytes=8 * 2**30, mini_kv_bytes=6 * 2**30, receiver_max_model_len=8192)
+                dict(length=window, small_kv_bytes=13 * 2**30, mini_kv_bytes=6 * 2**30, receiver_max_model_len=8192)
             ],
         )
         (dest / "long6-freeze.json").write_bytes((root / "long6-freeze.json").read_bytes())
