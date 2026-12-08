@@ -191,6 +191,22 @@ def prepare(original, preliminary, tokenizer, output):
     )
 
 
+def receiver_proof_view(record, deployment, *, timing):
+    """Bind raw timing loads directly; /generate has no answer-only metadata."""
+    terminal = record["terminal"]
+    small = deployment["small"]
+    if timing:
+        loads = terminal["load_receipts"]
+        if sorted(p["rank"] for p in loads) != list(range(8)) or any(p["identity"] != small["identity"] for p in loads):
+            raise ValueError("timing receiver load identity differs")
+        # Only the proof validator receives this view. Persisted raw timing is
+        # untouched; its identity evidence is the eight actual worker loads.
+        return dict(record, terminal=dict(terminal, identity=small["identity"]))
+    if terminal["identity"] != small["identity"] or terminal["deployment_sha256"] != small["deployment_sha256"]:
+        raise ValueError("receiver deployment receipt differs")
+    return record
+
+
 def score(root, tokenizer):
     from tokenizers import Tokenizer
 
@@ -261,13 +277,9 @@ def score(root, tokenizer):
                 or record["original_input_ids_sha256"] != job["boundary"]["input_ids_sha256"]
             ):
                 raise ValueError("linked result belongs to another request")
-            if (
-                record["terminal"]["identity"] != deployment["small"]["identity"]
-                or record["terminal"]["deployment_sha256"] != deployment["small"]["deployment_sha256"]
-            ):
-                raise ValueError("receiver deployment receipt differs")
+            proof_record = receiver_proof_view(record, deployment, timing=arm == "timing")
             if arm != "evidence_only":
-                target = verify_mapped_answer(record, route, adapter)
+                target = verify_mapped_answer(proof_record, route, adapter)
                 if (
                     record["deployment_sha256"] != identity
                     or record["native_head_amortized"]

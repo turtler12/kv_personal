@@ -90,3 +90,15 @@ def test_private_archive_keeps_baseline_receipt_and_raw_metrics(tmp_path, monkey
     receipt = json.loads((tmp_path / "verified.json").read_text())
     assert receipt["readback_verified"] and not receipt["confirmation_release_authority"]
     assert calls[-1][-1] == "r2:private/linked/verified.json"
+
+
+def test_timing_uses_actual_rank_load_identities_without_inventing_raw_fields():
+    identity = dict(model_revision="real-small", world=8)
+    deployment = dict(small=dict(identity=identity, deployment_sha256="service"))
+    raw = dict(terminal=dict(load_receipts=[dict(rank=r, identity=identity) for r in range(8)]))
+    view = screen.receiver_proof_view(raw, deployment, timing=True)
+    assert view["terminal"]["identity"] == identity
+    assert "identity" not in raw["terminal"] and "deployment_sha256" not in raw["terminal"]
+    raw["terminal"]["load_receipts"][3]["identity"] = dict(identity, model_revision="foreign")
+    with pytest.raises(ValueError, match="load identity"):
+        screen.receiver_proof_view(raw, deployment, timing=True)
