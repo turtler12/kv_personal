@@ -6,6 +6,21 @@
 
 On six held-out next tokens, the native Small mean negative log likelihood was **0.448 nats**, versus **2.674 nats** with the fitted mapper. One chat example accounted for 89% of the gap. Where the target token was `ω`, its predicted probability fell from 0.482 to 0.00000321. All eight receiver ranks loaded the mapped prefix and processed the correct suffix token. These six tokens diagnose the handoff. The 64-question evaluation measures answer quality across the eight tasks.
 
+**Answer quality on all 64 questions.** The fitted Mini → Small adapter scored **23.44%**, versus **72.45% for native Small** and **71.38% for native Mini**. The gap to Small was 49.01 percentage points. Of Small’s 44 full-credit answers, 12 retained full credit. On 29 questions both native models received full credit and translation scored zero. The translated answer outscored Small on three questions. Mini, Small and translated generation reached the output limit on 8, 5 and 31 questions respectively.
+
+| Eight questions per task | Native Mini | Native Small | Mini → Small |
+| --- | ---: | ---: | ---: |
+| ARC | 100% | 100% | 62.5% |
+| BigCodeBench | 37.5% | 62.5% | 0% |
+| LoCoMo | 33.57% | 29.61% | 0% |
+| LongBench v2 | 50% | 37.5% | 25% |
+| MATH-500 | 87.5% | 100% | 12.5% |
+| QuALITY | 75% | 62.5% | 75% |
+| RULER | 100% | 100% | 12.5% |
+| ZebraLogic | 87.5% | 87.5% | 0% |
+
+The run’s R2 directory `three-arm-quality/` contains `paired.jsonl` (64 questions and all three answers), `interesting.jsonl` (47 flagged comparisons), `all-answers.jsonl` (192 scored attempts) and `verified.json` (download checksums). The native controls were joined by frozen prompt, model configuration and original run keys. Their API responses did not echo the served model revision, reasoning setting, prompt hash or token IDs. Translated runs recorded exact input IDs and receiver-side receipts. These scores describe one small exploratory panel.
+
 **Boundary repair.** With the checkpoint frozen, we moved the handoff 63 tokens earlier on the same six 32K documents. Mini recaptured the shorter prefix and Small read the final 64 tokens. Mean next-token loss fell to **0.494 nats**, 0.047 above native Small. On the chat example, the gold-token probability rose to 0.499. The test has one gold token per document. Evaluate complete answers before drawing a conclusion about quality retention. Raw evidence and scores are under `selection-tail64/` in the run’s R2 prefix.
 
 We also selected three complete questions by hashing eligible question IDs before seeing the repair outputs. Native Mini and Small each scored 3/3. With the same fitted checkpoint and 64 native suffix tokens, the translated path scored **1/3**. It solved MATH-500 algebra/509 (9 of 58 document tokens translated), failed BigCodeBench/576’s empty-list test (243 of 286 translated), and hit the output limit on RULER’s 8K multi-key lookup (8,702 of 8,733 translated). Recomputing the suffix can restore a local prediction while leaving long-range retrieval unreliable. The three diagnostics have their own paired evidence under `tail64-public-diagnostic/`. [Measured 32K latency and mapper replay](INKLING_LIVE_32K_CANDIDATE.md)
