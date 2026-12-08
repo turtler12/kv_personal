@@ -257,6 +257,7 @@ def map_stage(args, plan, root):
     target_signature = [{**s, "streams": [tuple(pair) for pair in s["streams"]]} for s in small["signature"]]
     report = {"plan_sha256": plan["plan_sha256"], "mapper_digest": digest(index), "items": {}}
     adapter = None
+    _require(not getattr(args, "attention_adapter", None) or getattr(args, "adapter", None), "attention correction requires base adapter")
     if getattr(args, "adapter", None):
         settings = json.loads((args.adapter / "index.json").read_text())
         if settings.get("design", {}).get("format") in {"inkling-lexical-kv-v1", "inkling-joint-lexical-kv-v1"}:
@@ -264,6 +265,9 @@ def map_stage(args, plan, root):
         else:
             from kvt_vllm.inkling_residual import ResidentResidual as Adapter
         adapter = Adapter(args.adapter, args.checkpoint, provenance, device=args.device)
+        if getattr(args, "attention_adapter", None):
+            from kvt_vllm.inkling_attention_adapter import ResidentAttention
+            adapter = ResidentAttention(args.attention_adapter, adapter)
         report["mapper_digest"] = digest([digest(index), adapter.adapter_sha256])
     resident = ResidentRidge(args.checkpoint, provenance, device=args.device) if args.resident else None
     try:
@@ -527,6 +531,7 @@ def main():
         elif name == "map":
             command.add_argument("--checkpoint", type=Path, required=True)
             command.add_argument("--adapter", type=Path)
+            command.add_argument("--attention-adapter", type=Path)
             command.add_argument("--device", default="cpu")
             command.add_argument("--resident", action="store_true")
             command.add_argument("--batch-rows", type=int, default=512)

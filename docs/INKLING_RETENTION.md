@@ -1,0 +1,27 @@
+# Inkling Mini → Small retention experiment
+
+The day-one translator earned 23.44% against native Small's 72.45% on 64 questions. It preserved full credit on 12 of the 44 questions Small got entirely right. The largest identified failure was the sliding-window attention cache. On one held-out chat, replacing only that cache with native Small state cut next-token loss from 12.650 to 1.287 nats. Restoring the final 64 tokens natively improved boundary loss across six documents, but rescued only one of three tested full answers. [Baseline and source records](INKLING_BASELINE.md)
+
+## How a candidate earns promotion
+
+Use the same prompts, output budgets, greedy decoding, model revisions and official graders for all three arms. Score a fresh development panel of eight questions per task. Freeze the candidate and its runtime policy before opening a separate 64-question confirmation panel. Both panels exclude the original 64 questions and the training and adapter-selection text. LoCoMo has only one conversation per panel, which limits how broadly its result can generalize.
+
+The working target is a gap of **at most 3 percentage points** from native Small on the equal-task mean and **at least 95%** retention of Small's full-credit questions. Report the number of questions behind each rate, paired uncertainty, partial credit, generation caps and lost or rescued answers. A one-question-per-task diagnostic helps eliminate weak candidates. The full-panel and cold-latency criteria still apply.
+
+| Candidate | Work during a request | Decision evidence |
+|---|---|---|
+| Joint lexical ridge | Project Mini's K/V from two compatible layer visits, Mini's current and previous embeddings and frozen Small token embeddings. The Small lookups need no contextual forward. Fit the 96 K/V maps jointly with these inputs. The 192 convolution maps use the baseline weights. | On six documents entirely excluded from all fitting, K/V squared error fell **7.05%** versus the original ridge, **6.45%** on local layers and **9.16%** on global layers. Error fell on every document. A separately fitted additive lexical correction increased error **0.82%**. |
+| SiLU residual | Apply a rank-64 nonlinear correction per K/V map, with its strength selected per map. | Seven of 96 maps selected a nonzero correction. Aggregated held-out squared error fell **0.01%**. |
+| Compact memory plus evidence | Mini reads the original prefix. Pool contiguous donor states into up to 32 virtual positions and map just the eight global K/V pairs. Small loads its exact chat opening, the virtual cache and zero-initialized local/conv memory for the virtual positions. It reads selected verbatim input and the original question suffix. | For contexts under 1,024 tokens, the first candidate compresses the leading quarter and reads the remaining three quarters natively. For longer contexts it pools the full prefix and replays at most 2,048 source tokens, capped at one quarter of the context. Run the identical native evidence without translated memory as a control. Store both actual and original IDs and source spans. |
+| Attention distillation | Apply a rank-eight update per K/V head on top of joint lexical ridge. Train to match what real Small queries attend to and which value vectors they read. | Collect native clipped queries, relative-position features and sink logits. Train on sampled causal keys from 18 documents, choose stopping on six and evaluate on six independent documents. The loss combines attention KL and relative squared readout error. Exact full-answer scoring remains decisive. |
+
+State-error results aggregate the sum of squared errors over 96 K/V maps at aligned positions. They do not measure answer retention. A speed claim requires measured cold time to first token, including Mini's prefill, cache transfer, mapping, any native evidence replay and Small's first output token. Prompts with full native fallback must be reported separately.
+
+## Reproducing the candidates
+
+- [Joint lexical fitting](../scripts/inkling_lexical_adapter.py) and [independent holdout evaluation](../scripts/inkling_lexical_holdout.py).
+- [Compressed memory mapping](../kvt_vllm/inkling_compact_memory.py) and [question-conditioned evidence selection and controls](../kvt_vllm/inkling_evidence_replay.py).
+- [Native Small query collection](../kvt_vllm/inkling_query_capture.py) and [attention distillation](../scripts/inkling_attention_distill.py).
+- [Candidate scoring](../scripts/inkling_score_candidate.py) and [paired quality criteria](../scripts/inkling_paired_quality.py).
+
+Cloudflare R2 stores frozen panel manifests, model outputs and scoring receipts under `r2:onetriangle-research/inkling-2/mini-to-small/day2-20261208/`. The joint weights are in `adapters/lexical-joint.tar`; `adapters/lexical-holdout.json` records errors by document and map.
