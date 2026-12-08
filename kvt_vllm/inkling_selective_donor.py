@@ -171,7 +171,9 @@ def selected_job(job, tokenizer, selection, *, policy=POLICY):
         job["uid"], boundary, copy.deepcopy(job["generation"]), item_id=job["item_id"], messages=job["messages"]
     )
     actual["replay"] = dict(
-        original_boundary=copy.deepcopy(original),
+        # Token IDs are native Python integers. Preserve a detached list without
+        # dispatching deepcopy once per token on million-token requests.
+        original_boundary=copy.deepcopy(original, {id(ids): ids.copy()}),
         compressed_input_ids=control,
         compressed_rendered_prompt_sha256=text_hash(control),
     )
