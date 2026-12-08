@@ -82,8 +82,9 @@ def test_gate_requires_both_retention_and_gap_on_all32(tmp_path, monkeypatch, lo
         p.write_text(json.dumps(v))
 
     manifest = dict(items=[dict(uid=str(i), eval_id="task", doc=str(i)) for i in range(32)])
-    plan = dict(items=[dict(uid=str(i)) for i in range(32)], quality=dict(manifest=manifest))
-    pin = run.digest(plan)
+    plan = dict(items=[dict(uid=str(i)) for i in range(32)], quality=dict(manifest=manifest), label="café")
+    pin = run.plan_digest(plan)
+    assert pin != run.digest(plan)
     plan["plan_sha256"] = pin
     monkeypatch.setattr(run, "DEV_PLAN", pin)
     write(source.parent / "linked-anchor-v2-replay-long32/archive/plan.json", plan)

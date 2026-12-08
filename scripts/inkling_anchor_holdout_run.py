@@ -15,6 +15,7 @@ from scripts.inkling_confirmation_linked import verified_directory
 from scripts.inkling_confirmation_run import Runner, publish_file, read, save, sha
 from scripts.inkling_paired_quality import summarize
 from scripts.inkling_quality import digest
+from scripts.inkling_score_candidate import plan_digest
 
 
 def gate(source, registration):
@@ -35,7 +36,7 @@ def gate(source, registration):
     originals = read(source.parent / "linked-anchor-v2-replay-long32/archive/plan.json")
     if (
         originals["plan_sha256"] != DEV_PLAN
-        or digest({k: v for k, v in originals.items() if k != "plan_sha256"}) != DEV_PLAN
+        or plan_digest({k: v for k, v in originals.items() if k != "plan_sha256"}) != DEV_PLAN
         or len(rows) != 32
         or {r["uid"] for r in rows} != {j["uid"] for j in originals["items"]}
     ):
