@@ -45,7 +45,8 @@ import torch
 
 from kvt_vllm import inkling_pilot as pilot
 from kvt_vllm.inkling_map import _layout, _provenance, read_envelopes, save_translated, translate
-from kvt_vllm.inkling_prefill_clock import clock_domain, prefill_result
+from kvt_vllm.inkling_prefill_clock import PROTOCOL as PREFILL_CLOCK_PROTOCOL
+from kvt_vllm.inkling_prefill_clock import clock_domain, prefill_result, projection_plan
 from kvt_vllm.inkling_training import tensor_digest
 from kvt_vllm.inkling_transfer import atomic_write, digest, file_digest, verify_ranks, wait_capture_receipts
 from kvt_vllm.inkling_worker import VERSION, _require
@@ -175,19 +176,25 @@ class NativeService:
         self.metadata = {"format": "inkling-online-native-v1", "role": args.role, "store": store,
                          **self.info, "launch": launch, "placement": placements,
                          "max_model_len": self.maximum, "window": self.window, "residency": "native LLM initialized; sleep disabled",
-                         "startup_instance": uuid.uuid4().hex, "transport": "shared-local-filesystem", "prefill_clock_protocol": 1,
+                         "startup_instance": uuid.uuid4().hex, "transport": "shared-local-filesystem",
+                         "prefill_clock_protocol": PREFILL_CLOCK_PROTOCOL, "prefill_clock_batch_tokens": args.batch_tokens,
                          "implementation_sha256": implementation_digest()}
         self.metadata["deployment_sha256"] = digest(self.metadata)
         atomic_write(self.stage / "online-ready.json", self.metadata)
 
-    def start_prefill(self, nonce):
+    def start_prefill(self, nonce, computed_prompt_tokens, expected_projection_calls):
         _require(isinstance(nonce, str) and re.fullmatch(r"[a-f0-9]{32}", nonce) is not None, "invalid prefill request nonce")
+        plan = projection_plan(computed_prompt_tokens, self.metadata["prefill_clock_batch_tokens"])
+        _require(computed_prompt_tokens < self.maximum and type(expected_projection_calls) is int
+                 and expected_projection_calls == plan["expected_projection_calls"], "prefill projection contract mismatch")
         self.prefill_attempts = getattr(self, "prefill_attempts", {})
         _require(nonce not in self.prefill_attempts, "prefill request nonce already used")
-        state = {"nonce": nonce, "domain": clock_domain(), "start_ns": time.monotonic_ns(), "arm_records": [], "arm_error": None}
+        state = {"nonce": nonce, "domain": clock_domain(), "start_ns": time.monotonic_ns(), "plan": plan,
+                 "arm_records": [], "arm_error": None}
         self.prefill_attempts[nonce] = state
         try:
-            state["arm_records"] = self.llm.collective_rpc("inkling_arm_prefill_clock", args=(nonce,))
+            state["arm_records"] = self.llm.collective_rpc("inkling_arm_prefill_clock",
+                                                         args=(nonce, computed_prompt_tokens, expected_projection_calls))
         except Exception as exc:
             state["arm_error"] = f"{type(exc).__name__}: {exc}"
         return {**state, "deployment_sha256": self.metadata["deployment_sha256"]}
@@ -203,7 +210,8 @@ class NativeService:
             records = self.llm.collective_rpc("inkling_read_prefill_clock", args=(nonce,))
         except Exception as exc:
             read_error = f"{type(exc).__name__}: {exc}"
-        result = prefill_result(nonce, state["start_ns"], state["domain"], records, self.info["identity"]["world"])
+        result = prefill_result(nonce, state["start_ns"], state["domain"], records,
+                               self.info["identity"]["world"], plan=state["plan"])
         if state["arm_error"] or read_error:
             result.update(prefill_to_logits_ms=None, reason="prefill RPC unsupported or failed")
         return {**result, "clock": state, "records": records, "read_error": read_error,
@@ -297,7 +305,7 @@ class NativeService:
     def request(self, route, body):
         _require(body["deployment_sha256"] == self.metadata["deployment_sha256"], "native deployment changed")
         if route == "/prefill-start":
-            return self.start_prefill(body["request_nonce"])
+            return self.start_prefill(body["request_nonce"], body["computed_prompt_tokens"], body["expected_projection_calls"])
         if route == "/export":
             return self.export_manifest(body["artifact"])
         if route == "/receive":
@@ -321,6 +329,12 @@ class NativeService:
                     "deployment_sha256": self.metadata["deployment_sha256"], "input_ids_sha256": digest(ids)}
         _require(route == "/generate", "unsupported native operation")
         artifact = body.get("artifact")
+        clock_state = getattr(self, "prefill_attempts", {}).get(body.get("request_nonce"))
+        if clock_state is not None:
+            computed = 1 if artifact else len(ids)
+            _require(not clock_state.get("finished") and clock_state["plan"] ==
+                     projection_plan(computed, self.metadata["prefill_clock_batch_tokens"]),
+                     "generate request differs from armed prefill work")
         transfer, ranks = None, None
         began = time.time_ns()
         if artifact:
@@ -516,10 +530,13 @@ class MappedService:
         record["infrastructure_smoke"] = bool(body.get("infrastructure_smoke", False))
         try:
             terminal = self.mini if body["arm"] == "native-mini" else self.small
-            if terminal.metadata.get("prefill_clock_protocol") == 1:
-                record["prefill_start"] = terminal.request("/prefill-start", {"request_nonce": nonce})
+            if terminal.metadata.get("prefill_clock_protocol") == PREFILL_CLOCK_PROTOCOL:
+                plan = projection_plan(1 if body["arm"] == "mapped" else len(ids), terminal.metadata["prefill_clock_batch_tokens"])
+                record["prefill_start"] = terminal.request("/prefill-start", {"request_nonce": nonce,
+                    "computed_prompt_tokens": plan["computed_prompt_tokens"],
+                    "expected_projection_calls": plan["expected_projection_calls"]})
             else:
-                record["prefill_start"] = {"supported": False, "reason": "terminal does not advertise prefill clock protocol"}
+                record["prefill_start"] = {"supported": False, "reason": "terminal does not advertise prefill clock protocol v2"}
             if body["arm"] == "mapped":
                 source_artifact, target_artifact = digest([nonce, "mini"]), digest([nonce, "small"])
                 record["capture"] = self.mini.request("/capture", {"input_ids": ids[:-1], "artifact": source_artifact})

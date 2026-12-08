@@ -417,41 +417,49 @@ def test_profile_gate_rejects_official_or_cpu_request_before_capture(tmp_path):
 
 
 @pytest.mark.parametrize("domain_matches", [True, False])
-def test_native_prefill_clock_handshake_and_missing_domain(trained, tmp_path, monkeypatch, domain_matches):
+@pytest.mark.parametrize("tokens,chunks", [(2, 1), (9, 3)])
+def test_native_prefill_clock_handshake_and_missing_domain(trained, tmp_path, monkeypatch, domain_matches, tokens, chunks):
     _, _, kwargs = arguments(trained, length=9)
     service = target_fixture(tmp_path / "target", kwargs)
     nonce = "a" * 32
     calls = []
     world = kwargs["target_identity"]["world"]
+    service.metadata["prefill_clock_batch_tokens"] = 4
+    plan = online.projection_plan(tokens, 4)
     monkeypatch.setattr(online, "clock_domain", lambda: "fixture-clock")
 
     def rpc(method, *, args):
         calls.append(method)
-        assert args == (nonce,)
         base = [{"rank": rank, "nonce": nonce, "domain": "fixture-clock", "supported": True} for rank in range(world)]
         if method == "inkling_arm_prefill_clock":
+            assert args == (nonce, tokens, chunks)
             return base
         assert method == "inkling_read_prefill_clock"
-        return [{**r, "domain": "fixture-clock" if domain_matches else "different-boot", "calls": 1,
+        assert args == (nonce,)
+        return [{**r, **plan, "domain": "fixture-clock" if domain_matches else "different-boot", "calls": chunks,
+                 "timestamped_projection": chunks,
                  "has_logits": r["rank"] == 0, "logits_ready_ns": service.prefill_attempts[nonce]["start_ns"] + 125000000}
                 for r in base]
 
     service.llm = NS(collective_rpc=rpc)
     monkeypatch.setattr(pilot, "native_generate", lambda *a, **k: NS(request_id="fixture", outputs=[
         NS(token_ids=[42], text="fixture", finish_reason="length")]))
-    arm = service.request("/prefill-start", {"request_nonce": nonce, "deployment_sha256": "target"})
+    arm_body = {"request_nonce": nonce, "deployment_sha256": "target",
+                "computed_prompt_tokens": tokens, "expected_projection_calls": chunks}
+    arm = service.request("/prefill-start", arm_body)
     assert arm["start_ns"] > 0 and arm["arm_records"][0]["supported"]
-    result = service.request("/generate", {"request_nonce": nonce, "deployment_sha256": "target", "input_ids": [1, 2]})
+    result = service.request("/generate", {"request_nonce": nonce, "deployment_sha256": "target", "input_ids": list(range(tokens))})
     assert calls == ["inkling_arm_prefill_clock", "inkling_read_prefill_clock"]
     assert result["prefill_to_logits_ms"] == (125 if domain_matches else None)
     assert result["timing"]["pure_engine_prefill_ms"] is None
     with pytest.raises(ValueError, match="already used"):
-        service.request("/prefill-start", {"request_nonce": nonce, "deployment_sha256": "target"})
+        service.request("/prefill-start", arm_body)
 
 
 def test_prefill_rpc_failure_remains_explicitly_missing(tmp_path, monkeypatch):
     service = online.NativeService.__new__(online.NativeService)
-    service.info, service.metadata = {"identity": {"world": 1}}, {"deployment_sha256": "fixture"}
+    service.info, service.metadata = {"identity": {"world": 1}}, {"deployment_sha256": "fixture", "prefill_clock_batch_tokens": 4}
+    service.maximum = 1024
     monkeypatch.setattr(online, "clock_domain", lambda: "fixture-clock")
 
     def unsupported(*args, **kwargs):
@@ -459,8 +467,62 @@ def test_prefill_rpc_failure_remains_explicitly_missing(tmp_path, monkeypatch):
 
     service.llm = NS(collective_rpc=unsupported)
     nonce = "b" * 32
-    service.start_prefill(nonce)
+    service.start_prefill(nonce, 2, 1)
     result = service.finish_prefill(nonce)
     assert result["prefill_to_logits_ms"] is None
     assert result["reason"] == "prefill RPC unsupported or failed"
     assert "no CUDA timing hook" in result["clock"]["arm_error"]
+
+
+@pytest.mark.parametrize("artifact,armed_tokens", [(None, 9), ("c" * 64, 10)])
+def test_generate_rejects_mismatched_armed_token_work_before_forward(tmp_path, monkeypatch, artifact, armed_tokens):
+    service = online.NativeService.__new__(online.NativeService)
+    service.maximum, service.metadata = 1024, {"deployment_sha256": "fixture", "prefill_clock_batch_tokens": 4}
+    service.llm = NS(collective_rpc=lambda *_args, **_kwargs: [])
+    nonce = "d" * 32
+    plan = online.projection_plan(armed_tokens, 4)
+    service.start_prefill(nonce, armed_tokens, plan["expected_projection_calls"])
+    monkeypatch.setattr(pilot, "native_generate", lambda *_a, **_k: pytest.fail("mismatched request reached model"))
+    body = {"request_nonce": nonce, "deployment_sha256": "fixture", "input_ids": list(range(10))}
+    if artifact:
+        body["artifact"] = artifact
+    with pytest.raises(ValueError, match="differs from armed"):
+        service.request("/generate", body)
+
+
+@pytest.mark.parametrize("arm,tokens,chunks", [("native-mini", 10, 3), ("native-small", 10, 3), ("mapped", 1, 1)])
+def test_coordinator_sends_native_vs_mapped_projection_contract(tmp_path, arm, tokens, chunks):
+    calls = []
+
+    class Client:
+        metadata = {"prefill_clock_protocol": 2, "prefill_clock_batch_tokens": 4}
+
+        def request(self, route, body):
+            calls.append((route, body))
+            if route == "/prefill-start":
+                return {"armed": True}
+            if route == "/capture":
+                raise RuntimeError("fixture stops before any capture or translation")
+            return {"input_ids_sha256": digest(body["input_ids"]), "token_ids": [42]}
+
+    service = online.MappedService.__new__(online.MappedService)
+    service.root, service.maximum, service.metadata = tmp_path, 1024, {"deployment_sha256": "deployment"}
+    service.mini = service.small = Client()
+    result = service.request("/generate", dict(request_body(), arm=arm, input_ids=list(range(10))))
+    assert calls[0] == ("/prefill-start", {"request_nonce": "a" * 32,
+                                         "computed_prompt_tokens": tokens, "expected_projection_calls": chunks})
+    assert result["prefill_start"] == {"armed": True}
+    assert result["status"] == ("error" if arm == "mapped" else "ok")
+
+
+def test_old_terminal_clock_protocol_is_not_reinterpreted(tmp_path):
+    def request(route, body):
+        assert route == "/generate"
+        return {"input_ids_sha256": digest(body["input_ids"]), "token_ids": [42]}
+
+    service = online.MappedService.__new__(online.MappedService)
+    service.root, service.maximum, service.metadata = tmp_path, 1024, {"deployment_sha256": "deployment"}
+    service.small = NS(metadata={"prefill_clock_protocol": 1}, request=request)
+    result = service.request("/generate", dict(request_body(), arm="native-small"))
+    assert result["status"] == "ok" and result["prefill_start"]["supported"] is False
+    assert result["terminal"]["prefill_to_logits_ms"] is None

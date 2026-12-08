@@ -24,10 +24,10 @@ class InklingRPCWorkerExtension:
 
         return placement_rpc(self)
 
-    def inkling_arm_prefill_clock(self, nonce):
+    def inkling_arm_prefill_clock(self, nonce, computed_prompt_tokens, expected_projection_calls):
         from kvt_vllm.inkling_prefill_clock import arm_worker
 
-        return arm_worker(self, nonce)
+        return arm_worker(self, nonce, computed_prompt_tokens, expected_projection_calls)
 
     def inkling_read_prefill_clock(self, nonce):
         from kvt_vllm.inkling_prefill_clock import read_worker
