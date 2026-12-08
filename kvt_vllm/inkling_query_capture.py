@@ -49,7 +49,7 @@ class TeacherQueries(InklingRPCWorkerExtension):
                             raw = r.view(n, att.num_heads, att.d_rel)[rows, head].float() * att.r_scale[head].float()
                             raw = raw * (att.rel_clip / (raw.norm(dim=-1, keepdim=True) + 1e-6)).clamp(max=1)
                             if tau is not None:
-                                raw = raw * tau.reshape(n, -1)[rows, :1]
+                                raw = raw.bfloat16().float() * tau.reshape(n, -1)[rows, :1]
                             current.update(
                                 rows=rows,
                                 head=head,
@@ -126,6 +126,7 @@ def main():
         tensor_parallel_size=8,
         worker_extension_cls="kvt_vllm.inkling_query_capture.TeacherQueries",
         dtype="bfloat16",
+        kv_cache_dtype="bfloat16",
         enforce_eager=True,
         enable_prefix_caching=False,
         async_scheduling=False,
