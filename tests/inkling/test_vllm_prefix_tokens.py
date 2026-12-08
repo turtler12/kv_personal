@@ -124,7 +124,8 @@ def test_explicit_suffix_chunked_prefill_restore_once_and_excludes_decode(tmp_pa
     for _ in range(3):
         assert planner.drain(NS(num_scheduled_tokens={"suffix": 1})) == ({}, {})
         request.num_computed_tokens += 1
-    assert planner.finished(request, ())[1] == {"inkling_loaded": "prefix", "injected_tokens": 16, "native_prompt_tokens": 5}
+    assert planner.finished(request, ())[1] == {"inkling_loaded": "prefix", "injected_tokens": 16,
+                                              "native_prompt_tokens": 5, "internal_request_id": "suffix"}
     assert not planner.requests and not planner.completed_loads
 
 
