@@ -84,6 +84,18 @@ def export_records(plan, records, variant, *, selection=None, scoring=None):
         if actual[-suffix:] != original["input_ids"][-suffix:]:
             raise ValueError("candidate changed the original native question suffix")
         changed = actual_digest != original["input_ids_sha256"]
+        original_context = original.get("mapped_context_tokens")
+        native_context = response.get("transfer", {}).get("target_native_context_tokens")
+        memory = job.get("memory", {})
+        if "native_evidence_tokens" in memory:
+            native_context = memory["native_evidence_tokens"]
+            if native_context != sum(end - start for start, end in memory["native_evidence_spans"]):
+                raise ValueError("native evidence token accounting mismatch")
+        elif variant in ("small", "big"):
+            native_context = original_context
+        if native_context is not None and original_context is not None:
+            if not 0 <= native_context <= original_context:
+                raise ValueError("native context count outside original context")
         row = dict(
             format="inkling-quality-v1",
             run_key=quality.digest([plan["plan_sha256"], variant, evaluation_set]),
@@ -130,7 +142,11 @@ def export_records(plan, records, variant, *, selection=None, scoring=None):
             native_input_tokens=(
                 len(actual) - job["prefix_length"] if variant in ("mapped", "mapped_replay") else len(actual)
             ),
-            native_recomputed_original_context_tokens=response.get("transfer", {}).get("target_native_context_tokens"),
+            original_context_tokens=original_context,
+            native_recomputed_original_context_tokens=native_context,
+            native_recomputed_original_context_fraction=(
+                native_context / original_context if native_context is not None and original_context else None
+            ),
             prompt_tokens=len(actual),
             gen_tokens=response["gen_tokens"],
             context_tokens=response.get("context_tokens"),

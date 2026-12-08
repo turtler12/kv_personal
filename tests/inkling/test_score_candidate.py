@@ -18,6 +18,7 @@ def fixture(monkeypatch):
         "input_ids": ids,
         "input_ids_sha256": quality.digest(ids),
         "native_suffix_tokens": 1,
+        "mapped_context_tokens": 1,
         "prompt_sha256": "original",
     }
     backend = {"revision": "pin", "model": "Small", "chat": "inkling2"}
@@ -98,3 +99,24 @@ def test_donor_draft_cost_provenance_preserved_for_both_arms(monkeypatch):
         row = export_records(plan, records, variant)[0]
         assert row["donor_draft"] == draft
         assert row["donor_decode_tokens_used"] == 2
+
+
+def test_native_evidence_fraction_excludes_virtual_slots_and_question(monkeypatch):
+    plan, records, uid = fixture(monkeypatch)
+    memory = {"native_evidence_tokens": 1, "native_evidence_spans": [[1, 2]]}
+    plan["items"][0]["memory"] = memory
+
+    def repin():
+        plan["plan_sha256"] = plan_digest({k: v for k, v in plan.items() if k != "plan_sha256"})
+        records[uid]["plan_sha256"] = plan["plan_sha256"]
+
+    repin()
+    for variant in ("mapped_replay", "evidence_only"):
+        row = export_records(plan, records, variant)[0]
+        assert row["native_recomputed_original_context_tokens"] == 1
+        assert row["original_context_tokens"] == 1
+        assert row["native_recomputed_original_context_fraction"] == 1.0
+    memory["native_evidence_tokens"] = 2
+    repin()
+    with pytest.raises(ValueError, match="accounting mismatch"):
+        export_records(plan, records, "mapped_replay")
