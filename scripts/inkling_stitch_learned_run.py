@@ -28,7 +28,8 @@ def run(path):
     oracle = Path(cfg["oracle"])
     source = Path(cfg["source"]) / "index.json"
     while True:
-        passed = oracle.is_file() and json.loads(oracle.read_text()).get("passed") is True
+        proof = json.loads(oracle.read_text()) if oracle.is_file() else {}
+        passed = proof.get("passed") is True and proof.get("complete") is True and proof.get("cut") == 36
         complete = source.is_file() and json.loads(source.read_text()).get("complete") is True
         if passed and complete:
             break

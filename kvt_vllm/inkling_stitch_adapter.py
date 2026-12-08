@@ -154,6 +154,8 @@ def fit(args):
     torch.backends.cuda.matmul.allow_tf32 = False
     declaration = dict(
         format=FORMAT,
+        documents_sha256=pairs.design["documents_sha256"],
+        document_hashes={uid: ref["input_ids_sha256"] for uid, ref in pairs.design["documents"].items()},
         fit=pairs.design["fit"],
         tune=pairs.design["tune"],
         excluded=pairs.design["excluded"],

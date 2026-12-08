@@ -44,12 +44,17 @@ def merged_cache(lower, upper, cut=36):
 
 def make_plan(documents, adapter):
     index = json.loads((adapter / "index.json").read_text())
+    _require(
+        file_digest(documents) == index["declaration"]["documents_sha256"],
+        "screen corpus differs from frozen teacher corpus",
+    )
     uid = "inkling-day1-web-04"
     _require(uid in index["declaration"]["excluded"], "screen document leaked into fit or tune")
     rows = [json.loads(x) for x in documents.read_text().splitlines()]
     row = next(r for r in rows if r["id"] == uid)
     ids = row["input_ids"]
     _require(len(ids) == 32768 and row["split"] in ("select", "selection"), "not original heldout corpus")
+    _require(digest(ids) == index["declaration"]["document_hashes"][uid], "original heldout document changed")
     tokens = ids[:2064]
     boundary = dict(
         input_ids=tokens,

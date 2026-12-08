@@ -11,7 +11,7 @@ def config(tmp_path, passed=True):
     source.mkdir()
     (source / "index.json").write_text('{"complete":true}')
     oracle = tmp_path / "oracle.json"
-    oracle.write_text(json.dumps(dict(passed=passed)))
+    oracle.write_text(json.dumps(dict(passed=passed, complete=passed, cut=36)))
     value = dict(
         root=str(tmp_path / "run"),
         source=str(source),
