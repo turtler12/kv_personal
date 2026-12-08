@@ -64,6 +64,10 @@ def main():
     engine = pilot.open_engine(cfg, args.cache, plans[0])
     for job, plan in zip(jobs, plans, strict=True):
         root = Path(job["directory"])
+        if job.get("patch_source"):
+            from kvt_vllm.inkling_patch_memory import build
+
+            build(args.cache, root, Path(job["patch_source"]), engine)
         mount_variant(args.cache, root)
         cfg.directory = root
         cfg.plan = root / "plan.json"
@@ -75,6 +79,13 @@ def main():
             pilot.generate_stage(cfg, plan, root, engine=engine, receiver_root=args.cache)
         else:
             batch.run(cfg, engine=engine, receiver_root=args.cache)
+            if job.get("verify_each_load"):
+                for arm in cfg.arms:
+                    parent = root / ("responses" if arm == "mapped" else "replay-responses") / arm
+                    for item in plan["items"]:
+                        record = json.loads((parent / (pilot.digest(item["uid"]) + ".json")).read_text())
+                        _require(record["status"] == "ok" and len(record["load_receipts"]) == cfg.tp,
+                                 "physical smoke did not prove a completed load on every target rank")
         print("END", str(root), flush=True)
 
 
