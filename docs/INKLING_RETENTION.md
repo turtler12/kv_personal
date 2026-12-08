@@ -185,3 +185,13 @@ Three fresh text prompts at each length measured elapsed time through the first 
 | 262,144 | 29.268 | 3.462 | 8.45× |
 
 The first measured speedup on a genuine translation occurs at 65,536 tokens. Absolute time matters here. Candidate medians vary across prompts and process launches, and each point contains only three measurements. The per-request ratios and source paths are archived in R2 at `timing/selective-scaling-daytime/paired-summary.json`. The 512K and maximum-window profiles are scheduled for the overnight run.
+
+### Does linked retrieval help on the 32 long development questions?
+
+All 32 prompts passed through the real donor and receiver. Native Small scored **73.51%**, native Mini **68.60%**, linked transfer **70.05%**, and the matched passages without translated slots **77.05%**. Linked transfer preserved **17/22** of Small’s full-credit answers. It lost 6.99 points against its passages-only control despite recovering the variable-tracking chains at 64K and 128K.
+
+The preregistered service that transfers 22 prompts and runs native Small on the other 42 scored **75.65%** versus **78.94%** for native Small. It retained **45/49** native full-credit answers. The gap was −3.29 points (task/document-cluster 95% interval −7.20 to −0.56). The same service with passages alone scored **77.59%**. The translated state improved one answer, hurt three and tied 60. This candidate missed both promotion thresholds. The shared confirmation panel stays sealed for this candidate.
+
+Two multi-value questions distinguish different failure mechanisms. Each original prompt contained all four target numbers. In one case Small’s passages contained three numbers and Mini’s input contained none. Neither model received the fourth number. In the other, Small’s passages contained two numbers and Mini received the other two. The combined system returned only the two in the passages. Both changes in evidence selection and changes in how Small reads Mini’s state warrant testing. This literal audit used references after scoring. [Input audit](../scripts/inkling_multivalue_audit.py)
+
+The private R2 prefix `development-diagnostics/policy-linked22-native42-dev64/` contains the joined outputs and flags. The complete receipt SHA-256 is `5617c57fe95eb373c86e426022baea9a9c96e20ab1215040d48a2a7361b8c8ba`.
