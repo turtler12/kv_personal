@@ -227,6 +227,8 @@ def compare(stock, candidate):
     cs_start = 1000 * candidate["startup.json"]["profile_start_to_warmup_seconds"]
     cw = allc[0]["client_ttft_ms"]
     result = dict(
+        scope="forced linked-transfer path after synthetic warmup; original lexical routing decision is excluded",
+        deployed_cpu_dispatch_included=False,
         complete=True,
         n_timing_pairs=9,
         unique_original_questions=3,
