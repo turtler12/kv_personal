@@ -2,7 +2,8 @@
 
 These are normalized context-dependent inputs to native qkvr, not embeddings,
 attention outputs, or raw residual sums. Four causal positions per anchor retain
-the short-convolution neighborhood. Only GLOBAL logical visits are captured.
+the short-convolution neighborhood. GLOBAL visits are the default; local mode
+captures all40 sliding visits, including distinct loop-pass K/V input mixes.
 """
 from __future__ import annotations
 
@@ -53,7 +54,8 @@ class HiddenAnchorProjector:
         root = Path(directory)
         index = json.loads((root / "index.json").read_text())
         self.design, self.device = index["design"], device
-        _require(index["complete"] is True and self.design["format"] == "inkling-hidden-anchor-global-kv-v1",
+        _require(index["complete"] is True and self.design["format"] in {
+                     "inkling-hidden-anchor-global-kv-v1", "inkling-hidden-anchor-local-kv-v1"},
                  "incomplete or foreign hidden anchor adapter")
         self.index_sha256 = file_digest(root / "index.json")
         self.weights = {}
@@ -78,7 +80,7 @@ class HiddenAnchorProjector:
             states[key] = result
         return {"positions": positions, "states": states, "source_identity": record["identity"],
                 "input_ids_sha256": record["input_ids_sha256"], "adapter_index_sha256": self.index_sha256,
-                "target": self.design["target"], "scope": "sparse global anchors; native local state repair required"}
+                "target": self.design["target"], "scope": self.design["inference"]}
 
 
 def predict_anchors(directory, record, *, device="cpu"):
@@ -86,7 +88,7 @@ def predict_anchors(directory, record, *, device="cpu"):
 
 
 class HiddenAnchorWorker(InklingRPCWorkerExtension):
-    def inkling_begin_anchors(self, uid, ids_sha256, length, stride, revision, selected_anchors=None):
+    def inkling_begin_anchors(self, uid, ids_sha256, length, stride, revision, selected_anchors=None, visit_ids=None):
         from vllm.distributed import get_tensor_model_parallel_world_size
 
         verify_capture_source(importlib.metadata.distribution("vllm").locate_file("vllm"), VERSION)
@@ -110,10 +112,13 @@ class HiddenAnchorWorker(InklingRPCWorkerExtension):
                      semantics="native normalized AttnRes x_k/x_v immediately before qkvr projection")
         self.anchor_state, self.anchor_handles = state, []
         lookup = {(v.physical_layer, v.pass_index): v.logical_visit for v in bridge.visits}
-        expected_visits = sorted(v.logical_visit for v in bridge.visits if not model.model.layers[v.physical_layer].attn.is_local)
-        state["global_visits"] = expected_visits
+        global_visits = sorted(v.logical_visit for v in bridge.visits if not model.model.layers[v.physical_layer].attn.is_local)
+        expected_visits = global_visits if visit_ids is None else visit_ids
+        _require(expected_visits and expected_visits == sorted(set(expected_visits))
+                 and set(expected_visits) <= {v.logical_visit for v in bridge.visits}, "invalid logical capture visits")
+        state["global_visits"], state["captured_visits"] = global_visits, expected_visits
         for physical, layer in enumerate(model.model.layers):
-            if layer.attn.is_local:
+            if not any(v.physical_layer == physical and v.logical_visit in expected_visits for v in bridge.visits):
                 continue
 
             def hook(module, args, kwargs, physical=physical):
@@ -122,8 +127,12 @@ class HiddenAnchorWorker(InklingRPCWorkerExtension):
                 positions = args[0]
                 pass_index = kwargs.get("pass_idx", args[6] if len(args) > 6 else 0)
                 visit = lookup[(physical, pass_index)]
+                if visit not in expected_visits:
+                    return
                 xk = args[2] if len(args) > 2 else kwargs.get("x_k")
                 xv = args[3] if len(args) > 3 else kwargs.get("x_v")
+                if module.is_local and xk is None:
+                    xk = xv = args[1] if len(args) > 1 else kwargs["x_q"]
                 _require(xk is not None and xv is not None and len(xk) == len(positions),
                          "native global attention projection inputs changed")
                 with gpu_sync_allowed():
@@ -142,7 +151,7 @@ class HiddenAnchorWorker(InklingRPCWorkerExtension):
         self.anchor_handles = []
         state = self.anchor_state
         self.anchor_state = None
-        _require(sorted(state["visits"]) == state["global_visits"], "missed native global logical visit")
+        _require(sorted(state["visits"]) == state["captured_visits"], "missed native logical visit")
         for visit, chunks in list(state["visits"].items()):
             merged = {key: torch.cat([part[key] for part in chunks]) for key in ("positions", "k", "v")}
             _require(torch.equal(merged.pop("positions"), state["positions"]), "replayed/missing anchor positions")
@@ -161,6 +170,7 @@ def main():
     parser.add_argument("--revision", required=True)
     parser.add_argument("--length", type=int, default=8192)
     parser.add_argument("--stride", type=int, default=64)
+    parser.add_argument("--scope", choices=("global", "local"), default="global")
     args = parser.parse_args()
     rows = [json.loads(line) for line in args.documents.read_text().splitlines()]
     _require(len({row["id"] for row in rows}) == len(rows)
@@ -179,11 +189,14 @@ def main():
                  gpu_memory_utilization=0.9, language_model_only=True, seed=42)
     report = dict(format=FORMAT, revision=args.revision, length=args.length, stride=args.stride,
                   documents_sha256=file_digest(args.documents), records=[], complete=False)
+    geometry = engine.collective_rpc("inkling_geometry", args=(args.revision,))[0]
+    visits = [s["visit"] for s in geometry["signature"] if (s["window"] is None) == (args.scope == "global")]
+    report.update(scope=args.scope, captured_visits=visits)
     for row in rows:
         ids = row["input_ids"][:args.length]
         atomic_write(args.output / (digest(row["id"]) + ".attempt.json"),
                      dict(uid=row["id"], split=row["split"], input_ids_sha256=digest(ids), status="attempting"))
-        engine.collective_rpc("inkling_begin_anchors", args=(row["id"], digest(ids), len(ids), args.stride, args.revision))
+        engine.collective_rpc("inkling_begin_anchors", args=(row["id"], digest(ids), len(ids), args.stride, args.revision, None, visits))
         result = engine.generate([TokensPrompt(prompt_token_ids=ids)],
                                  SamplingParams(max_tokens=1, temperature=0, ignore_eos=True, detokenize=False), use_tqdm=False)[0]
         _require(list(result.prompt_token_ids) == ids and result.finished, "anchor native prompt mismatch")
