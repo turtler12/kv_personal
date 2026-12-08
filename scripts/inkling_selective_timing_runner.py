@@ -253,7 +253,7 @@ def run_profile(config, spec, root):
                 [
                     config["image"],
                     "-m",
-                    "kvt_vllm.inkling_selective_timing",
+                    config.get("backend_module", "kvt_vllm.inkling_selective_timing"),
                     "serve",
                     "--role",
                     role,
@@ -287,7 +287,7 @@ def run_profile(config, spec, root):
             [
                 config["image"],
                 "-m",
-                "kvt_vllm.inkling_selective_timing",
+                config.get("backend_module", "kvt_vllm.inkling_selective_timing"),
                 "measure",
                 "--directory",
                 config.get("shared_directory", "/result/store"),

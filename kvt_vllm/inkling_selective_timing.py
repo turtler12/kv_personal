@@ -197,7 +197,9 @@ class ResidentSelective(fast.ResidentPooled):
         return arena, receipt
 
 
-def measure_one(job, arm, mini, small, mapper, tokenizer, directory, *, clock=time.perf_counter):
+def measure_one(
+    job, arm, mini, small, mapper, tokenizer, directory, *, clock=time.perf_counter, prepare_job=None
+):
     if arm == "native-fallback":
         started = clock()
         _require(
@@ -253,7 +255,7 @@ def measure_one(job, arm, mini, small, mapper, tokenizer, directory, *, clock=ti
     try:
         small.call("/begin", dict(nonce=nonce))
         phase = clock()
-        actual = selective_job(job, tokenizer)
+        actual = (prepare_job or selective_job)(job, tokenizer)
         result["full_original_lexical_preprocessing_ms"] = (clock() - phase) * 1000
         ids = actual["selective"]["donor_input_ids"]
         bins = actual["memory"]["bins"]
