@@ -28,7 +28,7 @@ Keep Mini and Small frozen. For the 24-hour pilot, use the ridge stage below on 
 
 ### How large is this translator?
 
-The following is a design calculation for the two-neighbor baseline. There is no fitted Inkling checkpoint yet. Use an independent linear map per Small visit and state type (48 × 6 maps). Each reads two Mini vectors of the same state type plus two 2,304-wide Mini embeddings. Use one rank-16 correction per map, with no bias or weight sharing across visits. The counts exclude the frozen base models and optional hidden features or MLPs.
+The fitted checkpoint contains 288 independent dense maps, one per Small visit and state type. Each reads two Mini vectors of the same state type plus two 2,304-wide Mini embeddings. Its FP32 weights occupy 20.0625 GiB in GPU memory. The final column describes the proposed rank-16 correction per map, with no bias or weight sharing across visits. The counts exclude the frozen base models and optional hidden features or MLPs.
 
 | Predicted state | Number of maps | Inputs → outputs per map | Dense ridge weights | Rank-16 trainable weights |
 | --- | ---: | ---: | ---: | ---: |
