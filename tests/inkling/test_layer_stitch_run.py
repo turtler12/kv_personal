@@ -43,9 +43,13 @@ def test_single_bounded_screen_uses_shared_lease_and_cleans_only_owned_container
     assert len(commands) == before
 
 
-def test_recovery_reserves_only_two_and_publishes_gate_after_verified_completion(tmp_path, monkeypatch):
+@pytest.mark.parametrize("writable", [True, False])
+def test_recovery_reserves_only_two_and_publishes_gate_after_verified_completion(tmp_path, monkeypatch, writable):
     import hashlib
+    import sys
 
+    actual_run = run.sp.run
+    monkeypatch.setattr(run.os, "access", lambda *args: writable)
     prior = tmp_path / "prior"
     (prior / "oracle").mkdir(parents=True)
     original = prior / "oracle/screen.json"
@@ -77,6 +81,8 @@ def test_recovery_reserves_only_two_and_publishes_gate_after_verified_completion
         return "owned\n"
 
     def call(command, **kwargs):
+        if command[2] == "python3":
+            return actual_run([sys.executable, *command[3:]], **kwargs)
         if command[3] == "wait":
             (root / "oracle").mkdir()
             (root / "oracle/screen.json").write_text(
