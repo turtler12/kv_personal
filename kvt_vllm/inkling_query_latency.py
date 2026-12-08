@@ -4,6 +4,7 @@ import json
 import os
 import time
 import uuid
+from dataclasses import asdict
 from pathlib import Path
 
 from tokenizers import Tokenizer
@@ -52,6 +53,7 @@ class Service(original.Service):
         if role == "mini":
             settings["max_num_seqs"] = 32
             settings["max_num_batched_tokens"] = 1024
+            settings["disable_log_stats"] = False
 
     def request(self, route, body, emit):
         if route != "/rerank":
@@ -91,11 +93,13 @@ class Service(original.Service):
             )
             for c in candidates
         ]
+        metrics_before = [asdict(m) for m in self.llm.get_metrics()]
         start = time.perf_counter()
         outputs = self.llm.generate(
             [TokensPrompt(prompt_token_ids=c["prompt_ids"]) for c in candidates], params, use_tqdm=False
         )
         elapsed = 1000 * (time.perf_counter() - start)
+        metrics_after = [asdict(m) for m in self.llm.get_metrics()]
         _require(len(outputs) == 32, "missing actual rerank outputs")
         rows = []
         for c, o in zip(candidates, outputs, strict=True):
@@ -116,6 +120,9 @@ class Service(original.Service):
             deployment_sha256=self.metadata["deployment_sha256"],
             rerank_wall_ms=elapsed,
             actual_batch_size=32,
+            batch_scope="one submitted32-request batch; scheduler chunks/preemptions recorded in actual metrics",
+            metrics_before=metrics_before,
+            metrics_after=metrics_after,
             actual_mini_forward_tokens=sum(len(c["prompt_ids"]) for c in candidates),
             generated_discarded_tokens=32,
             selection_used_generated_tokens=False,
