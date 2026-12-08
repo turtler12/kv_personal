@@ -183,3 +183,26 @@ def test_first_token_precedes_receipt_audit(tmp_path, monkeypatch):
                         "input_ids": [0, 1, 2, 3, 4], "artifact": "fixture", "prefix_length": 2}, lambda e: calls.append("first-token"))
     assert calls == ["first-token", "audit"]
     assert result["native_prompt_tokens"] == 3
+
+
+def test_waiting_sweep_honors_new_quality_sessions(tmp_path, monkeypatch):
+    import json
+
+    from scripts import inkling_compact_timing_runner as runner
+    config = tmp_path / "config.json"
+    config.write_text(json.dumps({"wait_sessions": []}))
+    monkeypatch.setattr(runner, "predecessor_running", lambda names: "quality-next" in names)
+    assert not runner.quality_pending(config)
+    config.write_text(json.dumps({"wait_sessions": ["quality-next"]}))
+    assert runner.quality_pending(config)
+
+
+def test_future_profiles_can_reuse_flashinfer_cache_without_changing_gpu_flags():
+    from pathlib import Path
+
+    from scripts.inkling_compact_timing_runner import base_command
+    config = {key: "/fixture/" + key for key in ("code", "models", "checkpoint", "inputs", "overnight_inputs")}
+    config["kernel_cache"] = "/fixture/compiled-kernels"
+    command = base_command(config, Path("/output"), "4")
+    assert "/fixture/compiled-kernels:/root/.cache/flashinfer" in command
+    assert command[command.index("--gpus") + 1] == '"device=4"'

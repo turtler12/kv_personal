@@ -381,12 +381,16 @@ def measure_one(job, arm, mini, small, mapper, tokenizer, directory, *, clock=ti
     return result
 
 
-def measure(args, *, mapper_class=ResidentCompact, measure_fn=measure_one, scope=SCOPE, implementation=implementation_sha):
+def measure(args, *, mapper_class=ResidentCompact, measure_fn=measure_one, scope=SCOPE,
+            implementation=implementation_sha, client_class=Client, preflight=None):
     from tokenizers import Tokenizer
-    mini, small = Client(args.mini_port), Client(args.small_port)
-    _require(mini.metadata["hostname"] == small.metadata["hostname"] == os.uname().nodename
-             and mini.metadata["directory"] == small.metadata["directory"] == str(args.directory), "same-host store differs")
-    _require(mini.metadata["implementation_sha256"] == small.metadata["implementation_sha256"] == implementation(), "implementation differs")
+    mini, small = client_class(args.mini_port), client_class(args.small_port)
+    if preflight is None:
+        _require(mini.metadata["hostname"] == small.metadata["hostname"] == os.uname().nodename
+                 and mini.metadata["directory"] == small.metadata["directory"] == str(args.directory), "same-host store differs")
+        _require(mini.metadata["implementation_sha256"] == small.metadata["implementation_sha256"] == implementation(), "implementation differs")
+    else:
+        preflight(mini, small, args)
     rows = [json.loads(line) for line in args.inputs.read_text().splitlines() if line.strip()]
     rows = [r for r in rows if len(r["input_ids"]) == args.length]
     _require(len(rows) == 3 and len({r["id"] for r in rows}) == 3, "exact three frozen length IDs required")
@@ -426,7 +430,7 @@ def measure(args, *, mapper_class=ResidentCompact, measure_fn=measure_one, scope
         pure_engine_prefill_ms=None, startup_excluded=True))
 
 
-def main(service_class=Service, measure_fn=measure, description=__doc__):
+def main(service_class=Service, measure_fn=measure, description=__doc__, serve_fn=serve):
     p = argparse.ArgumentParser(description=description)
     sub = p.add_subparsers(dest="command", required=True)
     native = sub.add_parser("serve")
@@ -450,7 +454,7 @@ def main(service_class=Service, measure_fn=measure, description=__doc__):
     for command in (native, bench):
         command.add_argument("--directory", type=Path, required=True)
     args = p.parse_args()
-    serve(args, service_class) if args.command == "serve" else measure_fn(args)
+    serve_fn(args, service_class) if args.command == "serve" else measure_fn(args)
 
 
 if __name__ == "__main__":

@@ -103,3 +103,70 @@ def test_publisher_complete_marker_last_and_no_duplicate_upload(tmp_path, monkey
     assert not uploaded
     receipt = json.loads((tmp_path / "receipts/latest.json").read_text())
     assert receipt["full_readback_verified"]
+
+
+def test_export_combines_existing_32k_with_new_remaining_sweep(tmp_path):
+    first, _ = run(tmp_path, "first")
+    second, profile = run(tmp_path, "remaining")
+    profile.rename(profile.with_name("65536"))
+    config = dict(export=str(tmp_path / "export"), runs={"gpu-pooled": [str(first), str(second)]})
+    roots = p.export_completed(config)
+    assert {Path(path).name for path in roots} == {"32768", "65536"}
+    report = p.reduce_profiles(roots)
+    assert len(report["profiles"]) == 2 and not report["uncompleted_profiles"]
+
+
+def test_routed_development_is_not_forced_into_three_32k_ids(tmp_path):
+    root, profile = run(tmp_path, "routed")
+    uids = [f"task{i}@first" for i in range(8)]
+    p.save(profile / "measurements/deployment.json", {"ordered_uids": uids, "plan_sha256": "frozen-dev"})
+    for uid in uids:
+        sample(profile, uid, "native-small", ttft=20)
+        sample(profile, uid, "routed", ttft=10)
+        for arm in ("native-small", "routed"):
+            path = profile / "measurements" / (uid + arm + ".json")
+            row = json.loads(path.read_text())
+            row["prompt_tokens"] = 777
+            p.save(path, row)
+    p.save(profile / "measurements/summary.json", {"complete_pairs": 8, "pairs": []})
+    roots = p.export_completed(dict(export=str(tmp_path / "export"), runs={"routed-questions": str(root)}))
+    report = p.reduce_profiles(roots)
+    assert len(report["paired"]) == 8 and len(report["samples"]) == 16
+    assert all(row["length"] == 777 and row["profile_capacity_tokens"] == 32768 for row in report["samples"])
+    assert report["profiles"][0]["arms"]["routed"]["successful"] == 8
+    assert all(not pair["production_speedup_claim_supported"] for pair in report["paired"])
+
+
+def test_invalid_custom_routed_schema_preserves_raw_evidence(tmp_path):
+    root, profile = run(tmp_path, "routed")
+    sample(profile, "unexpected-development-id", "routed")
+    roots = p.export_completed(dict(export=str(tmp_path / "export"), runs={"routed-questions": str(root)}))
+    report = p.reduce_profiles(roots)
+    assert len(report["samples"]) == 1 and not report["samples"][0]["validation_passed"]
+    assert report["profiles"][0]["validation_errors"] and not report["paired"]
+
+
+def test_stronger_standalone_reference_prevents_production_speedup_claim(tmp_path):
+    root, profile = run(tmp_path, "gpu-pooled")
+    sample(profile, "realtext-0-32768", "native-small", ttft=2000)
+    sample(profile, "realtext-0-32768", "compact-wide", ttft=1000)
+    roots = p.export_completed(dict(export=str(tmp_path / "export"), runs={"gpu-pooled": str(root)}))
+    report = p.reduce_profiles(roots)
+    reference = tmp_path / "native.jsonl"
+    reference.write_text(json.dumps(dict(item_id="realtext-0-32768", input_ids_sha256="same", status="ok", ttft_ms=800,
+                                        metrics={"engine_prefill_ms": 700})) + "\n")
+    p.add_standalone(report, reference, expected_sha256=p.sha(reference))
+    assert report["paired"][0]["native_over_compact_client_ttft"] == 2
+    assert report["paired"][0]["native_control_scope"] == "co-resident native Small"
+    external = report["standalone_native_reference"]["matched"][0]
+    assert not external["beats_archived_standalone"] and not external["production_speedup_claim_supported"]
+    assert external["archived_standalone_over_candidate_client_ttft"] == 0.8
+
+
+def test_interrupted_reserved_case_is_not_claimed_unattempted(tmp_path):
+    root, profile = run(tmp_path, "gpu-pooled", "error")
+    p.save(profile / "measurements/case.intent.json", {"uid": "realtext-0-32768", "arm": "compact-wide"})
+    roots = p.export_completed(dict(export=str(tmp_path / "export"), runs={"gpu-pooled": str(root)}))
+    arm = p.reduce_profiles(roots)["profiles"][0]["arms"]["compact-wide"]
+    assert arm["reserved_without_result_ids"] == ["realtext-0-32768"]
+    assert arm["unattempted_count"] == 2 and arm["unrecorded_count"] == 3

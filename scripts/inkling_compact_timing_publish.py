@@ -40,8 +40,10 @@ def export_completed(config):
     destination = Path(config["export"])
     destination.mkdir(parents=True, exist_ok=True)
     completed = []
-    for backend, root_string in config["runs"].items():
-        if backend not in {"file-staged", "gpu-pooled"}:
+    runs = [(backend, root) for backend, roots in config["runs"].items()
+            for root in (roots if isinstance(roots, list) else [roots])]
+    for backend, root_string in runs:
+        if backend not in {"file-staged", "gpu-pooled", "gpu-pooled-wan-tp8", "early24-gpu-pooled", "routed-questions"}:
             raise ValueError("unknown timing backend")
         root = Path(root_string)
         for outcome in sorted((root / "profiles").glob("*/outcome.json")):
@@ -113,40 +115,62 @@ def reduce_profiles(roots):
         run_config = json.loads((root / "config.json").read_text())
         planned.setdefault(backend, set()).update(p["length"] for p in run_config.get("profiles", []))
         rows = read_samples(root)
+        intents = [json.loads(path.read_text()) for path in (root / "profile/measurements").glob("*.intent.json")]
+        reserved = {(r.get("uid"), r.get("arm")) for r in intents}
         deployment_path = root / "profile/measurements/deployment.json"
         deployment = json.loads(deployment_path.read_text()) if deployment_path.exists() else None
-        expected = [f"realtext-{i}-{length}" for i in range(3)]
-        seen = set()
+        routed = backend == "routed-questions"
+        expected = (deployment or {}).get("ordered_uids", []) if routed else [f"realtext-{i}-{length}" for i in range(3)]
+        mapped_arm = "routed" if routed else "compact-wide"
+        expected_count = 8 if routed else 3
+        errors, seen = [], set()
+        if routed and rows and (len(expected) != 8 or len(set(expected)) != 8):
+            errors.append("routed development deployment lacks eight unique frozen IDs")
         for row in rows:
             key = (row["uid"], row["arm"])
-            if key in seen or row["uid"] not in expected or row["arm"] not in {"native-small", "compact-wide"}:
-                raise ValueError("unexpected/duplicate timing sample")
+            if key in seen or row["uid"] not in expected or row["arm"] not in {"native-small", mapped_arm}:
+                errors.append("unexpected/duplicate timing sample")
             seen.add(key)
-            samples.append(dict(backend=backend, length=length, **row))
+        if errors and not routed:
+            raise ValueError("; ".join(errors))
+        # A custom routed summary must never prevent publication of raw proof.
+        for row in rows:
+            samples.append(dict(backend=backend, length=row.get("prompt_tokens") if routed else length,
+                                profile_capacity_tokens=length, validation_passed=not errors, **row))
+        usable = [] if errors else rows
         arms = {}
-        for arm in ("native-small", "compact-wide"):
-            actual = [r for r in rows if r["arm"] == arm]
+        for arm in ("native-small", mapped_arm):
+            actual = [r for r in usable if r["arm"] == arm]
             good = [r for r in actual if r["status"] == "ok"]
             metrics = {}
             for field in ("client_ttft_ms", "prefill_to_logits_ms", "pure_engine_prefill_ms"):
                 values = [r[field] for r in good if isinstance(r.get(field), (int, float))]
                 metrics[field] = dict(samples=len(values), median=statistics.median(values) if values else None)
             arms[arm] = dict(attempted=len(actual), successful=len(good), failed=len(actual) - len(good),
-                             unattempted_ids=[uid for uid in expected if (uid, arm) not in seen], metrics=metrics)
+                             unrecorded_count=max(0, expected_count - len(actual)),
+                             reserved_without_result_ids=[uid for uid in expected if (uid, arm) in reserved and (uid, arm) not in seen],
+                             unattempted_count=max(0, expected_count - len({uid for uid, kind in seen | reserved if kind == arm})),
+                             unattempted_ids=[uid for uid in expected if (uid, arm) not in seen | reserved], metrics=metrics)
         profile = dict(backend=backend, length=length, outcome=outcome, arms=arms, deployment=deployment,
-                       export_sha256=sha(root / "complete.json"))
+                       classification="routed development questions" if routed else "fixed original latency inputs",
+                       length_scope="deployment capacity; sample prompt_tokens is actual length" if routed else "original prompt tokens",
+                       validation_errors=errors, raw_sample_count=len(rows), export_sha256=sha(root / "complete.json"))
         profiles.append(profile)
-        by_length.setdefault(length, {})[backend] = (profile, rows)
+        if backend in {"file-staged", "gpu-pooled"}:
+            by_length.setdefault(length, {})[backend] = (profile, rows)
         for uid in expected:
-            match = {r["arm"]: r for r in rows if r["uid"] == uid and r["status"] == "ok"}
+            match = {r["arm"]: r for r in usable if r["uid"] == uid and r["status"] == "ok"}
             if len(match) != 2:
                 continue
-            native, mapped = match["native-small"], match["compact-wide"]
+            native, mapped = match["native-small"], match[mapped_arm]
             valid = (native["original_input_ids_sha256"] == mapped["original_input_ids_sha256"]
                      and native["deployment_sha256"] == mapped["deployment_sha256"])
-            pairs.append(dict(backend=backend, length=length, uid=uid,
-                original_input_ids_sha256=native["original_input_ids_sha256"],
+            co_resident = backend != "gpu-pooled-wan-tp8"
+            pairs.append(dict(backend=backend, length=native.get("prompt_tokens", length) if routed else length, uid=uid,
+                original_input_ids_sha256=native["original_input_ids_sha256"], candidate_arm=mapped_arm,
                 native_over_compact_client_ttft=native["client_ttft_ms"] / mapped["client_ttft_ms"] if valid else None,
+                native_control_scope="co-resident native Small" if co_resident else "dedicated receiver Small with resident compact mapper",
+                production_speedup_claim_supported=False,
                 reason=None if valid else "prompt or resident deployment differs"))
     comparisons = []
     for length, backends in sorted(by_length.items()):
@@ -157,8 +181,6 @@ def reduce_profiles(roots):
             same = bool(old and new and old["original_input_ids_sha256"] == new["original_input_ids_sha256"]
                         and old["compact_input_ids_sha256"] == new["compact_input_ids_sha256"]
                         and all(old["memory"].get(k) == new["memory"].get(k) for k in ("bins", "native_evidence_spans", "native_suffix_tokens")))
-            # Different engines/instances may have different placement. Report
-            # observed raw values and semantic agreement, not an unearned ratio.
             comparisons.append(dict(length=length, uid=uid,
                 file_staged_client_ttft_ms=old["client_ttft_ms"] if old else None,
                 gpu_pooled_client_ttft_ms=new["client_ttft_ms"] if new else None,
@@ -172,11 +194,37 @@ def reduce_profiles(roots):
                     for b, lengths in sorted(planned.items()) for n in sorted(lengths)
                     if not any(p["backend"] == b and p["length"] == n for p in profiles)],
                 metrics="client TTFT and receiver prefill-to-logits remain separate; pure engine prefill unavailable unless measured",
+                claim_scope="co-resident improvements alone do not establish production speedup; compare feasible standalone native separately",
                 semantics="compact virtual memory plus verbatim evidence; cold native opening charged per compact request")
 
 
+def add_standalone(report, path, *, expected_sha256=None, config_path=None):
+    path = Path(path)
+    if expected_sha256 and sha(path) != expected_sha256:
+        raise ValueError("archived standalone native evidence changed")
+    native = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    lookup = {(r["item_id"], r["input_ids_sha256"]): r for r in native if r["status"] == "ok"}
+    matched = []
+    for row in report["samples"]:
+        if row["status"] != "ok" or row["arm"] == "native-small" or not row["validation_passed"]:
+            continue
+        reference = lookup.get((row["uid"], row["original_input_ids_sha256"]))
+        if reference:
+            matched.append(dict(backend=row["backend"], uid=row["uid"], length=row["length"],
+                input_ids_sha256=row["original_input_ids_sha256"], candidate_client_ttft_ms=row["client_ttft_ms"],
+                standalone_client_ttft_ms=reference["ttft_ms"],
+                archived_standalone_over_candidate_client_ttft=reference["ttft_ms"] / row["client_ttft_ms"],
+                beats_archived_standalone=row["client_ttft_ms"] < reference["ttft_ms"],
+                comparison_scope="same original IDs/client first-token interval, different deployment/configuration; descriptive external reference",
+                production_speedup_claim_supported=False))
+    report["standalone_native_reference"] = dict(source_sha256=sha(path), raw_samples=native,
+        configuration=json.loads(Path(config_path).read_text()) if config_path and Path(config_path).is_file() else None,
+        matched=matched, pure_engine_prefill_scope="original isolated Prometheus measurement; never mixed with receiver prefill-to-logits")
+    return report
+
+
 def copy_and_verify(source, remote):
-    subprocess.run(["rclone", "copyto", "--immutable", str(source), remote], check=True)
+    subprocess.run(["rclone", "copyto", "--immutable", "--checksum", str(source), remote], check=True)
     process = subprocess.Popen(["rclone", "cat", remote], stdout=subprocess.PIPE)
     value = hashlib.sha256()
     for chunk in iter(lambda: process.stdout.read(1024 * 1024), b""):
@@ -209,6 +257,13 @@ def publish_once(config):
         save(marker, dict(export_sha256=current_sha, remote=prefix, full_readback_verified=True))
     if roots:
         report = reduce_profiles(roots)
+        report["scheduled_profiles"] = config.get("scheduled_profiles", {})
+        report["profiles_without_completed_artifact"] = [dict(backend=b, length=n, status="not completed; may be queued or running")
+            for b, lengths in report["scheduled_profiles"].items() for n in lengths
+            if not any(p["backend"] == b and p["length"] == n for p in report["profiles"])]
+        if config.get("standalone_reference"):
+            add_standalone(report, config["standalone_reference"], expected_sha256=config.get("standalone_sha256"),
+                           config_path=config.get("standalone_config"))
         content = json.dumps(report, sort_keys=True, indent=2) + "\n"
         report_sha = hashlib.sha256(content.encode()).hexdigest()
         directory = Path(config["receipts"]) / "reports" / report_sha
@@ -216,7 +271,7 @@ def publish_once(config):
             directory.mkdir(parents=True, exist_ok=True)
             (directory / "report.json").write_text(content)
             out = io.StringIO()
-            writer = csv.DictWriter(out, fieldnames=["backend", "length", "uid", "arm", "status", "client_ttft_ms", "prefill_to_logits_ms", "pure_engine_prefill_ms"])
+            writer = csv.DictWriter(out, fieldnames=["backend", "length", "uid", "arm", "status", "client_ttft_ms", "prefill_to_logits_ms", "pure_engine_prefill_ms", "validation_passed"])
             writer.writeheader()
             writer.writerows({key: row.get(key) for key in writer.fieldnames} for row in report["samples"])
             (directory / "samples.csv").write_text(out.getvalue())

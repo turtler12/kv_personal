@@ -11,6 +11,7 @@ import argparse
 import fcntl
 import json
 import os
+import signal
 import subprocess as sp
 import time
 import urllib.request
@@ -44,12 +45,15 @@ def base_command(config, profile_dir, devices):
     extra_mounts = ["-v", config["early_checkpoint"] + ":/early24:ro"] if "early_checkpoint" in config else []
     if "development_plan" in config:
         extra_mounts += ["-v", config["development_plan"] + ":/development.json:ro"]
-    return ["sudo", "-n", "docker", "run", "--ipc=host", "--uts=host", "--network=host", "--gpus", '"device=' + devices + '"',
+    command = ["sudo", "-n", "docker", "run", "--ipc=host", "--uts=host", "--network=host", "--gpus", '"device=' + devices + '"',
             "-v", config["code"] + ":/work:ro", "-v", config["models"] + ":/models:ro",
             *extra_mounts, "-v", config["checkpoint"] + ":/checkpoint:ro", "-v", str(profile_dir) + ":/result",
             "-v", config["inputs"] + ":/inputs.jsonl:ro", "-v", config["overnight_inputs"] + ":/overnight.jsonl:ro",
             "-e", "PYTHONPATH=/work", "-e", "HF_HUB_OFFLINE=1", "-e", "TRANSFORMERS_OFFLINE=1",
             "-e", "OMP_NUM_THREADS=4", "-w", "/work", "--entrypoint", "python3"]
+    if config.get("kernel_cache"):
+        command[4:4] = ["-v", config["kernel_cache"] + ":/root/.cache/flashinfer"]
+    return command
 
 
 def ready(port, cid, deadline):
@@ -133,6 +137,10 @@ def run_profile(config, spec, root):
 
 
 def main():
+    def terminate(*_):
+        raise SystemExit("owned timing supervisor received termination")
+    for event in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(event, terminate)
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--config", type=Path, required=True)
     args = p.parse_args()
