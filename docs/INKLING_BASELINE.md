@@ -147,6 +147,17 @@ Three mapped requests completed per length. The two-region route used Mini TP4, 
 
 Only 1K yielded a paired receiver-clock prefill ratio (native/mapped **0.01284**). On longer native prompts the timing hook fired once per chunk but saved only its first timestamp. Those terminal prefill ratios are unavailable. Their paired client TTFT timestamps remain valid. Raw samples, per-length medians and strictly paired ratios are in the run’s R2 `timing-comparison/` snapshots. The faster single-node 32K route is reported separately.
 
+### Completed overnight sweep
+
+All three arms completed the same three frozen prompts at each length. Native Mini and Small ran separately, each on eight H100s with 4,096-token chunks. The mapped pipeline kept its two-host placement and 1,024-token chunks. The native engine counters verified the full number of uncached input tokens and one output per request. At the maximum length this used all 1,048,576 model positions. The table gives medians in seconds.
+
+| Input tokens | Mini engine prefill | Small engine prefill | Mapped start to logits | Mini client TTFT | Small client TTFT | Mapped client TTFT |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 524,288 | 24.401 | 44.586 | 805.752 | 24.527 | 44.654 | 806.272 |
+| 1,048,575 | 78.554 | 149.978 | 1,698.121 | 78.802 | 150.107 | 1,699.219 |
+
+At maximum context, Mini’s native prefill with equal TP was 1.91× faster than Small’s. On the two-host path, the mapper wrote 34.55 GB of translated shards for transport. Upload, hashing and publication took a median **978.6 seconds**, and mapping itself took **153.0 seconds**. The measured translated TTFT was **11.3× longer** than standalone Small’s at that length. Across the pilot, all 30 scheduled mapped timings succeeded; none established a prefill speedup. See R2 `timing-figures/component-samples.csv` for each stage and request.
+
 ## Run from the repository root
 
 The [training supervisor](../scripts/inkling_day1_supervisor.py) accepts separate `capture-small` and `assemble-fit` stages. It verifies the document, token positions, model identity and file hashes before fitting. The [staged evaluator](../kvt_vllm/inkling_pilot.py) runs held-out selection and mapped QA with explicit native suffixes. The [native answer importer](../scripts/inkling_reuse_natives.py) checks prompt and deployment provenance before joining the original native generations to the mapped output. The [resident timing client](../kvt_vllm/inkling_online.py) times a single cold request through the donor, mapper, handoff and Small's first output token. Disk-based staged generation has a separate timing record.
