@@ -1,0 +1,16 @@
+{
+  "format": "inkling-posthoc-structural-dispatch-freeze-v1",
+  "frozen_utc": "2026-12-08T17:36:11.094604+00:00",
+  "historical_timing_clocks_not_substitutable": true,
+  "known_prior_observations": "Aggregate v2 development service48/49 retained; v1 long3/3; v2 VT128 cap loss. No newly joined case scores before this freeze.",
+  "no_new_gpu_or_holdout": true,
+  "original_lexical_router_unchanged": true,
+  "parameter_sweep": false,
+  "rule": "v2 iff an existing rare query phrase of at least two words occurs in two distinct original 128-token context cells; otherwise v1",
+  "source_sha256": {
+    "kvt_vllm/inkling_linked_anchors.py": "f3f485d7a8a4f03099c6beeec56b4d6c1e27e708117278fc2652256b2582d0fe",
+    "kvt_vllm/inkling_linked_dispatch.py": "1f3b765a2660636f764180bba3f8fd59a09793ac39c865e179adacc8064e621f",
+    "kvt_vllm/inkling_linked_evidence.py": "6cfc8e81fbab18a2df20b919f6f7add5eb0b208a675fb5b81dc552b0048711fe",
+    "scripts/inkling_lexical_route.py": "9ffc9e9c0f7ed0ed6e6fc66fea9e2b182318fee5b32c22911cb12bd3ebed27a4"
+  }
+}
