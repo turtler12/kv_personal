@@ -55,9 +55,17 @@ Both native arms completed the same 24 cold timing trials. Each cell is the medi
 | 131,072 | 9.204 s | 4.421 s | 9.225 s | 4.448 s |
 | 262,144 | 28.956 s | 11.707 s | 29.000 s | 11.752 s |
 
-**The one-GPU Mini donor already takes longer than native TP8 Small at every measured length.** At 256K it spends 28.96 seconds reading a prefix Small finishes in 11.71 seconds. Try Mini with four and eight GPUs on the same token IDs. Measure the full transfer on a resident deployment, with the donor hardware, GPU memory reservations, data movement and receiver tail included. A sharded donor needs to beat 11.71 seconds by enough to pay for those steps.
+**Sharding Mini changed the result.** On the same 256K prompt, native Mini took 9.872 seconds on four GPUs and 8.010 seconds on eight. Native Small took 11.707 seconds on eight. In the pilot's four-GPU donor layout that leaves 1.835 seconds for capture, mapping, transfer and the receiver tail to break even. The one-GPU Mini median at this length was 28.956 seconds.
 
-Use the six remaining diagnostic requests per native arm deliberately. For Mini, reuse one frozen prompt at each of 32K, 128K and 256K on both four and eight GPUs. For Small, time six native requests with the same placement as the live translated service. Together with the 64 quality questions, 24 daytime timings and six overnight timings, that gives at most 100 primary requests per native arm. The frozen overnight inputs contain three prompts at 524,288 and three at 1,048,575 tokens. The longer input plus its one generated token fills the model's context limit. Report actual capacity failures and label any change in tensor parallelism or prefill chunk size.
+| Prompt tokens | Mini TP4 prefill | Mini TP8 prefill | Small TP8 prefill | Time available for handoff with Mini TP4 |
+| ---: | ---: | ---: | ---: | ---: |
+| 32,768 | 0.687 s | 0.597 s | 0.852 s | 0.165 s |
+| 131,072 | 3.630 s | 3.003 s | 4.421 s | 0.791 s |
+| 262,144 | 9.872 s | 8.010 s | 11.707 s | 1.835 s |
+
+Each row uses one hash-matched, uncached prompt per layout. Mini and Small ran on separate H100 SXM hosts. All six additional Mini requests passed engine-counter verification. The raw data and comparison are under the run's `native-mini-sharded-diagnostic/` R2 prefix. The resident experiment measures what portion of that time the complete handoff consumes.
+
+For Small, time six native requests with the same placement as the live translated service. Together with the 64 quality questions, 24 daytime timings and six overnight timings, that gives at most 100 primary requests per native arm. The frozen overnight inputs contain three prompts at 524,288 and three at 1,048,575 tokens. The longer input plus its one generated token fills the model's context limit. Report actual capacity failures and label any change in tensor parallelism or prefill chunk size.
 
 For overnight scheduling, fitting separate linear-plus-quadratic time curves through each model's last two measured lengths gives about **100 seconds at 512K and six minutes at 1M for Mini**, and about **35 seconds and two minutes for Small**. Three trials at each length would take about 31 minutes for both native arms combined if the engines fit the longer contexts and maintain similar kernel efficiency. The transferred path and any changes needed to fit the larger caches require their own timing.
 
