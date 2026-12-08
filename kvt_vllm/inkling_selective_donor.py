@@ -124,7 +124,9 @@ def selected_job(job, tokenizer, selection, *, policy=POLICY):
     _require(end - head >= 1024 and end < len(ids), "selected source requires long original context")
     evidence = selection["ranges"]
     available = complement(head, end, evidence)
-    source_spans = representative_spans(available, selection["ranking"], 2048 - head - (len(ids) - end))
+    donor_budget = policy["donor_total_budget"]
+    _require(0 < donor_budget <= 2048, "invalid bounded donor token budget")
+    source_spans = representative_spans(available, selection["ranking"], donor_budget - head - (len(ids) - end))
     source_context = [t for a, b in source_spans for t in ids[a:b]]
     donor_ids = ids[:head] + source_context + ids[end:]
     context_end = head + len(source_context)
@@ -372,7 +374,7 @@ def capture(args, plan, root):
 
 
 @torch.inference_mode()
-def map_memory(args, plan, root, *, policy=POLICY):
+def map_memory(args, plan, root, *, policy=POLICY, reuse_completed=False):
     capture_index = json.loads((root / "mini/capture.json").read_text())
     _require(
         capture_index["complete"] and capture_index["plan_sha256"] == plan["plan_sha256"],
@@ -397,8 +399,43 @@ def map_memory(args, plan, root, *, policy=POLICY):
         )
         adapter_id = digest([adapter_id, learned.digest])
     report = dict(plan_sha256=plan["plan_sha256"], mapper_digest=adapter_id, items={})
+    if reuse_completed and (root / "mapping.json").exists():
+        report = json.loads((root / "mapping.json").read_text())
+        _require(
+            report["plan_sha256"] == plan["plan_sha256"]
+            and report["mapper_digest"] == adapter_id
+            and set(report["items"]) <= {job["uid"] for job in plan["items"]},
+            "resume mapping lineage changed",
+        )
     for job in plan["items"]:
         validate_job(job)
+        if reuse_completed:
+            artifact = "mapped-" + digest([adapter_id, job["memory"], small["identity"]])
+            if job["uid"] in report["items"]:
+                entry = report["items"][job["uid"]]
+                _require(
+                    entry["artifact"] == artifact
+                    and entry["translation"]["mapper_sha256"] == adapter_id
+                    and entry["translation"]["memory"] == job["memory"]
+                    and entry["translation"]["source_input_ids_sha256"] == digest(job["selective"]["donor_input_ids"]),
+                    "completed map differs from frozen source",
+                )
+                ranks = verify_ranks(
+                    root / "small",
+                    artifact,
+                    small["identity"],
+                    job["prefix_length"],
+                    digest(job["boundary"]["input_ids"][: job["prefix_length"]]),
+                    small["identity"]["world"],
+                )
+                _require(ranks == entry["rank_receipts"], "completed map receipts changed")
+                continue
+            partial = list((root / "small").glob(artifact + ".rank*"))
+            if partial:
+                archive = root / "incomplete-map-recovery" / artifact
+                archive.mkdir(parents=True, exist_ok=False)
+                for path in partial:
+                    path.rename(archive / path.name)
         started = time.perf_counter()
         m = job["memory"]
         ids = job["selective"]["donor_input_ids"]
