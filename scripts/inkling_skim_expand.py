@@ -225,6 +225,7 @@ def wait_gate(config, root):
             verdict = evaluate(initial, freeze, mapped[0], control[0])
             verdict.update(mapped_official_receipt=mapped[1], control_official_receipt=control[1])
             save(root / "quality-gate.json", verdict)
+            save(root / "results/expansion-release.json", verdict)
             return verdict["passed"]
         save(root / "status.json", dict(stage="waiting_for_verified_initial4_expansion_gate", new_model_requests=0))
         time.sleep(30)
@@ -292,6 +293,14 @@ def completed(root):
         costs = source_cost_receipt(job, source, POLICY)
         if any(entry["translation"].get(k) != v for k, v in costs.items()):
             raise ValueError("lost true source work proof")
+        source_ranks = verify_ranks(
+            root / "mini",
+            source["artifact"],
+            entry["translation"]["source_identity"],
+            len(source["input_ids"]),
+            digest(source["input_ids"]),
+            entry["translation"]["source_identity"]["world"],
+        )
         prefix = job["boundary"]["input_ids"][: job["prefix_length"]]
         receipts = verify_ranks(
             root / "small", entry["artifact"], entry["translation"]["target_identity"], len(prefix), digest(prefix), 8
@@ -323,6 +332,7 @@ def completed(root):
             source_request_id=source["request_id"],
             skim_request_id=source["skim"]["request_id"],
             mapped_rank_sha256=[r["sha256"] for r in receipts],
+            source_rank_sha256=[r["sha256"] for r in source_ranks],
             batch_size=8 if position < 24 else 4,
         )
     save(

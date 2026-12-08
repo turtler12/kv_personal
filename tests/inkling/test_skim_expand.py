@@ -138,8 +138,15 @@ def test_completion_requires_exact_paired_batches_and_every_actual_rank(tmp_path
     captures = {}
     mapped = {}
     for i, j in enumerate(jobs):
-        captures[j["uid"]] = dict(request_id="full" + str(i), skim=dict(request_id="skim" + str(i)))
-        entry = dict(artifact="mapped" + str(i), translation=dict(target_identity=dict(world=8)))
+        captures[j["uid"]] = dict(
+            request_id="full" + str(i),
+            skim=dict(request_id="skim" + str(i)),
+            artifact="source" + str(i),
+            input_ids=[1, 2, 3],
+        )
+        entry = dict(
+            artifact="mapped" + str(i), translation=dict(target_identity=dict(world=8), source_identity=dict(world=1))
+        )
         mapped[j["uid"]] = entry
         for arm in ("mapped_replay", "evidence_only"):
             ids = j["boundary"]["input_ids"] if arm == "mapped_replay" else j["replay"]["compressed_input_ids"]
