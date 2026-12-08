@@ -114,6 +114,14 @@ def selective_job(job, tokenizer):
         end - head >= 1024 and end < len(ids), "selective architecture requires long original context and question"
     )
     selection = lexical_evidence(ids, head, end, tokenizer)
+    return selected_job(job, tokenizer, selection)
+
+
+def selected_job(job, tokenizer, selection, *, policy=POLICY):
+    """Build the unchanged bounded-source geometry from an explicit selector."""
+    original = job["boundary"]
+    ids, head, end = original["input_ids"], original["native_head_tokens"], job["prefix_length"]
+    _require(end - head >= 1024 and end < len(ids), "selected source requires long original context")
     evidence = selection["ranges"]
     available = complement(head, end, evidence)
     source_spans = representative_spans(available, selection["ranking"], 2048 - head - (len(ids) - end))
@@ -156,7 +164,7 @@ def selective_job(job, tokenizer):
         prompt_tokens=len(actual_ids),
         mapped_context_tokens=32,
         native_suffix_tokens=len(suffix),
-        prompt_sha256=digest([original["prompt_sha256"], POLICY, actual_ids]),
+        prompt_sha256=digest([original["prompt_sha256"], policy, actual_ids]),
         rendered_prompt_sha256=text_hash(actual_ids),
     )
     actual = pilot._job(
@@ -180,7 +188,7 @@ def selective_job(job, tokenizer):
         pooling="32 arithmetic means over actual selective-donor positions; excludes source question rows",
     )
     actual["selective"] = dict(
-        policy=POLICY,
+        policy=policy,
         donor_input_ids=donor_ids,
         donor_input_ids_sha256=digest(donor_ids),
         original_input_ids_sha256=digest(ids),
@@ -202,7 +210,7 @@ def selective_job(job, tokenizer):
         source_transitions_changed=True,
         source_future_lookahead=False,
         source_state_scope="causal changed selective input, not native full-context states",
-        no_full_donor_or_attention_artifacts=True,
+        no_full_donor_or_attention_artifacts=not policy["source_attention_used"],
     )
     validate_job(actual)
     return actual
@@ -362,7 +370,7 @@ def capture(args, plan, root):
 
 
 @torch.inference_mode()
-def map_memory(args, plan, root):
+def map_memory(args, plan, root, *, policy=POLICY):
     capture_index = json.loads((root / "mini/capture.json").read_text())
     _require(
         capture_index["complete"] and capture_index["plan_sha256"] == plan["plan_sha256"],
@@ -374,7 +382,18 @@ def map_memory(args, plan, root):
     raw = json.loads((args.checkpoint / "index.json").read_text())
     provenance = raw["run"]["provenance"]
     index = _check_index(args.checkpoint, provenance)
-    adapter_id = digest([POLICY, file_digest(args.checkpoint / "index.json")])
+    adapter_id = digest([policy, file_digest(args.checkpoint / "index.json")])
+    learned = None
+    if getattr(args, "replay_aware_pool", None):
+        from kvt_vllm.inkling_distilled_pool import DistilledPool, pool_rows
+
+        learned = DistilledPool(
+            args.replay_aware_pool,
+            args.checkpoint / "index.json",
+            [i for i, spec in enumerate(target) if spec["window"] is None],
+            expected_format="inkling-replay-aware-pooling-v1",
+        )
+        adapter_id = digest([adapter_id, learned.digest])
     report = dict(plan_sha256=plan["plan_sha256"], mapper_digest=adapter_id, items={})
     for job in plan["items"]:
         validate_job(job)
@@ -409,19 +428,23 @@ def map_memory(args, plan, root):
                 neighbors == source_visits(mapping._layout(sig), mapping._layout(target), visit),
                 "wrong selective source visits",
             )
+            if learned:
+                scores = learned.scores(source, neighbors[0], visit)
+                embedding = pool_rows(emb["embeddings"].flatten(1), m["bins"], scores)
+            else:
+                embedding = e
             rows = []
             for v in neighbors:
                 _require(
                     sig[v]["window"] is None and all(s["snapshot"]["states"][v]["kv_start"] == 0 for s in source),
                     "selective source global history absent",
                 )
-                rows.append(
-                    pool(
-                        torch.cat([s["snapshot"]["states"][v]["groups"][state].flatten(1) for s in source], dim=1),
-                        m["bins"],
-                    )
-                )
-            pred = (torch.cat([*rows, e], dim=1) @ value["W"]).bfloat16()
+                native_rows = torch.cat([s["snapshot"]["states"][v]["groups"][state].flatten(1) for s in source], dim=1)
+                rows.append(pool_rows(native_rows, m["bins"], scores) if learned else pool(native_rows, m["bins"]))
+            pred = torch.cat([*rows, embedding], dim=1) @ value["W"]
+            if learned:
+                pred = learned.calibrate(pred, state, visit)
+            pred = pred.bfloat16()
             _require(bool(pred.isfinite().all()), "nonfinite selective projection")
             predictions[key] = pred
         prefix = job["boundary"]["input_ids"][: job["prefix_length"]]
@@ -451,6 +474,8 @@ def map_memory(args, plan, root):
             local_conv_initialization="zero_then_native_suffix_repair",
             native_head_capture_reused=True,
         )
+        if learned:
+            receipt["replay_aware_pool_sha256"] = learned.digest
         envelopes = []
         for state in states:
             state["translation"] = receipt
@@ -477,6 +502,7 @@ def main():
     p.add_argument("--batch-tokens", type=int, default=1024)
     p.add_argument("--gpu-memory-utilization", type=float, default=0.85)
     p.add_argument("--max-model-len", type=int)
+    p.add_argument("--replay-aware-pool", type=Path)
     a = p.parse_args()
     native = json.loads(a.plan.read_text())
     if a.command == "prepare":

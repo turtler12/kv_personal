@@ -19,7 +19,7 @@ def correct(rows, params, state):
 
 
 class DistilledPool:
-    def __init__(self, directory, base_index, visits):
+    def __init__(self, directory, base_index, visits, *, expected_format="inkling-query-distilled-pooling-v1"):
         import json
 
         from kvt_vllm.inkling_worker import _require
@@ -29,7 +29,7 @@ class DistilledPool:
         idx = json.loads(path.read_text())
         _require(
             idx["complete"]
-            and idx["format"] == "inkling-query-distilled-pooling-v1"
+            and idx["format"] == expected_format
             and idx["base_index_sha256"] == file_digest(base_index),
             "wrong distilled pooling checkpoint",
         )

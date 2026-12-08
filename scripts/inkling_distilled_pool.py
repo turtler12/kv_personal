@@ -26,12 +26,13 @@ def relative_bias(relative, bases, differences):
     )
 
 
-def example(root, doc, manifest, visit, weights, probes, shared):
+def example(root, doc, manifest, visit, weights, probes, shared, *, replay_aware=False):
     # Use genuine causal queries from the final quarter, and preceding keys from the first three quarters.
     end = 3 * probes[0]["length"] // 4
     idx = torch.where(shared["positions"] < end)[0]
     slots = 32
-    idx = idx[: len(idx) // slots * slots]
+    multiple = 2 * slots if replay_aware else slots
+    idx = idx[: len(idx) // multiple * multiple]
     assert len(idx) >= slots and len(idx) % slots == 0
     states = {}
     for state, w in weights.items():
@@ -53,6 +54,10 @@ def example(root, doc, manifest, visit, weights, probes, shared):
     rel = torch.stack([e["relative"][keep] for e in entries]).float()
     bases = probes[0]["bases"][visit].float()
     pos = shared["positions"][idx]
+    if replay_aware:
+        from scripts.inkling_replay_pool_loss import with_replay
+
+        return with_replay(states, q, rel, bases, sinks, pos, qp, end, doc["id"])
     native_bias = relative_bias(rel, bases, qp[:, None] - pos[None])
     # For the same suffix, replacing the first end tokens with 32 virtual slots shifts its position.
     compact_bias = relative_bias(rel, bases, (slots + qp - end)[:, None] - torch.arange(slots)[None])
@@ -71,7 +76,11 @@ def loss(row, params):
         values = row[state].unflatten(0, (32, -1))
         return correct(torch.einsum("nm,nmhd->nhd", score, values), params, state)[None]
 
-    lp, out = read_attention(row["q"], project("cached_k"), project("cached_v"), row["bias"], row["sinks"])
+    key, value = project("cached_k"), project("cached_v")
+    if "evidence_k" in row:
+        key = torch.cat((key, row["evidence_k"]), 1)
+        value = torch.cat((value, row["evidence_v"]), 1)
+    lp, out = read_attention(row["q"], key, value, row["bias"], row["sinks"])
     mass = row["mass"]
     kl = (mass * (mass.clamp_min(1e-20).log() - lp)).sum(-1).mean()
     rel = (out - row["target"]).square().mean() / row["target"].square().mean().clamp_min(1e-5)
@@ -106,7 +115,7 @@ def fit(a):
         )
         probes = [torch.load(f, mmap=True, weights_only=True) for f in files]
         assert receipt["prompt_sha256"] == digest(s["small_input_ids"][: probes[0]["length"]].tolist())
-        return example(root, doc, m, visit, weights, probes, s)
+        return example(root, doc, m, visit, weights, probes, s, replay_aware=bool(a.replay_aware_from))
 
     scores = {}
     files = {}
@@ -127,7 +136,15 @@ def fit(a):
         def freeze(params):
             return {k: v.detach().clone() for k, v in params.items()}
 
-        before = metrics(hold, params)
+        zero = freeze(params)
+        prior = None
+        if a.replay_aware_from:
+            from kvt_vllm.inkling_distilled_pool import DistilledPool
+
+            parent = DistilledPool(a.replay_aware_from, a.base / "index.json", range(5, 48, 6))
+            prior = parent.weights[visit]
+            if metrics(tune, prior)[0] < metrics(tune, zero)[0]:
+                params.load_state_dict(prior)
         best = metrics(tune, params)[0]
         chosen = freeze(params)
         opt = torch.optim.AdamW(params.parameters(), lr=0.015, weight_decay=0.002)
@@ -142,8 +159,11 @@ def fit(a):
             cur = metrics(tune, params)[0]
             if cur < best:
                 best, chosen = cur, freeze(params)
+        before = metrics(hold, zero)
         after = metrics(hold, chosen)
         scores[visit] = dict(holdout_mean_baseline=before, holdout_mean_distilled=after, selected_tune_loss=best)
+        if prior is not None:
+            scores[visit]["holdout_mean_isolated_prior"] = metrics(hold, prior)
         p = a.output / f"visit-{visit}.pt"
         atomic_save(p, chosen, tensor=True)
         files[visit] = dict(path=p.name, sha256=file_digest(p))
@@ -151,7 +171,15 @@ def fit(a):
     atomic_save(
         a.output / "index.json",
         dict(
-            format="inkling-query-distilled-pooling-v1",
+            format="inkling-replay-aware-pooling-v1" if a.replay_aware_from else "inkling-query-distilled-pooling-v1",
+            **(
+                dict(
+                    parent_index_sha256=file_digest(a.replay_aware_from / "index.json"),
+                    evidence_proxy="native original-context sampled KV; half the source replayed in ordered spans; other half pooled; stride-weighted softmax; real bounded donor evaluated separately",
+                )
+                if a.replay_aware_from
+                else {}
+            ),
             complete=True,
             base_index_sha256=file_digest(a.base / "index.json"),
             weights=files,
@@ -169,5 +197,10 @@ if __name__ == "__main__":
     for key in ("train", "test", "joint", "base", "queries", "output"):
         p.add_argument("--" + key, type=Path, required=True)
     p.add_argument("--threads", type=int, default=8)
+    p.add_argument(
+        "--replay-aware-from",
+        type=Path,
+        help="train with replay competition and compare the earlier isolated-slot checkpoint",
+    )
     p.add_argument("--epochs", type=int, default=12)
     fit(p.parse_args())
