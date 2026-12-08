@@ -55,3 +55,36 @@ def test_release_intent_is_published_before_sealed_download(tmp_path, monkeypatc
     monkeypatch.setattr(run, "command", download)
     with pytest.raises(RuntimeError, match="intentionally halted"):
         runner.execute({"freeze_sha256": "a" * 64})
+
+
+@pytest.mark.parametrize("tamper", [False, True])
+def test_ledger_file_bytes_and_canonical_object_are_independently_pinned(tmp_path, monkeypatch, tamper):
+    import tarfile
+
+    body = {"tokens": [3, 5]}
+    canonical = run.digest(body)
+    (tmp_path / "confirmation-tokens.json").write_text(
+        json.dumps({"tokens": [9] if tamper else body["tokens"], "ledger_sha256": canonical}, indent=2)
+    )
+    archive = tmp_path / "panel.tar"
+    names = ["confirmation-tokens.json", "confirmation.json", "quality-config.json", "scorer-pins.json"]
+    with tarfile.open(archive, "w") as stream:
+        for name in names:
+            path = tmp_path / name
+            if not path.exists():
+                path.write_text("{}")
+            stream.add(path, arcname=name)
+    monkeypatch.setattr(run, "ARCHIVE_SHA", run.sha(archive))
+    monkeypatch.setattr(run, "SEALED_LEDGER_SHA256", canonical)
+    monkeypatch.setattr(run, "SEALED_LEDGER_FILE_SHA256", run.sha(tmp_path / names[0]))
+    monkeypatch.setattr(run, "SEALED_MANIFEST_FILE_SHA256", run.sha(tmp_path / names[1]))
+    config = {"quality_config_sha256": run.sha(tmp_path / names[2]), "scorer_pins_sha256": run.sha(tmp_path / names[3])}
+    freeze = {"quality_qualified": True, "speed_qualified": True, "runtime_config": config}
+    destination = tmp_path / "sealed"
+    if tamper:
+        with pytest.raises(ValueError, match="canonical ledger"):
+            run.extract_released(archive, destination, freeze)
+        assert not destination.exists()
+    else:
+        run.extract_released(archive, destination, freeze)
+        assert all((destination / n).read_bytes() == (tmp_path / n).read_bytes() for n in names)
