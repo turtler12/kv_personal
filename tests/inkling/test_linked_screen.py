@@ -11,7 +11,7 @@ def test_runtime_bundle_has_only_original_inputs_and_predicted_geometry(monkeypa
 
     job = dict(uid="original", boundary=dict(input_ids=[1, 2, 3]))
     plan = dict(items=[job])
-    monkeypatch.setattr(screen, "jobs", lambda p: {"original": job})
+    monkeypatch.setattr(screen, "jobs", lambda p, window: {"original": job})
     seen = []
 
     def select(value, tokenizer):
@@ -45,12 +45,12 @@ def test_baseline_copy_rejects_mutated_source_before_any_model_work(tmp_path, mo
         files={n: screen.sha(preliminary / n) for n in ("source-hashes.json", "paired.jsonl")},
     )
     screen.save(preliminary / "verified.json", receipt)
-    monkeypatch.setattr(screen, "BASELINE_RECEIPT", screen.sha(preliminary / "verified.json"))
-    screen.copy_baseline(preliminary, original, output)
+    receipt_sha = screen.sha(preliminary / "verified.json")
+    screen.copy_baseline(preliminary, original, output, receipt_sha)
     assert screen.sha(output / "source/native.json") == screen.sha(original / "native.json")
     (original / "native.json").write_text('{"immutable":false}')
     with pytest.raises(ValueError, match="original native evidence"):
-        screen.copy_baseline(preliminary, original, output)
+        screen.copy_baseline(preliminary, original, output, receipt_sha)
 
 
 def test_failed_cpu_audit_never_acquires_gpu_or_launches(tmp_path, monkeypatch):
@@ -84,7 +84,7 @@ def test_private_archive_keeps_baseline_receipt_and_raw_metrics(tmp_path, monkey
             return 0
 
     monkeypatch.setattr(screen.sp, "Popen", lambda *a, **k: Download())
-    screen.publish(dict(archive="r2:private/linked", source_revision="pin"), tmp_path)
+    screen.publish(dict(archive="r2:private/linked", source_revision="pin", profiles=[{"length": 65536}]), tmp_path)
     with tarfile.open(tmp_path / "linked-evidence.tar.gz") as tf:
         assert set(tf.getnames()) == {"baseline/verified.json", "baseline/raw.metrics.gz"}
     receipt = json.loads((tmp_path / "verified.json").read_text())

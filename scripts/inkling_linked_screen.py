@@ -28,6 +28,26 @@ SCOPE = "linked-evidence-64k-repair-screen-v1"
 WINDOW = 65536
 
 
+FOLLOWUP_SHA = "f579eced9df5c0bb362c000bccfda233a1c7c29f84ebb3afcf6858b5e4e64ce3"
+
+
+def verify_followup(root, bundle, window):
+    manifest = root / "long6-freeze.json"
+    if window not in {131072, 262144} or sha(manifest) != FOLLOWUP_SHA:
+        raise ValueError("unregistered linked transfer window")
+    frozen = {
+        uid: {k: ref[k] for k in ("donor", "receiver", "control", "spans")}
+        for uid, ref in read(manifest)["cases"].items()
+        if ref["window"] == window
+    }
+    if len(frozen) != 3 or frozen != bundle["freeze"]:
+        raise ValueError("candidate geometry differs from the predeclared long6 cases")
+
+
+def scope_at(window):
+    return SCOPE if window == WINDOW else "linked-evidence-long6-v1"
+
+
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -40,25 +60,25 @@ def read(path):
     return json.loads(Path(path).read_text())
 
 
-def jobs(plan):
+def jobs(plan, window=WINDOW):
     if plan["plan_sha256"] != PLAN or digest({k: v for k, v in plan.items() if k != "plan_sha256"}) != PLAN:
         raise ValueError("original long9 plan changed")
-    chosen = [j for j in plan["items"] if j["declared_window"] == WINDOW]
+    chosen = [j for j in plan["items"] if j["declared_window"] == window]
     if (
         len(plan["items"]) != 9
         or len(chosen) != 3
         or {j["source_task"] for j in chosen} != {"niah_single_1", "vt", "fwe"}
     ):
-        raise ValueError("not the unchanged canonical64K triplet")
+        raise ValueError("not the unchanged canonical window triplet")
     return {j["uid"]: j for j in chosen}
 
 
-def freeze_bundle(original, tokenizer):
+def freeze_bundle(original, tokenizer, window=WINDOW):
     from kvt_vllm.inkling_linked_evidence import select
 
     plan = original["plan"]
     frozen = {}
-    for uid, job in jobs(plan).items():
+    for uid, job in jobs(plan, window).items():
         actual = select(job, tokenizer)
         frozen[uid] = dict(
             donor=digest(actual["selective"]["donor_input_ids"]),
@@ -66,12 +86,12 @@ def freeze_bundle(original, tokenizer):
             control=digest(actual["replay"]["compressed_input_ids"]),
             spans=actual["memory"]["native_evidence_spans"],
         )
-    return dict(plan=plan, freeze=frozen, windows=[WINDOW])
+    return dict(plan=plan, freeze=frozen, windows=[window])
 
 
-def copy_baseline(preliminary, original, destination):
+def copy_baseline(preliminary, original, destination, receipt_sha=BASELINE_RECEIPT):
     """Copy only bytes pinned by the already published original64K receipt."""
-    if sha(preliminary / "verified.json") != BASELINE_RECEIPT:
+    if sha(preliminary / "verified.json") != receipt_sha:
         raise ValueError("foreign preliminary native receipt")
     receipt = read(preliminary / "verified.json")
     if not receipt.get("readback_verified") or not receipt.get("preliminary"):
@@ -93,13 +113,13 @@ def copy_baseline(preliminary, original, destination):
     return hashes
 
 
-def baseline_records(root, plan):
+def baseline_records(root, plan, window=WINDOW, receipt_sha=BASELINE_RECEIPT):
     from scripts.inkling_confirmation_length import verify_stock
     from scripts.inkling_confirmation_release import MINI_REVISION, SMALL_REVISION
     from scripts.inkling_long_quality_score import scored_answer, verify_mapped_answer
 
     receipt = read(root / "verified.json")
-    if sha(root / "verified.json") != BASELINE_RECEIPT or not receipt["readback_verified"]:
+    if sha(root / "verified.json") != receipt_sha or not receipt["readback_verified"]:
         raise ValueError("baseline receipt changed")
     for name, expected in receipt["files"].items():
         if sha(root / name) != expected:
@@ -115,12 +135,12 @@ def baseline_records(root, plan):
             members[name] = p.read_bytes()
     if members["runtime-only.json"]["plan"] != plan:
         raise ValueError("candidate and native original plans differ")
-    selected = jobs(plan)
+    selected = jobs(plan, window)
     rows = [json.loads(line) for line in (root / "paired.jsonl").read_text().splitlines() if line.strip()]
     if len(rows) != 3 or {r["uid"] for r in rows} != set(selected):
         raise ValueError("baseline triplet incomplete")
-    deployment = members[f"profiles/{WINDOW}/measurements/deployment.json"]
-    clocks, stock = verify_stock(members, selected, PLAN, WINDOW, deployment["small"]["hostname"])
+    deployment = members[f"profiles/{window}/measurements/deployment.json"]
+    clocks, stock = verify_stock(members, selected, PLAN, window, deployment["small"]["hostname"])
     for row in rows:
         job = selected[row["uid"]]
         uid = job["uid"]
@@ -133,12 +153,12 @@ def baseline_records(root, plan):
             answer = row["answers"][arm]
             raw = answer["raw_request"]
             if arm == "routed":
-                source = f"profiles/{WINDOW}/measurements/" + digest([uid, "answer", "routed"]) + ".json"
+                source = f"profiles/{window}/measurements/" + digest([uid, "answer", "routed"]) + ".json"
                 frozen = members["runtime-only.json"]["routes"]
                 ids = verify_mapped_answer(raw, frozen["routes"][uid], digest([frozen["donor_policy"], CHECKPOINT]))
             else:
                 source = (
-                    f"standalone/{WINDOW}/{arm}/measurements/" + digest([uid, "answer", "standalone-" + arm]) + ".json"
+                    f"standalone/{window}/{arm}/measurements/" + digest([uid, "answer", "standalone-" + arm]) + ".json"
                 )
                 ids = job["boundary"]["input_ids"]
             if raw != members[source]:
@@ -155,7 +175,7 @@ def baseline_records(root, plan):
     return {r["uid"]: r for r in rows}, stock
 
 
-def prepare(original, preliminary, tokenizer, output):
+def prepare(original, preliminary, tokenizer, output, window=WINDOW, receipt_sha=BASELINE_RECEIPT):
     from tokenizers import Tokenizer
 
     from kvt_vllm.inkling_linked_evidence import POLICY
@@ -163,25 +183,27 @@ def prepare(original, preliminary, tokenizer, output):
     tok = Tokenizer.from_file(str(tokenizer))
     tok.no_padding()
     tok.no_truncation()
-    bundle = freeze_bundle(read(original / "runtime-only.json"), tok)
+    bundle = freeze_bundle(read(original / "runtime-only.json"), tok, window)
+    if window != WINDOW:
+        verify_followup(output, bundle, window)
     path = output / "runtime-only.json"
     if path.exists() and read(path) != bundle:
         raise ValueError("prepared linked inputs changed")
     save(path, bundle)
-    copy_baseline(preliminary, original, output / "baseline")
-    baseline_records(output / "baseline", bundle["plan"])
+    copy_baseline(preliminary, original, output / "baseline", receipt_sha)
+    baseline_records(output / "baseline", bundle["plan"], window, receipt_sha)
     save(
         output / "quality-gate.json",
         dict(
             valid=True,
-            scope=SCOPE,
+            scope=scope_at(window),
             original_plan_sha256=PLAN,
             runtime_file_sha256=sha(path),
             freeze_sha256=digest(bundle["freeze"]),
             policy=POLICY,
             checkpoint_sha256=CHECKPOINT,
-            original_preliminary_receipt_sha256=BASELINE_RECEIPT,
-            post_hoc_development_repair=True,
+            original_preliminary_receipt_sha256=receipt_sha,
+            post_hoc_development_repair=window == WINDOW,
             sealed_access=False,
             confirmation_release_authority=False,
             new_native_controls=0,
@@ -216,26 +238,31 @@ def score(root, tokenizer):
 
     bundle = read(root / "runtime-only.json")
     gate = read(root / "quality-gate.json")
+    window = bundle["windows"][0]
+    if window != WINDOW:
+        verify_followup(root, bundle, window)
     if (
         sha(root / "runtime-only.json") != gate["runtime_file_sha256"]
         or set(bundle) != {"plan", "freeze", "windows"}
-        or bundle["windows"] != [WINDOW]
+        or bundle["windows"] != [window]
     ):
         raise ValueError("runtime-only freeze changed")
-    selected = jobs(bundle["plan"])
+    selected = jobs(bundle["plan"], window)
     tok = Tokenizer.from_file(str(tokenizer))
     tok.no_padding()
     tok.no_truncation()
-    if freeze_bundle(dict(plan=bundle["plan"]), tok) != bundle:
+    if freeze_bundle(dict(plan=bundle["plan"]), tok, window) != bundle:
         raise ValueError("linked input regeneration differs")
-    originals, stock = baseline_records(root / "baseline", bundle["plan"])
-    directory = root / "profiles" / str(WINDOW) / "measurements"
+    originals, stock = baseline_records(
+        root / "baseline", bundle["plan"], window, gate["original_preliminary_receipt_sha256"]
+    )
+    directory = root / "profiles" / str(window) / "measurements"
     deployment, summary = read(directory / "deployment.json"), read(directory / "summary.json")
     adapter = digest([POLICY, CHECKPOINT])
     if (
         not summary["complete"]
         or summary["plan_sha256"] != PLAN
-        or summary["scope"] != SCOPE
+        or summary["scope"] != scope_at(window)
         or summary["policy"] != POLICY
     ):
         raise ValueError("incomplete or foreign linked screen")
@@ -272,7 +299,7 @@ def score(root, tokenizer):
             if (
                 record["uid"] != uid
                 or record["arm"] != arm
-                or record["scope"] != SCOPE
+                or record["scope"] != scope_at(window)
                 or record["policy"] != POLICY
                 or record["original_input_ids_sha256"] != job["boundary"]["input_ids_sha256"]
             ):
@@ -343,10 +370,10 @@ def score(root, tokenizer):
     save(
         out / "summary.json",
         dict(
-            scope=SCOPE,
+            scope=scope_at(window),
             n=3,
-            declared_window=WINDOW,
-            post_hoc_development_repair=True,
+            declared_window=window,
+            post_hoc_development_repair=window == WINDOW,
             mean_score={a: sum(r["answers"][a]["score"] for r in paired) / 3 for a in arms},
             stock_total_ms=sum(r["stock_client_ttft_ms"] for r in paired),
             linked_total_ms=sum(r["timing"]["client_ttft_ms"] for r in paired),
@@ -407,12 +434,22 @@ def cpu_stage(config, name):
         "/tokenizer.json",
     ]
     if name == "prepare":
-        command += ["--original", "/original", "--preliminary", "/preliminary"]
+        command += [
+            "--original",
+            "/original",
+            "--preliminary",
+            "/preliminary",
+            "--window",
+            str(config["profiles"][0]["length"]),
+            "--receipt-sha",
+            config.get("receipt_sha", BASELINE_RECEIPT),
+        ]
     with (root / (name + ".log")).open("w") as log:
         sp.run(command, stdout=log, stderr=sp.STDOUT, check=True)
 
 
 def publish(config, root):
+    window = config["profiles"][0]["length"]
     archive = root / "linked-evidence.tar.gz"
     if not archive.exists():
         with tarfile.open(archive.with_suffix(".partial"), "w:gz") as tf:
@@ -441,7 +478,7 @@ def publish(config, root):
             sha256=sha(archive),
             bytes=archive.stat().st_size,
             source_revision=config["source_revision"],
-            scope=SCOPE,
+            scope=scope_at(window),
             confirmation_release_authority=False,
             quality_complete=(root / "quality/summary.json").exists(),
             files={
@@ -494,7 +531,7 @@ def run(config):
         with acquire(cfg, root):
             save(root / "status.json", dict(stage="running_three_case_screen"))
             run_profile(cfg, cfg["profiles"][0], root)
-        outcome = read(root / "profiles/65536/outcome.json")
+        outcome = read(root / "profiles" / str(cfg["profiles"][0]["length"]) / "outcome.json")
         if outcome["status"] != "complete":
             raise RuntimeError(outcome)
         save(root / "status.json", dict(stage="gpu_released_scoring"))
@@ -507,13 +544,15 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("mode", choices=["prepare", "score", "run"])
     p.add_argument("--config", type=Path)
+    p.add_argument("--window", choices=[65536, 131072, 262144], default=WINDOW, type=int)
+    p.add_argument("--receipt-sha", default=BASELINE_RECEIPT)
     p.add_argument("--original", type=Path)
     p.add_argument("--preliminary", type=Path)
     p.add_argument("--tokenizer", type=Path)
     p.add_argument("--output", type=Path)
     a = p.parse_args()
     if a.mode == "prepare":
-        prepare(a.original, a.preliminary, a.tokenizer, a.output)
+        prepare(a.original, a.preliminary, a.tokenizer, a.output, a.window, a.receipt_sha)
     elif a.mode == "score":
         score(a.output, a.tokenizer)
     else:

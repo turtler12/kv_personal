@@ -42,8 +42,11 @@ class Service(long.Service, packed.Service):
 
 def measure(args):
     bundle = json.loads(args.inputs.read_text())
+    scope = SCOPE if args.length == 65536 else "linked-evidence-long6-v1"
     _require(
-        set(bundle) == {"plan", "freeze", "windows"} and bundle["windows"] == [65536] and args.length == 65536,
+        set(bundle) == {"plan", "freeze", "windows"}
+        and bundle["windows"] == [args.length]
+        and args.length in (65536, 131072, 262144),
         "unexpected candidate bundle",
     )
     plan = bundle["plan"]
@@ -79,7 +82,7 @@ def measure(args):
             plan_sha256=plan["plan_sha256"],
             implementation_sha256=implementation(),
             policy=POLICY,
-            scope=SCOPE,
+            scope=scope,
             freeze_sha256=digest(bundle["freeze"]),
         ),
     )
@@ -127,11 +130,11 @@ def measure(args):
                     "changed physical candidate inputs",
                 )
                 if arm == "mapped":
-                    result = long.answer_record(result, scope=SCOPE)
+                    result = long.answer_record(result, scope=scope)
             result.update(
                 arm=arm,
                 policy=POLICY,
-                scope=SCOPE,
+                scope=scope,
                 deployment_sha256=digest([mini.metadata, small.metadata, CHECKPOINT, POLICY]),
             )
             name = stem + ".json"
@@ -139,7 +142,7 @@ def measure(args):
             records.append(dict(uid=uid, arm=arm, file=name))
     atomic_write(
         args.output / "summary.json",
-        dict(records=records, plan_sha256=plan["plan_sha256"], policy=POLICY, scope=SCOPE, complete=True),
+        dict(records=records, plan_sha256=plan["plan_sha256"], policy=POLICY, scope=scope, complete=True),
     )
 
 

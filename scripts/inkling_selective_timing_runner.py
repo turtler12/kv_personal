@@ -266,7 +266,7 @@ def run_profile(config, spec, root):
                     "--tp",
                     str(tp),
                     "--max-model-len",
-                    str(2049 if role == "mini" else length + 1),
+                    str(2049 if role == "mini" else spec.get("receiver_max_model_len", length + 1)),
                     "--kv-bytes",
                     str(spec[role + "_kv_bytes"]),
                     "--gpu-memory-utilization",
