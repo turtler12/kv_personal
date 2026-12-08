@@ -84,6 +84,11 @@ def test_dispatch_recomputes_actual_model_features_and_three_fixed_policies():
         "wide_replay",
         "exact_quarter",
     ]
+    assert list(policy_decisions(features, "short_interior_wide_patch").values()) == [
+        "original_position_patch",
+        "wide_replay",
+        "short_interior",
+    ]
 
 
 @pytest.mark.parametrize("failure", ["dispatch", "mass", "prompt"])

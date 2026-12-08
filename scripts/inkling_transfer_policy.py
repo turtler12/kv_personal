@@ -106,7 +106,7 @@ def validate_dispatch(native, coverage, wide_plans, probes, dispatch):
 
 
 def policy_decisions(features, policy):
-    if policy not in ("wide_patch", "wide_quarter", "short_quarter_wide_patch"):
+    if policy not in ("wide_patch", "wide_quarter", "short_quarter_wide_patch", "short_interior_wide_patch"):
         raise ValueError("unknown predeclared transfer policy")
     result = {}
     for uid, feature in features.items():
@@ -115,6 +115,8 @@ def policy_decisions(features, policy):
             chosen = "exact_quarter"
         if policy == "short_quarter_wide_patch" and feature["original_context_tokens"] < 1024:
             chosen = "exact_quarter"
+        if policy == "short_interior_wide_patch" and feature["original_context_tokens"] < 1024:
+            chosen = "short_interior"
         result[uid] = chosen
     return result
 
