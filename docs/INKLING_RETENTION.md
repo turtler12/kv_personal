@@ -3,10 +3,8 @@
 ## Results as of December 8
 
 - **Mixed benchmark quality.** Repeated-phrase retrieval with a fixed router kept **48/49** native Small full-credit answers. The service scored **77.12%** versus Small’s **78.94%** on 64 development questions. It translated 22 and ran Small natively on 42. On all 32 long questions forced through translation, it retained **20/22** native wins and scored **69.87%** against **73.51%** for Small. [Repeated-phrase experiment](#covering-repeated-query-phrases-within-the-same-budget)
-- **Long-prompt speed.** With the earlier linked selector, Mini→Small and native Small both scored **3/3** at 128K and **3/3** at 256K on RULER. Fresh-process speedups were **1.38×** and **2.93×**. After a synthetic warm-up, the same fresh prompts ran **5.73×** and **10.34×** faster, including dispatch and the entire transfer. Only three unique questions contributed per length. [Matched timings](#repeated-cold-prompts-on-warmed-services-at-128k-and-256k)
-- **Natural long-context retention.** Forcing that earlier method on two 200K-token natural documents matched native Small’s **1/2** average while preserving **0/1** native correct answers. The next runs test a larger evidence budget and train the cache against Small’s attention readouts and multi-token output distribution. [Natural answers](#what-happened-on-two-natural-documents-in-the-256k-window)
-
-The mixed-quality and long-speed figures above come from different selectors. An independent same-policy quality and speed result is the promotion criterion.
+- **Speed of that same selector.** On three distinct RULER prompts per window, genuine transfer took **9.06 s versus 14.49 s** for optimized native Small at 128K (**1.60×**, 2/3 versus 3/3 correct). At 256K it took **9.70 s versus 36.01 s** (**3.71×**, both 3/3). Replaying only the selected passages also scored 2/3 and 3/3. These are aggregate first-token times including dispatch. [Paired speed and quality](#same-policy-quality-and-latency-for-the-repeated-phrase-service)
+- **Natural long-context retention.** The earlier linked method scored **2/6** when forced on six LongBench2 documents across the 64K, 128K and 256K windows. Mini got **0/6**, Small got **1/6**, and passages alone got **2/6**. Both interventions lost the one question Small answered correctly. The deployed router sent all six to native Small. The uniform 128-token generation cap limits the interpretation of these scores. [Answer-level examples](#what-happened-on-two-natural-documents-in-the-256k-window)
 
 ## Starting point
 
