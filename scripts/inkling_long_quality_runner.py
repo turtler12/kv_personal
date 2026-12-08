@@ -105,7 +105,7 @@ def standalone(config, spec, root, role):
             "--kv-bytes",
             str(spec["standalone_" + role + "_kv_bytes"]),
             "--batch-tokens",
-            str(config["standalone_batch_tokens"]),
+            str(min(config["standalone_batch_tokens"], 1024)),
             "--gpu-memory-utilization",
             str(config[role + "_memory_utilization"]),
             "--port",
