@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import time
 import uuid
+from contextlib import ExitStack
 from pathlib import Path
 
 import torch
@@ -149,7 +150,8 @@ class Service(base.Service):
 
 
 def measure_one(job, arm, mini, small, mapper, tokenizer, directory, *, clock=time.perf_counter,
-                job_transform=None, scope=SCOPE, evidence_policy=None, capture_fn=None, source_visits=None, route_after_capture=None):
+                job_transform=None, scope=SCOPE, evidence_policy=None, capture_fn=None, source_visits=None, route_after_capture=None,
+                head_capture_fn=None, head_context=None):
     if arm == "native-small":
         result = base.measure_one(job, arm, mini, small, mapper, tokenizer, directory, clock=clock)
         result["scope"] = scope
@@ -167,22 +169,40 @@ def measure_one(job, arm, mini, small, mapper, tokenizer, directory, *, clock=ti
         result["evidence_policy"] = evidence_policy
         result["deployment_sha256"] = digest([result["deployment_sha256"], evidence_policy])
     started = clock()
+    last_phase = started
+    phases = result["stage_wall_ms"] = {}
+    result["stage_timing_scope"] = "disjoint client wall intervals through first token; synchronous calls include RPC, CPU and CUDA work; not kernel timers"
+    contexts = ExitStack()
+    def phase(name):
+        nonlocal last_phase
+        now = clock()
+        phases[name] = phases.get(name, 0.0) + (now - last_phase) * 1000
+        last_phase = now
+        return now
+    def fresh_head():
+        return (head_capture_fn(small, nonce, ids[:12], directory) if head_capture_fn else
+                small.call("/head-capture", {"nonce": nonce, "input_ids": ids[:12]}))
     try:
         small.call("/begin", {"nonce": nonce})
         bins = planned_bins(job, tokenizer)
         artifact = digest([nonce, "pooled-mini"])
         source = PooledArena.create(directory / "mini" / artifact, mini.metadata["identity"], base.signature(mini.metadata), ids, bins, global_visits=source_visits)
-        head = None if route_after_capture else small.call("/head-capture", {"nonce": nonce, "input_ids": ids[:12]})
+        phase("setup")
+        head = None if route_after_capture else fresh_head()
+        phase("head_capture")
         capture_body = {"nonce": nonce, "input_ids": ids,
                         "probe": base.probe_spec(job) if job["boundary"]["mapped_context_tokens"] >= 1024 else None}
         capture = capture_fn(mini, capture_body, source) if capture_fn else mini.call("/capture", capture_body)
+        phase("donor_capture")
         actual = compact_job(job, tokenizer, **base.POLICY, salience=capture["probe"])
         if route_after_capture is not None:
             route, features = route_after_capture(actual, capture["probe"])
             result.update(route=route, route_features=features, donor_prefill_performed=True)
             if route == "native_fallback":
+                phase("selector")
                 def first_native(tokens):
-                    result.update(client_ttft_ms=(clock() - started) * 1000, token_ids=tokens)
+                    first_at = phase("receiver_to_first_token")
+                    result.update(client_ttft_ms=(first_at - started) * 1000, token_ids=tokens)
                 terminal = small.generate(dict(nonce=nonce, input_ids=ids), first_native)
                 _require(terminal["token_ids"] == result["token_ids"], "fallback token differs")
                 result.update(status="ok", terminal=terminal, capture=capture, target_prompt_tokens=len(ids),
@@ -190,11 +210,16 @@ def measure_one(job, arm, mini, small, mapper, tokenizer, directory, *, clock=ti
                               request_through_receipt_ms=(clock() - started) * 1000)
                 return result
             _require(route == "transfer", "unknown route")
-            head = small.call("/head-capture", {"nonce": nonce, "input_ids": ids[:12]})
+            phase("selector")
+            head = fresh_head()
+            phase("head_capture")
         if job_transform is not None:
             actual = job_transform(actual, capture["probe"], tokenizer)
         _require(actual["memory"]["bins"] == bins and capture["artifact"] == artifact, "capture/selection bins changed")
-        heads = base.mapping.read_envelopes(directory / "small", head["artifact"], small.metadata["identity"], ids[:12])
+        phase("selector")
+        heads = (contexts.enter_context(head_context(small, head, ids[:12], directory)) if head_context else
+                 base.mapping.read_envelopes(directory / "small", head["artifact"], small.metadata["identity"], ids[:12]))
+        phase("head_read")
         target_artifact = digest([nonce, "shared-small"])
         mapping_started = clock()
         target, translation = mapper.translate_pooled(actual, source, heads, directory / "small" / target_artifact)
@@ -204,8 +229,10 @@ def measure_one(job, arm, mini, small, mapper, tokenizer, directory, *, clock=ti
                       target_prompt_tokens=len(actual["boundary"]["input_ids"]), capture=capture, translation=translation,
                       native_head_capture=head, native_head_amortized=False, mapper_device=str(mapper.device),
                       source_arena_config=source.config, target_arena_config=target.config)
+        phase("mapper_and_target_handoff")
         def first_token(tokens):
-            result["client_ttft_ms"] = (clock() - started) * 1000
+            first_at = phase("receiver_to_first_token")
+            result["client_ttft_ms"] = (first_at - started) * 1000
             result["token_ids"] = tokens
         terminal = small.generate(dict(nonce=nonce, input_ids=actual["boundary"]["input_ids"],
                                        artifact=target_artifact, prefix_length=actual["prefix_length"]), first_token)
@@ -214,6 +241,8 @@ def measure_one(job, arm, mini, small, mapper, tokenizer, directory, *, clock=ti
     except Exception as exc:
         result["error"] = repr(exc)
     finally:
+        heads = None
+        contexts.close()
         for arena in (source, target):
             if arena is not None:
                 arena.close()

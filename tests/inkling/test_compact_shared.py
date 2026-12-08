@@ -179,6 +179,10 @@ def test_fast_clock_charges_source_pool_handoff_map_and_native_head(tmp_path, mo
     assert result["client_ttft_ms"] == 16000
     assert result["request_through_receipt_ms"] == 26000
     assert result["mapping_wall_ms"] == 4000
+    assert result["stage_wall_ms"] == {"setup": 1000, "head_capture": 1000, "donor_capture": 3000,
+                                       "selector": 0, "head_read": 2000, "mapper_and_target_handoff": 4000,
+                                       "receiver_to_first_token": 5000}
+    assert sum(result["stage_wall_ms"].values()) == result["client_ttft_ms"]
     assert calls == ["/begin", "/head-capture", "native-mini-pooling-and-handoff", "native-head-read",
                      "resident-map-and-target-handoff", "restore-and-native-evidence", "post-token-audit"]
     assert not result["native_head_amortized"] and result["pure_engine_prefill_ms"] is None

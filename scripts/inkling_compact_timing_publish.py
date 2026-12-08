@@ -43,7 +43,7 @@ def export_completed(config):
     runs = [(backend, root) for backend, roots in config["runs"].items()
             for root in (roots if isinstance(roots, list) else [roots])]
     for backend, root_string in runs:
-        if backend not in {"file-staged", "gpu-pooled", "gpu-pooled-wan-tp8", "early24-gpu-pooled", "routed-questions"}:
+        if backend not in {"file-staged", "gpu-pooled", "gpu-pooled-wan-tp8", "early24-gpu-pooled", "routed-questions", "fresh-head-arena"}:
             raise ValueError("unknown timing backend")
         root = Path(root_string)
         for outcome in sorted((root / "profiles").glob("*/outcome.json")):

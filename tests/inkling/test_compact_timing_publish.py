@@ -170,3 +170,13 @@ def test_interrupted_reserved_case_is_not_claimed_unattempted(tmp_path):
     arm = p.reduce_profiles(roots)["profiles"][0]["arms"]["compact-wide"]
     assert arm["reserved_without_result_ids"] == ["realtext-0-32768"]
     assert arm["unattempted_count"] == 2 and arm["unrecorded_count"] == 3
+
+
+def test_fresh_head_arena_publication_is_separate(tmp_path):
+    root, profile = run(tmp_path, "fresh-head-arena")
+    sample(profile, "realtext-0-32768", "native-small", ttft=2)
+    sample(profile, "realtext-0-32768", "compact-wide", ttft=3)
+    roots = p.export_completed(dict(export=str(tmp_path / "export"), runs={"fresh-head-arena": str(root)}))
+    report = p.reduce_profiles(roots)
+    assert report["profiles"][0]["backend"] == "fresh-head-arena"
+    assert report["paired"][0]["native_over_compact_client_ttft"] == 2 / 3

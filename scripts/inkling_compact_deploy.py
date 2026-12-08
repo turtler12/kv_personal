@@ -90,7 +90,7 @@ def publisher(assets, manifest):
             config["runs"].update(manifest["publication_roots"])
         else:
             config.update(manifest["standalone_reference"])
-            config["scheduled_profiles"] = manifest["scheduled_profiles"]
+            config.setdefault("scheduled_profiles", {}).update(manifest["scheduled_profiles"])
         put_json(host, config_path, config)
         upload(assets / "inkling_compact_timing_publish.py", host, root + "/inkling_compact_timing_publish.py.next")
         remote(host, ["mv", root + "/inkling_compact_timing_publish.py.next", root + "/inkling_compact_timing_publish.py"])
@@ -136,12 +136,18 @@ p.chmod(0o600)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", type=Path, required=True)
-    parser.add_argument("--scope", choices=["sweep", "wan", "all"], default="all")
+    parser.add_argument("--scope", choices=["sweep", "wan", "all", "profile"], default="all")
     args = parser.parse_args()
     manifest = json.loads((args.assets / "manifest.json").read_text())
     for name, expected in manifest["files"].items():
         if hashlib.sha256((args.assets / name).read_bytes()).hexdigest() != expected:
             raise ValueError("local deployment asset changed: " + name)
+    if args.scope == "profile":
+        install(args.assets, manifest, "profile")
+        entry = manifest["installs"]["profile"]
+        command = shlex.join(["python3", entry["root"] + "/code/scripts/inkling_compact_timing_runner.py", "--config", entry["root"] + "/config.json"])
+        command += " >> " + shlex.quote(entry["root"] + "/supervisor.log") + " 2>&1"
+        start_tmux(entry["host"], entry["session"], command)
     if args.scope in {"sweep", "all"}:
         install(args.assets, manifest, "sweep")
         entry = manifest["installs"]["sweep"]
