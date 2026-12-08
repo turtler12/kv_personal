@@ -43,7 +43,7 @@ def slots(config):
     count = len(config["bins"])
     for rank in range(config["identity"]["world"]):
         for spec in config["signature"]:
-            if spec["window"] is None:
+            if spec["window"] is None and ("global_visits" not in config or spec["visit"] in config["global_visits"]):
                 for state in ("cached_k", "cached_v"):
                     add(f"source/{rank}/{spec['visit']}/{state}", (count, spec["heads"] * spec["head_dim"]))
     add("embeddings", (count, 2 * config["signature"][0]["hidden_size"]))
@@ -52,10 +52,15 @@ def slots(config):
 
 class PooledArena(Arena):
     @classmethod
-    def create(cls, directory, identity, signature, ids, bins):
+    def create(cls, directory, identity, signature, ids, bins, *, global_visits=None):
         validate_bins(bins, len(ids))
         config = dict(format=FORMAT, generation=uuid.uuid4().hex, identity=identity,
                       signature=signature, length=len(ids), prefix_sha256=digest(ids), bins=bins)
+        if global_visits is not None:
+            possible = [s["visit"] for s in signature if s["window"] is None]
+            _require(list(global_visits) == [v for v in possible if v in global_visits] and global_visits,
+                     "invalid donor feature visits")
+            config["global_visits"] = list(global_visits)
         entries, size = slots(config)
         directory = Path(directory)
         directory.mkdir(parents=True, exist_ok=False)
@@ -89,7 +94,7 @@ class PooledArena(Arena):
         _require(type(rank) is int and 0 <= rank < world, "invalid pooled rank")
         return dict(format=FORMAT, generation=self.config["generation"], role=role, rank=rank,
                     prefix_length=self.config["length"], prefix_sha256=self.config["prefix_sha256"],
-                    geometry_and_bins_sha256=digest([self.config["identity"], self.config["signature"], self.config["bins"]]))
+                    geometry_and_bins_sha256=digest([self.config["identity"], self.config["signature"], self.config["bins"]] + ([self.config["global_visits"]] if "global_visits" in self.config else [])))
 
     def verified(self, identity, signature, ids, bins):
         _require(self.config["identity"] == identity and _signature(self.config["signature"]) == signature
@@ -108,7 +113,7 @@ def pool_native_cache(bridge, tables, arena, request_id):
              and bridge.world == arena.config["identity"]["world"], "pooled cache geometry differs")
     arena.claim("source", bridge.rank)
     for visit in bridge.visits:
-        if visit.window is not None:
+        if visit.window is not None or ("global_visits" in arena.config and visit.logical_visit not in arena.config["global_visits"]):
             continue
         pooled = []
         for a, b in arena.config["bins"]:

@@ -35,9 +35,10 @@ def gpu_idle():
 
 
 def base_command(config, profile_dir, devices):
+    extra_mounts = ["-v", config["early_checkpoint"] + ":/early24:ro"] if "early_checkpoint" in config else []
     return ["sudo", "-n", "docker", "run", "--ipc=host", "--uts=host", "--network=host", "--gpus", '"device=' + devices + '"',
             "-v", config["code"] + ":/work:ro", "-v", config["models"] + ":/models:ro",
-            "-v", config["checkpoint"] + ":/checkpoint:ro", "-v", str(profile_dir) + ":/result",
+            *extra_mounts, "-v", config["checkpoint"] + ":/checkpoint:ro", "-v", str(profile_dir) + ":/result",
             "-v", config["inputs"] + ":/inputs.jsonl:ro", "-v", config["overnight_inputs"] + ":/overnight.jsonl:ro",
             "-e", "PYTHONPATH=/work", "-e", "HF_HUB_OFFLINE=1", "-e", "TRANSFORMERS_OFFLINE=1",
             "-e", "OMP_NUM_THREADS=4", "-w", "/work", "--entrypoint", "python3"]

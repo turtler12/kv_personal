@@ -217,6 +217,24 @@ def compact_map(args):
             weights[int(visit), state] = (entry["metadata"]["map"]["source_visits"], entry["W"].to(args.device))
     _require(len(weights) == 2 * sum(s["window"] is None for s in target), "incomplete global weights")
     adapter_id = digest(["compact-global-mean-v1", digest(index), args.zero])
+    early = getattr(args, "early", None)
+    if early:
+        from scripts.inkling_ridge_fit import file_digest
+
+        early_index = json.loads((early / "index.json").read_text())
+        _require(
+            early_index["complete"]
+            and early_index["pinned_base_sha256"] == file_digest(directory / "index.json")
+            and plan["policy"].get("donor_policy") == "first24-feature-only",
+            "foreign early donor adapter",
+        )
+        for key, ref in early_index["weights"].items():
+            visit, state = key.split(".")
+            path = early / ref["path"]
+            _require(file_digest(path) == ref["sha256"], "early adapter weights differ")
+            weights[int(visit), state] = (ref["source_visits"], torch.load(path, weights_only=True).to(args.device))
+        _require(all(max(v[0]) < 24 for v in weights.values()), "early mapper requests unexecuted donor visits")
+        adapter_id = digest([adapter_id, file_digest(early / "index.json")])
     sparse = None
     if plan.get("policy", {}).get("sparse"):
         from kvt_vllm.inkling_sparse_memory import SparseProjection
@@ -281,7 +299,12 @@ def compact_map(args):
                 if (visit, state) in weights and not args.zero:
                     neighbors, w = weights[visit, state]
                     _require(
-                        neighbors == source_visits(mapping._layout(sig), mapping._layout(target), visit),
+                        neighbors
+                        == (
+                            [23, 17]
+                            if early and visit >= 29
+                            else source_visits(mapping._layout(sig), mapping._layout(target), visit)
+                        ),
                         "source visit mismatch",
                     )
                     rows = [
@@ -335,6 +358,7 @@ def main():
     p.add_argument("--checkpoint", type=Path)
     p.add_argument("--salience", type=Path)
     p.add_argument("--sparse", action="store_true")
+    p.add_argument("--early", type=Path)
     p.add_argument("--lexical", type=Path)
     p.add_argument("--attention", type=Path)
     p.add_argument("--slots", type=int, default=32)
@@ -387,6 +411,7 @@ def main():
             source_plan_sha256=native["plan_sha256"],
             policy=dict(
                 **({"sparse": True} if args.sparse else {}),
+                **({"donor_policy": probes["donor_policy"]} if probes and probes.get("donor_policy") else {}),
                 protect_literals=args.protect_literals,
                 evidence_fraction=args.evidence_fraction,
                 slots=args.slots,

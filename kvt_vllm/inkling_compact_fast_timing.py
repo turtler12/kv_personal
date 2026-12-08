@@ -42,6 +42,10 @@ def planned_bins(job, tokenizer):
 
 
 class ResidentPooled(base.ResidentCompact):
+    def source_neighbors(self, visit):
+        return base.mapping.source_visits(base.mapping._layout(base.signature(self.mini)),
+                                          base.mapping._layout(self.target), visit)
+
     @torch.inference_mode()
     def translate_pooled(self, job, source, heads, directory):
         ids = job["replay"]["original_boundary"]["input_ids"]
@@ -66,8 +70,7 @@ class ResidentPooled(base.ResidentCompact):
                 pred = None
                 if (visit, state) in self.weights:
                     neighbors, weights = self.weights[visit, state]
-                    _require(neighbors == base.mapping.source_visits(base.mapping._layout(base.signature(self.mini)),
-                              base.mapping._layout(self.target), visit), "source visit mismatch")
+                    _require(neighbors == self.source_neighbors(visit), "source visit mismatch")
                     rows = [features[f"source/{rank}/{v}/{state}"] for v in neighbors
                             for rank in range(self.mini["identity"]["world"])]
                     pred = (torch.cat(rows + [features["embeddings"]], 1) @ weights).bfloat16().cpu()
@@ -146,7 +149,7 @@ class Service(base.Service):
 
 
 def measure_one(job, arm, mini, small, mapper, tokenizer, directory, *, clock=time.perf_counter,
-                job_transform=None, scope=SCOPE, evidence_policy=None):
+                job_transform=None, scope=SCOPE, evidence_policy=None, capture_fn=None, source_visits=None):
     if arm == "native-small":
         result = base.measure_one(job, arm, mini, small, mapper, tokenizer, directory, clock=clock)
         result["scope"] = scope
@@ -168,10 +171,11 @@ def measure_one(job, arm, mini, small, mapper, tokenizer, directory, *, clock=ti
         small.call("/begin", {"nonce": nonce})
         bins = planned_bins(job, tokenizer)
         artifact = digest([nonce, "pooled-mini"])
-        source = PooledArena.create(directory / "mini" / artifact, mini.metadata["identity"], base.signature(mini.metadata), ids, bins)
+        source = PooledArena.create(directory / "mini" / artifact, mini.metadata["identity"], base.signature(mini.metadata), ids, bins, global_visits=source_visits)
         head = small.call("/head-capture", {"nonce": nonce, "input_ids": ids[:12]})
-        capture = mini.call("/capture", {"nonce": nonce, "input_ids": ids,
-                            "probe": base.probe_spec(job) if job["boundary"]["mapped_context_tokens"] >= 1024 else None})
+        capture_body = {"nonce": nonce, "input_ids": ids,
+                        "probe": base.probe_spec(job) if job["boundary"]["mapped_context_tokens"] >= 1024 else None}
+        capture = capture_fn(mini, capture_body, source) if capture_fn else mini.call("/capture", capture_body)
         actual = compact_job(job, tokenizer, **base.POLICY, salience=capture["probe"])
         if job_transform is not None:
             actual = job_transform(actual, capture["probe"], tokenizer)

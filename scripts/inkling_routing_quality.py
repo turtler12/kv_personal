@@ -79,7 +79,16 @@ def route_development(manifest, paired, policy, attention_plan=None):
             reason, donor_before_fallback = "declared task routing policy", None
         else:
             job = measured[item["uid"]]
-            if job["replay"]["original_boundary"]["input_ids_sha256"] != answers["big"]["input_ids_sha256"]:
+            native_ids = {
+                v
+                for v in (
+                    answers["big"].get("input_ids_sha256"),
+                    answers["big"].get("expected_token_boundary", {}).get("input_ids_sha256"),
+                    answers["big"].get("raw_response", {}).get("input_ids_sha256"),
+                )
+                if v
+            }
+            if native_ids != {job["replay"]["original_boundary"]["input_ids_sha256"]}:
                 raise ValueError("routing evidence used different input IDs")
             mode, reason, donor_before_fallback = decide_from_prompt(job, rule)
         is_fallback = mode == "native_fallback"

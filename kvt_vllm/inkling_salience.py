@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -30,11 +31,15 @@ def chunk_mass(q, k, chunk):
 class SalienceWorker(InklingRPCWorkerExtension):
     allowed_tensor_parallel_worlds = (1,)
 
+    def probe_visits(self, global_visits):
+        return global_visits[-4:]
+
     def inkling_salience_start(self, spec):
         from vllm.utils.gpu_sync_debug import gpu_sync_allowed
 
         self.salience_spec = spec
         self.salience_parts = {}
+        self.salience_kv_samples = {}
         if getattr(self, "salience_installed", False):
             return
         model = self.model_runner.get_model()
@@ -43,7 +48,7 @@ class SalienceWorker(InklingRPCWorkerExtension):
             geometry.world in self.allowed_tensor_parallel_worlds and type(model).__name__ == "Inkling2LoopForConditionalGeneration",
             "unsupported pinned Mini tensor-parallel layout",
         )
-        chosen = sorted(v.logical_visit for v in geometry.visits if v.window is None)[-4:]
+        chosen = self.probe_visits(sorted(v.logical_visit for v in geometry.visits if v.window is None))
         self.salience_visits = chosen
         for physical, layer in enumerate(model.model.layers):
             visits = model.text_config.layer_visit_ids(physical)
@@ -72,11 +77,18 @@ class SalienceWorker(InklingRPCWorkerExtension):
                         _require(
                             md.num_actual_tokens == len(q) and num_decodes == 0, "expected single genuine Mini prefill"
                         )
-                        key, _ = att._split_kv_cache(cache)
+                        key, value = att._split_kv_cache(cache)
                         pos = torch.arange(spec["head"], spec["end"], device=key.device)
                         page = key.shape[1]
                         blocks = md.block_table[0, (pos // page).long()].long()
                         _require(bool((blocks > 0).all()), "document global cache page missing")
+                        if spec.get("verify_feature_samples") and which not in self.salience_kv_samples:
+                            offsets = torch.linspace(0, len(pos) - 1, min(17, len(pos)), device=key.device).long()
+                            rows = (blocks[offsets], pos[offsets] % page)
+                            self.salience_kv_samples[which] = {
+                                name: hashlib.sha256(t[rows].contiguous().view(torch.uint8).cpu().numpy().tobytes()).hexdigest()
+                                for name, t in (("k", key), ("v", value))
+                            }
                         values = key[blocks, pos % page]
                         mass = chunk_mass(q[[i - begin for i in positions]], values, spec["chunk"])
                         self.salience_parts.setdefault(which, []).append((positions, mass.cpu()))
@@ -99,7 +111,11 @@ class SalienceWorker(InklingRPCWorkerExtension):
             mass = sum(m for _, m in records) / len(spec["q_positions"])
             _require(abs(float(mass.sum()) - 1) < 1e-4, "invalid attention mass")
             rows.append(mass.tolist())
-        return {"visits": self.salience_visits, "mass": rows, **spec}
+        result = {"visits": self.salience_visits, "mass": rows, **spec}
+        if spec.get("verify_feature_samples"):
+            _require(set(self.salience_kv_samples) == set(self.salience_visits), "missing physical donor samples")
+            result["sampled_kv_sha256"] = self.salience_kv_samples
+        return result
 
 
 def main():
