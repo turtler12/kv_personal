@@ -128,7 +128,12 @@ def measure(args):
                 )
                 if arm == "mapped":
                     result = long.answer_record(result, scope=SCOPE)
-            result.update(arm=arm, policy=POLICY, scope=SCOPE)
+            result.update(
+                arm=arm,
+                policy=POLICY,
+                scope=SCOPE,
+                deployment_sha256=digest([mini.metadata, small.metadata, CHECKPOINT, POLICY]),
+            )
             name = stem + ".json"
             atomic_write(args.output / name, result)
             records.append(dict(uid=uid, arm=arm, file=name))
