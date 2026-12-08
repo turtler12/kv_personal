@@ -125,7 +125,8 @@ def test_roundoff_correction_is_bounded_and_low_rank_support_can_underflow():
         d.probabilities([math.log((1 + 1e-4) / 128)] * 128)
 
 
-def test_fit_tune_excluded_are_sequential_and_excluded_cannot_change_gate(tmp_path, monkeypatch):
+@pytest.mark.parametrize("resume", [False, True])
+def test_fit_tune_excluded_are_sequential_and_excluded_cannot_change_gate(tmp_path, monkeypatch, resume):
     jobs = []
     for i in range(30):
         value = job()
@@ -138,14 +139,23 @@ def test_fit_tune_excluded_are_sequential_and_excluded_cannot_change_gate(tmp_pa
     (tmp_path / "small").mkdir()
     monkeypatch.setattr(d, "file_digest", lambda p: d.RIDGE_SHA)
     monkeypatch.setattr(d.pilot, "open_engine", lambda *a: (object(), info))
-    monkeypatch.setattr(d.pilot, "native_generate", lambda *a, **kw: None)
+    monkeypatch.setattr(
+        d.pilot, "native_generate", lambda *a, **kw: pytest.fail("repeated native head") if resume else None
+    )
     monkeypatch.setattr(d, "wait_capture_receipts", lambda *a: None)
     monkeypatch.setattr(d, "verify_ranks", lambda *a: [])
 
     def mapping(*args, **kw):
-        d.atomic_write(tmp_path / "mapping.json", dict(items={j["uid"]: {} for j in jobs}))
+        d.atomic_write(tmp_path / "mapping.json", dict(plan_sha256="frozen", items={j["uid"]: {} for j in jobs}))
 
-    monkeypatch.setattr(d.bounded, "map_memory", mapping)
+    if resume:
+        mapping()
+        monkeypatch.setattr(d, "verify_captured_heads", lambda *a: [dict(uid=j["uid"]) for j in jobs])
+    monkeypatch.setattr(
+        d.bounded,
+        "map_memory",
+        lambda *a, **kw: pytest.fail("repeated completed mapping") if resume else mapping(*a, **kw),
+    )
     monkeypatch.setattr(d, "gate_artifact", lambda *args: ("artifact", []))
     calls = []
 
@@ -166,9 +176,12 @@ def test_fit_tune_excluded_are_sequential_and_excluded_cannot_change_gate(tmp_pa
     monkeypatch.setattr(d, "request", request)
     (tmp_path / "engine.json").write_text('{"max_logprobs":128}')
     result = d.small_stage(
-        SimpleNamespace(checkpoint=tmp_path, tp=8, engine_config=tmp_path / "engine.json"), plan, tmp_path
+        SimpleNamespace(checkpoint=tmp_path, tp=8, engine_config=tmp_path / "engine.json", resume_captures=resume),
+        plan,
+        tmp_path,
     )
     assert result["alpha"] == 0.5 and result["tune_accepted"] and not result["excluded_improves"]
     assert result["native_teacher_terminals"] == 60 and result["student_terminals"] == 192
+    assert result["current_process_native_head_terminals"] == (0 if resume else 30)
     assert len([x for x in calls if x[0] == "excluded" and x[1] == "student"]) == 24
     assert {x[2] for x in calls if x[0] == "excluded" and x[1] == "student"} == {1.0, 0.5}

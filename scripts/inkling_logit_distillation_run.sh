@@ -16,7 +16,9 @@ PY
 }
 mirror() {
  mkdir -p "$base/results/logit-distillation-v1"
- rsync -rt --exclude='*.pt' "$run/results/" "$base/results/logit-distillation-v1/"
+ if ! python3 "$run/code/scripts/inkling_live_mirror.py" --source "$run/results" --destination "$base/results/logit-distillation-v1" --status "$run/backup-status.json"; then
+  printf '%s\n' 'metadata backup process failed; model work continues' >&2
+ fi
 }
 cleanup() {
  rc=$?
@@ -30,7 +32,7 @@ exec 9>>"$base/postqa-gpu.lock"
 acquire() {
  while true; do
   status waiting_for_exclusive_gpu_lease
-  if ! flock -n 9; then sleep 15; continue; fi
+  if ! flock -w 30 9; then continue; fi
   if test -z "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader)"; then return; fi
   flock -u 9
   sleep 30

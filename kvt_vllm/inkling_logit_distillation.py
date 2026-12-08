@@ -289,34 +289,72 @@ def score_summary(scores):
     return {str(alpha): fmean(values) for alpha, values in scores.items()}
 
 
+def verify_captured_heads(plan, root):
+    _require(
+        not any((root / "logits").rglob("*.json")), "a logit request was already attempted; scoped recovery refused"
+    )
+    capture = json.loads((root / "mini/capture.json").read_text())
+    heads = json.loads((root / "head-captures.json").read_text())
+    _require(
+        capture["complete"]
+        and capture["plan_sha256"] == plan["plan_sha256"]
+        and set(capture["records"]) == {j["uid"] for j in plan["items"]},
+        "incomplete source captures",
+    )
+    _require(heads["terminal_count"] == len(plan["items"]) == len(heads["records"]), "incomplete native heads")
+    by_uid = {r["uid"]: r for r in heads["records"]}
+    _require(set(by_uid) == set(capture["records"]), "head document mismatch")
+    mini = json.loads((root / "mini/engine.json").read_text())["identity"]
+    small = json.loads((root / "small/engine.json").read_text())["identity"]
+    for job in plan["items"]:
+        ids = job["selective"]["donor_input_ids"]
+        actual = verify_ranks(root / "mini", job["memory"]["source_artifact"], mini, len(ids), digest(ids), 1)
+        _require(actual == capture["records"][job["uid"]]["rank_receipts"], "source receipts changed")
+        actual = verify_ranks(
+            root / "small", job["head_artifact"], small, 12, digest(job["boundary"]["input_ids"][:12]), 8
+        )
+        _require(actual == by_uid[job["uid"]]["ranks"], "native head receipts changed")
+    return heads["records"]
+
+
 def small_stage(args, plan, root):
     _require(file_digest(args.checkpoint / "index.json") == RIDGE_SHA, "different baseline ridge checkpoint")
     _require(
         json.loads(args.engine_config.read_text()).get("max_logprobs") == TOPK,
         "engine must permit exact128 probabilities",
     )
+    reused_heads = verify_captured_heads(plan, root) if getattr(args, "resume_captures", False) else None
     args.role = "small"
     args.max_model_len = 8192
     llm, info = pilot.open_engine(args, root / "small", plan)
-    # Each document has its own actual12-token opening; no context is forwarded here.
-    heads = []
-    for job in plan["items"]:
-        ids = job["boundary"]["input_ids"][:12]
-        artifact = job["head_artifact"]
-        intent = root / "small" / (artifact + ".intent.json")
-        _require(not intent.exists(), "native head already attempted")
-        atomic_write(intent, dict(uid=job["uid"], input_ids_sha256=digest(ids)))
-        pilot.native_generate(
-            llm, ids, {}, capture=True, transfer=dict(inkling_action="capture", inkling_artifact=artifact)
+    if reused_heads is not None:
+        heads = reused_heads
+        saved = json.loads((root / "mapping.json").read_text())
+        _require(
+            saved["plan_sha256"] == plan["plan_sha256"] and set(saved["items"]) == {j["uid"] for j in plan["items"]},
+            "finish CPU mapping before resumed model requests",
         )
-        wait_capture_receipts(root / "small", artifact, args.tp)
-        heads.append(
-            dict(
-                uid=job["uid"], ranks=verify_ranks(root / "small", artifact, info["identity"], 12, digest(ids), args.tp)
+    else:
+        # Each document has its own actual12-token opening; no context is forwarded here.
+        heads = []
+        for job in plan["items"]:
+            ids = job["boundary"]["input_ids"][:12]
+            artifact = job["head_artifact"]
+            intent = root / "small" / (artifact + ".intent.json")
+            _require(not intent.exists(), "native head already attempted")
+            atomic_write(intent, dict(uid=job["uid"], input_ids_sha256=digest(ids)))
+            pilot.native_generate(
+                llm, ids, {}, capture=True, transfer=dict(inkling_action="capture", inkling_artifact=artifact)
             )
-        )
-        atomic_write(root / "head-captures.json", dict(records=heads, terminal_count=len(heads)))
-    bounded.map_memory(args, plan, root, policy=POLICY)
+            wait_capture_receipts(root / "small", artifact, args.tp)
+            heads.append(
+                dict(
+                    uid=job["uid"],
+                    ranks=verify_ranks(root / "small", artifact, info["identity"], 12, digest(ids), args.tp),
+                )
+            )
+            atomic_write(root / "head-captures.json", dict(records=heads, terminal_count=len(heads)))
+        bounded.map_memory(args, plan, root, policy=POLICY)
     mapping = json.loads((root / "mapping.json").read_text())["items"]
     teachers = {}
     for job in plan["items"]:
@@ -391,6 +429,9 @@ def small_stage(args, plan, root):
         native_teacher_terminals=len(teachers),
         student_terminals=student_count,
         native_head_capture_terminals=len(heads),
+        current_process_native_head_terminals=0 if reused_heads is not None else len(heads),
+        reused_native_head_terminals=len(heads) if reused_heads is not None else 0,
+        resumed_verified_captures=reused_heads is not None,
         mini_capture_terminals=len(plan["items"]),
         outcome="disabling-memory ablation improved"
         if improves and selected == 0
@@ -414,7 +455,7 @@ def small_stage(args, plan, root):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=["prepare", "capture", "small"])
+    p.add_argument("mode", choices=["prepare", "capture", "small", "resume-map", "small-resume"])
     for key in ("directory", "documents", "split", "selector", "tokenizer", "engine-config", "checkpoint"):
         p.add_argument("--" + key, type=Path)
     p.add_argument("--model")
@@ -448,6 +489,22 @@ def main():
         pilot.check_plan(plan)
         _require(plan["kind"] == "logit-distillation" and plan["declaration"]["format"] == FORMAT, "foreign pilot")
         root = pilot.bind_root(a.directory, plan)
+        if a.mode == "resume-map":
+            verify_captured_heads(plan, root)
+            _require(file_digest(a.checkpoint / "index.json") == RIDGE_SHA, "different baseline ridge")
+            bounded.map_memory(a, plan, root, policy=POLICY, reuse_completed=True)
+            atomic_write(
+                root / "mapping-recovery.json",
+                dict(
+                    complete=True,
+                    plan_sha256=plan["plan_sha256"],
+                    reused_mini_terminals=30,
+                    reused_head_terminals=30,
+                    new_model_requests=0,
+                ),
+            )
+            return
+        a.resume_captures = a.mode == "small-resume"
         expected_revision = MINI_REVISION if a.mode == "capture" else SMALL_REVISION
         _require(a.revision == expected_revision and a.tp == (1 if a.mode == "capture" else 8), "unfrozen model/layout")
         if a.mode == "capture":
