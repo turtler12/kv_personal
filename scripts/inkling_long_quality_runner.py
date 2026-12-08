@@ -72,8 +72,8 @@ def standalone(config, spec, root, role):
         dict(
             phase=phase,
             window=spec["length"],
-            answers=3,
-            timing_controls=3 if role == "small" else 0,
+            answers=config.get("native_case_count", 3),
+            timing_controls=config.get("native_case_count", 3) if role == "small" else 0,
             full_original_inputs=True,
             donor_capture=False,
         ),
@@ -90,7 +90,7 @@ def standalone(config, spec, root, role):
         command += [
             config["image"],
             "-m",
-            MODULE,
+            config.get("backend_module", MODULE),
             "serve",
             "--role",
             role,
@@ -125,7 +125,7 @@ def standalone(config, spec, root, role):
             "INKLING_LONG_PHASE=" + phase,
             config["image"],
             "-m",
-            MODULE,
+            config.get("backend_module", MODULE),
             "measure",
             "--inputs",
             "/inputs.jsonl",
@@ -179,11 +179,9 @@ def standalone(config, spec, root, role):
 def acquire(config, root):
     lease = Path(config["gpu_lock"]).open("a")
     while True:
-        try:
-            fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            time.sleep(15)
-            continue
+        # Queue for this phase while other model jobs own the host. Polling
+        # can miss every handoff between short, back-to-back GPU stages.
+        fcntl.flock(lease, fcntl.LOCK_EX)
         if gpu_idle():
             return lease
         fcntl.flock(lease, fcntl.LOCK_UN)
