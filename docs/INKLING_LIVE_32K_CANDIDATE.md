@@ -42,11 +42,10 @@ native Small controls automatically.
 
 ## Concrete commands, after manual lease and integrated pin
 
-These commands are a recipe, not an armed launcher. Replace `PIN` with the parent
-integrated commit containing the four new modules; use the existing verified
-checkpoint path and an approved exact 32768-token JSON integer list. All three
+These commands use the measured secondary-host placement and commit. Supply the existing
+verified checkpoint and a 32,768-token JSON integer list in a fresh audit directory. All three
 containers must use the same image, code, mount paths and audit directory. The
-caller must hold `/home/ubuntu/inkling-day1/postqa-gpu.lock` for their full lifetime.
+caller must hold `/home/ubuntu/inkling-mini-day1/postqa-gpu.lock` for their full lifetime.
 
 Image digest:
 `sha256:05721c25041d22cfdd62be17e7691569eb2b0b246f06699ff7f04e186a10ae34`.
@@ -54,40 +53,40 @@ The commands below refer to the already staged image by its immutable ID.
 
 ```bash
 # Only after lease handoff; no --restart policy. Create these empty paths once.
-mkdir -p /dev/shm/inkling-live32k /home/ubuntu/inkling-day1/live32k/audit
+mkdir -p /dev/shm/inkling-live32k /home/ubuntu/inkling-mini-day1/live32k/audit
 
 sudo docker run -d --name inkling-live32k-small --gpus all --ipc=host --network=host \
   -e CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 -e PYTHONPATH=/code \
-  -v /home/ubuntu/inkling-day1/code/PIN:/code:ro \
-  -v /home/ubuntu/inkling-day1/models:/models:ro \
-  -v /home/ubuntu/inkling-day1/live32k:/work \
+  -v /home/ubuntu/inkling-mini-day1/code/930dd6429:/code:ro \
+  -v /home/ubuntu/inkling-mini-day1/models:/models:ro \
+  -v /home/ubuntu/inkling-mini-day1/live32k:/work \
   --entrypoint python3 \
   sha256:05721c25041d22cfdd62be17e7691569eb2b0b246f06699ff7f04e186a10ae34 \
   -m kvt_vllm.inkling_live_smoke serve --role small --model /models/Small \
   --revision 885d78bfca61a7e9a498e33cfa7ad35850533b8c --tp 8 --port 18682 \
-  --kv-bytes 3758096384 --memory-utilization .70 \
+  --kv-bytes 6442450944 --memory-utilization .70 \
   --arena-root /dev/shm/inkling-live32k --audit /work/audit
 
 # Readiness and actual cache/placement must be verified before this next command.
 sudo docker run -d --name inkling-live32k-mini --gpus all --ipc=host --network=host \
   -e CUDA_VISIBLE_DEVICES=0,1,2,3 -e PYTHONPATH=/code \
-  -v /home/ubuntu/inkling-day1/code/PIN:/code:ro \
-  -v /home/ubuntu/inkling-day1/models:/models:ro \
-  -v /home/ubuntu/inkling-day1/live32k:/work \
+  -v /home/ubuntu/inkling-mini-day1/code/930dd6429:/code:ro \
+  -v /home/ubuntu/inkling-mini-day1/models:/models:ro \
+  -v /home/ubuntu/inkling-mini-day1/live32k:/work \
   --entrypoint python3 \
   sha256:05721c25041d22cfdd62be17e7691569eb2b0b246f06699ff7f04e186a10ae34 \
   -m kvt_vllm.inkling_live_smoke serve --role mini --model /models/Mini \
   --revision fcd43a4241eb71e9f56f5f4d4bb125438cc613d9 --tp 4 --port 18681 \
-  --kv-bytes 2147483648 --memory-utilization .16 \
+  --kv-bytes 6442450944 --memory-utilization .16 \
   --arena-root /dev/shm/inkling-live32k --audit /work/audit
 
 # Run only after both ready files show the intended physical GPUs and budgets.
 # /work/nonpublic-32k-ids.json must already be the approved sanity input.
 sudo docker run --name inkling-live32k-mapper --gpus all --ipc=host --network=host \
   -e CUDA_VISIBLE_DEVICES=4 -e PYTHONPATH=/code \
-  -v /home/ubuntu/inkling-day1/code/PIN:/code:ro \
-  -v /home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge:/ridge:ro \
-  -v /home/ubuntu/inkling-day1/live32k:/work \
+  -v /home/ubuntu/inkling-mini-day1/code/930dd6429:/code:ro \
+  -v /home/ubuntu/inkling-mini-day1/ridge-archive-20261207/checkpoint:/ridge:ro \
+  -v /home/ubuntu/inkling-mini-day1/live32k:/work \
   --entrypoint python3 \
   sha256:05721c25041d22cfdd62be17e7691569eb2b0b246f06699ff7f04e186a10ae34 \
   -m kvt_vllm.inkling_live_smoke run --mini-port 18681 --small-port 18682 \
