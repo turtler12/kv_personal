@@ -8,16 +8,22 @@ from kvt_vllm.inkling_worker import _require, tables_from_groups
 
 
 class CompactSourceConnector(InklingNativeConnector):
+    bounded_source = False
+
     def wait_for_save(self):
         for plan in self.capture_now.values():
             arena = PooledArena(self.root / plan.artifact)
             _require(arena.config["identity"] == self.identity and arena.config["length"] == plan.prefix_length
                      and arena.config["prefix_sha256"] == plan.prefix_sha256, "pooled capture identity differs")
             with gpu_sync_allowed():
-                pool_native_cache(self.bridge, tables_from_groups(self._kv_cache_config, plan.block_ids), arena, plan.request_id)
+                pool_native_cache(self.bridge, tables_from_groups(self._kv_cache_config, plan.block_ids), arena, plan.request_id, bounded=self.bounded_source)
             arena.close()
             self.saved.add(plan.request_id)
         self.capture_now = {}
+
+
+class BoundedSourceConnector(CompactSourceConnector):
+    bounded_source = True
 
 
 class CompactTargetConnector(InklingLiveConnector):

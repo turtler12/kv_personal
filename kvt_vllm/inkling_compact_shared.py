@@ -107,7 +107,7 @@ class PooledArena(Arena):
 
 
 @torch.inference_mode()
-def pool_native_cache(bridge, tables, arena, request_id):
+def pool_native_cache(bridge, tables, arena, request_id, *, bounded=False):
     """Called while native connector still holds this request's HMA pages."""
     _require(bridge._signature() == _signature(arena.config["signature"])
              and bridge.world == arena.config["identity"]["world"], "pooled cache geometry differs")
@@ -115,12 +115,17 @@ def pool_native_cache(bridge, tables, arena, request_id):
     for visit in bridge.visits:
         if visit.window is not None or ("global_visits" in arena.config and visit.logical_visit not in arena.config["global_visits"]):
             continue
-        pooled = []
-        for a, b in arena.config["bins"]:
-            blocks, offsets = bridge._slots(visit.kv, tables[visit.attention_name], a, b)
-            # One bin is bounded by N/32; only its reduced FP32 row leaves GPU.
-            pooled.append(visit.kv[blocks, :, offsets, :].float().mean(0))
-        values = torch.stack(pooled)
+        bins = arena.config["bins"]
+        if bounded:
+            first, last = bounded_extent(bins, arena.config["length"])
+            blocks, offsets = bridge._slots(visit.kv, tables[visit.attention_name], first, last)
+            values = pooled_means(visit.kv[blocks, :, offsets, :], bins, first)
+        else:
+            pooled = []
+            for a, b in bins:
+                blocks, offsets = bridge._slots(visit.kv, tables[visit.attention_name], a, b)
+                pooled.append(visit.kv[blocks, :, offsets, :].float().mean(0))
+            values = torch.stack(pooled)
         for name, value in (("cached_k", values[..., :visit.head_dim]),
                             ("cached_v", values[..., visit.head_dim:])):
             arena.tensor(f"source/{bridge.rank}/{visit.logical_visit}/{name}").copy_(value.flatten(1))
@@ -141,3 +146,28 @@ def pooled_embeddings(embed, input_ids, bins, device):
             value[0, 1].zero_()
         rows.append(value.flatten(1).mean(0))
     return torch.stack(rows)
+
+
+def bounded_extent(bins, length):
+    validate_bins(bins, length)
+    _require(length <= 2048 and all(b == c for (_, b), (c, _) in zip(bins[:-1], bins[1:], strict=True)),
+             "batched gather requires a bounded donor and adjacent native positions")
+    return bins[0][0], bins[-1][1]
+
+
+def pooled_means(native, bins, first):
+    # Preserve the original FP32 mean on each contiguous bin on the same device.
+    return torch.stack([native[a-first:b-first].float().mean(0) for a,b in bins])
+
+
+@torch.inference_mode()
+def bounded_embeddings(embed, input_ids, bins, device):
+    first,last=bounded_extent(bins,len(input_ids))
+    current=torch.tensor(input_ids[first:last],device=device,dtype=torch.long)
+    prev=torch.tensor(([input_ids[0]] if first==0 else [])+input_ids[max(0, first-1):last-1],
+                      device=device,dtype=torch.long)
+    indices=torch.stack((current,prev),dim=1)
+    values=embed(indices.flatten()).reshape(len(current),2,-1)
+    if first==0:
+        values[0,1].zero_()
+    return pooled_means(values.flatten(1),bins,first)

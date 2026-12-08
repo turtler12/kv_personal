@@ -6,6 +6,7 @@ from pathlib import Path
 from kvt_vllm import inkling_compact_parallel_timing as packed
 from kvt_vllm import inkling_lexical_panel_timing as panel
 from kvt_vllm import inkling_selective_timing as selective
+from kvt_vllm.inkling_compact_shared import bounded_embeddings
 from kvt_vllm.inkling_transfer import digest, file_digest
 
 SCOPE = "lexical-concentration-dev64-packed-concurrent-cold-v1"
@@ -13,6 +14,10 @@ SCOPE = "lexical-concentration-dev64-packed-concurrent-cold-v1"
 
 def implementation():
     return digest([packed.implementation_sha(), panel.implementation(), file_digest(Path(__file__))])
+
+
+class BoundedSelectiveWorker(selective.SelectiveWorker):
+    embedding_pool = staticmethod(bounded_embeddings)
 
 
 class Service(selective.Service, packed.Service):
@@ -25,6 +30,9 @@ class Service(selective.Service, packed.Service):
         # The bounded path exports only complete global donor KV and the exact
         # 12-token Small opening. No continuing local-window snapshot is needed.
         # Keep the same chunk setting on native controls and mapped suffixes.
+        if role == "mini":
+            settings["worker_extension_cls"] = "kvt_vllm.inkling_lexical_parallel_timing.BoundedSelectiveWorker"
+            settings["kv_transfer_config"]["kv_connector"] = "BoundedSourceConnector"
         settings["max_num_batched_tokens"] = 2048 if role == "mini" else 8192
 
     def implementation_digest(self):

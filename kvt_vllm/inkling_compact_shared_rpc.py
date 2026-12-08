@@ -10,6 +10,8 @@ from kvt_vllm.inkling_worker import _require
 
 
 class CompactSharedWorker(CompactSalienceWorker):
+    embedding_pool = staticmethod(pooled_embeddings)
+
     @torch.inference_mode()
     def inkling_compact_embeddings(self, input_ids, directory, artifact):
         from vllm.distributed import get_tensor_model_parallel_rank
@@ -21,7 +23,7 @@ class CompactSharedWorker(CompactSalienceWorker):
         rank = get_tensor_model_parallel_rank()
         model = self.model_runner.get_model().model
         with gpu_sync_allowed():
-            values = pooled_embeddings(model.embed_input_ids, input_ids, arena.config["bins"], model.embed_tokens.weight.device)
+            values = self.embedding_pool(model.embed_input_ids, input_ids, arena.config["bins"], model.embed_tokens.weight.device)
             if rank == 0:
                 arena.claim("embeddings")
                 arena.tensor("embeddings").copy_(values)

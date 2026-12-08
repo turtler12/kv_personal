@@ -201,3 +201,24 @@ def test_mass80_variant_preserves_compact_bins_and_expands_only_native_evidence(
     assert wide["memory"]["native_evidence_tokens"] <= variant["memory"]["native_evidence_tokens"] <= 16384
     assert variant["coverage"]["after"] >= variant["coverage"]["before"]
     assert variant["boundary"]["input_ids"][-1] == job["boundary"]["input_ids"][-1]
+
+
+@pytest.mark.parametrize("bins", [[[0, 3],[3, 8]], [[2, 5],[5, 8]]])
+def test_bounded_gather_matches_all_paged_rows_and_one_native_embedding_lookup(tmp_path,bins):
+    from kvt_vllm.inkling_compact_shared import bounded_embeddings
+    ids=list(range(9));bridge,tables=worker(0,2,mini=True)
+    args=(identity("mini",2),bridge._signature(),ids,bins)
+    ref=PooledArena.create(tmp_path/"ref",*args);new=PooledArena.create(tmp_path/"new",*args)
+    pool_native_cache(bridge,tables,ref,"a")
+    pool_native_cache(bridge,tables,new,"b",bounded=True)
+    for k in ref.slots:
+        if k.startswith("source/0/"):
+            assert torch.equal(ref.tensor(k),new.tensor(k))
+    ref.close();new.close()
+    table=torch.randn(9,17).bfloat16();calls=[]
+    def embed(ix):
+        calls.append(len(ix))
+        return table[ix]
+    actual=bounded_embeddings(embed,ids,bins,"cpu")
+    assert len(calls)==1
+    assert torch.equal(actual,pooled_embeddings(embed,ids,bins,"cpu"))
