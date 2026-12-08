@@ -86,11 +86,12 @@ def run(config, spec, root, bundle):
     with (directory / "intent.json").open("x") as f:
         count = config.get("stock_case_count", 3)
         answers = count if config.get("stock_full_answers", False) else 0
+        timing_count = count if config.get("stock_timing", True) else 0
         json.dump(
             dict(
                 length=spec["length"],
-                requests=count + answers,
-                timing_requests=count,
+                requests=timing_count + answers,
+                timing_requests=timing_count,
                 answer_requests=answers,
                 automatic_retry=False,
             ),
@@ -157,9 +158,19 @@ def run(config, spec, root, bundle):
         assert "--enforce-eager" not in deployment["command"]
         save(directory / "deployment.json", deployment)
         jobs = [j for j in bundle["plan"]["items"] if j["declared_window"] == spec["length"]]
-        collect(
-            directory, jobs, bundle["plan"]["plan_sha256"], deployment, expected_count=config.get("stock_case_count", 3)
-        )
+        if config.get("stock_timing", True):
+            collect(
+                directory,
+                jobs,
+                bundle["plan"]["plan_sha256"],
+                deployment,
+                expected_count=config.get("stock_case_count", 3),
+            )
+        else:
+            save(
+                directory / "summary.json",
+                dict(n=len(jobs), plan_sha256=bundle["plan"]["plan_sha256"], timing_requests=0, answers_only=True),
+            )
         if config.get("stock_full_answers", False):
             from scripts.inkling_natural_stock_answers import collect as collect_answers
 

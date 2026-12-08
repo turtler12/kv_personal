@@ -39,26 +39,27 @@ class Service(long.Service, packed.Service):
         return implementation()
 
 
-def measure(args):
+def measure(args, *, windows=(131072, 262144), scope=SCOPE, identity=None, requests=None, extra_bundle_keys=()):
+    identity = identity or implementation
     bundle = json.loads(args.inputs.read_text())
-    scope = SCOPE
     _require(
-        set(bundle) == {"natural", "freeze", "windows"}
-        and bundle["windows"] == [131072, 262144]
+        set(bundle) == {"natural", "freeze", "windows", *extra_bundle_keys}
+        and bundle["windows"] == list(windows)
         and args.length in bundle["windows"],
         "foreign natural linked bundle",
     )
     jobs, _ = validate_natural(bundle["natural"], args.length)
     plan = bundle["natural"]["plan"]
     _require(
-        len(bundle["freeze"]) == 4 and all(j["uid"] in bundle["freeze"] for j in jobs), "missing natural linked freeze"
+        len(bundle["freeze"]) == 2 * len(windows) and all(j["uid"] in bundle["freeze"] for j in jobs),
+        "missing natural linked freeze",
     )
     mini, small = base.Client(args.mini_port), base.Client(args.small_port)
     for role, client in [("mini", mini), ("small", small)]:
         _require(
             client.metadata["hostname"] == os.uname().nodename
             and client.metadata["identity"]["model_revision"] == MODEL_PINS[role]
-            and client.metadata["implementation_sha256"] == implementation(),
+            and client.metadata["implementation_sha256"] == identity(),
             "wrong serving deployment",
         )
     mapper = selective.ResidentSelective(args.checkpoint, mini.metadata, small.metadata, args.device)
@@ -77,7 +78,7 @@ def measure(args):
             checkpoint_sha256=CHECKPOINT,
             adapter_id=mapper.adapter_id,
             plan_sha256=plan["plan_sha256"],
-            implementation_sha256=implementation(),
+            implementation_sha256=identity(),
             policy=POLICY,
             scope=scope,
             freeze_sha256=digest(bundle["freeze"]),
@@ -89,6 +90,8 @@ def measure(args):
         expected = bundle["freeze"][uid]
         original_sha = job["boundary"]["input_ids_sha256"]
         for arm in ("timing", "mapped", "evidence_only"):
+            if requests is not None and (uid, arm) not in requests:
+                continue
             stem = digest([uid, arm])
             with (args.output / (stem + ".intent.json")).open("x") as handle:
                 json.dump(dict(uid=uid, arm=arm, original_input_ids_sha256=original_sha), handle)

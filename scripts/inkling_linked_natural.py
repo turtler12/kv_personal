@@ -36,7 +36,7 @@ WINDOWS = (131072, 262144)
 SELECTOR = "6cfc8e81fbab18a2df20b919f6f7add5eb0b208a675fb5b81dc552b0048711fe"
 
 
-def prepare(frozen, tokenizer):
+def prepare(frozen, tokenizer, *, windows=WINDOWS):
     from tokenizers import Tokenizer
 
     from kvt_vllm import inkling_linked_evidence
@@ -62,7 +62,7 @@ def prepare(frozen, tokenizer):
     tok.no_padding()
     tok.no_truncation()
     freeze = {}
-    for window in WINDOWS:
+    for window in windows:
         jobs, _ = validate_bundle(bundle, window)
         for job in jobs:
             actual = select(job, tok)
@@ -72,7 +72,7 @@ def prepare(frozen, tokenizer):
                 control=digest(actual["replay"]["compressed_input_ids"]),
                 spans=actual["memory"]["native_evidence_spans"],
             )
-    result = dict(natural=bundle, freeze=freeze, windows=list(WINDOWS))
+    result = dict(natural=bundle, freeze=freeze, windows=list(windows))
     declaration = dict(
         format="natural-linked-forced-long4-v1",
         plan_sha256=natural.PLAN,
