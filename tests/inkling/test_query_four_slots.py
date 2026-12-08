@@ -85,3 +85,30 @@ def test_four_slot_receiver_receipts_require_native_suffix_from16_on_all_ranks()
     terminal["load_receipts"][0]["native_prefill_chunks"][0]["start"] = 17
     with pytest.raises(ValueError):
         verify_mapped_answer(record, frozen, quality["mapper_sha256"], prefix_length=16)
+
+
+def test_quality_separates_slot_effect_from_native_retention():
+    from scripts.inkling_query_four_slots_score import summarize
+
+    rows = [
+        dict(
+            answers={
+                a: dict(score=s)
+                for a, s in zip(["mapped4", "mapped32", "evidence_only", "mini", "small"], scores, strict=True)
+            }
+        )
+        for scores in [
+            (1, 0, 1, 0, 1),
+            (0, 1, 1, 0, 1),
+            (1, 1, 1, 0, 0),
+            (0, 0, 0, 0, 0),
+            (0, 0, 0, 0, 0),
+            (0, 0, 0, 0, 0),
+        ]
+    ]
+    summary = summarize(rows, True)
+    assert summary["paired_effects"]["mapped32"] == dict(wins=1, losses=1, ties=4, difference_pp=0)
+    assert summary["paired_effects"]["evidence_only"]["losses"] == 1
+    assert summary["native_full_credit"] == 2
+    assert summary["retention"]["mapped4"] == dict(retained=1, denominator=2)
+    assert not summary["native2048_pending"]
