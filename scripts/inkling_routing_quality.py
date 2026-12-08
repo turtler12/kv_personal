@@ -16,16 +16,40 @@ from scripts.inkling_paired_quality import summarize
 from scripts.inkling_quality import digest, validate_manifest
 
 
-def route_development(manifest, paired, policy):
+def decide_from_prompt(job, rule):
+    length = job["memory"]["original_context_tokens"]
+    if length < rule["minimum_context_tokens"]:
+        return "native_fallback", "short prompt", False
+    if "coverage" in job and job["coverage"]["before"] < rule["minimum_wide_attention_mass"]:
+        return "native_fallback", "diffuse Mini attention", True
+    return "transfer", None, False
+
+
+def route_development(manifest, paired, policy, attention_plan=None):
     validate_manifest(manifest)
     if manifest["provenance"].get("panel_policy", {}).get("label") != "development":
         raise ValueError("routing analysis accepts development only; confirmation is sealed")
     if policy.get("manifest_sha256") != manifest["manifest_sha256"]:
         raise ValueError("routing policy belongs to another frozen panel")
     tasks = {item["eval_id"] for item in manifest["items"]}
-    routes = policy["by_eval"]
-    if set(routes) != tasks or set(routes.values()) - {"transfer", "native_fallback"}:
-        raise ValueError("declare exactly one transfer/native_fallback decision per task")
+    routes = policy.get("by_eval")
+    if routes is not None:
+        if set(routes) != tasks or set(routes.values()) - {"transfer", "native_fallback"}:
+            raise ValueError("declare exactly one transfer/native_fallback decision per task")
+    else:
+        from kvt_vllm.inkling_pilot import check_plan
+
+        if not attention_plan or attention_plan["plan_sha256"] != policy["attention_plan_sha256"]:
+            raise ValueError("need frozen, matching attention evidence")
+        check_plan(attention_plan)
+        if attention_plan["quality"]["manifest"]["manifest_sha256"] != manifest["manifest_sha256"]:
+            raise ValueError("different donor panel")
+        measured = {j["uid"]: j for j in attention_plan["items"]}
+        if set(measured) != {j["uid"] for j in manifest["items"]}:
+            raise ValueError("incomplete evidence")
+        rule = policy["input_rule"]
+        if not (rule["minimum_context_tokens"] >= 0 and 0 <= rule["minimum_wide_attention_mass"] <= 1):
+            raise ValueError("invalid input routing rule")
     indexed = {row["uid"]: row for row in paired}
     if len(indexed) != len(paired) or set(indexed) != {item["uid"] for item in manifest["items"]}:
         raise ValueError("require complete unique paired development responses")
@@ -50,7 +74,14 @@ def route_development(manifest, paired, policy):
             raise ValueError("routing transfer arm must be genuine cache transfer")
         if transfer.get("variant") != policy.get("candidate_variant"):
             raise ValueError("routing policy names another candidate variant")
-        mode = routes[item["eval_id"]]
+        if routes is not None:
+            mode = routes[item["eval_id"]]
+            reason, donor_before_fallback = "declared task routing policy", None
+        else:
+            job = measured[item["uid"]]
+            if job["replay"]["original_boundary"]["input_ids_sha256"] != answers["big"]["input_ids_sha256"]:
+                raise ValueError("routing evidence used different input IDs")
+            mode, reason, donor_before_fallback = decide_from_prompt(job, rule)
         is_fallback = mode == "native_fallback"
         chosen = answers["big"] if is_fallback else transfer
         tokens = answers["big"]["prompt_tokens"]
@@ -71,7 +102,8 @@ def route_development(manifest, paired, policy):
                 question=original["question"],
                 gold=original["gold"],
                 execution_mode=mode,
-                fallback_reason="declared task routing policy" if is_fallback else None,
+                fallback_reason=reason if is_fallback else None,
+                donor_prefill_before_fallback=donor_before_fallback if is_fallback else False,
                 source_answer_arm="big" if is_fallback else "mapped",
                 selected_answer=effective,
                 original_answers=answers,
@@ -117,11 +149,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("manifest", "paired", "policy", "output"):
         p.add_argument("--" + name, type=Path, required=True)
+    p.add_argument("--attention-plan", type=Path)
     args = p.parse_args()
     report, rows = route_development(
         json.loads(args.manifest.read_text()),
         [json.loads(line) for line in args.paired.read_text().splitlines()],
         json.loads(args.policy.read_text()),
+        json.loads(args.attention_plan.read_text()) if args.attention_plan else None,
     )
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
