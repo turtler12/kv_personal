@@ -110,7 +110,9 @@ def engine(args, root, plan, mini):
         else "kvt_vllm.inkling_stitch_adapter.LearnedStitchWorker"
     )
     settings["language_model_only"] = True
-    root.mkdir(parents=True, exist_ok=False)
+    resume = getattr(args, "resume_native_prefix", False)
+    prior = json.loads((root / "engine.json").read_text()) if resume else None
+    root.mkdir(parents=True, exist_ok=resume)
     llm = LLM(**settings)
     geometry = llm.collective_rpc("inkling_geometry", args=(cfg.revision,))
     _require(sorted(x["rank"] for x in geometry) == list(range(cfg.tp)), "worker geometry incomplete")
@@ -120,7 +122,14 @@ def engine(args, root, plan, mini):
         settings=settings,
         placement=llm.collective_rpc("inkling_placement"),
     )
-    atomic_write(root / "engine.json", info)
+    if prior:
+        _require(
+            prior["identity"] == info["identity"] and digest(prior["signature"]) == digest(info["signature"]),
+            "recovered native engine differs from saved ranks",
+        )
+        atomic_write(root / "recovery-engine.json", info)
+    else:
+        atomic_write(root / "engine.json", info)
     return llm, info
 
 
@@ -190,7 +199,27 @@ def run(args):
         atomic_write(root / "screen.json", report)
         return row
 
-    native = request("native-prefix", prefix, "capture", "native")
+    if getattr(args, "resume_native_prefix", False):
+        old = json.loads((root / "screen.json").read_text())
+        _require(
+            old["plan_sha256"] == plan["plan_sha256"]
+            and not old["complete"]
+            and len(old["requests"]) == 1
+            and not old["arms"],
+            "resume requires exactly one completed native-prefix request",
+        )
+        native = old["requests"][0]
+        saved_ranks = verify_ranks(stage, "native", info["identity"], len(prefix), digest(prefix), 8)
+        _require(
+            native["label"] == "native-prefix"
+            and native["status"] == "ok"
+            and native["input_ids_sha256"] == digest(prefix)
+            and native["ranks"] == saved_ranks,
+            "saved native prefix receipts changed",
+        )
+        report.update(old, reused_native_prefix=True)
+    else:
+        native = request("native-prefix", prefix, "capture", "native")
     source_info = json.loads((root / "mini/engine.json").read_text())
     sources = mapping.read_envelopes(root / "mini", job["source_artifact"], source_info["identity"], prefix)
     emb = torch.load(root / "mini" / (job["source_artifact"] + ".embeddings.pt"), map_location="cpu", weights_only=True)
@@ -249,6 +278,7 @@ def main():
     p.add_argument("mode", choices=["prepare", "mini", "small"])
     for key in ("directory", "documents", "adapter", "checkpoint", "model"):
         p.add_argument("--" + key, type=Path)
+    p.add_argument("--resume-native-prefix", action="store_true")
     args = p.parse_args()
     if args.mode == "prepare":
         pilot.bind_root(args.directory, make_plan(args.documents, args.adapter))

@@ -49,6 +49,9 @@ while ! test -s "$parent/adapter/index.json"; do
  if test -e "$parent/fit-outcome.json"; then python3 -c 'import json,sys;sys.exit(json.load(open(sys.argv[1]))["exit_code"])' "$parent/fit-outcome.json"; fi
  sleep 15
 done
+if test "${1:-}" = "--resume-screen"; then
+ test -s "$root/adapter/index.json" && test ! -e "$root/screen-started"
+else
 status queued_for_token_residual_fit
 take_lease
 test ! -e "$root/fit-started"
@@ -61,6 +64,7 @@ sudo -n docker run --name inkling-stitch-token-fit --gpus device=0 "${common[@]}
  --table /day2/lexical-joint/token-table.pt --output /run/adapter > "$root/fit.log" 2>&1
 flock -u 9
 publish_local adapter
+fi
 if ! python3 -c 'import json,sys;sys.exit(0 if json.load(open(sys.argv[1]))["improves_excluded"] else 1)' "$root/adapter/index.json"; then
  status complete_no_gain; exit 0
 fi

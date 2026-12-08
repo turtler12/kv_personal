@@ -123,6 +123,15 @@ def _tensor_digest(value):
     return h.hexdigest()
 
 
+def same_model_directory(recorded, live):
+    if recorded == live:
+        return True
+    if not isinstance(recorded, str) or not isinstance(live, str):
+        return False
+    a, b = Path(recorded), Path(live)
+    return a.is_absolute() and b.is_absolute() and a.is_dir() and b.is_dir() and a.samefile(b)
+
+
 def _provenance(provenance, source_identity, target_identity, source_layout, target_layout):
     settings = provenance.get("capture", {}).get("settings", {})
     for role, identity, layout in (("mini", source_identity, source_layout), ("small", target_identity, target_layout)):
@@ -130,11 +139,13 @@ def _provenance(provenance, source_identity, target_identity, source_layout, tar
                      ("model", "model_revision", "config_sha256")), "missing deployed model/config provenance")
         _require(identity.get("runtime") == VERSION and identity.get("precision") == "torch.bfloat16",
                  "require pinned native BF16 deployment identity")
-        _require(provenance[role] == {"model": identity["model"], "revision": identity["model_revision"]},
+        _require(same_model_directory(provenance[role].get("model"), identity["model"])
+                 and provenance[role].get("revision") == identity["model_revision"],
                  f"checkpoint {role} model/revision differs from deployed identity")
         captured = settings.get(role, {}).get("runtime", {})
-        _require(all(captured.get(k) == identity.get(k) for k in
-                     ("model", "model_revision", "config_sha256", "runtime", "precision")),
+        _require(same_model_directory(captured.get("model"), identity["model"])
+                 and all(captured.get(k) == identity.get(k) for k in
+                         ("model_revision", "config_sha256", "runtime", "precision")),
                  f"checkpoint {role} was not captured by this packed runtime/config/precision")
         _require(settings.get("visits", {}).get(role) == layout, "checkpoint logical visit layout mismatch")
     _require((source_identity["model"], source_identity["model_revision"]) !=
