@@ -242,6 +242,13 @@ def compact_map(args):
         _require(args.lexical and args.attention and not args.zero, "sparse anchors require their fitted adapters")
         sparse = SparseProjection(args.lexical, args.attention, directory, provenance, args.device)
         adapter_id = digest(["compact-unpooled-joint-attention-v1", digest(index), sparse.digest])
+    distilled = None
+    if getattr(args, "distilled_pool", None):
+        from kvt_vllm.inkling_distilled_pool import DistilledPool, pool_rows
+
+        _require(not (early or sparse or args.zero), "distilled pooling requires the full-depth base ridge")
+        distilled = DistilledPool(args.distilled_pool, directory / "index.json", [v for v, _ in weights])
+        adapter_id = digest([adapter_id, distilled.digest])
     report = dict(plan_sha256=plan["plan_sha256"], mapper_digest=adapter_id, items={})
     for job in plan["items"]:
         started = time.perf_counter()
@@ -292,6 +299,10 @@ def compact_map(args):
         for visit, s in enumerate(target):
             ks, cs = mapping._start(s, "cached_k", len(ids)), mapping._start(s, "conv_k", len(ids))
             states = [dict(kv_start=ks, conv_start=cs, groups={}) for _ in range(world)]
+            scores = None
+            if distilled and (visit, "cached_k") in weights:
+                scores = distilled.scores(source, weights[visit, "cached_k"][0][0], visit)
+                weighted_embedding = pool_rows(emb["embeddings"].flatten(1), bins, scores).to(args.device)
             for state in STATES:
                 start = ks if state in STATES[:2] else cs
                 width = mapping._width(s, state)
@@ -307,13 +318,14 @@ def compact_map(args):
                         ),
                         "source visit mismatch",
                     )
-                    rows = [
-                        pool(envelope["snapshot"]["states"][v]["groups"][state].flatten(1), bins)
-                        for v in neighbors
-                        for envelope in source
+                    raw = [
+                        env["snapshot"]["states"][v]["groups"][state].flatten(1) for v in neighbors for env in source
                     ]
-                    features = [r.to(args.device) for r in rows] + [e]
+                    rows = [pool_rows(r, bins, scores) if distilled else pool(r, bins) for r in raw]
+                    features = [r.to(args.device) for r in rows] + [weighted_embedding if distilled else e]
                     projected = sparse.predict(visit, state, features) if sparse else torch.cat(features, dim=1) @ w
+                    if distilled:
+                        projected = distilled.calibrate(projected, state, visit)
                     pred = projected.bfloat16().cpu()
                     _require(bool(pred.isfinite().all()), "nonfinite pooled prediction")
                 for rank, st in enumerate(states):
@@ -359,6 +371,7 @@ def main():
     p.add_argument("--salience", type=Path)
     p.add_argument("--sparse", action="store_true")
     p.add_argument("--early", type=Path)
+    p.add_argument("--distilled-pool", type=Path)
     p.add_argument("--lexical", type=Path)
     p.add_argument("--attention", type=Path)
     p.add_argument("--slots", type=int, default=32)

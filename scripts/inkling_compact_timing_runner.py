@@ -30,12 +30,20 @@ def predecessor_running(names):
     return any(sp.run(["tmux", "has-session", "-t", name], stdout=sp.DEVNULL, stderr=sp.DEVNULL).returncode == 0 for name in names)
 
 
+def quality_pending(config_path):
+    # Operators may add future quality jobs without restarting a waiting sweep.
+    current = json.loads(Path(config_path).read_text())
+    return predecessor_running(current["wait_sessions"])
+
+
 def gpu_idle():
     return not sp.check_output(["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"], text=True).strip()
 
 
 def base_command(config, profile_dir, devices):
     extra_mounts = ["-v", config["early_checkpoint"] + ":/early24:ro"] if "early_checkpoint" in config else []
+    if "development_plan" in config:
+        extra_mounts += ["-v", config["development_plan"] + ":/development.json:ro"]
     return ["sudo", "-n", "docker", "run", "--ipc=host", "--uts=host", "--network=host", "--gpus", '"device=' + devices + '"',
             "-v", config["code"] + ":/work:ro", "-v", config["models"] + ":/models:ro",
             *extra_mounts, "-v", config["checkpoint"] + ":/checkpoint:ro", "-v", str(profile_dir) + ":/result",
@@ -65,9 +73,14 @@ def run_profile(config, spec, root):
     if (directory / "intent.json").exists():
         save(directory / "outcome.json", {"status": "interrupted_previous_attempt", "repeated": False})
         return
-    save(directory / "intent.json", {"profile": spec, "planned_prompt_ids": [f"realtext-{i}-{spec['length']}" for i in range(3)],
+    intent = {"profile": spec, "planned_prompt_ids": [f"realtext-{i}-{spec['length']}" for i in range(3)],
                                      "planned_native_controls": 3, "planned_compact_requests": 3,
-                                     "additional_native_head_captures": 3, "source_full_prompt_forwards": 3})
+                                     "additional_native_head_captures": 3, "source_full_prompt_forwards": 3}
+    if "development_plan" in config:
+        intent = {"profile": spec, "selection": "first original question per task", "planned_native_controls": 8,
+                  "planned_routed_requests": 8, "native_fallback": "frozen short/diffuse rule",
+                  "development_plan": config["development_plan"]}
+    save(directory / "intent.json", intent)
     created = []
     outcome = {"status": "error", "profile": spec, "started_utc": datetime.now(UTC).isoformat()}
     deadline = time.monotonic() + config.get("profile_timeout_seconds", 7200)
@@ -128,7 +141,7 @@ def main():
     root.mkdir(parents=True, exist_ok=True)
     with (root / "supervisor.lock").open("a") as own:
         fcntl.flock(own, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        while predecessor_running(config["wait_sessions"]):
+        while quality_pending(args.config):
             save(root / "status.json", {"stage": "waiting_for_existing_evaluations", "pid": os.getpid()})
             time.sleep(30)
         for required in config.get("wait_outcomes", []):
@@ -148,10 +161,18 @@ def main():
                     save(root / "status.json", {"stage": "waiting_for_overnight_window", "pid": os.getpid()})
                     time.sleep(30)
             while True:
+                if quality_pending(args.config):
+                    save(root / "status.json", {"stage": "yielding_to_quality", "pid": os.getpid(), "length": spec["length"]})
+                    time.sleep(30)
+                    continue
                 with Path(config["gpu_lock"]).open("a") as lease:
                     save(root / "status.json", {"stage": "waiting_for_shared_gpu_lock", "pid": os.getpid(), "length": spec["length"]})
-                    fcntl.flock(lease, fcntl.LOCK_EX)
-                    if gpu_idle() and not predecessor_running(config["wait_sessions"]):
+                    try:
+                        fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    except BlockingIOError:
+                        time.sleep(10)
+                        continue
+                    if gpu_idle() and not quality_pending(args.config):
                         save(root / "status.json", {"stage": "running", "pid": os.getpid(), "length": spec["length"]})
                         run_profile(config, spec, root)
                         break

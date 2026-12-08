@@ -149,7 +149,7 @@ class Service(base.Service):
 
 
 def measure_one(job, arm, mini, small, mapper, tokenizer, directory, *, clock=time.perf_counter,
-                job_transform=None, scope=SCOPE, evidence_policy=None, capture_fn=None, source_visits=None):
+                job_transform=None, scope=SCOPE, evidence_policy=None, capture_fn=None, source_visits=None, route_after_capture=None):
     if arm == "native-small":
         result = base.measure_one(job, arm, mini, small, mapper, tokenizer, directory, clock=clock)
         result["scope"] = scope
@@ -172,11 +172,25 @@ def measure_one(job, arm, mini, small, mapper, tokenizer, directory, *, clock=ti
         bins = planned_bins(job, tokenizer)
         artifact = digest([nonce, "pooled-mini"])
         source = PooledArena.create(directory / "mini" / artifact, mini.metadata["identity"], base.signature(mini.metadata), ids, bins, global_visits=source_visits)
-        head = small.call("/head-capture", {"nonce": nonce, "input_ids": ids[:12]})
+        head = None if route_after_capture else small.call("/head-capture", {"nonce": nonce, "input_ids": ids[:12]})
         capture_body = {"nonce": nonce, "input_ids": ids,
                         "probe": base.probe_spec(job) if job["boundary"]["mapped_context_tokens"] >= 1024 else None}
         capture = capture_fn(mini, capture_body, source) if capture_fn else mini.call("/capture", capture_body)
         actual = compact_job(job, tokenizer, **base.POLICY, salience=capture["probe"])
+        if route_after_capture is not None:
+            route, features = route_after_capture(actual, capture["probe"])
+            result.update(route=route, route_features=features, donor_prefill_performed=True)
+            if route == "native_fallback":
+                def first_native(tokens):
+                    result.update(client_ttft_ms=(clock() - started) * 1000, token_ids=tokens)
+                terminal = small.generate(dict(nonce=nonce, input_ids=ids), first_native)
+                _require(terminal["token_ids"] == result["token_ids"], "fallback token differs")
+                result.update(status="ok", terminal=terminal, capture=capture, target_prompt_tokens=len(ids),
+                              prefill_to_logits_ms=terminal["prefill_timing"]["prefill_to_logits_ms"],
+                              request_through_receipt_ms=(clock() - started) * 1000)
+                return result
+            _require(route == "transfer", "unknown route")
+            head = small.call("/head-capture", {"nonce": nonce, "input_ids": ids[:12]})
         if job_transform is not None:
             actual = job_transform(actual, capture["probe"], tokenizer)
         _require(actual["memory"]["bins"] == bins and capture["artifact"] == artifact, "capture/selection bins changed")
