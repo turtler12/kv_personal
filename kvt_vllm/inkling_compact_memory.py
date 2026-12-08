@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 from collections import Counter
 from pathlib import Path
@@ -56,25 +57,87 @@ def salience_spans(selection, probe, head, end):
     return spans
 
 
-def compact_job(job, tokenizer, slots, budget, short_fraction=0.75, salience=None):
+def short_evidence(ids, head, end, tokenizer, fraction):
+    """Keep original order and preferentially retain quantities, identifiers, names and operators."""
+    length = end - head
+    omit = max(1, length - int(fraction * length))
+    pieces = [tokenizer.decode([t], skip_special_tokens=False) for t in ids[head:end]]
+    weights = []
+    for piece in pieces:
+        token = piece.strip()
+        weight = 1.0 + min(len(token), 15) / 10
+        if re.search(r"[0-9_+*=<>\\{}]", token):
+            weight += 12
+        if token[:1].isupper():
+            weight += 4
+        if token.lower() in {
+            "no",
+            "not",
+            "only",
+            "except",
+            "at",
+            "least",
+            "most",
+            "before",
+            "after",
+            "each",
+            "must",
+            "without",
+        }:
+            weight += 8
+        weights.append(weight)
+    # Protect neighboring units and entity words when a number/operator occurs.
+    expanded = [v + 0.4 * max(weights[max(0, i - 2) : min(length, i + 3)]) for i, v in enumerate(weights)]
+    # Prefer an interior span to losing the subject or final instruction.
+    choices = range(1, length - omit) if length - omit > 1 else range(1)
+    start = min(choices, key=lambda i: (sum(expanded[i : i + omit]), abs(i + omit / 2 - length / 2)))
+    left = head + start
+    right = left + omit
+    return [[a, b] for a, b in ((head, left), (right, end)) if a < b], left, right
+
+
+def compact_job(
+    job,
+    tokenizer,
+    slots,
+    budget,
+    short_fraction=0.75,
+    salience=None,
+    protect_literals=False,
+    evidence_fraction=0.25,
+    sparse=False,
+):
     boundary = job["boundary"]
     ids = boundary["input_ids"]
     head, end = boundary["native_head_tokens"], job["prefix_length"]
     length = end - head
     _require(slots > 0 and budget >= 256 and 0 < short_fraction < 1 and length > 1, "invalid memory policy")
-    if length < 1024:
+    _require(0 < evidence_fraction <= 1, "invalid evidence fraction")
+    memory_start = head
+    if length < 1024 and protect_literals:
+        spans, memory_start, memory_end = short_evidence(ids, head, end, tokenizer, short_fraction)
+    elif length < 1024:
         replay = max(1, int(length * short_fraction))
         spans = [[end - replay, end]]
         memory_end = end - replay
     else:
         selection = select_spans(ids, head, end, tokenizer, budget=budget)
+        if evidence_fraction != 0.25:
+            _require(salience is not None, "wide evidence requires probe-based ranking")
+            selection["budget_tokens"] = min(budget, int(evidence_fraction * length))
         if salience is not None:
             _require(salience["original_ids_sha256"] == digest(ids), "salience from another prompt")
         spans = salience_spans(selection, salience, head, end) if salience is not None else selection["ranges"]
         memory_end = end
-    count = min(slots, max(1, (memory_end - head) // 16))
-    edges = [head + (memory_end - head) * i // count for i in range(count + 1)]
+    count = min(slots, max(1, (memory_end - memory_start) // 16))
+    edges = [memory_start + (memory_end - memory_start) * i // count for i in range(count + 1)]
     bins = [[a, b] for a, b in zip(edges[:-1], edges[1:], strict=True)]
+    if sparse:
+        from kvt_vllm.inkling_sparse_memory import anchor_positions
+
+        positions = anchor_positions(ids, head, end, spans, tokenizer, slots)
+        bins = [[i, i + 1] for i in positions]
+        count = len(bins)
     placeholders = [ids[b - 1] for a, b in bins]
     # Each ID names a virtual cache position; its state is pooled, not a native state for that ID.
     prefix = ids[:head] + placeholders
@@ -120,6 +183,8 @@ def compact_job(job, tokenizer, slots, budget, short_fraction=0.75, salience=Non
         "native_suffix_tokens": len(suffix),
         "pooling": "arithmetic mean over each half-open original position range",
     }
+    if sparse:
+        actual["memory"]["pooling"] = "unpooled-stratified-omitted-tokens-v1"
     if salience is not None:
         actual["memory"]["salience_sha256"] = digest(salience)
         actual["memory"]["mini_query_tokens"] = len(salience["q_positions"])
@@ -152,6 +217,13 @@ def compact_map(args):
             weights[int(visit), state] = (entry["metadata"]["map"]["source_visits"], entry["W"].to(args.device))
     _require(len(weights) == 2 * sum(s["window"] is None for s in target), "incomplete global weights")
     adapter_id = digest(["compact-global-mean-v1", digest(index), args.zero])
+    sparse = None
+    if plan.get("policy", {}).get("sparse"):
+        from kvt_vllm.inkling_sparse_memory import SparseProjection
+
+        _require(args.lexical and args.attention and not args.zero, "sparse anchors require their fitted adapters")
+        sparse = SparseProjection(args.lexical, args.attention, directory, provenance, args.device)
+        adapter_id = digest(["compact-unpooled-joint-attention-v1", digest(index), sparse.digest])
     report = dict(plan_sha256=plan["plan_sha256"], mapper_digest=adapter_id, items={})
     for job in plan["items"]:
         started = time.perf_counter()
@@ -178,6 +250,9 @@ def compact_map(args):
             "source embeddings differ",
         )
         bins = m["bins"]
+        if sparse:
+            _require(all(b == a + 1 for a, b in bins), "sparse projection requires actual source tokens")
+            sparse.prepare(original, [a for a, b in bins])
         e = pool(emb["embeddings"].flatten(1), bins).to(args.device)
         artifact = "mapped-" + digest(
             [adapter_id, m, job["replay"]["original_boundary"]["input_ids_sha256"], small["identity"]]
@@ -214,7 +289,9 @@ def compact_map(args):
                         for v in neighbors
                         for envelope in source
                     ]
-                    pred = (torch.cat([r.to(args.device) for r in rows] + [e], dim=1) @ w).bfloat16().cpu()
+                    features = [r.to(args.device) for r in rows] + [e]
+                    projected = sparse.predict(visit, state, features) if sparse else torch.cat(features, dim=1) @ w
+                    pred = projected.bfloat16().cpu()
                     _require(bool(pred.isfinite().all()), "nonfinite pooled prediction")
                 for rank, st in enumerate(states):
                     out = torch.zeros(len(ids) - start, width, dtype=torch.bfloat16)
@@ -257,10 +334,15 @@ def main():
     p.add_argument("--tokenizer", type=Path)
     p.add_argument("--checkpoint", type=Path)
     p.add_argument("--salience", type=Path)
+    p.add_argument("--sparse", action="store_true")
+    p.add_argument("--lexical", type=Path)
+    p.add_argument("--attention", type=Path)
     p.add_argument("--slots", type=int, default=32)
     p.add_argument("--budget", type=int, default=2048)
     p.add_argument("--per-eval", type=int, default=1)
     p.add_argument("--skip-per-eval", type=int, default=0)
+    p.add_argument("--protect-literals", action="store_true")
+    p.add_argument("--evidence-fraction", type=float, default=0.25)
     p.add_argument("--short-fraction", type=float, default=0.75)
     p.add_argument("--zero", action="store_true")
     p.add_argument("--device", default="cuda:0")
@@ -284,7 +366,19 @@ def main():
         counts[task] += 1
         if args.skip_per_eval <= ordinal < args.skip_per_eval + args.per_eval:
             probe = probes["items"][j["uid"]] if probes and j["boundary"]["mapped_context_tokens"] >= 1024 else None
-            items.append(compact_job(j, tokenizer, args.slots, args.budget, args.short_fraction, probe))
+            items.append(
+                compact_job(
+                    j,
+                    tokenizer,
+                    args.slots,
+                    args.budget,
+                    args.short_fraction,
+                    probe,
+                    args.protect_literals,
+                    args.evidence_fraction,
+                    args.sparse,
+                )
+            )
     plan = pilot.freeze_plan(
         dict(
             kind="quality",
@@ -292,6 +386,9 @@ def main():
             items=items,
             source_plan_sha256=native["plan_sha256"],
             policy=dict(
+                **({"sparse": True} if args.sparse else {}),
+                protect_literals=args.protect_literals,
+                evidence_fraction=args.evidence_fraction,
                 slots=args.slots,
                 budget=args.budget,
                 short_fraction=args.short_fraction,

@@ -73,3 +73,19 @@ def test_salience_replays_a_query_attended_chunk_without_lexical_matches():
     j = compact_job(job, Tokenizer(), 32, 2048, salience=salience)
     assert any(a <= 12 + 16 * 256 and stop >= 12 + 17 * 256 for a, stop in j["memory"]["native_evidence_spans"])
     assert j["memory"]["native_evidence_tokens"] <= 2048
+
+
+def test_wide_short_policy_keeps_quantities_and_sparse_anchors_are_unique():
+    class Words(Tokenizer):
+        def decode(self, ids, **_):
+            return " ".join({20: "8", 21: "Republicans", 26: "only"}.get(i, "the") for i in ids)
+
+    original = make_job(97)
+    compact = compact_job(original, Words(), 256, 8192, short_fraction=0.9, protect_literals=True, sparse=True)
+    m = compact["memory"]
+    visible = {i for a, b in m["native_evidence_spans"] for i in range(a, b)}
+    anchors = [a for a, b in m["bins"]]
+    assert {20, 21, 26} <= visible
+    assert sorted(set(anchors)) == anchors and set(anchors).isdisjoint(visible)
+    assert len(anchors) + len(visible) == 97
+    assert all(b == a + 1 for a, b in m["bins"])

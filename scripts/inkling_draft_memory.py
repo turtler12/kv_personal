@@ -13,7 +13,7 @@ from kvt_vllm.inkling_transfer import atomic_write, digest
 from kvt_vllm.inkling_worker import _require
 
 
-def add_draft(job, attempt, tokenizer, limit):
+def add_draft(job, attempt, tokenizer, limit, mode="prefix", direct=None):
     _require(
         0 < limit <= 128 and attempt["status"] == "ok" and attempt["arm"] == "small" and attempt["uid"] == job["uid"],
         "need genuine native Mini answer on this question",
@@ -21,8 +21,30 @@ def add_draft(job, attempt, tokenizer, limit):
     original = job["replay"]["original_boundary"]
     _require(attempt["response"]["input_ids_sha256"] == original["input_ids_sha256"], "donor draft used another prompt")
     current = copy.deepcopy(job)
-    bounded = attempt["raw_generation"]["token_ids"][:limit]
-    # Only the capped, causal prefix of the donor response may enter the receiver prompt.
+    _require(mode in ("prefix", "final", "direct"), "unknown donor policy")
+    request_id = attempt["raw_generation"]["request_id"]
+    if mode == "prefix":
+        bounded = attempt["raw_generation"]["token_ids"][:limit]
+        steps = len(bounded)
+    elif mode == "final":
+        # The final channel can follow a long deliberation. Charge every generated token.
+        bounded = tokenizer.encode(attempt["response"]["text"] or "", add_special_tokens=False).ids[:limit]
+        steps = len(attempt["raw_generation"]["token_ids"])
+    else:
+        _require(
+            direct
+            and direct["uid"] == job["uid"]
+            and direct["prompt_sha256"] == original["input_ids_sha256"]
+            and direct["source_revision"] == attempt["identity"]["model_revision"]
+            and direct["limit"] == limit
+            and direct["appended_channel_ids"] == [200001, 200004]
+            and direct["donor_input_ids_sha256"] == digest(original["input_ids"] + direct["appended_channel_ids"]),
+            "direct draft uses different question, revision or channel",
+        )
+        bounded = direct["token_ids"]
+        _require(len(bounded) <= limit, "direct donor exceeded generation cap")
+        steps = len(bounded)
+        request_id = direct["request_id"]
     text = tokenizer.decode(bounded, skip_special_tokens=True)
     quote = json.dumps(text, ensure_ascii=False)
     appendix = tokenizer.encode(
@@ -55,16 +77,21 @@ def add_draft(job, attempt, tokenizer, limit):
     )
     current["replay"].update(compressed_input_ids=control, compressed_rendered_prompt_sha256=hash_text(control))
     current["donor_draft"] = dict(
-        policy="first-native-mini-greedy-tokens-v1",
+        policy={
+            "prefix": "first-native-mini-greedy-tokens-v1",
+            "final": "native-mini-final-with-full-decode-cost-v1",
+            "direct": "mini-forced-final-channel-v1",
+        }[mode],
+        donor_decode_steps=steps,
         budget=limit,
         tokens_used=len(bounded),
         token_ids=bounded,
         text=text,
         actual_model_revision=attempt["identity"]["model_revision"],
         input_ids_sha256=original["input_ids_sha256"],
-        source_request_id=attempt["raw_generation"]["request_id"],
+        source_request_id=request_id,
         inserted_receiver_tokens=len(appendix),
-        scope="offline quality reuses exactly the bounded prefix; cold timing must include donor decode",
+        scope="offline quality only; cold timing must include the recorded donor decode steps",
     )
     return current
 
@@ -76,6 +103,8 @@ def main():
     for name in ("source", "native", "tokenizer", "output"):
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--tokens", type=int, default=32)
+    p.add_argument("--mode", choices=["prefix", "final", "direct"], default="prefix")
+    p.add_argument("--direct", type=Path)
     a = p.parse_args()
     native = json.loads((a.native / "plan.json").read_text())
     source = json.loads((a.source / "plan.json").read_text())
@@ -90,7 +119,8 @@ def main():
             record["plan_sha256"] == native["plan_sha256"] and record["generation"] == j["generation"],
             "different native generation controls",
         )
-        jobs.append(add_draft(j, record, tokenizer, a.tokens))
+        direct = json.loads((a.direct / (digest(j["uid"]) + ".json")).read_text()) if a.mode == "direct" else None
+        jobs.append(add_draft(j, record, tokenizer, a.tokens, a.mode, direct))
     plan = pilot.freeze_plan(
         dict(
             kind="quality",
@@ -99,6 +129,7 @@ def main():
             source_plan_sha256=native["plan_sha256"],
             base_candidate_plan_sha256=source["plan_sha256"],
             donor_budget=a.tokens,
+            donor_policy=a.mode,
         )
     )
     root = pilot.bind_root(a.output, plan)
