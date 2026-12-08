@@ -30,7 +30,7 @@ def safe_path(root, name):
     if relative.is_absolute() or ".." in relative.parts or not relative.parts:
         raise ValueError("unsafe reference path")
     target = root / relative
-    if any(p.is_symlink() for p in [target, *target.parents] if p != root.parent):
+    if any(p.is_symlink() for p in [target, *target.parents]):
         raise ValueError("reference symlink is forbidden")
     if not target.resolve().is_relative_to(root.resolve()):
         raise ValueError("reference escapes scratch")
