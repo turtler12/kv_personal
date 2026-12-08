@@ -9,8 +9,8 @@ from scripts import inkling_vllm_native_timing as native
 from scripts.inkling_compact_timing_runner import save
 
 
-def collect(root, jobs, plan_sha, deployment):
-    assert len(jobs) == 3 and len({j["uid"] for j in jobs}) == 3
+def collect(root, jobs, plan_sha, deployment, *, expected_count=3):
+    assert len(jobs) == expected_count and len({j["uid"] for j in jobs}) == expected_count
     report = []
     for job in jobs:
         b = job["boundary"]
@@ -66,8 +66,8 @@ def collect(root, jobs, plan_sha, deployment):
     save(
         root / "summary.json",
         dict(
-            n=3,
-            scope="stock compiled standalone Small TP8, exact frozen generated question IDs",
+            n=expected_count,
+            scope="stock compiled standalone Small TP8, exact frozen question IDs",
             plan_sha256=plan_sha,
             rows=report,
             total_client_ttft_ms=sum(r["client_ttft_ms"] for r in report),
@@ -84,10 +84,21 @@ def run(config, spec, root, bundle):
             raise ValueError("prior stock failure")
         return
     with (directory / "intent.json").open("x") as f:
-        json.dump(dict(length=spec["length"], requests=3, automatic_retry=False), f)
+        count = config.get("stock_case_count", 3)
+        answers = count if config.get("stock_full_answers", False) else 0
+        json.dump(
+            dict(
+                length=spec["length"],
+                requests=count + answers,
+                timing_requests=count,
+                answer_requests=answers,
+                automatic_retry=False,
+            ),
+            f,
+        )
     native.configure_profile("small")
     native.MAX_MODEL_LEN = spec["length"] + 1
-    native.CONTAINER = "inkling-long9-stock-small-" + str(spec["length"])
+    native.CONTAINER = config.get("stock_container_prefix", "inkling-long9-stock-small") + "-" + str(spec["length"])
     native.URL = "http://127.0.0.1:" + str(config["stock_port"])
     command = [
         "sudo",
@@ -146,7 +157,50 @@ def run(config, spec, root, bundle):
         assert "--enforce-eager" not in deployment["command"]
         save(directory / "deployment.json", deployment)
         jobs = [j for j in bundle["plan"]["items"] if j["declared_window"] == spec["length"]]
-        collect(directory, jobs, bundle["plan"]["plan_sha256"], deployment)
+        collect(
+            directory, jobs, bundle["plan"]["plan_sha256"], deployment, expected_count=config.get("stock_case_count", 3)
+        )
+        if config.get("stock_full_answers", False):
+            from scripts.inkling_natural_stock_answers import collect as collect_answers
+
+            collect_answers(directory, jobs, deployment)
+            parse_command = [
+                "sudo",
+                "-n",
+                "docker",
+                "run",
+                "--rm",
+                "--cpus",
+                "2",
+                "--memory",
+                "12g",
+                "-e",
+                "CUDA_VISIBLE_DEVICES=",
+                "-e",
+                "PYTHONPATH=/code",
+                "-v",
+                config["code"] + ":/code:ro",
+                "-v",
+                str(directory) + ":/result",
+                "-v",
+                config["inputs"] + ":/inputs.json:ro",
+                "-v",
+                config["models"] + "/Small:/model:ro",
+                "--entrypoint",
+                "python3",
+                config["image"],
+                "-P",
+                "-m",
+                "scripts.inkling_natural_stock_answers",
+                "--directory",
+                "/result",
+                "--inputs",
+                "/inputs.json",
+                "--model",
+                "/model",
+            ]
+            with (directory / "answer-parse.log").open("w") as stream:
+                sp.run(parse_command, stdout=stream, stderr=sp.STDOUT, check=True)
         outcome["status"] = "complete"
     except Exception as e:
         outcome["error"] = repr(e)

@@ -133,7 +133,7 @@ class AnswerClient:
         return result
 
 
-def answer_record(record):
+def answer_record(record, *, scope=SCOPE):
     # The shared orchestrator's callback runs at completion for AnswerClient.
     # Remove every misleading first-token field before persisting any record.
     record = dict(record)
@@ -145,7 +145,7 @@ def answer_record(record):
     ):
         record.pop(key, None)
     record.update(
-        scope=SCOPE,
+        scope=scope,
         measurement_kind="full_answer_separate_from_timing",
         client_ttft_ms=None,
         answer_end_to_end_ms=record["request_through_receipt_ms"],
@@ -175,10 +175,10 @@ def verify_route(record, frozen):
         )
 
 
-def standalone(args, bundle, jobs, role):
+def standalone(args, bundle, jobs, role, *, scope=SCOPE, identity=implementation):
     client = base.Client(args.mini_port if role == "mini" else args.small_port)
     _require(
-        client.metadata["implementation_sha256"] == implementation() and not args.output.exists(),
+        client.metadata["implementation_sha256"] == identity() and not args.output.exists(),
         "wrong or repeated standalone",
     )
     _require(
@@ -189,7 +189,7 @@ def standalone(args, bundle, jobs, role):
     atomic_write(
         args.output / "deployment.json",
         dict(
-            scope=SCOPE,
+            scope=scope,
             deployment=client.metadata,
             plan_sha256=bundle["plan"]["plan_sha256"],
             standalone=True,
@@ -222,7 +222,7 @@ def standalone(args, bundle, jobs, role):
             receipt.update(
                 uid=uid,
                 source_task=job["source_task"],
-                scope=SCOPE,
+                scope=scope,
                 arm="native_" + role,
                 measurement_kind=phase,
                 standalone=True,
@@ -242,30 +242,30 @@ def standalone(args, bundle, jobs, role):
     atomic_write(
         args.output / "summary.json",
         dict(
-            scope=SCOPE,
+            scope=scope,
             role=role,
             standalone=True,
             declared_window=args.length,
             records=records,
-            complete_answers=3,
-            complete_timing_controls=3 if role == "small" else 0,
+            complete_answers=len(jobs),
+            complete_timing_controls=len(jobs) if role == "small" else 0,
             plan_sha256=bundle["plan"]["plan_sha256"],
         ),
     )
 
 
-def measure(args):
+def measure(args, *, bundle_validator=validate_bundle, scope=SCOPE, identity=implementation):
     from tokenizers import Tokenizer
 
     bundle = json.loads(args.inputs.read_text())
-    jobs, frozen = validate_bundle(bundle, args.length)
+    jobs, frozen = bundle_validator(bundle, args.length)
     phase = os.environ.get("INKLING_LONG_PHASE", "paired")
     if phase in {"native-mini", "native-small"}:
-        return standalone(args, bundle, jobs, phase.removeprefix("native-"))
+        return standalone(args, bundle, jobs, phase.removeprefix("native-"), scope=scope, identity=identity)
     _require(phase == "paired", "invalid long phase")
     mini, small = base.Client(args.mini_port), base.Client(args.small_port)
     _require(mini.metadata["hostname"] == small.metadata["hostname"] == os.uname().nodename, "not same host")
-    _require(all(c.metadata["implementation_sha256"] == implementation() for c in (mini, small)), "code differs")
+    _require(all(c.metadata["implementation_sha256"] == identity() for c in (mini, small)), "code differs")
     _require(
         all(
             c.metadata["identity"]["model_revision"] == MODEL_PINS[role]
@@ -285,13 +285,13 @@ def measure(args):
     atomic_write(
         args.output / "deployment.json",
         dict(
-            scope=SCOPE,
+            scope=scope,
             mini=mini.metadata,
             small=small.metadata,
             plan_sha256=bundle["plan"]["plan_sha256"],
             route_freeze_sha256=frozen["route_freeze_sha256"],
             mapper_sha256=CHECKPOINT,
-            implementation_sha256=implementation(),
+            implementation_sha256=identity(),
             batch_size=1,
             native_control_scope="co-resident Small; standalone optimized Small recorded separately",
         ),
@@ -312,9 +312,9 @@ def measure(args):
                     json.dump(dict(uid=uid, phase=phase, arm=arm), f)
                 receiver = small if phase == "timing" else AnswerClient(small, job)
                 r = lexical.run_request(job, arm, mini, receiver, mapper, tok, args.directory)
-                r.update(scope=SCOPE, measurement_kind="streamed_first_token", source_task=job["source_task"])
+                r.update(scope=scope, measurement_kind="streamed_first_token", source_task=job["source_task"])
                 if phase == "answer":
-                    r = answer_record(r)
+                    r = answer_record(r, scope=scope)
                 atomic_write(args.output / (name + ".json"), r)
                 verify_route(r, frozen)
                 rows[phase, arm] = r
@@ -326,8 +326,8 @@ def measure(args):
                 receiver = small if phase == "timing" else AnswerClient(small, job)
                 r = selective.measure_one(job, "selective-transfer", mini, receiver, mapper, tok, args.directory)
                 if phase == "answer":
-                    r = answer_record(r)
-                r.update(scope=SCOPE, arm=arm, source_task=job["source_task"], qualifies_router_policy=False)
+                    r = answer_record(r, scope=scope)
+                r.update(scope=scope, arm=arm, source_task=job["source_task"], qualifies_router_policy=False)
                 atomic_write(args.output / (name + ".json"), r)
                 verify_route(r, frozen)
             else:
@@ -372,9 +372,9 @@ def measure(args):
     atomic_write(
         args.output / "summary.json",
         dict(
-            scope=SCOPE,
+            scope=scope,
             declared_window=args.length,
-            complete_pairs=3,
+            complete_pairs=len(jobs),
             plan_sha256=bundle["plan"]["plan_sha256"],
             route_freeze_sha256=frozen["route_freeze_sha256"],
             pairs=pairs,
