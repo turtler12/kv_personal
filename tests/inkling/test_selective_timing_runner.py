@@ -36,8 +36,10 @@ def test_existing_profile_intent_never_retries(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("length", [1024, 32768, 1048575])
-def test_launch_and_cleanup_only_own_containers_with_true_bounded_intent(tmp_path, monkeypatch, length):
+@pytest.mark.parametrize("mini_tp", [1, 4])
+def test_launch_and_cleanup_only_own_containers_with_true_bounded_intent(tmp_path, monkeypatch, length, mini_tp):
     config = dict(
+        mini_tp=mini_tp,
         code="/code",
         models="/models",
         checkpoint="/weights",
@@ -78,6 +80,8 @@ def test_launch_and_cleanup_only_own_containers_with_true_bounded_intent(tmp_pat
     small_command, mini_command = launches[:2]
     assert small_command[small_command.index("--max-model-len") + 1] == str(length + 1)
     assert mini_command[mini_command.index("--max-model-len") + 1] == "2049"
+    assert mini_command[mini_command.index("--tp") + 1] == str(mini_tp)
+    assert mini_command[mini_command.index("--gpus") + 1] == ('"device=0"' if mini_tp == 1 else '"device=0,1,2,3"')
     assert ("/overnight:/inputs.jsonl:ro" in small_command) == (length > 262144)
     intent = json.loads((tmp_path / f"profiles/{length}/intent.json").read_text())
     assert intent["bounded_donor_forwards"] == (0 if length == 1024 else 3)

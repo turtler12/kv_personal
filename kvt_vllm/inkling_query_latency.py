@@ -37,7 +37,7 @@ def match_inputs(prepared, receipt, parent, uid):
     )
     _require(
         ranked(receipt["rows"]) == ranked(parent["rerank_receipts"][uid]["rows"]),
-        "TP4 actual ranked passage order differs from scored TP1 selection",
+        "resident actual ranked passage order differs from scored TP1 selection",
     )
 
 
@@ -51,6 +51,7 @@ class Service(original.Service):
         super().configure_settings(settings, role)
         if role == "mini":
             settings["max_num_seqs"] = 32
+            settings["max_num_batched_tokens"] = 1024
 
     def request(self, route, body, emit):
         if route != "/rerank":
@@ -154,7 +155,7 @@ def measure(args):
         plan_sha256=parent["natural"]["plan"]["plan_sha256"],
         mapper_startup_seconds=mapper.startup_seconds,
         clock_scope="resident models and weights; no synthetic warmup; fresh prompt caches; first and second request separately",
-        reranker_tp=4,
+        reranker_tp=mini.metadata["identity"]["world"],
         archived_quality_reranker_tp=1,
     )
     atomic_write(args.output / "deployment.json", dep)

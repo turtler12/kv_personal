@@ -89,9 +89,11 @@ def scored_answer(record, job, ref, arm, *, expected_ids, revision):
     )
 
 
-def verify_mapped_answer(record, frozen, mapper_sha256, *, prefix_length=44):
+def verify_mapped_answer(record, frozen, mapper_sha256, *, prefix_length=44, source_world=4):
     if type(prefix_length) is not int or prefix_length not in (16, 44):
         raise ValueError("unsupported frozen receiver prefix")
+    if type(source_world) is not int or source_world not in (1, 4):
+        raise ValueError("unsupported actual source world")
     target = record["actual_target_input_ids"]
     capture = record["capture"]
     donor = record["selective"]["donor_input_ids"]
@@ -110,7 +112,9 @@ def verify_mapped_answer(record, frozen, mapper_sha256, *, prefix_length=44):
         raise ValueError("answer changed frozen bounded donor/evidence")
     proofs = capture["actual_qkv_proofs"]
     loaded = terminal["load_receipts"]
-    if sorted(p["rank"] for p in proofs) != list(range(4)) or sorted(p["rank"] for p in loaded) != list(range(8)):
+    if sorted(p["rank"] for p in proofs) != list(range(source_world)) or sorted(p["rank"] for p in loaded) != list(
+        range(8)
+    ):
         raise ValueError("missing physical source or target rank")
     for p in proofs:
         if (

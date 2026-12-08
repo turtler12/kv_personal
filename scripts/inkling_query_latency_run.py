@@ -51,7 +51,12 @@ def run(config):
             wait_priority(config)
             run_profile(
                 cfg,
-                dict(length=262144, small_kv_bytes=13 * 2**30, mini_kv_bytes=6 * 2**30, receiver_max_model_len=8192),
+                dict(
+                    length=262144,
+                    small_kv_bytes=config.get("small_kv_bytes", 13 * 2**30),
+                    mini_kv_bytes=config.get("mini_kv_bytes", 6 * 2**30),
+                    receiver_max_model_len=8192,
+                ),
                 root,
             )
         assert read(root / "profiles/262144/outcome.json")["status"] == "complete"

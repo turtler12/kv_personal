@@ -213,6 +213,8 @@ def prerequisites(config):
 def run_profile(config, spec, root):
     length = spec["length"]
     config = dict(config)
+    if config.get("mini_tp", 4) not in (1, 4):
+        raise ValueError("selective timing requires explicit Mini TP1 or TP4")
     if length > 262144:
         config["inputs"] = config["overnight_inputs"]
     if config.get("separate_profile_stores"):
@@ -247,7 +249,12 @@ def run_profile(config, spec, root):
     try:
         for role, devices, tp, port in (
             ("small", "0,1,2,3,4,5,6,7", 8, config.get("small_port", 18731)),
-            ("mini", "0,1,2,3", 4, config.get("mini_port", 18730)),
+            (
+                "mini",
+                "0" if config.get("mini_tp", 4) == 1 else "0,1,2,3",
+                config.get("mini_tp", 4),
+                config.get("mini_port", 18730),
+            ),
         ):
             command = docker_command(config, directory, devices)
             command.insert(4, "-d")

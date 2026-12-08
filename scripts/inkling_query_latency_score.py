@@ -25,7 +25,9 @@ def compare(root):
     stockdir = root / "stock-small/262144"
     stockdep = read(stockdir / "deployment.json")
     stock = read(stockdir / "summary.json")
-    identity = verify_deployment(dict(dep, batch_size=1), dict(donor_policy=parent["policy"]), mini_world=4)
+    identity = verify_deployment(
+        dict(dep, batch_size=1), dict(donor_policy=parent["policy"]), mini_world=decl["mini_tp"]
+    )
     assert dep["mini"]["settings"]["max_num_seqs"] == 32 and dep["adapter_id"] == digest([parent["policy"], CHECKPOINT])
     assert "--enforce-eager" not in stockdep["command"] and "--no-enable-prefix-caching" in stockdep["command"]
     assert dep["hostname"] == stockdep["hostname"] and stock["n"] == 2
@@ -72,6 +74,7 @@ def compare(root):
                 forced_native_evidence_spans=f["spans"],
             ),
             dep["adapter_id"],
+            source_world=decl["mini_tp"],
         )
         assert (
             0 < raw["pre_donor_selection_client_ms"] < raw["client_ttft_ms"] and len(raw["terminal"]["token_ids"]) == 1
@@ -107,7 +110,7 @@ def compare(root):
         / sum(r["genuine_full_client_ttft_ms"] for r in rows),
         stock_total_ms=sum(r["stock_client_ttft_ms"] for r in rows),
         genuine_total_ms=sum(r["genuine_full_client_ttft_ms"] for r in rows),
-        scope="same-primary fresh prompt caches; separately resident stock compiledTP8 vs MiniTP4+SmallTP8; no synthetic warmup",
+        scope=f"same-primary fresh prompt caches; separately resident stock compiledTP8 vs MiniTP{decl['mini_tp']}+SmallTP8; no synthetic warmup",
         startup_excluded_from_request_clocks_but_archived=True,
         original_router_would_transfer_n=0,
         forced_intervention_n=2,
