@@ -474,6 +474,10 @@ def map_memory(args, plan, root, *, policy=POLICY):
             local_conv_initialization="zero_then_native_suffix_repair",
             native_head_capture_reused=True,
         )
+        if "skim" in capture_index["records"][job["uid"]]:
+            from kvt_vllm.inkling_skim_donor import source_cost_receipt
+
+            receipt.update(source_cost_receipt(job, capture_index["records"][job["uid"]], policy))
         if learned:
             receipt["replay_aware_pool_sha256"] = learned.digest
         envelopes = []
