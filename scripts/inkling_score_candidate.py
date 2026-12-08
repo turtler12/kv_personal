@@ -126,6 +126,11 @@ def export_records(plan, records, variant, *, selection=None, scoring=None):
             token_ids_verified=not changed,
             prompt_verified=not changed,
             actual_token_ids_verified=True,
+            injected_prefix_tokens=job["prefix_length"] if variant in ("mapped", "mapped_replay") else 0,
+            native_input_tokens=(
+                len(actual) - job["prefix_length"] if variant in ("mapped", "mapped_replay") else len(actual)
+            ),
+            native_recomputed_original_context_tokens=response.get("transfer", {}).get("target_native_context_tokens"),
             prompt_tokens=len(actual),
             gen_tokens=response["gen_tokens"],
             context_tokens=response.get("context_tokens"),

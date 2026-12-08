@@ -23,7 +23,7 @@ def fixture(monkeypatch):
     backend = {"revision": "pin", "model": "Small", "chat": "inkling2"}
     plan = {
         "kind": "quality",
-        "items": [{"uid": uid, "boundary": boundary, "generation": generation}],
+        "items": [{"uid": uid, "boundary": boundary, "generation": generation, "prefix_length": 2}],
         "quality": {
             "manifest": manifest,
             "ledger": {"items": [boundary]},
