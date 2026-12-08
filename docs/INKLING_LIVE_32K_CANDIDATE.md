@@ -34,11 +34,7 @@ translated tensor bitwise, makes no further model request and separately reports
 the audit duration. This must pass on the one nonpublic sanity case before using
 mapped diagnostic slots. It establishes state equivalence, not task quality.
 
-The old fixed-sample Small-minus-Mini TP4 prefill margin at 32K was only 165 ms,
-on separate hosts. Shared-memory copies and unchanged FP32 maps may exceed it.
-Use the single client elapsed clock; do not sum phase timings or claim speedup
-against a different resident placement. This candidate does not issue additional
-native Small controls automatically.
+At 32K, the 288 dense projections require about **8.29 trillion floating-point operations**. For each map, count two operations per multiply-add, using the fitted input and output widths. Global K/V retain 32,767 rows, local K/V retain 1,023 and convolution maps retain three. The fixed-prompt native measurements left a 165 ms difference between Small TP8 and Mini TP4 on separate nodes. Fitting just the map arithmetic into that illustrative margin would require about **50 trillion operations per second**, before capture, copies or receiver work. Profile these stages separately when evaluating lower-rank or GPU-resident implementations.
 
 ## Concrete commands, after manual lease and integrated pin
 
