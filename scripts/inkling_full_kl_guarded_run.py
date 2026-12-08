@@ -38,6 +38,37 @@ def command(config, phase, gpu):
     return cmd
 
 
+def predecessor_receipt(config):
+    previous = Path(config["predecessor"])
+    with (previous / "supervisor.lock").open("a") as lock:
+        # A stopped supervisor still owns its lock. Require the retired process
+        # to exit before this distinct registration can advance.
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if (previous / "fit-intent.json").exists() or any((previous / "results/requests").glob("*.json")):
+            raise ValueError("predecessor model work exists; no pre-GPU recovery authority")
+        if read(previous / "config.json")["source_revision"] != config["predecessor_source_revision"]:
+            raise ValueError("wrong predecessor deployment")
+        receipt = read(previous / "freeze-verified.json")
+        if not receipt["readback_verified"] or receipt["sha256"] != sha(previous / "preregistration.json"):
+            raise ValueError("predecessor immutable registration receipt differs")
+        files = [
+            "config.json",
+            "preregistration.json",
+            "freeze-verified.json",
+            "init-outcome.json",
+            "results/objective-native-identity.json",
+        ]
+        if read(previous / "init-outcome.json")["exit_code"] != 0:
+            raise ValueError("predecessor CPU initialization did not finish")
+        return dict(
+            previous_root=str(previous),
+            files={name: sha(previous / name) for name in files},
+            reason="teacher top1 tie semantics aligned to argmax before any model trial",
+            predecessor_new_model_requests=0,
+            original_registration_unchanged=True,
+        )
+
+
 def freeze(config):
     root = Path(config["root"])
     for name, expected in config["source_sha256"].items():
@@ -58,7 +89,10 @@ def freeze(config):
     if not read(Path(config["previous"]) / "geometry-verdict.json").get("passed"):
         # config.previous is the previous results root.
         raise ValueError("previous strict physical geometry did not pass")
+    lineage = predecessor_receipt(config)
+    save(root / "pre-gpu-recovery.json", lineage)
     value = dict(
+        pre_gpu_recovery=lineage,
         settings=SETTINGS,
         settings_sha256=SETTINGS_SHA,
         source_revision=config["source_revision"],

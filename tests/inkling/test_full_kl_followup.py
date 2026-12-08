@@ -114,3 +114,11 @@ def test_teacher_ties_follow_argmax_class_not_topk_tie_order():
     assert result["teacher_top1"] == [0]
     assert result["teacher_margin_shortfall"] == 2.0
     assert result["top1_disagreement"] == 1.0
+
+
+def test_pre_gpu_recovery_rejects_any_prior_fit_intent(tmp_path):
+    from scripts.inkling_full_kl_guarded_run import predecessor_receipt
+
+    (tmp_path / "fit-intent.json").write_text("{}")
+    with pytest.raises(ValueError, match="predecessor model work"):
+        predecessor_receipt({"predecessor": str(tmp_path)})
