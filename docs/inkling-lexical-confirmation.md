@@ -45,10 +45,17 @@ with raw streaming and server-metric proof of full native computation. The servi
 beat that baseline for both aggregate comparisons. Native fallback overhead remains in
 the service total. This is a panel-specific result, not a claim about other lengths.
 
-A separate longer question-bearing context screen is being prepared. It must have its
-own explicit original-input manifest, genuine-route coverage and length-specific timing
-gate before it can authorize a length-specific claim; this runtime rejects substituting
-that schema for the full-panel gate.
+The separate `frozen_question_bearing_length` gate uses the frozen generated RULER
+screen: three fixed task families at each of 64K, 128K and 256K. It requires all three
+original questions at the claimed length, at least one genuine routed transfer, and
+positive aggregate benefit both across all three and within genuine transfers. It
+checks co-resident controls, dedicated eager controls, and stock compiled native
+Small separately. The stock baseline must prove uncached original-token computation
+from its archived before/after metrics. Forced-transfer diagnostics cannot qualify
+the router. Full answer requests cannot substitute for streamed first-token timing.
+This gate explicitly makes **no full development-panel throughput claim** and no
+claim to reproduce official website quality scores. It pins the original nine-case
+plan, route freeze and input manifest before using the measured results.
 
 ## Runnable interface and once-only execution
 
@@ -63,6 +70,12 @@ created by preparation. A later explicit selection writes `release-request.json`
 - `timing_claim_scope: frozen_development_panel`;
 - `timing_directory`, `timing_receipt_sha256`;
 - `standalone_directory`, `standalone_receipt_sha256`.
+
+For a length-specific request, set `timing_claim_scope: frozen_question_bearing_length`
+and pin `timing_window`, `long_context_plan_sha256`, `long_context_route_sha256` and
+`long_context_input_manifest_sha256`. Its timing directory contains the complete
+`long9-evidence.tar.gz` and `verified.json`; standalone evidence is inside this archive,
+so separate standalone-directory fields are not used for this scope.
 
 The request pins completed immutable receipts; missing or mismatched evidence fails
 closed before sealed IO. After qualification the runner claims the shared exclusive

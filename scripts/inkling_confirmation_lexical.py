@@ -108,7 +108,7 @@ def verify_panel(native, frozen, deployment, summary, attempts, quality, *, requ
     ):
         raise ValueError("timing names another routed service, panel, or checkpoint")
     donor_deployment = dict(deployment, policy=quality["donor_policy"], checkpoint_sha256=CHECKPOINT_SHA256)
-    mini_world = 4 if deployment["scope"] == SCOPE else 1
+    mini_world = 4  # Both serialized and packed deployed services use Mini TP4.
     identity = verify_deployment(donor_deployment, quality, mini_world=mini_world)
     originals = {j["uid"]: j for j in native["items"]}
     if len(originals) != 64 or set(frozen["routes"]) != set(originals):
@@ -352,24 +352,35 @@ def qualify(request, config):
         [config["donor_policy"], CHECKPOINT_SHA256]
     ):
         raise ValueError("staged donor policy differs")
-    members = panel_members(request["timing_directory"], request["timing_receipt_sha256"])
+    scope = request.get("timing_claim_scope", "frozen_development_panel")
+    if scope == "frozen_question_bearing_length":
+        from scripts.inkling_confirmation_length import archive_members, verify_length
 
-    def unique(suffix):
-        found = [v for k, v in members.items() if k.endswith(suffix)]
-        if len(found) != 1:
-            raise ValueError("ambiguous timing member " + suffix)
-        return found[0]
+        members = archive_members(request["timing_directory"], request["timing_receipt_sha256"])
+        timing = verify_length(members, request, quality)
+        standalone = dict(
+            scope="same three question-bearing originals at the declared length",
+            deployment=timing["standalone_deployment"],
+            optimized=timing["standalone_optimized"],
+            full_development_panel_claim=False,
+        )
+    elif scope == "frozen_development_panel":
+        members = panel_members(request["timing_directory"], request["timing_receipt_sha256"])
 
-    deployment, summary = unique("measurements/deployment.json"), unique("measurements/summary.json")
-    attempts = [v for v in members.values() if isinstance(v, dict) and "nonce" in v and "client_ttft_ms" in v]
-    timing = verify_panel(native, frozen, deployment, summary, attempts, quality)
-    # This concrete release supports full-panel evidence. Length-specific evidence
-    # must use its own explicit manifest/claim validator, never silently substitute.
-    if request.get("timing_claim_scope", "frozen_development_panel") != "frozen_development_panel":
-        raise ValueError("this release requires the full-panel timing schema")
-    standalone = verify_standalone(
-        request["standalone_directory"], request["standalone_receipt_sha256"], native, timing, deployment
-    )
+        def unique(suffix):
+            found = [v for k, v in members.items() if k.endswith(suffix)]
+            if len(found) != 1:
+                raise ValueError("ambiguous timing member " + suffix)
+            return found[0]
+
+        deployment, summary = unique("measurements/deployment.json"), unique("measurements/summary.json")
+        attempts = [v for v in members.values() if isinstance(v, dict) and "nonce" in v and "client_ttft_ms" in v]
+        timing = verify_panel(native, frozen, deployment, summary, attempts, quality)
+        standalone = verify_standalone(
+            request["standalone_directory"], request["standalone_receipt_sha256"], native, timing, deployment
+        )
+    else:
+        raise ValueError("unknown explicit timing claim scope")
     body = dict(
         format="inkling-lexical-confirmation-release-v1",
         quality_qualified=True,

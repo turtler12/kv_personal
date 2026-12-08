@@ -228,3 +228,15 @@ def test_optimized_standalone_archive_requires_all_original_native_compute(tmp_p
     native["items"][0]["boundary"]["input_ids_sha256"] = "changed"
     with pytest.raises(ValueError, match="native compute"):
         lexical.verify_standalone(tmp_path, lexical.sha(receipt), native, timing, deployment)
+
+
+def test_packed_scope_keeps_actual_four_rank_donor_proofs():
+    args = fixture()
+    scope = "lexical-concentration-dev64-packed-concurrent-cold-v1"
+    args[2]["scope"] = args[3]["scope"] = scope
+    for row in args[4]:
+        row["scope"] = scope
+    assert lexical.verify_panel(*args)["genuine_transfer_case_fraction"] == 22 / 64
+    args[4][1]["capture"]["actual_qkv_proofs"].pop()
+    with pytest.raises(ValueError, match="donor rank"):
+        lexical.verify_panel(*args)
