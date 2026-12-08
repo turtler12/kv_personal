@@ -80,11 +80,21 @@ def representative_spans(ranges, ranking, budget):
         if index not in order:
             order.append(index)
 
-    def score(chunk):
-        a, b = chunk
-        return sum(r["score"] * max(0, min(b, r["range"][1]) - max(a, r["range"][0])) / (b - a) for r in ranking)
-
-    order += [i for i in sorted(range(len(chunks)), key=lambda i: (-score(chunks[i]), chunks[i][0])) if i not in order]
+    # Both the source chunks and BM25 cells are in original position order.
+    # Sum exactly the same overlaps, skipping cells whose intersection is empty.
+    scores = []
+    cell = 0
+    for a, b in chunks:
+        while cell < len(ranking) and ranking[cell]["range"][1] <= a:
+            cell += 1
+        j, value = cell, 0.0
+        while j < len(ranking) and ranking[j]["range"][0] < b:
+            lo, hi = ranking[j]["range"]
+            value += ranking[j]["score"] * (min(b, hi) - max(a, lo)) / (b - a)
+            j += 1
+        scores.append(value)
+    stratified = set(order)
+    order.extend(i for i in sorted(range(len(chunks)), key=lambda i: (-scores[i], chunks[i][0])) if i not in stratified)
     chosen, left = [], budget
     for i in order:
         if not left:

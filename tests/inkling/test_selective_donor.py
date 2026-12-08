@@ -157,3 +157,30 @@ def test_capture_submits_only_frozen_selective_ids_and_records_actual_requests(t
     with pytest.raises(ValueError, match="previously attempted"):
         s.capture(SimpleNamespace(tp=1), plan, tmp_path)
     assert len(calls) == 4
+
+
+def test_linear_overlap_ranking_keeps_original_fractional_ties():
+
+    cells = [{"range": [i, min(i + 256, 4020)], "score": (i // 256 % 4) / 3} for i in range(12, 4020, 256)]
+    ranges = [[19, 386], [741, 1738], [1801, 4020]]
+    chunks = [[p, min(b, p + 64)] for a, b in ranges for p in range(a, b, 64)]
+    budget = 513
+
+    def old_score(c):
+        a, b = c
+        return sum(r["score"] * max(0, min(b, r["range"][1]) - max(a, r["range"][0])) / (b - a) for r in cells)
+
+    quota = budget // 128
+    order = list(dict.fromkeys(min(len(chunks) - 1, (2 * i + 1) * len(chunks) // (2 * quota)) for i in range(quota)))
+    order += [
+        i for i in sorted(range(len(chunks)), key=lambda i: (-old_score(chunks[i]), chunks[i][0])) if i not in order
+    ]
+    expected = []
+    for i in order:
+        if budget == 0:
+            break
+        a, b = chunks[i]
+        b = min(b, a + budget)
+        expected.append([a, b])
+        budget -= b - a
+    assert s.representative_spans(ranges, cells, 513) == s.merge_ranges(expected)
