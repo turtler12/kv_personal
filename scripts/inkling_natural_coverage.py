@@ -110,7 +110,10 @@ def run(config):
     root = Path(config["output"])
     with (root / "supervisor.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        bundle, declaration = prepare(config)
+        bundle, declaration = read(root / "runtime-only.json"), read(root / "predeclaration.json")
+        if digest(bundle) != declaration["runtime_sha256"]:
+            raise ValueError("prepared coverage runtime changed")
+        old.stage_offline(Path(config["frozen_inputs"]), root)
         if digest(declaration) != config["declaration_sha256"]:
             raise ValueError("configured immutable coverage declaration differs")
         # Freeze and back up exact inputs before any possible model work.
