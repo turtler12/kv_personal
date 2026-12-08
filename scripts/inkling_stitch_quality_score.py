@@ -157,6 +157,33 @@ def verify_attempt(record, job, original, adapter):
     )
 
 
+def verify_native_reference(reference, original, manifest_sha256, arm):
+    ids = original["boundary"]["input_ids"]
+    expected_sha = quality.digest(ids)
+    receipt = reference["raw_response"]["packed_pilot_receipt"]
+    revision = MINI_REVISION if arm == "small" else SMALL_REVISION
+    require(
+        reference["score_status"] == "scored"
+        and reference["status"] == "ok"
+        and reference["manifest_sha256"] == manifest_sha256
+        and reference["generation"] == original["generation"]
+        and reference["token_ids_verified"] is True
+        and reference["prompt_verified"] is True
+        and reference["revision_verified"] is True
+        and reference["expected_token_boundary"]["input_ids_sha256"] == expected_sha
+        and reference["raw_response"]["input_ids_sha256"] == expected_sha
+        and reference["raw_response"]["prompt_tokens"] == len(ids)
+        and receipt["uid"] == original["uid"]
+        and receipt["arm"] == arm
+        and receipt["status"] == "ok"
+        and receipt["plan_sha256"] == ORIGINAL
+        and receipt["generation"] == original["generation"]
+        and receipt["identity"]["model_revision"] == revision
+        and reference["raw_response"]["served"]["revision"] == revision,
+        "native reference differs",
+    )
+
+
 def score(plan, native, completion, records, references, scoring):
     require(
         plan["plan_sha256"] == PLAN == plan_digest({k: v for k, v in plan.items() if k != "plan_sha256"}),
@@ -186,15 +213,8 @@ def score(plan, native, completion, records, references, scoring):
     paired = []
     for uid in sorted(UIDS):
         answers = {arm: copy.deepcopy(references[arm][uid]) for arm in ("small", "big")}
-        for reference in answers.values():
-            require(
-                reference["score_status"] == "scored"
-                and reference["status"] == "ok"
-                and reference["manifest_sha256"] == manifest["manifest_sha256"]
-                and reference["actual_input_ids"] == originals[uid]["boundary"]["input_ids"]
-                and reference["generation"] == originals[uid]["generation"],
-                "native reference differs",
-            )
+        for arm, reference in answers.items():
+            verify_native_reference(reference, originals[uid], manifest["manifest_sha256"], arm)
         for arm in ARMS:
             record = records[uid, arm]
             costs = verify_attempt(record, jobs[uid], originals[uid], completion["adapter_sha256"])

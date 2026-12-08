@@ -132,3 +132,35 @@ def test_reject_partial_declared_diagnostic_before_scoring(monkeypatch):
     monkeypatch.setattr(s, "ORIGINAL", native["plan_sha256"])
     with pytest.raises(ValueError, match="incomplete"):
         s.score(plan, native, dict(complete=False), {}, {}, {})
+
+
+def test_genuine_native_export_uses_pinned_token_hash_and_packed_receipt():
+    original = dict(uid="u", boundary=dict(input_ids=[1, 2, 3]), generation=dict(max_tokens=2048))
+    receipt = dict(
+        uid="u",
+        arm="big",
+        status="ok",
+        plan_sha256=s.ORIGINAL,
+        generation=original["generation"],
+        identity=dict(model_revision=s.SMALL_REVISION),
+    )
+    reference = dict(
+        score_status="scored",
+        status="ok",
+        manifest_sha256="manifest",
+        generation=original["generation"],
+        token_ids_verified=True,
+        prompt_verified=True,
+        revision_verified=True,
+        expected_token_boundary=dict(input_ids_sha256=digest([1, 2, 3])),
+        raw_response=dict(
+            packed_pilot_receipt=receipt,
+            input_ids_sha256=digest([1, 2, 3]),
+            prompt_tokens=3,
+            served=dict(revision=s.SMALL_REVISION),
+        ),
+    )
+    s.verify_native_reference(reference, original, "manifest", "big")
+    reference["raw_response"]["input_ids_sha256"] = digest([9, 2, 3])
+    with pytest.raises(ValueError, match="native reference differs"):
+        s.verify_native_reference(reference, original, "manifest", "big")
