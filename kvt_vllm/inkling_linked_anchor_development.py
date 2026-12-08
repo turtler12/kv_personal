@@ -28,7 +28,8 @@ def verify(plan, root, native, tokenizer, opening, checkpoint):
     notes = []
     for job, frozen in zip(rows, plan["items"], strict=True):
         _require(job["uid"] == frozen["uid"], "case order changed")
-        compare_frozen_job(frozen, selector.select(job, tok), uid=job["uid"], notes=notes)
+        fresh = json.loads(json.dumps(selector.select(job, tok)))
+        compare_frozen_job(frozen, fresh, uid=job["uid"], notes=notes)
         donor.validate_job(frozen)
     stage_heads(plan, opening, root / "small", checkpoint)
     atomic_write(

@@ -75,3 +75,29 @@ def test_budget_token_order_and_labels_do_not_change_selection():
     assert len(first["selective"]["donor_input_ids"]) <= 1024
     assert len(first["memory"]["bins"]) == 32
     validate_job(first)
+
+
+def test_diagnostic_integer_keys_survive_frozen_json_verification(tmp_path, monkeypatch):
+    import json
+    import sys
+    from types import SimpleNamespace
+
+    from kvt_vllm import inkling_linked_anchor_development as dev
+    from kvt_vllm.inkling_pilot import freeze_plan
+
+    jobs = [dict(uid=str(i), boundary=dict(mapped_context_tokens=1024)) for i in range(32)]
+    native = freeze_plan(dict(items=jobs))
+    path = tmp_path / "native.json"
+    path.write_text(json.dumps(native))
+    plan = dict(
+        plan_sha256="frozen",
+        source_plan_sha256=native["plan_sha256"],
+        items=[dict(j, phrase_anchors=dict(anchor_counts={"2": 1})) for j in jobs],
+    )
+    tok = SimpleNamespace(no_padding=lambda: None, no_truncation=lambda: None)
+    monkeypatch.setitem(sys.modules, "tokenizers", SimpleNamespace(Tokenizer=SimpleNamespace(from_file=lambda p: tok)))
+    monkeypatch.setattr(dev.selector, "select", lambda j, t: dict(j, phrase_anchors=dict(anchor_counts={2: 1})))
+    monkeypatch.setattr(dev.donor, "validate_job", lambda j: None)
+    monkeypatch.setattr(dev, "stage_heads", lambda *a: None)
+    dev.verify(plan, tmp_path, path, tmp_path / "tokenizer", tmp_path / "heads", tmp_path / "checkpoint")
+    assert json.loads((tmp_path / "preparation-audit.json").read_text())["valid"]
