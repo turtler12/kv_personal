@@ -261,6 +261,50 @@ def snapshot(source, target):
     return hashes
 
 
+def write_profile_gate(root, bundle, declaration, decisions):
+    """Bind the shared launcher to the actual frozen natural panel and its gates."""
+    if set(decisions) != set(WINDOWS) or any(d["declared_window"] != w for w, d in decisions.items()):
+        raise ValueError("natural qualification population differs")
+    value = dict(
+        scope=declaration["format"],
+        declaration_sha256=digest(declaration),
+        runtime_sha256=digest(bundle),
+        plan_sha256=natural.PLAN,
+        checkpoint_sha256=CHECKPOINT,
+        qualifications={str(w): d for w, d in decisions.items()},
+        forced_intervention=True,
+        original_service_transfers=0,
+        confirmation_release_authority=False,
+    )
+    path = root / "quality-gate.json"
+    if path.exists() and read(path) != value:
+        raise ValueError("natural profile gate changed")
+    if not path.exists():
+        save(path, value)
+    return value
+
+
+def profile_intent(bundle, window, decision):
+    jobs = [j for j in bundle["natural"]["plan"]["items"] if j["declared_window"] == window]
+    if not decision["qualified"] or len(jobs) != 2 or len({j["uid"] for j in jobs}) != 2:
+        raise ValueError("natural profile requires qualified exact two-question panel")
+    return dict(
+        planned_prompt_ids=[j["uid"] for j in jobs],
+        planned_native_controls=2,
+        planned_selective_requests=4,
+        planned_native_fallback_requests=0,
+        additional_native_head_captures=4,
+        bounded_donor_forwards=4,
+        planned_candidate_arm="forced-linked-intervention",
+        max_donor_tokens=1024,
+        planned_timing_requests=2,
+        planned_mapped_answers=2,
+        planned_evidence_only_answers=2,
+        qualification_sha256=digest(decision),
+        confirmation_release_authority=False,
+    )
+
+
 def run(config):
     root = Path(config["output"])
     original = Path(config["original_natural_root"])
@@ -280,6 +324,7 @@ def run(config):
         # Serializes against any attempted original-run recovery as well as this lane.
         with (original / "supervisor.lock").open("a") as predecessor:
             fcntl.flock(predecessor, fcntl.LOCK_EX)
+            decisions = {}
             for window in WINDOWS:
                 (root / str(window)).mkdir(exist_ok=True)
                 save(root / "status.json", dict(stage="waiting_for_linked_window_qualification", window=window))
@@ -289,6 +334,11 @@ def run(config):
                         break
                     time.sleep(20)
                 save(root / str(window) / "qualification.json", decision)
+                decisions[window] = decision
+            if any(d["qualified"] for d in decisions.values()):
+                write_profile_gate(root, bundle, declaration, decisions)
+            for window in WINDOWS:
+                decision = decisions[window]
                 if not decision["qualified"]:
                     continue
                 ref_config = read(original / "config.json")
@@ -337,7 +387,11 @@ def run(config):
                     )
                 save(root / str(window) / "reference-reuse.json", reuse)
                 candidate = dict(
-                    config, inputs=str(root / "runtime-only.json"), backend_module=MODULE, separate_profile_stores=True
+                    config,
+                    inputs=str(root / "runtime-only.json"),
+                    backend_module=MODULE,
+                    separate_profile_stores=True,
+                    panel_intent=profile_intent(bundle, window, decision),
                 )
                 save(root / "status.json", dict(stage="queued_for_gpu_lease", window=window))
                 with common.acquire(config, root):

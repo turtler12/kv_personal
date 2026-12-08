@@ -229,3 +229,28 @@ def test_live_scoring_inputs_archived_once(tmp_path, monkeypatch):
     with tarfile.open(tmp_path / "long9-evidence.tar.gz") as archive:
         names = archive.getnames()
     assert len(names) == len(set(names)) == 2
+
+
+def test_profile_gate_binds_frozen_qualifications_and_rejects_changes(tmp_path):
+    decisions = {w: dict(qualified=w == 262144, declared_window=w, verified_sha256=str(w)) for w in n.WINDOWS}
+    bundle = dict(natural=dict(plan=dict(items=[])))
+    declaration = dict(format='natural-linked-forced-long4-v1')
+    saved = n.write_profile_gate(tmp_path, bundle, declaration, decisions)
+    assert saved['qualifications']['262144']['qualified']
+    assert saved['runtime_sha256'] == n.digest(bundle)
+    assert n.write_profile_gate(tmp_path, bundle, declaration, decisions) == saved
+    decisions[262144]['verified_sha256'] = 'changed'
+    with pytest.raises(ValueError, match='gate changed'):
+        n.write_profile_gate(tmp_path, bundle, declaration, decisions)
+
+
+def test_profile_intent_counts_timing_answers_and_exact_natural_ids():
+    bundle = dict(natural=dict(plan=dict(items=[dict(uid=f'natural-{i}', declared_window=262144) for i in range(2)])))
+    decision = dict(qualified=True, declared_window=262144)
+    intent = n.profile_intent(bundle, 262144, decision)
+    assert intent['planned_prompt_ids'] == ['natural-0', 'natural-1']
+    assert intent['planned_timing_requests'] == intent['planned_mapped_answers'] == intent['planned_evidence_only_answers'] == 2
+    assert intent['bounded_donor_forwards'] == intent['planned_selective_requests'] == 4
+    assert intent['max_donor_tokens'] == 1024
+    with pytest.raises(ValueError, match='qualified exact'):
+        n.profile_intent(bundle, 262144, dict(qualified=False))
