@@ -1,5 +1,6 @@
 """CPU checks of true pre-projection sampling and held-out ridge algebra."""
 import contextlib
+import json
 import sys
 import types
 from types import SimpleNamespace
@@ -91,3 +92,67 @@ def test_real_module_prehook_samples_k_v_not_q_and_tracks_loop_passes(tmp_path, 
     assert torch.equal(record['visits'][5]['k'][:, 0], record['positions'].bfloat16())
     assert torch.equal(record['visits'][11]['v'][:, 0], -(record['positions'] + 100).bfloat16())
     assert not attention._forward_pre_hooks
+
+
+def test_real_file_fit_selection_predict_and_resume(tmp_path):
+    from scripts import inkling_hidden_anchor_fit as fit
+    from scripts import inkling_ridge_fit as ridge
+
+    roots = {key: tmp_path/key for key in ('train', 'select', 'anchors', 'baseline', 'adapter')}
+    for root in roots.values():
+        root.mkdir()
+
+    def save(root, name, value):
+        torch.save(value, root/name)
+        return {'path': name, 'sha256': ridge.file_digest(root/name)}
+
+    layout = {'mini': [{'type': 'full_attention'}]*2,
+              'small': [{'type': 'sliding_attention'}, {'type': 'full_attention'}]}
+    provenance = dict(mini={'model': 'Mini', 'revision': 'mini-pin'}, small={'model': 'Small', 'revision': 'small-pin'},
+                      tokenizer={'id': 'fixture', 'revision': 'pin'},
+                      capture={'revision': 'fixture', 'precision': 'bf16', 'settings': {'visits': layout}})
+    generator = torch.Generator().manual_seed(732)
+    truth = torch.randn(8, 2, generator=generator)
+    capture = dict(format=anchor.FORMAT, complete=True, revision='mini-pin', length=17, stride=8, records=[])
+    manifests = {}
+    for split, count in (('train', 24), ('select', 6)):
+        spec = dict(id='1.cached_k', state='cached_k', source_visits=[1, 0], target_visit=1, shards=[])
+        manifest = dict(format=ridge.FORMAT, provenance=provenance, documents=[], maps=[spec])
+        for i in range(count):
+            uid = f'{split}-{i}'
+            ids = torch.arange(17) + i*100
+            anchors, positions = anchor.anchor_positions(17, 8)
+            hidden = dict(format=anchor.FORMAT, uid=uid, length=17, stride=8, lags=4, positions=positions,
+                          identity={'model_revision': 'mini-pin'}, global_visits=[0, 1], input_ids_sha256=anchor.digest(ids.tolist()),
+                          visits={v: {'k': torch.randn(len(positions), 2, generator=generator).bfloat16()} for v in (0, 1)})
+            href = save(roots['anchors'], uid+'.pt', hidden)
+            capture['records'].append(dict(uid=uid, split=split, **href))
+            target = torch.zeros(17, 2)
+            target[anchors] = anchor.features(hidden, 1, 'k', anchors) @ truth
+            shared = dict(document_id=uid, text_sha256=anchor.digest(uid), mini_input_ids=ids,
+                          small_input_ids=ids, positions=torch.arange(17), embeddings=torch.zeros(17, 2, 1))
+            shared_ref = save(roots[split], uid+'.shared.pt', shared)
+            manifest['documents'].append(dict(id=uid, split='selection' if split=='select' else 'train',
+                                              text_sha256=shared['text_sha256'], shared=shared_ref))
+            pair = dict(document_id=uid, map_id=spec['id'], shared_sha256=shared_ref['sha256'], state=spec['state'],
+                        source_visits=spec['source_visits'], target_visit=1, mini_positions=shared['positions'],
+                        small_positions=shared['positions'], mini=torch.zeros(17, 2, 1), small=target)
+            spec['shards'].append(dict(document_id=uid, **save(roots[split], uid+'.paired.pt', pair)))
+        manifest['manifest_sha256'] = ridge.digest(manifest)
+        path = roots[split]/'features.json'
+        path.write_text(json.dumps(manifest))
+        manifests[split] = path
+    (roots['anchors']/'index.json').write_text(json.dumps(capture))
+    baseline = {'run': {'provenance': provenance}, 'maps': {'1.cached_k': save(roots['baseline'], 'map.pt', {'W': torch.zeros(4, 2)})}}
+    (roots['baseline']/'index.json').write_text(json.dumps(baseline))
+    args = SimpleNamespace(training=manifests['train'], selection=manifests['select'], anchors=roots['anchors'],
+                           baseline=roots['baseline'], output=roots['adapter'], threads=1, penalty=0.01)
+    fit.run(args)
+    report = json.loads((roots['adapter']/'index.json').read_text())
+    assert report['complete'] and report['selection_ratio_to_ridge'] < 0.001
+    assert report['totals']['rows'] == 6*3
+    prediction = anchor.predict_anchors(roots['adapter'], hidden)
+    assert prediction['positions'].tolist() == [0, 8, 16]
+    torch.testing.assert_close(prediction['states']['1.cached_k'].float(), target[anchors], atol=0.07, rtol=0.03)
+    fit.run(args)
+    assert json.loads((roots['adapter']/'index.json').read_text()) == report
