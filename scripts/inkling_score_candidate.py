@@ -1,0 +1,175 @@
+"""Export/score saved native or candidate attempts without issuing model requests.
+
+Changed prompts and evidence-only controls retain their actual token IDs and
+cost provenance; they are never relabelled as exact-original-prompt transfers.
+A diagnostic subset is a separate declared evaluation set, not a partial score
+for the complete development panel. Executable BCB scoring remains pending for
+the pinned isolated CPU harness.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+from scripts import inkling_quality as quality
+
+
+def file_sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def export_records(plan, records, variant, *, selection=None, scoring=None):
+    if quality.digest({k: v for k, v in plan.items() if k != "plan_sha256"}) != plan["plan_sha256"]:
+        raise ValueError("candidate plan hash mismatch")
+    manifest = plan["quality"]["manifest"]
+    quality.validate_manifest(manifest)
+    jobs = {job["uid"]: job for job in plan["items"]}
+    selected = list(selection) if selection is not None else list(jobs)
+    if len(selected) != len(set(selected)) or not 1 <= len(selected) <= 100 or set(selected) - set(jobs):
+        raise ValueError("invalid declared evaluation subset")
+    if set(records) != set(selected):
+        raise ValueError("require every declared evaluation response, no partial scoring")
+    items = {item["uid"]: item for item in manifest["items"]}
+    originals = {row["uid"]: row for row in plan["quality"]["ledger"]["items"]}
+    arm = variant if variant in ("small", "big") else "mapped"
+    role = "mini" if arm == "small" else "small"
+    backend = dict(plan["quality"]["config"]["arms"]["small" if role == "mini" else "big"])
+    backend.update(kind="python", response_format=quality.FINAL_CONTENT)
+    evaluation_set = quality.digest({"manifest_sha256": manifest["manifest_sha256"], "uids": selected})
+    exported = []
+    for uid in selected:
+        job, item, record = jobs[uid], items[uid], records[uid]
+        if (
+            record["uid"] != uid
+            or record["plan_sha256"] != plan["plan_sha256"]
+            or record["generation"] != job["generation"]
+            or record["status"] != "ok"
+        ):
+            raise ValueError(f"{uid}: unfinished, failed, or mismatched attempt")
+        spec = manifest["provenance"]["evals"][item["eval_id"]]["spec"]
+        expected_generation = dict(temperature=0, seed=manifest["seed"], max_tokens=spec["budget_first"])
+        expected_generation.update(plan["quality"]["config"].get("generation", {}))
+        if job["generation"] != expected_generation:
+            raise ValueError("candidate changed frozen generation settings")
+        if record["identity"]["model_revision"] != backend["revision"]:
+            raise ValueError("actual worker model revision mismatch")
+        response = record["response"]
+        quality.final_content_response(response, backend)
+        if (
+            response.get("served", {}).get("revision") != backend["revision"]
+            or response["served"].get("thinking") is not False
+        ):
+            raise ValueError("missing actual served revision/thinking proof")
+        actual = record.get("actual_input_ids", job["boundary"]["input_ids"])
+        actual_digest = quality.digest(actual)
+        expected_digest = record.get("actual_input_ids_sha256", job["boundary"]["input_ids_sha256"])
+        if actual_digest != expected_digest or response.get("input_ids_sha256") != actual_digest:
+            raise ValueError("actual input token-ID evidence mismatch")
+        if response["prompt_tokens"] != len(actual):
+            raise ValueError("actual prompt-token count mismatch")
+        if response["gen_tokens"] != len(record["raw_generation"]["token_ids"]):
+            raise ValueError("generated output-token count mismatch")
+        if variant in ("mapped", "mapped_replay") and not record.get("load_receipts"):
+            raise ValueError("mapped candidate lacks successful worker-load receipts")
+        original = originals[uid]
+        suffix = original["native_suffix_tokens"]
+        if actual[-suffix:] != original["input_ids"][-suffix:]:
+            raise ValueError("candidate changed the original native question suffix")
+        changed = actual_digest != original["input_ids_sha256"]
+        row = dict(
+            format="inkling-quality-v1",
+            run_key=quality.digest([plan["plan_sha256"], variant, evaluation_set]),
+            manifest_sha256=manifest["manifest_sha256"],
+            evaluation_set_sha256=evaluation_set,
+            evaluation_n=len(selected),
+            uid=uid,
+            id=item["id"],
+            doc=item["doc"],
+            benchmark=item["eval_id"],
+            arm=arm,
+            variant=variant,
+            candidate_kind="evidence_only_control"
+            if variant == "evidence_only"
+            else "native_full_prompt"
+            if variant in ("small", "big")
+            else "cache_transfer",
+            question=item["question"],
+            gold=item["gold"],
+            context_sha256=item["context_sha256"],
+            context_ref=f"manifest:{manifest['manifest_sha256']}#{uid}",
+            backend=backend,
+            generation=job["generation"],
+            scoring_config=scoring or {},
+            requested_thinking=False,
+            status="ok",
+            score=None,
+            correct=None,
+            score_status="not_scored",
+            answer_raw=response["text"],
+            raw_response=response,
+            original_input_ids_sha256=original["input_ids_sha256"],
+            input_ids_sha256=actual_digest,
+            actual_input_ids=actual,
+            prompt_sha256=response["prompt_sha256"],
+            original_prompt_sha256=original["prompt_sha256"],
+            changed_prompt=changed,
+            revision_verified=True,
+            thinking_verified=True,
+            token_ids_verified=not changed,
+            prompt_verified=not changed,
+            actual_token_ids_verified=True,
+            prompt_tokens=len(actual),
+            gen_tokens=response["gen_tokens"],
+            context_tokens=response.get("context_tokens"),
+            runtime_attempt=record,
+            transformation=job.get("memory", job.get("replay")),
+            source_plan_sha256=plan["plan_sha256"],
+        )
+        row.update(quality.score_response(manifest, item, response, backend, scoring or {}))
+        exported.append(row)
+    return exported
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--candidate-root", type=Path, required=True)
+    p.add_argument("--arm", choices=["small", "big", "mapped", "mapped_replay", "evidence_only"], required=True)
+    p.add_argument("--select-plan", type=Path)
+    p.add_argument("--scoring-config", type=Path)
+    p.add_argument("--output", type=Path, required=True)
+    a = p.parse_args()
+    root = a.candidate_root
+    plan = json.loads((root / "plan.json").read_text())
+    selection = None
+    if a.select_plan:
+        subset = json.loads(a.select_plan.read_text())
+        selection = [j["uid"] for j in subset["items"]]
+        if subset["quality"]["manifest"]["manifest_sha256"] != plan["quality"]["manifest"]["manifest_sha256"]:
+            raise ValueError("subset belongs to another frozen panel")
+    directory = root / ("replay-responses" if a.arm in ("mapped_replay", "evidence_only") else "responses") / a.arm
+    ids = selection if selection is not None else [j["uid"] for j in plan["items"]]
+    records = {uid: json.loads((directory / (quality.digest(uid) + ".json")).read_text()) for uid in ids}
+    scoring = json.loads(a.scoring_config.read_text()).get("scoring", {}) if a.scoring_config else {}
+    rows = export_records(plan, records, a.arm, selection=selection, scoring=scoring)
+    a.output.parent.mkdir(parents=True, exist_ok=True)
+    with a.output.open("x") as f:
+        for row in rows:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    print(
+        json.dumps(
+            {
+                "n": len(rows),
+                "score_counts": {
+                    s: sum(r["score_status"] == s for r in rows) for s in {r["score_status"] for r in rows}
+                },
+                "output_sha256": file_sha(a.output),
+            }
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()
