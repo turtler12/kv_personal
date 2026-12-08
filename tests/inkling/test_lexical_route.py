@@ -41,3 +41,16 @@ def test_native_route_clock_includes_dispatch_and_performs_no_donor_work():
     )
     assert summary["overall"]["ratio_of_total_elapsed"] == pytest.approx(3100 / 1600)
     assert summary["by_length"]["32768"]["n"] == 1
+
+
+def test_parallel_runtime_keeps_bounded_qkv_proof_and_packed_target_connector():
+    from kvt_vllm.inkling_lexical_parallel_timing import Service
+
+    service = Service.__new__(Service)
+    for role in ("mini", "small"):
+        settings = {"kv_transfer_config": {}}
+        service.configure_settings(settings, role)
+        if role == "mini":
+            assert settings["worker_extension_cls"].endswith(".SelectiveWorker")
+        else:
+            assert settings["kv_transfer_config"]["kv_connector"] == "PackedHeadConnector"

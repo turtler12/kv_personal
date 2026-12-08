@@ -218,7 +218,7 @@ def diagnostic_inputs(rows):
             for length in (32768, 131072, 262144)]
 
 
-def stream_request(item, *, opener=urllib.request.urlopen, clock=time.perf_counter):
+def stream_request(item, *, opener=urllib.request.urlopen, clock=time.perf_counter, return_token_ids=False):
     payload = {"model": MODEL, "prompt": item["input_ids"], "stream": True,
                "stream_options": {"include_usage": True}, "max_tokens": 1, "temperature": 0,
                "seed": 42, "n": 1, "ignore_eos": True}
@@ -226,6 +226,8 @@ def stream_request(item, *, opener=urllib.request.urlopen, clock=time.perf_count
            "request_ms": None, "usage": {}, "frames": [], "status": "error", "error": None,
            "input_ids_sha256": sha(canonical(item["input_ids"])), "prompt_sha256": item["prompt_sha256"],
            "utc_started": datetime.now(timezone.utc).isoformat()}  # noqa: UP017 - endpoint host runs Python 3.10
+    if return_token_ids:
+        payload["return_token_ids"] = True
     body = json.dumps(payload).encode()
     started = clock()
     finished = done = False
@@ -247,7 +249,7 @@ def stream_request(item, *, opener=urllib.request.urlopen, clock=time.perf_count
                 if frame.get("usage"):
                     row["usage"] = frame["usage"]
                 for choice in frame.get("choices", []):
-                    if choice.get("text") and row["ttft_ms"] is None:
+                    if (choice.get("token_ids") if return_token_ids else choice.get("text")) and row["ttft_ms"] is None:
                         row["ttft_ms"] = (clock() - started) * 1000
                     finished |= choice.get("finish_reason") in {"stop", "length"}
         require(done and finished and row["ttft_ms"] is not None, "missing emitted text/terminal SSE event")

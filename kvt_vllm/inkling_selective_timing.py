@@ -14,6 +14,7 @@ import os
 import statistics
 import time
 import uuid
+from contextlib import nullcontext
 from pathlib import Path
 
 import torch
@@ -198,7 +199,18 @@ class ResidentSelective(fast.ResidentPooled):
 
 
 def measure_one(
-    job, arm, mini, small, mapper, tokenizer, directory, *, clock=time.perf_counter, prepare_job=None, begun_nonce=None
+    job,
+    arm,
+    mini,
+    small,
+    mapper,
+    tokenizer,
+    directory,
+    *,
+    clock=time.perf_counter,
+    prepare_job=None,
+    begun_nonce=None,
+    parallel_head=False,
 ):
     if arm == "native-fallback":
         started = clock()
@@ -274,25 +286,40 @@ def measure_one(
         source = PooledArena.create(
             directory / "mini" / artifact, mini.metadata["identity"], base.signature(mini.metadata), ids, bins
         )
-        phase = clock()
-        head = small.call("/head-capture", dict(nonce=nonce, input_ids=original[:12]))
-        result["native_head_capture_ms"] = (clock() - phase) * 1000
-        phase = clock()
         result.update(donor_model_request_attempted=True, donor_forward_requested_tokens=len(ids))
-        capture = mini.call("/capture", dict(nonce=nonce, input_ids=ids, probe=None))
-        result["bounded_donor_capture_and_qkv_proof_ms"] = (clock() - phase) * 1000
+        body = dict(nonce=nonce, input_ids=ids, probe=None)
+        if parallel_head:
+            from kvt_vllm.inkling_compact_head_timing import head_context
+            from kvt_vllm.inkling_compact_parallel_timing import Overlap
+
+            _require(original[:12] == ids[:12], "bounded donor and Small opening differ")
+            overlap = Overlap(small, clock)
+            capture = overlap.capture(mini, body, source)
+            head = overlap.head
+            result["concurrent_work"] = overlap.intervals
+            head_rows = head_context(small, head, original[:12], directory)
+        else:
+            phase = clock()
+            head = small.call("/head-capture", dict(nonce=nonce, input_ids=original[:12]))
+            result["native_head_capture_ms"] = (clock() - phase) * 1000
+            phase = clock()
+            capture = mini.call("/capture", body)
+            result["bounded_donor_capture_and_qkv_proof_ms"] = (clock() - phase) * 1000
+            head_rows = nullcontext(
+                base.mapping.read_envelopes(
+                    directory / "small", head["artifact"], small.metadata["identity"], original[:12]
+                )
+            )
         _require(
             capture["artifact"] == artifact
             and capture["source_prompt_tokens"] == len(ids)
             and capture["original_full_prompt_forwarded"] is False,
             "wrong selective donor capture",
         )
-        heads = base.mapping.read_envelopes(
-            directory / "small", head["artifact"], small.metadata["identity"], original[:12]
-        )
         target_artifact = digest([nonce, "shared-small"])
         phase = clock()
-        target, receipt = mapper.translate_pooled(actual, source, heads, directory / "small" / target_artifact)
+        with head_rows as heads:
+            target, receipt = mapper.translate_pooled(actual, source, heads, directory / "small" / target_artifact)
         result.update(
             mapping_wall_ms=(clock() - phase) * 1000,
             selective=actual["selective"],

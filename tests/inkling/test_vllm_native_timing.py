@@ -206,3 +206,13 @@ def test_overnight_dry_run_has_no_external_access_and_reserves_diagnostics(tmp_p
         assert not args.output.exists()
     finally:
         timing.configure_profile("mini")
+
+
+def test_standalone_panel_can_clock_an_invisible_first_token_by_id():
+    item = dict(id="x", input_ids=[1, 2], prompt_sha256="test")
+    def opener(request, timeout):
+        assert json.loads(request.data)["return_token_ids"]
+        return io.BytesIO(b'data: {"choices":[{"text":"","token_ids":[0],"finish_reason":"length"}]}\n\ndata: {"usage":{"prompt_tokens":2,"completion_tokens":1},"choices":[]}\n\ndata: [DONE]\n\n')
+    t=iter([0,.1,.2])
+    record=timing.stream_request(item,return_token_ids=True,opener=opener,clock=lambda:next(t))
+    assert record["status"]=="ok" and record["ttft_ms"]==100

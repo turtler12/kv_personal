@@ -110,7 +110,7 @@ def summarize(pairs):
     )
 
 
-def measure(args):
+def measure(args, *, measurement=selective.measure_one, scope=SCOPE, identity=implementation):
     from tokenizers import Tokenizer
 
     # The input bundle contains only the frozen original plan and precomputed
@@ -128,7 +128,7 @@ def measure(args):
     mini, small = base.Client(args.mini_port), base.Client(args.small_port)
     assert mini.metadata["hostname"] == small.metadata["hostname"] == os.uname().nodename
     assert all(
-        c.metadata["implementation_sha256"] == implementation() and c.metadata["directory"] == str(args.directory)
+        c.metadata["implementation_sha256"] == identity() and c.metadata["directory"] == str(args.directory)
         for c in [mini, small]
     )
     assert max(len(j["boundary"]["input_ids"]) for j in plan["items"]) < small.metadata["settings"]["max_model_len"]
@@ -141,12 +141,12 @@ def measure(args):
     atomic_write(
         args.output / "deployment.json",
         dict(
-            scope=SCOPE,
+            scope=scope,
             mini=mini.metadata,
             small=small.metadata,
             plan_sha256=plan["plan_sha256"],
             frozen_route_sha256=FROZEN,
-            implementation_sha256=implementation(),
+            implementation_sha256=identity(),
             mapper_sha256=mapper.checkpoint_sha256,
             mapper_resident_bytes=mapper.resident_bytes,
             policy=POLICY,
@@ -159,7 +159,8 @@ def measure(args):
         for arm in ("native-small", "routed") if i % 2 == 0 else ("routed", "native-small"):
             with (args.output / (digest([j["uid"], arm]) + ".intent.json")).open("x") as f:
                 json.dump(dict(uid=j["uid"], arm=arm), f)
-            r = run_request(j, arm, mini, small, mapper, tok, args.directory)
+            r = run_request(j, arm, mini, small, mapper, tok, args.directory, measure=measurement)
+            r["scope"] = scope
             atomic_write(args.output / (r["nonce"] + ".json"), r)
             assert r["status"] == "ok", r.get("error")
             if arm == "routed":
@@ -182,7 +183,7 @@ def measure(args):
     atomic_write(
         args.output / "summary.json",
         dict(
-            scope=SCOPE,
+            scope=scope,
             policy=POLICY,
             pairs=pairs,
             complete_pairs=len(pairs),
