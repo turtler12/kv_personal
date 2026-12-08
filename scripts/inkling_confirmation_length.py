@@ -55,7 +55,7 @@ def archive_members(root, receipt_sha256):
     return members
 
 
-def verify_stock(members, jobs, plan_sha256, length, hostname):
+def verify_stock(members, jobs, plan_sha256, length, hostname, *, expected_count=3):
     from scripts import inkling_vllm_native_timing as native
 
     prefix = f"stock-small/{length}/"
@@ -73,11 +73,12 @@ def verify_stock(members, jobs, plan_sha256, length, hostname):
         raise ValueError("long stock baseline is not the pinned optimized native model")
     if (
         summary["plan_sha256"] != plan_sha256
-        or summary["n"] != 3
-        or len(summary["rows"]) != 3
+        or len(jobs) != expected_count
+        or summary["n"] != expected_count
+        or len(summary["rows"]) != expected_count
         or {r["uid"] for r in summary["rows"]} != set(jobs)
     ):
-        raise ValueError("stock baseline does not cover all three exact questions")
+        raise ValueError("stock baseline does not cover the exact expected questions")
     native.configure_profile("small")
     clocks = {}
     for row in summary["rows"]:

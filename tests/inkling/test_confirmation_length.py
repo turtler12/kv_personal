@@ -174,7 +174,8 @@ def test_bad_length_qualification_fails_closed(damage, monkeypatch):
         verify_length(members, request, quality)
 
 
-def test_stock_baseline_recomputes_native_metrics_and_rejects_changed_ids(monkeypatch):
+@pytest.mark.parametrize("count", [2, 3])
+def test_stock_baseline_recomputes_native_metrics_and_rejects_changed_ids(monkeypatch, count):
     import gzip
 
     from scripts import inkling_vllm_native_timing as metrics
@@ -183,6 +184,7 @@ def test_stock_baseline_recomputes_native_metrics_and_rejects_changed_ids(monkey
     members, _, _ = fixture()
     plan = members["runtime-only.json"]["plan"]
     jobs = {j["uid"]: j for j in plan["items"] if j["declared_window"] == 65536}
+    jobs = dict(list(jobs.items())[:count])
     proof = {"verified": True, "engine_prefill_ms": 4.0}
     monkeypatch.setattr(metrics, "configure_profile", lambda *_: None)
     monkeypatch.setattr(metrics, "metrics", lambda s: s)
@@ -227,12 +229,14 @@ def test_stock_baseline_recomputes_native_metrics_and_rejects_changed_ids(monkey
                 actual_prompt_tokens=len(b["input_ids"]),
             )
         )
-    members[prefix + "summary.json"] = dict(plan_sha256=plan["plan_sha256"], n=3, rows=rows, total_client_ttft_ms=360.0)
-    clocks, _ = verify_stock(members, jobs, plan["plan_sha256"], 65536, "host")
-    assert len(clocks) == 3 and sum(clocks.values()) == 360.0
+    members[prefix + "summary.json"] = dict(
+        plan_sha256=plan["plan_sha256"], n=count, rows=rows, total_client_ttft_ms=120.0 * count
+    )
+    clocks, _ = verify_stock(members, jobs, plan["plan_sha256"], 65536, "host", expected_count=count)
+    assert len(clocks) == count and sum(clocks.values()) == 120.0 * count
     raw["actual_input_ids"] = [999]
     with pytest.raises(ValueError, match="full-compute"):
-        verify_stock(members, jobs, plan["plan_sha256"], 65536, "host")
+        verify_stock(members, jobs, plan["plan_sha256"], 65536, "host", expected_count=count)
 
 
 def test_cannot_qualify_against_slow_native_when_optimized_native_is_faster(monkeypatch):

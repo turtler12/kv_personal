@@ -18,13 +18,13 @@ from scripts.inkling_quality import digest
 from scripts.inkling_score_candidate import plan_digest
 
 
-def score_window(root, window):
+def score_window(root, window, *, scope=SCOPE, mapper=MAPPER):
     config = read(root / "config.json")
     bundle, declaration = read(root / "runtime-only.json"), read(root / "predeclaration.json")
     require(
         plan_digest(declaration) == config["declaration_sha256"]
         and plan_digest(bundle) == declaration["runtime_sha256"]
-        and declaration["format"] == SCOPE
+        and declaration["format"] == scope
         and not declaration["confirmation_release_authority"]
         and declaration["qualification"] is None,
         "diagnostic declaration changed",
@@ -113,7 +113,7 @@ def score_window(root, window):
             )
             record, deployment = read(path), read(deployment_path)
             require(
-                deployment["adapter_id"] == MAPPER
+                deployment["adapter_id"] == mapper
                 and deployment["policy"] == declaration["policy"]
                 and deployment["plan_sha256"] == PLAN
                 and record["uid"] == uid
@@ -139,7 +139,7 @@ def score_window(root, window):
                         forced_receiver_ids_sha256=frozen["receiver"],
                         forced_native_evidence_spans=frozen["spans"],
                     ),
-                    MAPPER,
+                    mapper,
                 )
                 require(not record["native_head_amortized"], "missing genuine native head")
             else:

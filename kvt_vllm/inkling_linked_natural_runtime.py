@@ -39,7 +39,19 @@ class Service(long.Service, packed.Service):
         return implementation()
 
 
-def measure(args, *, windows=(131072, 262144), scope=SCOPE, identity=None, requests=None, extra_bundle_keys=()):
+def measure(
+    args,
+    *,
+    windows=(131072, 262144),
+    scope=SCOPE,
+    identity=None,
+    requests=None,
+    extra_bundle_keys=(),
+    selector=None,
+    policy=None,
+):
+    selector = selector or select
+    policy = policy or POLICY
     identity = identity or implementation
     bundle = json.loads(args.inputs.read_text())
     _require(
@@ -64,7 +76,7 @@ def measure(args, *, windows=(131072, 262144), scope=SCOPE, identity=None, reque
         )
     mapper = selective.ResidentSelective(args.checkpoint, mini.metadata, small.metadata, args.device)
     _require(mapper.checkpoint_sha256 == CHECKPOINT, "wrong mapper")
-    mapper.adapter_id = digest([POLICY, mapper.checkpoint_sha256])
+    mapper.adapter_id = digest([policy, mapper.checkpoint_sha256])
     tok = Tokenizer.from_file(str(args.tokenizer))
     tok.no_padding()
     tok.no_truncation()
@@ -79,7 +91,7 @@ def measure(args, *, windows=(131072, 262144), scope=SCOPE, identity=None, reque
             adapter_id=mapper.adapter_id,
             plan_sha256=plan["plan_sha256"],
             implementation_sha256=identity(),
-            policy=POLICY,
+            policy=policy,
             scope=scope,
             freeze_sha256=digest(bundle["freeze"]),
         ),
@@ -96,7 +108,7 @@ def measure(args, *, windows=(131072, 262144), scope=SCOPE, identity=None, reque
             with (args.output / (stem + ".intent.json")).open("x") as handle:
                 json.dump(dict(uid=uid, arm=arm, original_input_ids_sha256=original_sha), handle)
             if arm == "evidence_only":
-                actual = select(job, tok)
+                actual = selector(job, tok)
                 ids = actual["replay"]["compressed_input_ids"]
                 _require(digest(ids) == expected["control"], "evidence ablation changed")
                 terminal = small.call("/answer", dict(nonce=uuid.uuid4().hex, input_ids=ids, job=job))
@@ -119,7 +131,7 @@ def measure(args, *, windows=(131072, 262144), scope=SCOPE, identity=None, reque
                     mapper,
                     tok,
                     args.directory,
-                    prepare_job=select,
+                    prepare_job=selector,
                     parallel_head=True,
                 )
                 _require(
@@ -136,9 +148,9 @@ def measure(args, *, windows=(131072, 262144), scope=SCOPE, identity=None, reque
                 original_route="native",
                 forced_intervention=True,
                 qualifies_router_policy=False,
-                policy=POLICY,
+                policy=policy,
                 scope=scope,
-                deployment_sha256=digest([mini.metadata, small.metadata, CHECKPOINT, POLICY]),
+                deployment_sha256=digest([mini.metadata, small.metadata, CHECKPOINT, policy]),
             )
             name = stem + ".json"
             atomic_write(args.output / name, result)
@@ -148,7 +160,7 @@ def measure(args, *, windows=(131072, 262144), scope=SCOPE, identity=None, reque
         dict(
             records=records,
             plan_sha256=plan["plan_sha256"],
-            policy=POLICY,
+            policy=policy,
             scope=scope,
             complete=True,
             service_transfer_n=0,
