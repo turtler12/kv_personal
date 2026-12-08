@@ -238,6 +238,8 @@ def run_profile(config, spec, root):
         "quality_gate_sha256": sha(root / "quality-gate.json"),
         "automatic_retries": False,
     }
+    if config.get("panel_intent"):
+        intent.update(config["panel_intent"])
     save(directory / "intent.json", intent)
     created = []
     outcome = {"status": "error", "profile": spec, "started_utc": datetime.now(UTC).isoformat()}
