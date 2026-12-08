@@ -1,6 +1,6 @@
 # Inkling 2 Mini → Inkling 2 Small cache transfer
 
-**Goal.** Let Mini read a long text context once and let Small answer from translated state. Choose the translator that comes closest to native Small on real tasks while reducing cold-request time to first token (TTFT). Quality and speedup on this pair are open experimental questions.
+**Goal.** Let Mini read a long text context once and let Small answer from translated state. Choose the translator that comes closest to native Small on real tasks while reducing cold-request time to first token (TTFT). The frozen routed service reached 48/49 retained native wins on independent confirmation. Genuine speedup depends on the input and on how much evidence Small must read. [Current results and paired controls](INKLING_RETENTION.md)
 
 The [paired baseline](INKLING_BASELINE.md) uses 64 real quality questions and 24 daytime timing prompts through 256K. Six more timing prompts extend the curve to 512K and the full 1,048,576-token window overnight. It defines how to measure native prefill and transfer, archive all three answers and inspect individual regressions.
 
