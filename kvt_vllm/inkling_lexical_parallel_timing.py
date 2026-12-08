@@ -20,6 +20,13 @@ class Service(selective.Service, packed.Service):
     # packed connector to verify every opening row from its own native forward.
     scope = SCOPE
 
+    def configure_settings(self, settings, role):
+        super().configure_settings(settings, role)
+        # The bounded path exports only complete global donor KV and the exact
+        # 12-token Small opening. No continuing local-window snapshot is needed.
+        # Keep the same chunk setting on native controls and mapped suffixes.
+        settings["max_num_batched_tokens"] = 2048 if role == "mini" else 8192
+
     def implementation_digest(self):
         return implementation()
 

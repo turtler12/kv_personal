@@ -50,6 +50,7 @@ def test_parallel_runtime_keeps_bounded_qkv_proof_and_packed_target_connector():
     for role in ("mini", "small"):
         settings = {"kv_transfer_config": {}}
         service.configure_settings(settings, role)
+        assert settings["max_num_batched_tokens"] == (2048 if role == "mini" else 8192)
         if role == "mini":
             assert settings["worker_extension_cls"].endswith(".SelectiveWorker")
         else:
