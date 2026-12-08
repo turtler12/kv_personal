@@ -264,3 +264,56 @@ def test_partitions_reject_semantic_drift_and_duplicate_questions(monkeypatch, f
         record["mapping_receipt"] = {"wrong": "artifact"}
     with pytest.raises(ValueError):
         export_partitions(parts, "mapped_replay")
+
+
+def test_skim_export_charges_actual_two_forwards_and_checks_visit_coverage():
+    from scripts.inkling_score_candidate import skim_work
+
+    original = {"input_ids": [1, 2, 3, 4]}
+    job = {"selective": {"donor_input_ids": [1, 4]}}
+
+    def proof(n, visits):
+        return [
+            {
+                "rank": 0,
+                "native_loop_sha256": "56ee5d67f7db0a585566eb508633756d2842fa6fb575ecc3c90c3b5acc040ae6",
+                "steps": [{"tokens": n, "positions": [0, n], "visits": visits, "logical_visits": list(range(visits))}],
+            }
+        ]
+
+    skim = dict(
+        input_ids=original["input_ids"],
+        input_ids_sha256=quality.digest(original["input_ids"]),
+        input_tokens=4,
+        actual_visits=12,
+        rank_visit_proofs=proof(4, 12),
+        probe={
+            "rank_proofs": [
+                {
+                    "rank": 0,
+                    "sampled_kv_sha256": {"5": {"k": "a" * 64, "v": "b" * 64}, "11": {"k": "c" * 64, "v": "d" * 64}},
+                }
+            ]
+        },
+    )
+    trans = dict(
+        format="inkling-early12-selective-global-memory-v1",
+        skim=skim,
+        source_identity={"world": 1},
+        source_skim_forward_tokens=4,
+        source_full_depth_forward_tokens=2,
+        source_total_forward_tokens=6,
+        source_visit_tokens=144,
+        source_full_original_context_visits=12,
+        full_depth_rank_visit_proofs=proof(2, 48),
+        actual_qkv_rank_proofs=[dict(rank=0, length=2, input_ids_sha256=quality.digest([1, 4]))],
+    )
+    record = {"mapping_receipt": {"translation": trans}}
+    assert skim_work(job, record, original)["source_visit_tokens"] == 144
+    trans["source_total_forward_tokens"] = 2
+    with pytest.raises(ValueError, match="accounting"):
+        skim_work(job, record, original)
+    trans["source_total_forward_tokens"] = 6
+    skim["rank_visit_proofs"][0]["steps"][0]["logical_visits"] = list(range(11))
+    with pytest.raises(ValueError, match="depth/position"):
+        skim_work(job, record, original)

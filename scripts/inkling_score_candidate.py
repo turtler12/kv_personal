@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from scripts import inkling_quality as quality
@@ -24,6 +25,73 @@ def file_sha(path):
 def plan_digest(value):
     # Match inkling_transfer.digest exactly without importing CUDA/torch on CPU scorers.
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), default=str).encode()).hexdigest()
+
+
+def skim_work(job, record, original):
+    """Validate and expose both real source forwards without importing GPU code."""
+    translation = record["mapping_receipt"]["translation"]
+    skim = translation["skim"]
+    donor = job["selective"]["donor_input_ids"]
+    original_ids = original["input_ids"]
+    world = translation["source_identity"]["world"]
+    if (
+        translation["format"] != "inkling-early12-selective-global-memory-v1"
+        or skim["input_ids"] != original_ids
+        or skim["input_ids_sha256"] != quality.digest(original_ids)
+        or skim["input_tokens"] != len(original_ids)
+        or skim["actual_visits"] != 12
+        or translation["source_skim_forward_tokens"] != len(original_ids)
+        or translation["source_full_depth_forward_tokens"] != len(donor)
+        or translation["source_total_forward_tokens"] != len(original_ids) + len(donor)
+        or translation["source_visit_tokens"] != 12 * len(original_ids) + 48 * len(donor)
+        or translation["source_full_original_context_visits"] != 12
+    ):
+        raise ValueError("skim/full-depth source accounting differs from actual inputs")
+    for replies, length, visits in (
+        (skim["rank_visit_proofs"], len(original_ids), 12),
+        (translation["full_depth_rank_visit_proofs"], len(donor), 48),
+    ):
+        if sorted(r["rank"] for r in replies) != list(range(world)):
+            raise ValueError("missing actual skim/full-depth worker rank")
+        for reply in replies:
+            if reply["native_loop_sha256"] != "56ee5d67f7db0a585566eb508633756d2842fa6fb575ecc3c90c3b5acc040ae6":
+                raise ValueError("source visit proof uses an unpinned native loop")
+            cursor = 0
+            for step in reply["steps"]:
+                if (
+                    step["tokens"] <= 0
+                    or step["positions"] != [cursor, cursor + step["tokens"]]
+                    or step["visits"] != visits
+                    or step["logical_visits"] != list(range(visits))
+                ):
+                    raise ValueError("actual source depth/position receipt is incomplete")
+                cursor += step["tokens"]
+            if cursor != length:
+                raise ValueError("actual source forward omitted or repeated tokens")
+    probes = skim["probe"]["rank_proofs"]
+    if sorted(p["rank"] for p in probes) != list(range(world)) or any(
+        set(map(str, p["sampled_kv_sha256"])) != {"5", "11"} for p in probes
+    ):
+        raise ValueError("skim lacks actual visit5/11 probe hashes")
+    for probe in probes:
+        for samples in probe["sampled_kv_sha256"].values():
+            if set(samples) != {"k", "v"} or any(not re.fullmatch(r"[0-9a-f]{64}", pin) for pin in samples.values()):
+                raise ValueError("missing actual skim K/V tensor digest")
+    qkv = translation["actual_qkv_rank_proofs"]
+    if sorted(r["rank"] for r in qkv) != list(range(world)) or any(
+        r["length"] != len(donor) or r["input_ids_sha256"] != quality.digest(donor) for r in qkv
+    ):
+        raise ValueError("bounded donor QKV capture belongs to other tokens")
+    return {
+        key: translation[key]
+        for key in (
+            "source_skim_forward_tokens",
+            "source_full_depth_forward_tokens",
+            "source_total_forward_tokens",
+            "source_visit_tokens",
+            "source_full_original_context_visits",
+        )
+    }
 
 
 def export_records(plan, records, variant, *, selection=None, scoring=None):
@@ -201,6 +269,14 @@ def export_records(plan, records, variant, *, selection=None, scoring=None):
             ),
             source_plan_sha256=plan["plan_sha256"],
         )
+        if job.get("skim") is not None:
+            row["source_skim_policy"] = job["skim"]
+            row["source_work_receipt"] = (
+                skim_work(job, record, original) if variant in ("mapped", "mapped_replay") else None
+            )
+            row["source_work_scope"] = (
+                "Separate original-length12-visit skim plus bounded48-visit donor; control reuses the same evidence selection without a new source call. See shared capture receipts for control selection cost."
+            )
         row.update(quality.score_response(manifest, item, response, backend, scoring or {}))
         exported.append(row)
     return exported
