@@ -225,7 +225,10 @@ class HoldoutRunner(Runner):
         files = [
             p
             for p in root.rglob("*")
-            if p.is_file() and p.suffix in {".json", ".jsonl", ".log"} and not p.is_relative_to(root / "code")
+            if p.is_file()
+            and p.suffix in {".json", ".jsonl", ".log"}
+            and not p.is_relative_to(root / "code")
+            and p != root / "status.json"
         ]
         with tarfile.open(archive, "w:gz") as tf:
             for p in sorted(files):
