@@ -93,7 +93,11 @@ def compare(stock, candidate):
     adapter = digest([policy, CHECKPOINT_SHA256])
     if cdep["adapter_id"] != adapter:
         raise ValueError("candidate adapter differs")
-    identity = verify_deployment(dict(cdep, batch_size=1), dict(donor_policy=policy), mini_world=4)
+    identity = verify_deployment(
+        dict(cdep, batch_size=1, checkpoint_sha256=CHECKPOINT_SHA256),
+        dict(donor_policy=policy),
+        mini_world=4,
+    )
     if sdep["command"] != stock["baseline-deployment.json"]["command"] or sdep["revision"] != native.REVISION:
         raise ValueError("stock deployment changed from original compiled baseline")
     native.configure_profile("small")
