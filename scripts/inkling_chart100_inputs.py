@@ -191,6 +191,7 @@ def build(a):
         spec = from_dict(EvalSpec, bundle["provenance"]["evals"][name]["spec"])
         eligible = []
         excluded_previous = 0
+        lengths = {}
         examined = 0
         for row in sorted(rows, key=lambda r: digest([a.seed, name, r["id"]])):
             examined += 1
@@ -226,10 +227,16 @@ def build(a):
                 mapped = length - 2 if spec.split == "full" else context_length - 1
                 if length > a.max_tokens or mapped < 2:
                     continue
+            lengths[row["id"]] = length
             eligible.append(row)
-            if len(eligible) == a.n:
+            if len(eligible) == a.n and not (name == "longbench2_chat@off" and a.max_tokens > 32768):
                 break
-        selected = sorted(eligible, key=lambda r: digest([a.seed, name, r["id"]]))[: a.n]
+        if name == "longbench2_chat@off" and a.max_tokens > 32768:
+            short = [r for r in eligible if lengths[r["id"]] <= 32768]
+            long = [r for r in eligible if lengths[r["id"]] > 32768]
+            selected = short[: a.n] + long[: max(0, a.n - len(short))]
+        else:
+            selected = sorted(eligible, key=lambda r: digest([a.seed, name, r["id"]]))[: a.n]
         if len(selected) < a.n and name != "bamboo@off":
             raise ValueError(f"{name}: only {len(selected)} eligible")
         prov = copy.deepcopy(bundle["provenance"])
@@ -257,6 +264,8 @@ def build(a):
             path=str(out.resolve()),
             pools_sha256=sha(out / "pools.json"),
             max_prompt_tokens=a.max_tokens,
+            selected_lengths={r["id"]: lengths[r["id"]] for r in selected},
+            selected_over32k=sum(lengths[r["id"]] > 32768 for r in selected),
             caveat="Canonical BAMBOO16K contains 84 valid examples" if len(selected) < a.n else "",
         )
         save(out / "selection.json", index[name])
