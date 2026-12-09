@@ -36,6 +36,17 @@ def choice_suffix_lengths(spec, choices):
     path = next(iter(paths))
     if path == "prompt_nll":
         return [len(opt) for opt in spec["option_ids"]]
+    if path == "teacher_forced":
+        for option, row in zip(spec["option_ids"], choices, strict=True):
+            tokens = row["tokens"]
+            if [t["token_id"] for t in tokens] != option or any(not t.get("request_id") for t in tokens):
+                raise ValueError("teacher-forced token sequence differs")
+            values = [t["logprob"] for t in tokens]
+            if not all(math.isfinite(v) and v <= 1e-5 for v in values):
+                raise ValueError("invalid teacher-forced token probability")
+            if abs(row["mean_token_nll"] + mean(values)) > 1e-7:
+                raise ValueError("teacher-forced NLL differs from token probabilities")
+        return [len(opt) for opt in spec["option_ids"]]
     if path != "next_token" or spec["format"] != "letters":
         raise ValueError("unsupported option score path")
     first = choices[0]
@@ -72,7 +83,11 @@ def audit_group(root, choice):
                 raise ValueError("choice mapper or option count differs")
             extra = choice_suffix_lengths(spec, row["choices"])
             for length, result in zip(extra, row["choices"], strict=True):
-                check_loads(result["load_receipts"], refs, n, len(ids) + length - n)
+                if result.get("score_path") == "teacher_forced":
+                    for index, token in enumerate(result["tokens"]):
+                        check_loads(token["load_receipts"], refs, n, len(ids) + index - n)
+                else:
+                    check_loads(result["load_receipts"], refs, n, len(ids) + length - n)
         else:
             if row["mapping_receipt"] != entry:
                 raise ValueError("answer used different mapping")
