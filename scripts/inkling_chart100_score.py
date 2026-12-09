@@ -5,6 +5,7 @@ import csv
 import json
 import math
 import subprocess
+import sys
 import time
 from pathlib import Path
 from statistics import mean
@@ -28,6 +29,28 @@ def check_loads(loads, refs, n, native_tokens):
             raise ValueError("receiver loaded a different cache or incomplete suffix")
 
 
+def choice_suffix_lengths(spec, choices):
+    paths = {row.get("score_path", "prompt_nll") for row in choices}
+    if len(choices) != len(spec["option_ids"]) or len(paths) != 1:
+        raise ValueError("inconsistent option score path")
+    path = next(iter(paths))
+    if path == "prompt_nll":
+        return [len(opt) for opt in spec["option_ids"]]
+    if path != "next_token" or spec["format"] != "letters":
+        raise ValueError("unsupported option score path")
+    first = choices[0]
+    for opt, row in zip(spec["option_ids"], choices, strict=True):
+        if (
+            len(opt) != 1
+            or row["logprob_token_id"] != opt[0]
+            or not row.get("request_id")
+            or row["request_id"] != first["request_id"]
+            or row.get("load_receipts") != first.get("load_receipts")
+        ):
+            raise ValueError("next-token options did not share the authenticated request")
+    return [0] * len(choices)
+
+
 def audit_group(root, choice):
     plan, mapping = read(root / "plan.json"), read(root / "mapping.json")
     if mapping["plan_sha256"] != plan["plan_sha256"]:
@@ -43,11 +66,13 @@ def audit_group(root, choice):
         folder = root / ("choice" if choice else "replay-responses/mapped_replay")
         row = read(folder / (digest(j["uid"]) + ".json"))
         if choice:
-            options = read(root.parent / "options.json")[j["uid"]]["option_ids"]
+            spec = read(root.parent / "options.json")[j["uid"]]
+            options = spec["option_ids"]
             if row["mapper_sha256"] != mapping["mapper_digest"] or len(row["choices"]) != len(options):
                 raise ValueError("choice mapper or option count differs")
-            for opt, result in zip(options, row["choices"], strict=True):
-                check_loads(result["load_receipts"], refs, n, len(ids) + len(opt) - n)
+            extra = choice_suffix_lengths(spec, row["choices"])
+            for length, result in zip(extra, row["choices"], strict=True):
+                check_loads(result["load_receipts"], refs, n, len(ids) + length - n)
         else:
             if row["mapping_receipt"] != entry:
                 raise ValueError("answer used different mapping")
@@ -78,6 +103,7 @@ def choice_rows(plan, actual, options, label):
     rows = []
     for j in plan["items"]:
         uid, item, record, spec = j["uid"], items[j["uid"]], actual[j["uid"]], options[j["uid"]]
+        choice_suffix_lengths(spec, record["choices"])
         nll = [x["mean_token_nll"] for x in record["choices"]]
         if (
             record["plan_sha256"] != plan["plan_sha256"]
@@ -268,8 +294,10 @@ def watch(root, expected):
                 complete += 1
                 continue
             try:
-                audit(task)
-                score(task)
+                for mode in ("audit", "score"):
+                    subprocess.run(
+                        [sys.executable, "-m", "scripts.inkling_chart100_score", mode, "--root", str(task)], check=True
+                    )
                 complete += 1
                 print(task.name, read(task / "scored/summary.json")["mean_score"], flush=True)
             except Exception as exc:
