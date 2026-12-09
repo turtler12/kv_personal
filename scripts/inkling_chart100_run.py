@@ -212,6 +212,12 @@ def run(a):
             (c["kernel_cache"], "/root/.cache/flashinfer", False),
         ]:
             cmd += ["-v", host + ":" + target + (":ro" if ro else "")]
+        if "kvt_vllm.inkling_chart100_choice" in args:
+            args += ["--quality-batch", "1", "--batch-tokens", "128"]
+            if "--gpu-memory-utilization" in args:
+                args[args.index("--gpu-memory-utilization") + 1] = ".85"
+            else:
+                args += ["--gpu-memory-utilization", ".85"]
         cmd += ["--entrypoint", "python3", IMAGE, "-P", *args]
         save(root / "status.json", dict(phase=label, stage="running"))
         with (root / (label + ".log")).open("a") as f:
