@@ -277,6 +277,70 @@ def aggregate(root):
         writer.writerows(rows)
 
 
+def finalize(root):
+    """Join all twelve verified runs into eleven complete n=100 benchmark reports."""
+    summaries = sorted(root.glob("*/scored/summary.json"))
+    if len(summaries) != 12:
+        raise ValueError("require all twelve scored runs before final aggregation")
+    groups, paired, seen = {}, [], set()
+    for path in summaries:
+        summary = read(path)
+        if not summary["complete"]:
+            raise ValueError("incomplete task")
+        rows = [json.loads(line) for line in (path.parent / "questions-and-answers.jsonl").read_text().splitlines()]
+        if len(rows) != summary["n"]:
+            raise ValueError("task row count differs")
+        task = "bamboo@off" if summary["benchmark"] == "bamboo4k@off" else summary["benchmark"]
+        for row in rows:
+            if row["uid"] in seen or set(row["answers"]) != {"small", "big", "mapped", "evidence_only"}:
+                raise ValueError("repeated question or missing arm")
+            seen.add(row["uid"])
+            row["source_benchmark"] = row["benchmark"]
+            row["benchmark"] = task
+            groups.setdefault(task, []).append(row)
+            paired.append(row)
+    if len(groups) != 11 or len(paired) != 1100 or any(len(rows) != 100 for rows in groups.values()):
+        raise ValueError("require exactly100 questions in each of11 benchmarks")
+    final, csv_rows = {}, []
+    for task, rows in sorted(groups.items()):
+        manifest = dict(items=[dict(uid=r["uid"], doc=r["doc"], eval_id=task) for r in rows])
+        metrics = {}
+        for arm in ["mapped", "evidence_only"]:
+            metrics[arm] = summarize(
+                manifest,
+                [
+                    dict(r["answers"][src], arm=dst)
+                    for r in rows
+                    for src, dst in [("small", "small"), ("big", "big"), (arm, "mapped")]
+                ],
+            )
+        means = {
+            arm: mean(r["answers"][arm]["score"] for r in rows) for arm in ["small", "big", "mapped", "evidence_only"]
+        }
+        final[task] = dict(n=100, mean_score=means, metrics=metrics)
+        for arm, value in means.items():
+            metric = metrics.get(arm, {})
+            csv_rows.append(
+                dict(
+                    benchmark=task,
+                    n=100,
+                    arm=arm,
+                    mean_score=value,
+                    native_full_credit=metric.get("native_small_full_credit"),
+                    native_full_credit_lost=metric.get("lost_native_small_full_credit"),
+                    native_full_credit_retained=metric.get("native_small_full_credit_retained"),
+                )
+            )
+    save(root / "final-summary.json", dict(complete=True, questions=1100, answers=4400, benchmarks=final))
+    with (root / "all-questions-and-answers.jsonl").open("w") as stream:
+        for row in paired:
+            stream.write(json.dumps(row, ensure_ascii=False) + "\n")
+    with (root / "summary-per-benchmark.csv").open("w") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(csv_rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(csv_rows)
+
+
 def archive(root, remote):
     source = root / "scored"
     if not read(source / "summary.json")["complete"]:
@@ -328,7 +392,7 @@ def watch(root, expected):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=["audit", "score", "aggregate", "archive", "watch"])
+    p.add_argument("mode", choices=["audit", "score", "aggregate", "archive", "watch", "finalize"])
     p.add_argument("--root", type=Path, required=True)
     p.add_argument("--remote")
     p.add_argument("--expected", type=int, default=0)
@@ -340,7 +404,7 @@ def main():
             p.error("--remote required")
         archive(a.root, a.remote)
     else:
-        {"audit": audit, "score": score, "aggregate": aggregate}[a.mode](a.root)
+        {"audit": audit, "score": score, "aggregate": aggregate, "finalize": finalize}[a.mode](a.root)
 
 
 if __name__ == "__main__":
