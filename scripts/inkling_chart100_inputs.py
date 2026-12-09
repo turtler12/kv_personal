@@ -279,7 +279,9 @@ def build(a):
             pool_count=len(rows),
             eligible_count=len(eligible),
             examined_count=examined,
-            eligibility_scope="hash-ordered prefix until target count; pool total not fully tokenized",
+            eligibility_scope="complete pool"
+            if examined == len(rows)
+            else "hash-ordered prefix until target count; pool total not fully tokenized",
             mode=spec.mode,
             excluded_previous_questions=excluded_previous,
             selected_document_count=len({r["doc"] for r in selected}),
