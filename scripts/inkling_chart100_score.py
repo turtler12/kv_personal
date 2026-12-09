@@ -157,6 +157,28 @@ def choice_rows(plan, actual, options, label):
     return rows
 
 
+def output_flags(answers):
+    flags = []
+    for arm, answer in answers.items():
+        response = answer.get("runtime_attempt", {}).get("response", {})
+        if response.get("finish") == "length":
+            flags.append(arm + "_output_truncated")
+        for field in ("empty_final", "looped"):
+            if response.get(field):
+                flags.append(arm + "_" + field)
+    return flags
+
+
+def output_diagnostics(paired):
+    return {
+        arm: {
+            field: sum(arm + "_" + field in output_flags(row["answers"]) for row in paired)
+            for field in ("output_truncated", "empty_final", "looped")
+        }
+        for arm in paired[0]["answers"]
+    }
+
+
 def score(root):
     receipt = read(root / "audit.json")
     if not receipt["complete"] or any(sha(root / n) != h for n, h in receipt["files"].items()):
@@ -202,7 +224,7 @@ def score(root):
     paired = []
     for uid in ids:
         answers = {label: rows[uid] for label, rows in exported.items()}
-        flags = []
+        flags = output_flags(answers)
         for label in ["mapped"] + (["scaled"] if "scaled" in exported else []):
             for control in ["big", "small", "evidence_only"]:
                 a, b = answers[label]["score"], answers[control]["score"]
@@ -241,6 +263,7 @@ def score(root):
             audit_sha256=sha(root / "audit.json"),
             mean_score={k: mean(r["score"] for r in rows.values()) for k, rows in exported.items()},
             metrics=metrics,
+            output_diagnostics=output_diagnostics(paired),
         ),
     )
     for filename, rows in [
@@ -295,6 +318,7 @@ def finalize(root):
             if row["uid"] in seen or set(row["answers"]) != {"small", "big", "mapped", "evidence_only"}:
                 raise ValueError("repeated question or missing arm")
             seen.add(row["uid"])
+            row["flags"] = sorted(set(row["flags"] + output_flags(row["answers"])))
             row["source_benchmark"] = row["benchmark"]
             row["benchmark"] = task
             groups.setdefault(task, []).append(row)
@@ -317,7 +341,7 @@ def finalize(root):
         means = {
             arm: mean(r["answers"][arm]["score"] for r in rows) for arm in ["small", "big", "mapped", "evidence_only"]
         }
-        final[task] = dict(n=100, mean_score=means, metrics=metrics)
+        final[task] = dict(n=100, mean_score=means, metrics=metrics, output_diagnostics=output_diagnostics(rows))
         for arm, value in means.items():
             metric = metrics.get(arm, {})
             csv_rows.append(
@@ -335,6 +359,10 @@ def finalize(root):
     with (root / "all-questions-and-answers.jsonl").open("w") as stream:
         for row in paired:
             stream.write(json.dumps(row, ensure_ascii=False) + "\n")
+    with (root / "all-interesting.jsonl").open("w") as stream:
+        for row in paired:
+            if row["flags"]:
+                stream.write(json.dumps(row, ensure_ascii=False) + "\n")
     with (root / "summary-per-benchmark.csv").open("w") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(csv_rows[0]), lineterminator="\n")
         writer.writeheader()
