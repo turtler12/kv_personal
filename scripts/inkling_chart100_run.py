@@ -213,7 +213,13 @@ def run(a):
         ]:
             cmd += ["-v", host + ":" + target + (":ro" if ro else "")]
         if "kvt_vllm.inkling_chart100_choice" in args:
-            args += ["--quality-batch", "1", "--batch-tokens", "128"]
+            args += [
+                "--quality-batch",
+                "8" if "--mapping" in args else "1",
+                "--batch-tokens",
+                "128",
+                "--direct-letters",
+            ]
             if "--gpu-memory-utilization" in args:
                 args[args.index("--gpu-memory-utilization") + 1] = ".85"
             else:
