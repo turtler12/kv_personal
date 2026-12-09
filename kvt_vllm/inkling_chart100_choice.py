@@ -27,6 +27,85 @@ def score_option(ids, start, result):
     return -sum(probabilities) / len(probabilities)
 
 
+def score_mapped_group(args, llm, identity, mapping, group):
+    """Teacher-force options with output logprobs; prompt logprobs disable external KV in pinned vLLM."""
+    from vllm import SamplingParams
+    from vllm.inputs import TokensPrompt
+
+    prepared = []
+    for job, base, spec, scores in group:
+        entry = mapping["items"][job["uid"]]
+        artifact = entry["artifact"]
+        n = job["prefix_length"]
+        refs = verify_ranks(args.engine_root, artifact, identity, n, digest(base[:n]), args.tp)
+        nodes = {}
+        for opt in spec["option_ids"]:
+            for pos, token in enumerate(opt):
+                nodes.setdefault(tuple(opt[:pos]), set()).add(token)
+        prepared.append((base, spec, scores, artifact, n, refs, list(nodes.items()), {}))
+
+    # Distinct UIDs can share a prompt prefix/cache on some benchmarks. An
+    # artifact gets one live request at a time so its worker receipt is unambiguous.
+    seen = set()
+    for item in prepared:
+        if item[3] in seen:
+            if len(group) == 1:
+                raise ValueError("duplicate cache artifact")
+            for single in group:
+                score_mapped_group(args, llm, identity, mapping, [single])
+            return
+        seen.add(item[3])
+    for step in range(max(len(item[6]) for item in prepared)):
+        jobs, prompts, params = [], [], []
+        for base, _, _, artifact, n, refs, nodes, results in prepared:
+            if step >= len(nodes):
+                continue
+            prefix, tokens = nodes[step]
+            ids = base + list(prefix)
+            transfer = dict(inkling_action="load", inkling_artifact=artifact, inkling_prefix_length=n)
+            params.append(
+                SamplingParams(
+                    temperature=1.0,
+                    seed=42,
+                    top_p=1.0,
+                    top_k=-1,
+                    max_tokens=1,
+                    detokenize=False,
+                    logprob_token_ids=sorted(tokens),
+                    extra_args={"kv_transfer_params": transfer},
+                )
+            )
+            prompts.append(TokensPrompt(prompt_token_ids=ids))
+            jobs.append((ids, prefix, tokens, artifact, n, refs, results))
+        started = time.time_ns()
+        outputs = llm.generate(prompts, params, use_tqdm=False)
+        for (ids, prefix, tokens, artifact, n, refs, results), output in zip(jobs, outputs, strict=True):
+            if not output.finished or list(output.prompt_token_ids) != ids:
+                raise ValueError("incorrect teacher-forced prompt")
+            internal = pilot.loaded_request_id(output, artifact, n, len(ids))
+            proof = pilot.verify_loaded(
+                args.engine_root, artifact, refs, dict(prefix_length=n, boundary=dict(input_ids=ids)), internal, started
+            )
+            values = output.outputs[0].logprobs[0]
+            for token in tokens:
+                lp = float(values[token].logprob)
+                if not math.isfinite(lp) or lp > 1e-5:
+                    raise ValueError("invalid next-token log probability")
+                results[prefix, token] = dict(
+                    token_id=token, logprob=lp, request_id=output.request_id, load_receipts=proof
+                )
+    for _, spec, scores, _, _, _, _, results in prepared:
+        for opt in spec["option_ids"]:
+            tokens = [results[tuple(opt[:i]), t] for i, t in enumerate(opt)]
+            scores.append(
+                dict(
+                    mean_token_nll=-sum(t["logprob"] for t in tokens) / len(tokens),
+                    score_path="teacher_forced",
+                    tokens=tokens,
+                )
+            )
+
+
 def run(args):
     from vllm import SamplingParams
     from vllm.inputs import TokensPrompt
@@ -63,60 +142,44 @@ def run(args):
     for offset in range(0, len(records), args.quality_batch):
         group = records[offset : offset + args.quality_batch]
         # Only one load of an artifact may be in flight when matching rank receipts.
-        direct = args.direct_letters and all(s["format"] == "letters" for _, _, s, _ in group)
-        for idx in range(1 if direct else max(len(s["option_ids"]) for _, _, s, _ in group)):
-            tasks, prompts, params = [], [], []
-            for j, base, spec, scores in group:
-                if idx >= len(spec["option_ids"]):
-                    continue
-                ids = base if direct else base + spec["option_ids"][idx]
-                requested = [o[0] for o in spec["option_ids"]] if direct else None
-                receipts, artifact, extra = None, None, {}
-                if transfers:
-                    artifact = transfers["items"][j["uid"]]["artifact"]
-                    n = j["prefix_length"]
-                    receipts = verify_ranks(args.engine_root, artifact, info["identity"], n, digest(ids[:n]), args.tp)
-                    extra["kv_transfer_params"] = dict(
-                        inkling_action="load", inkling_artifact=artifact, inkling_prefix_length=n
+        if transfers:
+            score_mapped_group(args, llm, info["identity"], transfers, group)
+        else:
+            direct = args.direct_letters and all(s["format"] == "letters" for _, _, s, _ in group)
+            for idx in range(1 if direct else max(len(s["option_ids"]) for _, _, s, _ in group)):
+                tasks, prompts, params = [], [], []
+                for _job, base, spec, scores in group:
+                    if idx >= len(spec["option_ids"]):
+                        continue
+                    ids = base if direct else base + spec["option_ids"][idx]
+                    requested = [o[0] for o in spec["option_ids"]] if direct else None
+                    settings = (
+                        dict(logprob_token_ids=requested, temperature=1.0, seed=42, top_p=1.0, top_k=-1)
+                        if direct
+                        else dict(prompt_logprobs=0, prompt_logprob_start=len(base) - 1, temperature=0)
                     )
-                settings = (
-                    dict(logprob_token_ids=requested, temperature=1.0, seed=42, top_p=1.0, top_k=-1)
-                    if direct
-                    else dict(prompt_logprobs=0, prompt_logprob_start=len(base) - 1, temperature=0)
-                )
-                params.append(
-                    SamplingParams(
-                        max_tokens=1, detokenize=False, skip_reading_prefix_cache=True, extra_args=extra, **settings
+                    params.append(
+                        SamplingParams(max_tokens=1, detokenize=False, skip_reading_prefix_cache=True, **settings)
                     )
-                )
-                prompts.append(TokensPrompt(prompt_token_ids=ids))
-                tasks.append((j, base, scores, ids, receipts, artifact, requested))
-            started = time.time_ns()
-            outputs = llm.generate(prompts, params, use_tqdm=False)
-            for (j, base, scores, ids, receipts, artifact, requested), output in zip(tasks, outputs, strict=True):
-                if not output.finished or list(output.prompt_token_ids) != ids:
-                    raise ValueError("choice prompt changed or did not finish")
-                row = {"request_id": output.request_id}
-                if artifact:
-                    n = j["prefix_length"]
-                    internal = pilot.loaded_request_id(output, artifact, n, len(ids))
-                    row["load_receipts"] = pilot.verify_loaded(
-                        args.engine_root,
-                        artifact,
-                        receipts,
-                        dict(prefix_length=n, boundary=dict(input_ids=ids)),
-                        internal,
-                        started,
-                    )
-                if requested is None:
-                    scores.append(dict(row, mean_token_nll=score_option(ids, len(base), output)))
-                else:
-                    next_logp = output.outputs[0].logprobs[0]
-                    for token in requested:
-                        nll = -float(next_logp[token].logprob)
-                        if not math.isfinite(nll) or nll < -1e-5:
-                            raise ValueError("invalid next-token log probability")
-                        scores.append(dict(row, mean_token_nll=nll, score_path="next_token", logprob_token_id=token))
+                    prompts.append(TokensPrompt(prompt_token_ids=ids))
+                    tasks.append((base, scores, ids, requested))
+                time.time_ns()
+                outputs = llm.generate(prompts, params, use_tqdm=False)
+                for (base, scores, ids, requested), output in zip(tasks, outputs, strict=True):
+                    if not output.finished or list(output.prompt_token_ids) != ids:
+                        raise ValueError("choice prompt changed or did not finish")
+                    row = {"request_id": output.request_id}
+                    if requested is None:
+                        scores.append(dict(row, mean_token_nll=score_option(ids, len(base), output)))
+                    else:
+                        next_logp = output.outputs[0].logprobs[0]
+                        for token in requested:
+                            nll = -float(next_logp[token].logprob)
+                            if not math.isfinite(nll) or nll < -1e-5:
+                                raise ValueError("invalid next-token log probability")
+                            scores.append(
+                                dict(row, mean_token_nll=nll, score_path="next_token", logprob_token_id=token)
+                            )
         for j, base, spec, scores in group:
             best = min(range(len(scores)), key=lambda i: scores[i]["mean_token_nll"])
             row = dict(
