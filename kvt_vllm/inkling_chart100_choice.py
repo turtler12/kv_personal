@@ -63,12 +63,14 @@ def run(args):
     for offset in range(0, len(records), args.quality_batch):
         group = records[offset : offset + args.quality_batch]
         # Only one load of an artifact may be in flight when matching rank receipts.
-        for idx in range(max(len(s["option_ids"]) for _, _, s, _ in group)):
+        direct = args.direct_letters and all(s["format"] == "letters" for _, _, s, _ in group)
+        for idx in range(1 if direct else max(len(s["option_ids"]) for _, _, s, _ in group)):
             tasks, prompts, params = [], [], []
             for j, base, spec, scores in group:
                 if idx >= len(spec["option_ids"]):
                     continue
-                ids = base + spec["option_ids"][idx]
+                ids = base if direct else base + spec["option_ids"][idx]
+                requested = [o[0] for o in spec["option_ids"]] if direct else None
                 receipts, artifact, extra = None, None, {}
                 if transfers:
                     artifact = transfers["items"][j["uid"]]["artifact"]
@@ -77,23 +79,24 @@ def run(args):
                     extra["kv_transfer_params"] = dict(
                         inkling_action="load", inkling_artifact=artifact, inkling_prefix_length=n
                     )
+                settings = (
+                    dict(logprob_token_ids=requested, temperature=1.0, seed=42, top_p=1.0, top_k=-1)
+                    if direct
+                    else dict(prompt_logprobs=0, prompt_logprob_start=len(base) - 1, temperature=0)
+                )
                 params.append(
                     SamplingParams(
-                        temperature=0,
-                        max_tokens=1,
-                        detokenize=False,
-                        prompt_logprobs=0,
-                        prompt_logprob_start=len(base) - 1,
-                        skip_reading_prefix_cache=True,
-                        extra_args=extra,
+                        max_tokens=1, detokenize=False, skip_reading_prefix_cache=True, extra_args=extra, **settings
                     )
                 )
                 prompts.append(TokensPrompt(prompt_token_ids=ids))
-                tasks.append((j, base, scores, ids, receipts, artifact))
+                tasks.append((j, base, scores, ids, receipts, artifact, requested))
             started = time.time_ns()
             outputs = llm.generate(prompts, params, use_tqdm=False)
-            for (j, base, scores, ids, receipts, artifact), output in zip(tasks, outputs, strict=True):
-                row = {"mean_token_nll": score_option(ids, len(base), output), "request_id": output.request_id}
+            for (j, base, scores, ids, receipts, artifact, requested), output in zip(tasks, outputs, strict=True):
+                if not output.finished or list(output.prompt_token_ids) != ids:
+                    raise ValueError("choice prompt changed or did not finish")
+                row = {"request_id": output.request_id}
                 if artifact:
                     n = j["prefix_length"]
                     internal = pilot.loaded_request_id(output, artifact, n, len(ids))
@@ -105,7 +108,15 @@ def run(args):
                         internal,
                         started,
                     )
-                scores.append(row)
+                if requested is None:
+                    scores.append(dict(row, mean_token_nll=score_option(ids, len(base), output)))
+                else:
+                    next_logp = output.outputs[0].logprobs[0]
+                    for token in requested:
+                        nll = -float(next_logp[token].logprob)
+                        if not math.isfinite(nll) or nll < -1e-5:
+                            raise ValueError("invalid next-token log probability")
+                        scores.append(dict(row, mean_token_nll=nll, score_path="next_token", logprob_token_id=token))
         for j, base, spec, scores in group:
             best = min(range(len(scores)), key=lambda i: scores[i]["mean_token_nll"])
             row = dict(
@@ -130,6 +141,7 @@ if __name__ == "__main__":
     for name in ("plan", "options", "engine-root", "output"):
         p.add_argument("--" + name, required=True, type=Path)
     p.add_argument("--mapping", type=Path)
+    p.add_argument("--direct-letters", action="store_true")
     p.add_argument("--model", required=True)
     p.add_argument("--revision", required=True)
     p.add_argument("--role", choices=["mini", "small"], required=True)
