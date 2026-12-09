@@ -136,6 +136,29 @@ def build(a):
     if not cache.exists():
         save(cache, bundle)
     selected_tasks = a.tasks or TASKS
+    if "bamboo4k@off" in selected_tasks:
+        from kvt.evals.benches.options import bamboo_records
+
+        root = a.output / "sources"
+        path = root / "bamboo4k.jsonl"
+        url = f"https://raw.githubusercontent.com/RUCAIBox/BAMBOO/{BAMBOO_REV}/datasets/paperqa_4k.jsonl"
+        if not path.exists():
+            urllib.request.urlretrieve(url, path)
+        bench = next(b for b in option_benches() if b.name == "bamboo_paperqa_16k")
+        bench.split = "paperqa_4k"
+        bench.records = lambda lim: bamboo_records(path.read_text())
+        evals = load_evals().evals
+        items = [asdict(r) for r in bench.items("eval", prompt=evals["bamboo@off"].prompt, rules=load_globals())]
+        old = json.loads((a.output / "bamboo@off/pools.json").read_text())["pools"]["bamboo@off"]
+        questions = {r["question"] for r in old}
+        bundle["pools"]["bamboo4k@off"] = [r for r in items if r["question"] not in questions]
+        spec = to_dict(evals["bamboo@off"])
+        spec.update(dataset="bamboo4k", id="bamboo4k@off", label="BAMBOO PaperQA supplementary 4K", n=16)
+        bundle["provenance"]["evals"]["bamboo4k@off"] = dict(
+            spec=spec,
+            sources=[dict(path=str(path.resolve()), url=url, sha256=sha(path))],
+            selection="Seeded 16 from same-release 4K, distinct questions from canonical84",
+        )
     extras = [n for n in selected_tasks if n not in bundle["pools"]]
     if extras:
         from scripts.inkling_chart100_extra import load_extra
