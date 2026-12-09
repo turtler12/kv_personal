@@ -5,6 +5,7 @@ import csv
 import json
 import math
 import subprocess
+import time
 from pathlib import Path
 from statistics import mean
 
@@ -252,13 +253,46 @@ def archive(root, remote):
     subprocess.run(["rclone", "copyto", str(source / "backup.json"), remote.rstrip("/") + "/backup.json"], check=True)
 
 
+def watch(root, expected):
+    """Grade completed tasks durably on the host without touching running outputs."""
+    if expected < 1:
+        raise ValueError("positive expected task count required")
+    while True:
+        complete = 0
+        for task in sorted(root.iterdir()):
+            if not task.is_dir() or not (task / "status.json").exists():
+                continue
+            if read(task / "status.json").get("stage") != "generation_complete":
+                continue
+            if (task / "scored/summary.json").exists():
+                complete += 1
+                continue
+            try:
+                audit(task)
+                score(task)
+                complete += 1
+                print(task.name, read(task / "scored/summary.json")["mean_score"], flush=True)
+            except Exception as exc:
+                save(task / "score-error.json", dict(error=repr(exc), time=time.time()))
+                print(task.name, repr(exc), flush=True)
+        if complete:
+            aggregate(root)
+        save(root / "scoring-status.json", dict(complete=complete, expected=expected, time=time.time()))
+        if complete >= expected:
+            return
+        time.sleep(60)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=["audit", "score", "aggregate", "archive"])
+    p.add_argument("mode", choices=["audit", "score", "aggregate", "archive", "watch"])
     p.add_argument("--root", type=Path, required=True)
     p.add_argument("--remote")
+    p.add_argument("--expected", type=int, default=0)
     a = p.parse_args()
-    if a.mode == "archive":
+    if a.mode == "watch":
+        watch(a.root, a.expected)
+    elif a.mode == "archive":
         if not a.remote:
             p.error("--remote required")
         archive(a.root, a.remote)
