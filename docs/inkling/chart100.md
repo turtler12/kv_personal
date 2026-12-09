@@ -24,7 +24,7 @@ Forced transfer averaged **70.5%**, compared with **76.1%** for native Mini, **8
 
 [Quality by benchmark](figures/chart100-quality.png) · [Scores and paired 95% intervals](figures/chart100-quality.csv) · [Quality by context length](figures/chart100-quality-by-context.png) · [Length buckets, sample sizes and intervals](figures/chart100-quality-by-context.csv)
 
-The context-length figure includes the five tasks from the reference length graph. It uses the original context piece in receiver tokens and the median observed length per bucket. BAMBOO’s aggregate interval in the benchmark figure resamples source documents within each of its two length splits at the fixed 84/16 mix. GPU timings for the earlier context sweep are available separately in the [latency results](figures/README.md#time-to-first-token-by-context-length).
+The benchmark bars show native Mini, forced Mini → Small transfer and native Small from left to right. Gray lines mark the expected score from a uniform random choice, averaged over each question’s answer options. The context-length figure includes the five tasks from the reference length graph. It uses the original context piece in receiver tokens and the median observed length per bucket. BAMBOO’s aggregate interval in the benchmark CSV resamples source documents within each of its two length splits at the fixed 84/16 mix. GPU timings for the earlier context sweep are available separately in the [latency results](figures/README.md#time-to-first-token-by-context-length).
 
 ## Evaluation protocol
 

@@ -189,38 +189,85 @@ def render(root, out):
                     *metric["gap_cluster_bootstrap_95_pp"],
                 ]
             )
-    fig, axes = plt.subplots(1, 2, figsize=(15, 7.6), width_ratios=[2.0, 1.0])
-    fig.subplots_adjust(left=0.15, right=0.97, bottom=0.13, top=0.82, wspace=0.35)
-    ax, delta = axes
-    for j, (arm, title, color) in enumerate(ARMS):
-        scores = [by_task[n]["mean_score"][arm] for n, _ in TASKS]
-        ax.scatter(scores, [i + (j - 1.5) * 0.14 for i in range(len(TASKS))], s=46, label=title, color=color, zorder=3)
+    fig, ax = plt.subplots(figsize=(19, 6.8), facecolor="white")
+    fig.subplots_adjust(left=0.05, right=0.99, bottom=0.15, top=0.80)
+    ink, muted = "#393833", "#827f75"
+    positions = np.arange(len(TASKS))
+    spacing, width = 0.27, 0.235
+    series = [
+        ("small", "Native Mini", "#9fc9da", "#607e8b"),
+        ("mapped", "Mini → Small", "#4c93b2", "#336d85"),
+        ("big", "Native Small", "#16567e", "#183e55"),
+    ]
+    for i, (arm, label, fill, edge) in enumerate(series):
+        scores = [by_task[name]["mean_score"][arm] for name, _ in TASKS]
+        bars = ax.bar(
+            positions + (i - 1) * spacing,
+            scores,
+            width,
+            label=label,
+            color=fill,
+            edgecolor=edge,
+            linewidth=0.9,
+            zorder=2,
+        )
+        labels = [f"{score:.3f}".removesuffix("0").removeprefix("0") for score in scores]
+        ax.bar_label(bars, labels, padding=4, color=ink, fontsize=9.8, weight="semibold")
+
+    # Counts of answer options in this frozen panel (ZebraLogic varies by question).
+    option_counts = {
+        "arc_chat": {4: 100},
+        "hellaswag": {4: 100},
+        "piqa": {2: 100},
+        "zebralogic": {2: 21, 3: 22, 4: 15, 5: 14, 6: 28},
+        "quality_chat": {4: 100},
+        "contractnli": {3: 100},
+        "bamboo": {4: 100},
+        "longbench2_chat": {4: 100},
+    }
     for i, (name, _) in enumerate(TASKS):
-        row = by_task[name]["metrics"]["mapped"]
-        center = row["candidate_minus_small_pp"]
-        low, high = row["gap_cluster_bootstrap_95_pp"]
-        delta.plot([low, high], [i, i], color="#77a390", lw=2.2)
-        delta.scatter(center, i, s=48, color="#36845f", zorder=3)
-    for panel in axes:
-        panel.set_ylim(len(TASKS) - 0.45, -0.55)
-        panel.grid(axis="x", alpha=0.2)
-        panel.spines[["right", "top", "left"]].set_visible(False)
-        panel.tick_params(axis="y", length=0)
-    ax.set_yticks(range(len(TASKS)), [label for _, label in TASKS])
-    delta.set_yticks([])
-    ax.set(xlim=(-0.02, 1.02), xlabel="Benchmark score")
-    ax.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
-    delta.axvline(0, color="#838383", ls="--", lw=1)
-    delta.set_xlabel("Mapped minus native Small (percentage points)")
-    ax.set_title("Quality by benchmark", loc="left")
-    delta.set_title("Paired score gap and 95% interval", loc="left")
-    fig.suptitle("Inkling 2 Mini → Small  ·  forced cache transfer", x=0.03, ha="left", fontsize=20, weight="bold")
-    fig.legend(*ax.get_legend_handles_labels(), ncol=4, loc="upper left", bbox_to_anchor=(0.025, 0.95), frameon=False)
-    fig.text(
-        0.03,
-        0.03,
-        "100 questions per benchmark. BAMBOO combines 84 canonical 16K and 16 supplemental 4K questions. Intervals resample source documents.",
-        fontsize=10,
+        if name in option_counts:
+            counts = option_counts[name]
+            chance = sum(n / k for k, n in counts.items()) / sum(counts.values())
+            ax.hlines(chance, i - 0.44, i + 0.44, color="#97948b", lw=1.4, zorder=3)
+
+    ax.set(xlim=(-0.52, len(TASKS) - 0.48), ylim=(0, 1.035))
+    ax.set_yticks(np.linspace(0, 1, 6), [f"{v:.1f}" for v in np.linspace(0, 1, 6)])
+    ax.set_xticks(positions, [label for _, label in TASKS], fontsize=10.5, weight="semibold", color=ink)
+    ax.tick_params(axis="x", length=0, pad=9)
+    ax.tick_params(axis="y", length=0, pad=8, labelsize=11, colors=muted)
+    for i, (name, _) in enumerate(TASKS):
+        ax.text(
+            i,
+            -0.095,
+            f"n={by_task[name]['n']}",
+            transform=ax.get_xaxis_transform(),
+            ha="center",
+            color=muted,
+            fontsize=9.5,
+        )
+    ax.set_axisbelow(True)
+    ax.yaxis.grid(color="#e9e7e1", linewidth=0.85)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.spines[["bottom", "left"]].set_color("#b8b5ac")
+    divider = next(i for i, (name, _) in enumerate(TASKS) if name == "quality_chat") - 0.5
+    ax.axvline(divider, color="#a7a499", lw=0.9, dashes=(4, 4))
+    for x, title in [(ax.get_xlim()[0] + 0.04, "Short context"), (divider + 0.08, "Long context")]:
+        ax.text(x, 1.045, title, transform=ax.get_xaxis_transform(), ha="left", fontsize=12, weight="bold", color=ink)
+    handles, labels = ax.get_legend_handles_labels()
+    handles.append(plt.Line2D([], [], color="#97948b", linewidth=1.4))
+    ax.legend(
+        handles,
+        [*labels, "Random choice"],
+        ncol=4,
+        loc="upper left",
+        bbox_to_anchor=(0.0, 1.205),
+        frameon=False,
+        borderaxespad=0,
+        labelcolor=ink,
+        fontsize=12,
+        columnspacing=2,
+        handlelength=1.5,
     )
     fig.savefig(out / "chart100-quality.png", dpi=180)
     plt.close(fig)
