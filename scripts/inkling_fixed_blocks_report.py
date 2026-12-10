@@ -93,10 +93,13 @@ def render(data, output):
     for cell in data["cells"]:
         if not cell["canary"]:
             recipe = cell["rows"][0].get("recipe", {})
-            series[(cell["mode"], recipe.get("map_device"), recipe.get("native_batch"))].append(cell)
-    for (mode, device, batch), cells in series.items():
+            chunk = cell["rows"][0]["raw"].get("native_chunk_tokens", recipe.get("small_chunk"))
+            series[(cell["mode"], recipe.get("map_device"), recipe.get("native_batch"), chunk)].append(cell)
+    for (mode, device, batch, chunk), cells in series.items():
         cells.sort(key=lambda c: c["original_tokens"])
         name = mode if device is None else f"{mode} · {device} · block batch{batch}"
+        if chunk is not None:
+            name += f" · Small chunk{chunk}"
         unique = len({c["original_tokens"] for c in cells}) == len(cells)
         ax.plot([c["original_tokens"] / 1024 for c in cells], [c["median_seconds"] for c in cells],
                 marker="o", linestyle="-" if unique else "none", color=colors[mode], label=name)
