@@ -47,10 +47,15 @@ def completed_batch(group):
     return all(existing)
 
 
-def validate_route_policy(plan, mapping, policy):
+def validate_route_policy(plan, mapping, policy, compact_source_plan=None):
     """An explicit second-candidate policy; never alter the capped primary."""
     if policy is None:
         return set()
+    if policy.get("format") == "inkling-compact-grid-v1":
+        from kvt_vllm.inkling_compact_protocol import validate
+        _require(compact_source_plan is not None, "compact route requires the original full source plan")
+        audit = validate(compact_source_plan, plan, mapping, policy)
+        return {uid for uid, row in audit.items() if row["route"] == "native_small"}
     _require(policy == {"format": "uncapped-final-document-tail-v1", "document_tail": 1024},
              "unsupported declared native-route policy")
     originals = {row["uid"]: row for row in plan["quality"]["ledger"]["items"]}
@@ -91,7 +96,7 @@ def main():
     run(p.parse_args())
 
 
-def run(args, engine=None, receiver_root=None, route_policy=None):
+def run(args, engine=None, receiver_root=None, route_policy=None, compact_source_plan=None):
     from vllm import SamplingParams
     from vllm.inputs import TokensPrompt
 
@@ -101,7 +106,14 @@ def run(args, engine=None, receiver_root=None, route_policy=None):
     root = pilot.bind_root(args.directory, plan)
     mapping = json.loads((root / "mapping.json").read_text())
     _require(mapping["plan_sha256"] == plan["plan_sha256"], "foreign mapped artifacts")
-    native_only = validate_route_policy(plan, mapping, route_policy)
+    native_only = validate_route_policy(plan, mapping, route_policy, compact_source_plan)
+    compact = {}
+    if route_policy and route_policy.get("format") == "inkling-compact-grid-v1":
+        from kvt_vllm.inkling_compact_protocol import validate
+        compact = validate(compact_source_plan, plan, mapping, route_policy)
+
+    def execution_route(uid):
+        return compact[uid]["route"] if compact else "native_small" if uid in native_only else "translated"
     _require(route_policy is None or args.arms == ["mapped"], "native routing is an explicit candidate-only path")
     receiver_root = root / "small" if receiver_root is None else receiver_root
     llm, info = engine or pilot.open_engine(args, receiver_root, plan)
@@ -121,8 +133,7 @@ def run(args, engine=None, receiver_root=None, route_policy=None):
                 )
                 if route_policy is not None:
                     _require(old.get("route_policy") == route_policy
-                             and old.get("execution_route") == (
-                                 "native_small" if job["uid"] in native_only else "translated"),
+                             and old.get("execution_route") == execution_route(job["uid"]),
                              "existing answer belongs to another route policy")
                 if not getattr(args, "preserve_batches", False):
                     continue
@@ -206,11 +217,17 @@ def run(args, engine=None, receiver_root=None, route_policy=None):
                     trial["record"].update(
                         route_policy=route_policy,
                         route_policy_sha256=digest(route_policy),
-                        execution_route="native_small" if job["uid"] in native_only else "translated",
+                        execution_route=execution_route(job["uid"]),
                         actual_translated_document_tokens=0 if job["uid"] in native_only
                         else job["boundary"]["mapped_context_tokens"],
                         cache_injection_requested=trial["artifact"] is not None,
                     )
+                    if compact:
+                        audit = compact[job["uid"]]
+                        trial["record"].update(compact_input_audit=audit,
+                                               original_input_ids_sha256=audit["original_input_ids_sha256"],
+                                               actual_translated_document_tokens=audit["original_older_document_tokens"]
+                                               if audit["route"] == "compact_transfer" else 0)
                 with trial["path"].open("x") as stream:
                     json.dump(trial["record"], stream)
             results = llm.generate(
