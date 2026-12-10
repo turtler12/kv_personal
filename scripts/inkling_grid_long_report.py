@@ -31,8 +31,13 @@ def load(roots):
     groups = defaultdict(list)
     for root in roots:
         root = Path(root)
-        host = read(root / "ticket.json")["host"]
-        sources.append(dict(path=str(root / "ticket.json"), sha256=file_sha(root / "ticket.json"), host=host))
+        ticket = root / "ticket.json"
+        if not ticket.exists():
+            # The completed earlier compact window holds the exact64/128K
+            # native controls under its original, explicitly named ticket.
+            ticket = root / "compact-ticket.json"
+        host = read(ticket)["host"]
+        sources.append(dict(path=str(ticket), sha256=file_sha(ticket), host=host))
         for path in sorted(root.glob("*-status.json")):
             status = read(path)
             if status.get("returncode", 0) or status.get("status") == "not_attempted_budget":
@@ -43,7 +48,7 @@ def load(roots):
             sources.append(dict(path=str(path), sha256=file_sha(path), complete=summary.get("complete")))
             if summary.get("scope", "").startswith("native synchronous"):
                 warmups.append(dict(run=run, warmup=summary.get("warmup"),
-                                    scheduling=summary.get("native_chunk_tokens")))
+                                    scheduling=summary.get("native_chunk_tokens"), scope=summary["scope"]))
                 for item in sorted(path.parent.glob("*.json")):
                     row = read(item)
                     if "call_seconds" not in row:
@@ -151,7 +156,7 @@ def render(data, output):
            title="Full native and in-place transfer · identical original prompts for speed ratios")
     ax.grid(axis="y", color="#e5e3df")
     ax.legend(fontsize=8, ncol=2, loc="best")
-    fig.text(.01, .01, "Open points: n=1. Model startup excluded; native full-length warmup listed separately. No quality inference.",
+    fig.text(.01, .01, "Open points: n=1. Model startup excluded; each native warmup/scope listed separately. No quality inference.",
              fontsize=9, color="#555555")
     fig.tight_layout(rect=(0, .035, 1, 1))
     fig.savefig(output.with_suffix(".png"), dpi=170)
