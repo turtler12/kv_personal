@@ -19,6 +19,18 @@ from scripts.inkling_small_aux_fit import evaluate
 from scripts.inkling_small_aux_fit import features as kv_features
 
 FORMAT = "inkling-native-small5-hidden-reduced-rank-v1"
+FEATURES = ("qkv", "qkv-embedding", "kv-qkv-embedding", "kv-embedding")
+
+
+def assemble_features(kind, native_kv, hidden, embeddings):
+    assert kind in FEATURES
+    if kind == "qkv":
+        return hidden
+    if kind == "kv-embedding":
+        return torch.cat((native_kv, embeddings), 1)
+    if kind == "qkv-embedding":
+        return torch.cat((hidden, embeddings), 1)
+    return torch.cat((native_kv, hidden, embeddings), 1)
 
 
 def load_hidden(args, doc, kv):
@@ -48,10 +60,11 @@ def load(args, docs, rows):
         kv, _ = load_doc(args, doc, 0)
         end = kv["prefix_length"]
         pick = torch.linspace(0, end - 1, min(rows, end)).long().unique()
-        if args.features == "qkv":
-            x = load_hidden(args, doc, kv)[pick].flatten(1)
-        else:
+        if args.features == "kv-embedding":
             x = kv_features(kv["x"][pick], kv["y"][pick], 5)
+        else:
+            hidden = load_hidden(args, doc, kv)[pick].flatten(1)
+            x = assemble_features(args.features, kv["y"][pick, :2].flatten(1), hidden, kv["x"][pick, 4096:])
         xs.append(x)
         ys.append(kv["y"][pick, 2:].flatten(1))
         print("loaded", doc["id"], len(pick), x.shape[1], flush=True)
@@ -157,7 +170,7 @@ def fit(args):
             best, best_chol, selected_affine = score["mean"], chol, row
         atomic_save(args.output / "progress.json", dict(variants=variants, elapsed_seconds=time.monotonic() - started))
         print(json.dumps(row), flush=True)
-    if args.features == "qkv":
+    if args.features != "kv-embedding" or args.reduce_kv:
         assert max(args.ranks) <= min(cross.shape)
         # One randomized decomposition supplies nested factors for all nominated ranks.
         aa, bb = reduced_factors(best_chol, cross, max(args.ranks), seed=args.seed)
@@ -207,7 +220,8 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("data", "queries", "artifact-root", "output"):
         p.add_argument("--" + name, type=Path, required=True)
-    p.add_argument("--features", choices=("qkv", "kv-embedding"), default="qkv")
+    p.add_argument("--features", choices=FEATURES, default="qkv")
+    p.add_argument("--reduce-kv", action="store_true")
     p.add_argument("--rows", type=int, default=512)
     p.add_argument("--calibration-rows", type=int, default=256)
     p.add_argument("--threads", type=int, default=32)

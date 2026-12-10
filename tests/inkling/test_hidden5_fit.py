@@ -9,6 +9,19 @@ from kvt_vllm.inkling_worker import SOURCE_HASHES
 from scripts.inkling_hidden5_fit import load_hidden, predict_reduced, reduced_factors
 
 
+def test_feature_controls_keep_identical_lexical_and_native_kv_inputs():
+    from scripts.inkling_hidden5_fit import assemble_features
+
+    kv = torch.tensor([[1, 2], [3, 4]])
+    hidden = torch.tensor([[5, 6, 7], [8, 9, 10]])
+    embedding = torch.tensor([[11, 12], [13, 14]])
+    assert torch.equal(assemble_features("qkv", kv, hidden, embedding), hidden)
+    assert assemble_features("kv-embedding", kv, hidden, embedding).tolist() == [[1, 2, 11, 12], [3, 4, 13, 14]]
+    assert assemble_features("qkv-embedding", kv, hidden, embedding).tolist() == [[5, 6, 7, 11, 12], [8, 9, 10, 13, 14]]
+    both = assemble_features("kv-qkv-embedding", kv, hidden, embedding)
+    assert torch.equal(both[:, :2], kv) and torch.equal(both[:, 2:5], hidden) and torch.equal(both[:, 5:], embedding)
+
+
 def test_full_rank_factors_recover_ridge_solution():
     torch.manual_seed(1)
     x, y = torch.randn(53, 9, dtype=torch.float64), torch.randn(53, 7, dtype=torch.float64)
@@ -149,3 +162,39 @@ def test_runtime_loads_rank_checkpoint_with_json_recipe_normalization(tmp_path, 
     weights = AuxWeights(tmp_path, torch.device("cpu"))
     assert weights.hidden_kind == "reduced_rank" and weights.hidden_width == 12
     assert weights.hidden_weights["A"].dtype == torch.bfloat16
+
+
+def test_low_rank_kv_control_uses_no_hidden_capture_and_preserves_native_bank(tmp_path):
+    from kvt_vllm.inkling_hidden5_map import apply_hidden_globals
+
+    tensors = {
+        f"target/{rank}/{visit}/{state}": torch.full((3, 128), -7.0, dtype=torch.bfloat16)
+        for rank in range(8)
+        for visit in range(5, 48, 6)
+        for state in ("cached_k", "cached_v")
+    }
+    tensors["embeddings"] = torch.ones(3, 4608, dtype=torch.bfloat16)
+    arena = SimpleNamespace(
+        config=dict(length=3, source_visit_limit=6, target=dict(identity=dict(world=8))),
+        tensor=tensors.__getitem__,
+        buffers={f"target/{r}": torch.empty(1) for r in range(8)},
+    )
+    weights = SimpleNamespace(
+        w=torch.empty(1),
+        hidden_feature_source="kv-embedding",
+        hidden_width=0,
+        hidden_kind="reduced_rank",
+        hidden_sha256="control",
+        hidden_weights=dict(
+            loc=torch.zeros(6656),
+            inv=torch.ones(6656),
+            A=torch.ones(6656, 1),
+            B=torch.ones(1, 14336),
+            mean_y=torch.zeros(14336),
+        ),
+    )
+    result = apply_hidden_globals(arena, weights, {}, tmp_path, 1)
+    assert result["hidden_capture_sha256"] is None and not result["cpu_hidden_export_included"]
+    assert (tensors["target/0/5/cached_k"] == -7).all()
+    assert (tensors["target/0/11/cached_k"][:1] == -7).all()
+    assert (tensors["target/0/11/cached_k"][1:] == -9728).all()

@@ -404,6 +404,25 @@ Those examples receive equal question/continuation losses; all other examples
 retain the original last-32-query objective. No absent query is reconstructed.
 The original input manifests and first-stage candidate selection remain unchanged.
 
+The first 46 completed v4 documents also support a separately named pipeline pilot
+(37 fit, 9 calibration; 512/256 sampled positions per document; ridge 0.1). Its
+held-calibration state errors do **not** show a hidden-feature improvement:
+
+| Late-global predictor | Parameters, excluding normalization | State NMSE |
+| --- | ---: | ---: |
+| Native Small5 K/V + Mini embeddings, affine | 95.43M | 0.5244 |
+| Same inputs, rank 256 | 5.37M | 0.5363 |
+| Three native Small5 hidden streams, affine | 198.20M | 0.5467 |
+| Same hidden inputs, rank 256 | 7.21M | 0.5475 |
+| Hidden streams + the same Mini embeddings, rank 256 | 8.39M | 0.5605 |
+| Native Small5 K/V + hidden streams + embeddings, rank 256 | 8.91M | 0.5520 |
+
+These counts cover only the late-global auxiliary predictor, not the complete
+six-state transfer system. Compression is promising for size; downstream quality
+and serving speed remain unmeasured for these pilot checkpoints. The full 160-row
+experiment keeps separate names and selection. A four-input unchanged-affine
+deployment smoke reproduced all 9,216 original target tensors exactly.
+
 A two-step CPU smoke on the existing 27-document corpus completed in 43 seconds,
 including loading, normalization and three calibration passes. It verified finite
 training gradients and saved/reloaded runtime output. The seven-stage residual has

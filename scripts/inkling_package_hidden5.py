@@ -12,7 +12,12 @@ from scripts.inkling_ridge_fit import atomic_save
 
 def package(source, base, output, kind):
     index = json.loads((source / "index.json").read_text())
-    assert index["complete"] and index["recipe"]["feature_source"] == "qkv"
+    assert index["complete"] and index["recipe"]["feature_source"] in (
+        "qkv",
+        "qkv-embedding",
+        "kv-qkv-embedding",
+        "kv-embedding",
+    )
     choices = [v for v in index["variants"] if v["kind"] == kind]
     assert choices
     selected = min(choices, key=lambda v: v["calibration"]["mean"])

@@ -12,7 +12,7 @@ from kvt_vllm.inkling_small_aux_map import AuxMapper as BaseMapper
 from kvt_vllm.inkling_small_aux_map import AuxWeights as BaseWeights
 from kvt_vllm.inkling_transfer import digest, file_digest
 from kvt_vllm.inkling_worker import SOURCE_HASHES, _require
-from scripts.inkling_hidden5_fit import FORMAT, predict_reduced
+from scripts.inkling_hidden5_fit import FEATURES, FORMAT, assemble_features, predict_reduced
 from scripts.inkling_hybrid_anchor_fit import ORDER
 
 
@@ -26,7 +26,7 @@ class AuxWeights(BaseWeights):
         _require(
             index["complete"]
             and recipe["format"] == FORMAT
-            and recipe["feature_source"] == "qkv"
+            and recipe["feature_source"] in FEATURES
             and recipe["source_visit_limit"] == 6
             and recipe["small_aux_anchor"] == 5
             and index["native_anchor_base_sha256"] == self.sha256,
@@ -40,11 +40,15 @@ class AuxWeights(BaseWeights):
             digest(obj["recipe"]) == digest(recipe) and tuple(recipe["output_order"]) == ORDER,
             "hidden map recipe changed",
         )
-        self.hidden_width, self.hidden_kind = recipe["input_width"], ref["kind"]
-        _require(self.hidden_width % 3 == 0, "hidden map must retain all three native streams")
+        self.hidden_feature_source = recipe["feature_source"]
+        self.feature_width, self.hidden_kind = recipe["input_width"], ref["kind"]
+        overhead = {"qkv": 0, "qkv-embedding": 4608, "kv-qkv-embedding": 6656, "kv-embedding": 6656}
+        self.hidden_width = self.feature_width - overhead[self.hidden_feature_source]
+        _require(self.hidden_width >= 0 and self.hidden_width % 3 == 0, "hidden feature geometry differs")
+        _require((self.hidden_width == 0) == (self.hidden_feature_source == "kv-embedding"), "missing native streams")
         if self.hidden_kind == "affine":
             _require(
-                obj["W"].shape == (self.hidden_width, 14336) and obj["bias"].shape == (14336,),
+                obj["W"].shape == (self.feature_width, 14336) and obj["bias"].shape == (14336,),
                 "hidden affine layout differs",
             )
             self.hidden_weights = {k: obj[k].to(device=device, dtype=torch.bfloat16) for k in ("W", "bias")}
@@ -54,9 +58,9 @@ class AuxWeights(BaseWeights):
                 "invalid hidden factor kind",
             )
             _require(
-                obj["A"].shape == (self.hidden_width, obj["rank"])
+                obj["A"].shape == (self.feature_width, obj["rank"])
                 and obj["B"].shape == (obj["rank"], 14336)
-                and obj["loc"].shape == obj["inv"].shape == (self.hidden_width,)
+                and obj["loc"].shape == obj["inv"].shape == (self.feature_width,)
                 and obj["mean_y"].shape == (14336,),
                 "hidden factor layout differs",
             )
@@ -111,7 +115,23 @@ def checked_hidden(arena, capture, root, width):
 @torch.inference_mode()
 def apply_hidden_globals(arena, weights, capture, result_root, head_length):
     _require(arena.config.get("source_visit_limit", 6) == 6, "hidden map pins Mini6 state base")
-    features = checked_hidden(arena, capture, result_root, weights.hidden_width)
+    kind = getattr(weights, "hidden_feature_source", "qkv")
+    hidden = checked_hidden(arena, capture, result_root, weights.hidden_width) if kind != "kv-embedding" else None
+    native_kv, embeddings = None, None
+    if kind != "qkv":
+        embeddings = arena.tensor("embeddings").flatten(1).cpu()
+        _require(embeddings.shape == (arena.config["length"], 4608), "raw Mini embedding geometry differs")
+    if kind.startswith("kv-"):
+        native_kv = torch.cat(
+            [
+                arena.tensor(f"target/{rank}/5/{state}").flatten(1).cpu()
+                for state in ("cached_k", "cached_v")
+                for rank in range(8)
+            ],
+            1,
+        )
+        _require(native_kv.shape == (arena.config["length"], 2048), "native Small5 KV geometry differs")
+    features = assemble_features(kind, native_kv, hidden, embeddings)
     device = weights.w.device
     world = arena.config["target"]["identity"]["world"]
     _require(world == 8, "hidden receiver requires TP8")
@@ -136,13 +156,14 @@ def apply_hidden_globals(arena, weights, capture, result_root, head_length):
     return dict(
         hidden_mapper_sha256=weights.hidden_sha256,
         hidden_mapper_kind=weights.hidden_kind,
-        hidden_capture_sha256=capture["local_hidden"]["sha256"],
+        hidden_capture_sha256=capture["local_hidden"]["sha256"] if kind != "kv-embedding" else None,
+        hidden_feature_source=kind,
         all_original_prefix_positions=True,
         native_head_tokens=head_length,
         hidden_source_visit=5,
         source_visit_limit=6,
         implementation_sha256=file_digest(Path(__file__)),
-        cpu_hidden_export_included=True,
+        cpu_hidden_export_included=kind != "kv-embedding",
         provisional_affine_overlay_executed=True,
         timing_claim=False,
     )

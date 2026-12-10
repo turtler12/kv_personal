@@ -1,5 +1,6 @@
 """Bounded partial-corpus CPU fit; yields immediately to the full v4 experiment."""
 
+import argparse
 import hashlib
 import os
 import subprocess
@@ -9,31 +10,33 @@ from pathlib import Path
 from scripts.inkling_quality_v4_queue import IMAGE, read, write
 
 
-def run():
+def run(extend=False):
     q = Path("/home/ubuntu/quality-hillclimb-20261210")
     capture = Path("/home/ubuntu/inkling-reading-capture-20261210-v4")
     root = q / "hidden-v4-pilot46"
-    root.mkdir(exist_ok=False)
+    root.mkdir(exist_ok=extend)
     manifest_path = capture / "captures/manifest.json"
-    source = read(manifest_path)
-    assert not source["complete"] and len(source["docs"]) == 46
+    source = read(root / "data/manifest.json") if extend else read(manifest_path)
+    assert len(source["docs"]) == 46 and (extend or not source["complete"])
     assert read(q / "v4-quality-training/status.json")["waiting"]
     data = root / "data"
-    data.mkdir()
-    for doc in source["docs"]:
-        for key in ("dense", "receipts", "sampled"):
-            path = data / doc[key]["file"]
-            if not path.exists():
-                path.symlink_to(capture / "captures" / doc[key]["file"])
-    manifest = dict(
-        source,
-        complete=True,
-        partial_corpus_pilot=True,
-        expected_full_corpus=160,
-        original_capture_complete=False,
-        source_manifest_sha256=hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
-    )
-    write(data / "manifest.json", manifest)
+    if not extend:
+        data.mkdir()
+        for doc in source["docs"]:
+            for key in ("dense", "receipts", "sampled"):
+                path = data / doc[key]["file"]
+                if not path.exists():
+                    path.symlink_to(capture / "captures" / doc[key]["file"])
+        manifest = dict(
+            source,
+            complete=True,
+            partial_corpus_pilot=True,
+            expected_full_corpus=160,
+            original_capture_complete=False,
+            source_manifest_sha256=hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+        )
+        write(data / "manifest.json", manifest)
+    status_path = root / ("extension-status.json" if extend else "status.json")
     state = dict(
         pid=os.getpid(),
         cpu_only=True,
@@ -41,8 +44,17 @@ def run():
         split_counts={s: sum(d["split"] == s for d in source["docs"]) for s in ("fit", "calibration")},
         runs=[],
     )
-    write(root / "status.json", state)
-    for name, features in (("kv-control", "kv-embedding"), ("hidden", "qkv")):
+    write(status_path, state)
+    jobs = (
+        (
+            ("kv-rank256", "kv-embedding"),
+            ("hidden-lexical256", "qkv-embedding"),
+            ("kv-hidden-lexical256", "kv-qkv-embedding"),
+        )
+        if extend
+        else (("kv-control", "kv-embedding"), ("hidden", "qkv"))
+    )
+    for name, features in jobs:
         container = "inkling-hidden-pilot46-" + name
         cmd = [
             "docker",
@@ -94,24 +106,28 @@ def run():
             "--ranks",
             "256",
         ]
+        if extend:
+            cmd.append("--reduce-kv")
         row = dict(name=name, command=cmd, started=time.time())
         state["runs"].append(row)
-        write(root / "status.json", state)
+        write(status_path, state)
         with (root / (name + ".log")).open("w") as log:
             process = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
             while process.poll() is None:
                 if not read(q / "v4-quality-training/status.json")["waiting"] or (q / "NO_NEW_JOBS").exists():
                     subprocess.run(["docker", "stop", "--timeout", "10", container], check=False)
                     state["yielded_to_full_corpus"] = True
-                    write(root / "status.json", state)
+                    write(status_path, state)
                     return
                 time.sleep(5)
         row.update(returncode=process.returncode, finished=time.time())
-        write(root / "status.json", state)
+        write(status_path, state)
         assert process.returncode == 0, name + " failed"
     state["complete"] = True
-    write(root / "status.json", state)
+    write(status_path, state)
 
 
 if __name__ == "__main__":
-    run()
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--extend", action="store_true")
+    run(p.parse_args().extend)

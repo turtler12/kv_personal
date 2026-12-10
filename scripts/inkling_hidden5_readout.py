@@ -9,7 +9,7 @@ import torch
 from kvt_vllm.inkling_hidden5_map import AuxWeights as HiddenWeights
 from kvt_vllm.inkling_small_aux_map import AuxWeights
 from kvt_vllm.inkling_transfer import file_digest
-from scripts.inkling_hidden5_fit import load_hidden, predict_reduced
+from scripts.inkling_hidden5_fit import assemble_features, load_hidden, predict_reduced
 from scripts.inkling_hybrid_anchor_fit import split_docs
 from scripts.inkling_pooled_readout_fit import readout_loss
 from scripts.inkling_realtext_data import load_doc
@@ -32,8 +32,9 @@ def run(a):
     assert manifest["complete"]
     _, calibration = split_docs(manifest["docs"])
     variants = {"kv-control": AuxWeights(a.base, "cpu")}
-    for label, path in (("hidden-affine", a.affine), ("hidden-rrr-selected", a.reduced)):
+    for label, path in ((a.affine_label, a.affine), (a.reduced_label, a.reduced)):
         if path:
+            assert label not in variants and label != "native-reference"
             variants[label] = HiddenWeights(path, "cpu")
             assert variants[label].sha256 == variants["kv-control"].sha256
     rows = {name: [] for name in ("native-reference", *variants)}
@@ -54,10 +55,17 @@ def run(a):
                     stop = min(start + 512, end)
                     if name == "kv-control":
                         values = x[start:stop] @ w.w + w.bias
-                    elif w.hidden_kind == "affine":
-                        values = hidden[start:stop] @ w.hidden_weights["W"] + w.hidden_weights["bias"]
                     else:
-                        values = predict_reduced(hidden[start:stop], w.hidden_weights)
+                        inputs = assemble_features(
+                            w.hidden_feature_source,
+                            kv["y"][start:stop, :2].flatten(1),
+                            hidden[start:stop],
+                            kv["x"][start:stop, 4096:],
+                        )
+                        if w.hidden_kind == "affine":
+                            values = inputs @ w.hidden_weights["W"] + w.hidden_weights["bias"]
+                        else:
+                            values = predict_reduced(inputs, w.hidden_weights)
                     prior[start:stop, 2:] = values.reshape(-1, 14, 1024)
             _, metrics = readout_loss(
                 ZeroResidual(),
@@ -87,6 +95,9 @@ def run(a):
             index_sha256=(
                 getattr(variants[name], "hidden_sha256", variants[name].sha256) if name != "native-reference" else None
             ),
+            feature_source=(
+                getattr(variants[name], "hidden_feature_source", "kv-embedding") if name != "native-reference" else None
+            ),
         )
     atomic_save(a.output, report)
 
@@ -97,6 +108,8 @@ if __name__ == "__main__":
         p.add_argument("--" + key, type=Path, required=True)
     p.add_argument("--affine", type=Path)
     p.add_argument("--reduced", type=Path)
+    p.add_argument("--affine-label", default="hidden-affine")
+    p.add_argument("--reduced-label", default="hidden-rrr-selected")
     p.add_argument("--threads", type=int, default=8)
     p.add_argument("--query-positions", type=int, default=8)
     run(p.parse_args())

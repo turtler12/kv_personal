@@ -11,7 +11,7 @@ import torch
 from torch import nn
 
 from kvt_vllm.inkling_transfer import file_digest
-from scripts.inkling_hidden5_fit import FORMAT, load_hidden
+from scripts.inkling_hidden5_fit import FORMAT, assemble_features, load_hidden
 from scripts.inkling_hybrid_anchor_fit import split_docs
 from scripts.inkling_pooled_readout_fit import readout_loss
 from scripts.inkling_realtext_data import load_doc
@@ -102,7 +102,10 @@ def fit(a):
                     "available_continuation_positions",
                 )
             ]
-        x = load_hidden(a, doc, kv).flatten(1)
+        hidden = load_hidden(a, doc, kv).flatten(1)
+        x = assemble_features(
+            index["recipe"]["feature_source"], kv["y"][: len(hidden), :2].flatten(1), hidden, kv["x"][:, 4096:]
+        )
         corpus[doc["id"]] = dict(
             kv=kv, x=x, queries=queries, prior=torch.zeros_like(kv["y"][: len(x)]), balanced=balanced
         )
