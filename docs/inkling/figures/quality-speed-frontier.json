@@ -63,12 +63,20 @@
       "native": 1.881283201277256,
       "transfer": 2.227124907076359,
       "quality": {
-        "mini": 0.7111277212121877,
-        "small": 0.7774736388849435,
-        "mapped": 0.341413100646865
+        "mini": 0.6770640566209285,
+        "small": 0.7613146741450482,
+        "mapped": 0.3667981527857798
       },
-      "quality_panel": "Official RULER, MRCR and LongBench v2 · 100 each",
-      "quality_n": 300,
+      "quality_panel": "Official results · 5 panels × 100 questions",
+      "quality_n": 500,
+      "quality_datasets": {
+        "zebralogic@off": "ZebraLogic",
+        "longbench2_chat@off": "LongBench v2",
+        "ruler@off": "RULER",
+        "mrcr@off": "MRCR",
+        "locomo@off": "LoCoMo"
+      },
+      "quality_ledger_sha256": "6cd03fbed788bbf054f750a7c2528f4e167dd2b709585428fb86d0b8d194d8ef",
       "source": "57775ee35c39109fbc2f0e5e8410efb33b81cf6b5cd4035c37da1a1bd38f3a81",
       "checkpoint": "1b1dee999d78886322f922344b1de3ebb23c6eecbbdcfe8284f1a2bc7d59c10f",
       "control": "prior-native-floor-c16384-text-only",
@@ -81,12 +89,20 @@
       "native": 4.644750596955419,
       "transfer": 4.132543968036771,
       "quality": {
-        "mini": 0.7111277212121877,
-        "small": 0.7774736388849435,
-        "mapped": 0.341413100646865
+        "mini": 0.6770640566209285,
+        "small": 0.7613146741450482,
+        "mapped": 0.3667981527857798
       },
-      "quality_panel": "Official RULER, MRCR and LongBench v2 · 100 each",
-      "quality_n": 300,
+      "quality_panel": "Official results · 5 panels × 100 questions",
+      "quality_n": 500,
+      "quality_datasets": {
+        "zebralogic@off": "ZebraLogic",
+        "longbench2_chat@off": "LongBench v2",
+        "ruler@off": "RULER",
+        "mrcr@off": "MRCR",
+        "locomo@off": "LoCoMo"
+      },
+      "quality_ledger_sha256": "6cd03fbed788bbf054f750a7c2528f4e167dd2b709585428fb86d0b8d194d8ef",
       "source": "7b9b826f694bc873c882f2e508d0dd34d85033fb878783a0911ecf8452f23b21",
       "checkpoint": "1b1dee999d78886322f922344b1de3ebb23c6eecbbdcfe8284f1a2bc7d59c10f",
       "control": "prior-native-floor-c8192-text-only",
