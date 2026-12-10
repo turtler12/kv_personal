@@ -80,3 +80,56 @@ coordination root is `receiver-logit-v2-window`, owner
 `receiver-logit-v2-20261210`, with a hard ceiling of 14:22:55 UTC. The prepared
 160-document tensors and the held-out promotion criterion are unchanged. A fresh
 coordinator grant is required; the first attempt is retained separately.
+
+### Actual output calibration result and its limitation
+
+Version two passed the real native-cache reload gate (KL `9.89e-13`) and exact
+native K/V checks on all eight ranks. Its CPU client then proved unnecessarily
+slow: roughly 8.19 seconds between mapped trials versus 0.214 seconds inside the
+Small service. The last completed fit-only checkpoint was frozen after four
+SPSA steps on 16 fit documents. A separately pinned continuation verified
+byte-identical calibrated cache tensors on **all 32** calibration documents at
+16 versus one CPU thread, then completed every calibration arm in 59.3 seconds.
+The original partial execution and unfinished-step receipts are preserved;
+the continuation explicitly lists which unfinished-step calls it excluded.
+GPUs were released empty at 14:16:37 UTC, before the 14:22:03 deadline.
+
+An important boundary error was exposed by the actual native distributions:
+every question-only history ended at `<|end_message|>` and predicted
+`<|message_model|>` (token 200001) with probability 1. Those are structural
+controls, not informative answer decisions. Only three of the 16 fitted
+documents and nine calibration documents supplied nontrivial continuation
+positions. The informative calibration set contains six WikiText and three
+legal documents; it supplies no QuALITY answer decision.
+
+| Informative nine continuation decisions | Native top128+other KL |
+|---|---:|
+| Frozen mapper | 0.980731 |
+| Compressed native-cache control | 0.945777 |
+| Calibrated fixed gains | 0.908801 |
+
+The independent audit verifies all retained original/physical histories,
+teacher support IDs, and all eight load receipts. This passes the predeclared
+relative proxy gate but is only a cautious development candidate. Its twelve
+full-budget answer caches are staged under `receiver-logit-v2-dev12`, variant
+`grid-receiver-logit`; actual answer quality and timing remain unmeasured.
+
+### Separately staged content supervision (v3)
+
+A new immutable 48-document subset has 32 fit and 16 calibration documents,
+chosen by UID hash within fixed WikiText/QuALITY/legal quotas before any new
+native output. The collector requests exactly 64 greedy native tokens and
+records the actual generated history. It identifies the first, fourth and
+eighth ordinary non-whitespace answer-text tokens after `<|content_text|>`;
+chat markers never become the training target. Missing positions and thinking
+streams are reported explicitly, without replacing documents or extending the
+output cap. No official examples or answer labels enter this process.
+
+The preparation manifest is `content-logit-v3-reference/plan.json`, hash
+`b9ae4550f9ce76d930e1df32834b04711b5b84f0ea0195ebf2971f7479964018`.
+The native continuation endpoint and boundary/selection tests are implemented;
+collection requires a new coordinated GPU lease. A later gain fit should use
+one CPU thread, compare the unchanged mapper and compressed control, and include
+K-only, V-only and joint gains on the same actual content positions. This staged
+protocol has **not** yet produced teacher continuations, a trained checkpoint,
+or downstream answer scores.
