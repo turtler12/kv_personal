@@ -21,11 +21,22 @@ class Service(TeacherService):
     def configure_settings(self, settings, role):
         _require(role == "small", "receiver calibration only serves Small")
         fast.Service.configure_settings(self, settings, role)
+        settings["kv_transfer_config"].update(
+            kv_connector="ReceiverLogitConnector",
+            kv_connector_module_path="kvt_vllm.inkling_receiver_logit_connector",
+        )
         settings["max_logprobs"] = TOPK
         settings["logprobs_mode"] = "raw_logprobs"
 
     def implementation_digest(self):
-        return digest([fast.implementation_digest(), file_digest(Path(__file__))])
+        return digest([
+            fast.implementation_digest(),
+            *[file_digest(Path(__file__).with_name(name)) for name in (
+                "inkling_receiver_logit_service.py",
+                "inkling_receiver_logit_connector.py",
+                "inkling_receiver_logit_plans.py",
+            )],
+        ])
 
     def request(self, route, body, emit):
         if route != "/training-logits":
