@@ -1,4 +1,4 @@
-"""Join full-budget development scores to hardware timings with matching cache receipts."""
+"""Join official CUDA and development CPU scores to the matching serving implementation."""
 
 import argparse
 import json
@@ -25,22 +25,35 @@ def quality(report, native):
 def collect(a):
     figs = a.figures
     dev = read(figs / "fixed-grid-development.json")
-    early = dev["frozen-small17-mixed"]
     inplace = read(figs / "inplace-transfer.json")
     distilled = inplace["paired_dev12"]
     assert distilled == dev["grid-v4-distilled-trained"] and inplace["gates"]["distilled-cpu"] == [2304, 2304]
-    ss, ds = [quality(x, dev["native-full"]) for x in (early, distilled)]
-    assert ss["small"] == ds["small"] and ss["mini"] == ds["mini"]
-    m = read(a.mapping)
-    frozen = read(a.answers / "frozen-small17-mixed/published.json")
-    assert sha(a.mapping) == frozen["case"]["mapping_sha256"] and frozen["paired_sha256"] == early["source_sha256"]
+    ds = quality(distilled, dev["native-full"])
     g = read(a.window / "nominee-gate/proof.json")
     assert (
         g["complete"]
         and len(g["items"]) == 2
         and all(i["compared_target_tensors"] == i["all_target_tensors_equal"] == 2304 for i in g["items"])
     )
-    assert len(m["items"]) == 12 and all(r["recipe"] == g["recipe"] for r in m["items"].values())
+    panels = {"ruler@off", "mrcr@off", "longbench2_chat@off"}
+    official = []
+    with a.official.open() as stream:
+        for line in stream:
+            row = json.loads(line)
+            if row["dataset"] not in panels:
+                continue
+            mapped = row["mapping_receipt"]
+            assert mapped["translation"]["mapper_device"] == "cuda:0" and mapped["recipe"] == g["recipe"]
+            assert row["recipe_digest"] == g["recipe"]["recipe_digest"]
+            assert all(x["input_ids_sha256"] == row["original_input_ids_sha256"] for x in row["answers"].values())
+            official.append(row)
+    assert len({x["uid"] for x in official}) == 300 and Counter(x["dataset"] for x in official) == dict.fromkeys(
+        panels, 100
+    )
+    ss = {
+        role: mean(r["answers"][k]["score"] for r in official)
+        for role, k in (("mini", "small"), ("small", "big"), ("mapped", "mapped"))
+    }
     cells = read(figs / "fixed-tail-window2-speed.json")["cells"]
     out = []
     for n in (65536, 131072):
@@ -65,6 +78,8 @@ def collect(a):
                 native=ref["median_seconds"],
                 transfer=transfer["median_seconds"],
                 quality=ss,
+                quality_panel="Official RULER, MRCR and LongBench v2 · 100 each",
+                quality_n=300,
                 source=sha(a.window / run / "summary.json"),
                 checkpoint=g["recipe"]["recipe_digest"],
                 control=ref["run"],
@@ -81,6 +96,8 @@ def collect(a):
                     native=c["native_s"],
                     transfer=c["transfer_s"],
                     quality=ds,
+                    quality_panel="Development RULER, QuALITY and LongBench v2 · 4 each",
+                    quality_n=12,
                     source=c["raw_sha256"],
                     checkpoint=inplace["weights_index_sha256"],
                     control="tuned standalone Small",
@@ -94,40 +111,35 @@ def collect(a):
 def write(a, rows):
     f = a.figures / "quality-speed-frontier"
     colors = {"Small-assisted transfer (17 layers)": "#195b7d", "Distilled Mini with fixed compression": "#5b8868"}
-    small = rows[0]["quality"]["small"]
-    fig, ax = plt.subplots(figsize=(10.4, 5.5))
-    ax.set_xlim(0, 6.4)
-    ax.set_ylim(0, 1)
-    ax.fill_between([3, 6.4], small - 0.02, 1, color="#e4efe8", zorder=0)
-    ax.axhline(small, color="#333f46", lw=1, ls="--", alpha=0.7)
-    ax.axvline(3, color="#779384", lw=1, ls=":")
-    ax.text(6.3, 0.94, "Target: ≥3× and within 2 points of Small", ha="right", va="top", color="#365746", fontsize=10)
-    ax.scatter([1], [small], color="#24292d", s=55, zorder=4)
-    ax.annotate("Native Small", (1, small), xytext=(7, 8), textcoords="offset points")
-    for name, color in colors.items():
+    fig, axes = plt.subplots(1, 2, figsize=(12.4, 5.0), sharey=True)
+    for ax, (name, color) in zip(axes, colors.items(), strict=True):
         rr = [r for r in rows if r["name"] == name]
+        small = rr[0]["quality"]["small"]
         y = rr[0]["quality"]["mapped"]
+        ax.set(xlim=(0, 6.4), ylim=(0, 1.02), xlabel="Native Small TTFT ÷ transfer TTFT")
+        ax.set_title(name + "\n" + rr[0]["quality_panel"], fontsize=11, pad=12)
+        ax.fill_between([3, 6.4], small - 0.02, 1.02, color="#e4efe8", zorder=0)
+        ax.axhline(small, color="#333f46", lw=1, ls="--", alpha=0.7)
+        ax.axvline(3, color="#779384", lw=1, ls=":")
+        ax.scatter([1], [small], color="#24292d", s=44, zorder=4)
+        ax.annotate(f"Native Small {small:.1%}", (1, small), xytext=(3, 8), textcoords="offset points", fontsize=9)
         for i, r in enumerate(rr):
             x = r["speedup"]
-            ax.scatter([x], [y], color=color, s=63, edgecolor="white", zorder=4)
-            offset = (-6, 9) if i == 0 and len(rr) == 2 else (5, -20) if i == 1 and len(rr) == 2 else (0, 9)
+            ax.scatter([x], [y], color=color, s=62, edgecolor="white", zorder=4)
+            offset = (-2, 10) if i == 0 and len(rr) == 2 else (8, -18) if i == 1 and len(rr) == 2 else (0, 9)
             ax.annotate(
                 f"{r['tokens'] // 1024}K / {x:.2f}×",
                 (x, y),
                 xytext=offset,
                 textcoords="offset points",
                 ha="center",
-                fontsize=9,
+                fontsize=8,
                 color=color,
             )
-        ax.scatter([], [], color=color, s=45, label=name)
-    ax.yaxis.set_major_formatter(PercentFormatter(1))
-    ax.grid(axis="y", color="#e3e7e8")
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.set(
-        xlabel="End-to-end time to first token, native Small ÷ transfer", ylabel="Mean development score (12 questions)"
-    )
-    ax.legend(loc="lower left", frameon=False)
+        ax.yaxis.set_major_formatter(PercentFormatter(1))
+        ax.grid(axis="y", color="#e3e7e8")
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set_ylabel("Mean score on the labeled panel")
     fig.tight_layout()
     fig.savefig(f.with_suffix(".png"), dpi=160)
     plt.close(fig)
@@ -144,13 +156,13 @@ def write(a, rows):
         for r in rows
     )
     f.with_suffix(".html").write_text(
-        f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inkling quality and speed</title><style>body{{max-width:1080px;margin:30px auto;padding:0 18px;font:16px/1.5 system-ui;color:#26363f}}h1{{font:600 35px Georgia,serif}}img{{width:100%}}table{{width:100%;border-collapse:collapse;font-size:14px}}th,td{{padding:8px;text-align:right;border-bottom:1px solid #dae1e3}}td:first-child,th:first-child{{text-align:left}}section{{overflow-x:auto}}</style><h1>Inkling transfer quality and speed</h1><p>Each point uses a mapper whose live target cache matched its reference in all 2,304 tensors on two verification prompts. Quality uses the same 12 development questions for each mapper, four per benchmark. Latency uses separate exact-length prompts with a cold document cache. Native Small scored {small:.1%}.</p><img alt="Quality versus prefill speedup for two verified routes" src="quality-speed-frontier.png"><section><table><tr><th>Route</th><th>Input tokens</th><th>Latency n</th><th>Native Small</th><th>Transfer</th><th>Speedup</th><th>Dev quality</th></tr>{body}</table></section><p>The distilled route uses Mini-derived token features. The 17-layer route runs early Small layers over the source prefix. All timings include transfer preparation and the first Small token. The 256K point has one timing sample.</p><p><a href="official-hillclimb-current.html">Official benchmark results</a> · <a href="fixed-grid-development.html">All development comparisons</a> · <a href="quality-speed-frontier.json">Verified values and hashes</a></p>"""
+        f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inkling quality and speed</title><style>body{{max-width:1080px;margin:30px auto;padding:0 18px;font:16px/1.5 system-ui;color:#26363f}}h1{{font:600 35px Georgia,serif}}img{{width:100%}}table{{width:100%;border-collapse:collapse;font-size:14px}}th,td{{padding:8px;text-align:right;border-bottom:1px solid #dae1e3}}td:first-child,th:first-child{{text-align:left}}section{{overflow-x:auto}}</style><h1>Inkling transfer quality and speed</h1><p>Each point uses a mapper whose live target cache matched its reference in all 2,304 tensors on two verification prompts. The left panel uses 300 official GPU-mapped answers. The right uses 12 development answers from the byte-matched CPU correction. Each route has its own native Small comparison. The shaded region marks ≥3× speed with quality within two points of that control. Latency uses separate exact-length prompts with a cold document cache.</p><img alt="Quality versus prefill speedup for two verified routes" src="quality-speed-frontier.png"><section><table><tr><th>Route</th><th>Input tokens</th><th>Latency n</th><th>Native Small</th><th>Transfer</th><th>Speedup</th><th>Panel score</th></tr>{body}</table></section><p>The distilled route uses Mini-derived token features. The 17-layer route runs early Small layers over the source prefix. All timings include transfer preparation and the first Small token. The 256K point has one timing sample.</p><p><a href="official-hillclimb-current.html">Official benchmark results</a> · <a href="fixed-grid-development.html">All development comparisons</a> · <a href="quality-speed-frontier.json">Verified values and hashes</a></p>"""
     )
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    for k in ("figures", "mapping", "answers", "window"):
+    for k in ("figures", "official", "window"):
         p.add_argument("--" + k, type=Path, required=True)
     a = p.parse_args()
     write(a, collect(a))

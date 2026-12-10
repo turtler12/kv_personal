@@ -13,6 +13,8 @@
         "small": 0.8333333333333334,
         "mapped": 0.25
       },
+      "quality_panel": "Development RULER, QuALITY and LongBench v2 · 4 each",
+      "quality_n": 12,
       "source": "e3f0cbc116b483bbbcbce8a09a908dc72a2d0e4f919c4c7a2dfa297339107b20",
       "checkpoint": "1e2b69f821a66ee16266a33f5f981ad099d3b141f6ebe9ce408f03b294ba55ff",
       "control": "tuned standalone Small",
@@ -29,6 +31,8 @@
         "small": 0.8333333333333334,
         "mapped": 0.25
       },
+      "quality_panel": "Development RULER, QuALITY and LongBench v2 · 4 each",
+      "quality_n": 12,
       "source": "6364f0bfcced2f5b321a09be66563736a038d850c67a3e66eab1707710aa9eab",
       "checkpoint": "1e2b69f821a66ee16266a33f5f981ad099d3b141f6ebe9ce408f03b294ba55ff",
       "control": "tuned standalone Small",
@@ -45,6 +49,8 @@
         "small": 0.8333333333333334,
         "mapped": 0.25
       },
+      "quality_panel": "Development RULER, QuALITY and LongBench v2 · 4 each",
+      "quality_n": 12,
       "source": "77023c9e8dc0c9fcb6c783ff8c55adce5167217214f0371436b0e348c87334fc",
       "checkpoint": "1e2b69f821a66ee16266a33f5f981ad099d3b141f6ebe9ce408f03b294ba55ff",
       "control": "tuned standalone Small",
@@ -57,10 +63,12 @@
       "native": 1.881283201277256,
       "transfer": 2.227124907076359,
       "quality": {
-        "mini": 0.8333333333333334,
-        "small": 0.8333333333333334,
-        "mapped": 0.4375
+        "mini": 0.7111277212121877,
+        "small": 0.7774736388849435,
+        "mapped": 0.341413100646865
       },
+      "quality_panel": "Official RULER, MRCR and LongBench v2 · 100 each",
+      "quality_n": 300,
       "source": "57775ee35c39109fbc2f0e5e8410efb33b81cf6b5cd4035c37da1a1bd38f3a81",
       "checkpoint": "1b1dee999d78886322f922344b1de3ebb23c6eecbbdcfe8284f1a2bc7d59c10f",
       "control": "prior-native-floor-c16384-text-only",
@@ -73,10 +81,12 @@
       "native": 4.644750596955419,
       "transfer": 4.132543968036771,
       "quality": {
-        "mini": 0.8333333333333334,
-        "small": 0.8333333333333334,
-        "mapped": 0.4375
+        "mini": 0.7111277212121877,
+        "small": 0.7774736388849435,
+        "mapped": 0.341413100646865
       },
+      "quality_panel": "Official RULER, MRCR and LongBench v2 · 100 each",
+      "quality_n": 300,
       "source": "7b9b826f694bc873c882f2e508d0dd34d85033fb878783a0911ecf8452f23b21",
       "checkpoint": "1b1dee999d78886322f922344b1de3ebb23c6eecbbdcfe8284f1a2bc7d59c10f",
       "control": "prior-native-floor-c8192-text-only",
