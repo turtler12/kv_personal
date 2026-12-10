@@ -11,6 +11,7 @@ from kvt_vllm import inkling_pilot as pilot
 from kvt_vllm.inkling_fixed_blocks import MODES, chunks, collect_chunk, merge_global, native_work, standalone_ids
 from kvt_vllm.inkling_map import read_envelopes, save_translated
 from kvt_vllm.inkling_transfer import digest
+from scripts.inkling_fixed_block_resume import available
 from scripts.inkling_official_dev_screen import decode
 from scripts.inkling_official_inventory import read, save, sha
 
@@ -64,10 +65,12 @@ def prepared(a, engine, plan):
         for c in part:
             short = standalone_ids(ids, h, c)
             art = "block-" + digest([j["uid"], c.start, c.stop, short])
-            pilot.native_generate(
-                llm, short, {}, transfer=dict(inkling_action="capture", inkling_artifact=art), capture=True
-            )
-            pilot.wait_capture_receipts(root, art, 8)
+            art, existing = available(root, art, info["identity"], short)
+            if existing is None:
+                pilot.native_generate(
+                    llm, short, {}, transfer=dict(inkling_action="capture", inkling_artifact=art), capture=True
+                )
+                pilot.wait_capture_receipts(root, art, 8)
             envs = read_envelopes(root, art, info["identity"], short)
             collect_chunk(exact, t, envs, c, h, n)
             captures.append(
@@ -90,7 +93,11 @@ def prepared(a, engine, plan):
                     assert torch.equal(dest, exact[rank, v, s])
             key = "fixed-" + digest([uid, manifest["mapper_digest"]])
             work = native_work(part, h, mode)
-            saved = save_translated(root, key, t)
+            key, receipts = available(root, key, info["identity"], ids)
+            if receipts is None:
+                saved = save_translated(root, key, t)
+            else:
+                saved = dict(rank_receipts=receipts, scope="verified existing offline publication")
             manifest["items"][uid] = dict(
                 artifact=key,
                 **saved,
