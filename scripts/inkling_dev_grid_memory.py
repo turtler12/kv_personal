@@ -77,16 +77,19 @@ def run(a):
         f = a.weights / "weights.pt"
         assert m["complete"] and sha(f) == m["weights_sha256"]
         weight = torch.load(f, weights_only=True, mmap=True)
+    small_only = weight is not None and m.get("compact_features_only", False)
     student_dir = getattr(a, "projection_student", None)
     student = load_student(student_dir) if student_dir else None
     student_sha = sha(student_dir / "index.json") if student_dir else None
     if student is not None:
-        assert weight is not None and m.get("source_student_index_sha256") in (None, student_sha)
+        assert weight is not None and not small_only and m.get("source_student_index_sha256") in (None, student_sha)
     elif weight is not None:
         assert not m.get("source_student_index_sha256")
     label = "grid-native-control" if weight is None else "grid-learned-memory"
     if student is not None:
         label = "grid-distilled-memory"
+    if small_only:
+        label = "grid-small-only-corrected"
     a.output.mkdir(parents=True, exist_ok=False)
     save(a.output / "plan.json", p)
     save(a.output / label / "plan.json", p)
@@ -135,7 +138,10 @@ def run(a):
             v["prefix_sha256"] == t["compressed_sha256"] and v["identity"] == exp["small"]["identity"] for v in native
         )
         if weight is not None:
-            if student is not None:
+            if small_only:
+                assert weight["key"][:, :128].count_nonzero() == weight["value"][:, :128].count_nonzero() == 0
+                mini = torch.zeros(n, 64, dtype=torch.bfloat16)
+            elif student is not None:
                 emb = checked_load(r["state_snapshots"]["embeddings"], Path("/"), Path("/"))
                 assert emb["prefix_sha256"] == t["original_prefix_sha256"] and emb["embeddings"].shape == (n, 2, 2304)
                 mini = from_entries(entries(emb["embeddings"][:, 0], student), student)
@@ -161,19 +167,24 @@ def run(a):
                     v.copy_(fitted[:, 1])
         art = "grid-" + digest([uid, key])
         provenance = dict(
-            source_identity=exp["mini" if weight is not None else "small"]["identity"],
+            source_identity=exp["mini" if weight is not None and not small_only else "small"]["identity"],
             target_identity=exp["small"]["identity"],
             original_source_input_ids_sha256=r["input_ids_sha256"],
             compact_prefix_sha256=t["compressed_sha256"],
             original_prefix_sha256=t["original_prefix_sha256"],
+            small_only_learned_correction=small_only,
             native_grid_tokens=m,
             original_prefix_tokens=n,
-            mini_projected_tokens=n if weight is not None and student is None else 0,
+            mini_projected_tokens=n if weight is not None and student is None and not small_only else 0,
             distilled_embedding_tokens=n if student is not None else 0,
             compact_small_capture_sha256=digest(aux["capture"]),
             compact_small_rank_sha256=[item["sha256"] for item in aux["native_ranks"]],
-            projected_mini_ref=r.get("projected_mini") if weight is not None and student is None else None,
-            donor_capture_sha256=digest(r["donor_capture"]) if weight is not None and student is None else None,
+            projected_mini_ref=r.get("projected_mini")
+            if weight is not None and student is None and not small_only
+            else None,
+            donor_capture_sha256=digest(r["donor_capture"])
+            if weight is not None and student is None and not small_only
+            else None,
         )
         out["items"][uid] = dict(
             artifact=art, recipe=recipe, translation=provenance, **save_translated(a.output / "small", art, native)
