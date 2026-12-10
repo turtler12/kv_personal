@@ -162,7 +162,7 @@ class DeviceArena(Arena):
 
         config = {"format": FORMAT, "generation": uuid.uuid4().hex, "length": len(ids), "prefix_sha256": digest(ids)}
         depth = int(os.environ.get("INKLING_DONOR_VISITS", "48"))
-        _require(depth in {24, 48}, "supported donor depths are 24 and 48")
+        _require(depth in {6, 12, 24, 48}, "supported donor depths are 6, 12, 24, and 48")
         if source.get("role") == "mini":
             config["source_visit_limit"] = depth
         devices = {}

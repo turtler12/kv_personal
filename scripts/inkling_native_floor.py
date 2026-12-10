@@ -38,8 +38,8 @@ def main():
     else:
         from vllm import LLM
 
-        if args.native_chunk_tokens not in {4096, 8192}:
-            raise ValueError("experimental native chunks must be 4096 or 8192")
+        if args.native_chunk_tokens not in {4096, 8192, 16384}:
+            raise ValueError("experimental native chunks must be 4096, 8192, or 16384")
         settings = pilot.engine_kwargs(args, args.output, plan)
         settings["max_num_batched_tokens"] = args.native_chunk_tokens
         began = time.perf_counter()

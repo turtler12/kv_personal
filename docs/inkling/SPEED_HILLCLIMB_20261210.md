@@ -1,0 +1,43 @@
+# Selector-free speed lane — 10 December 2026
+
+## Contract
+
+DeepSeek (`209.20.157.40`, eight H100s) is reserved until **17:44 UTC**. Measure real single-request time to the first Small output token, including allocation, fresh Mini computation, native opening, all mapping/copies, receiver loading, and native suffix. Model/checkpoint startup is excluded. Prefix caching is disabled. Keep every original token position and all six state groups; use only a fixed opening and fixed suffix, never a selector. Quality is a separate gate: these timing results do not establish answer retention.
+
+All new containers carry `inkling.speed.owner=20261210`. The remote supervisor and independent hard-stop guard live under `/home/ubuntu/inkling-speed-hillclimb-20261210`. The guard stops new work at the deadline and launches the recorded prior-job recovery helper. The previous long-context supervisor remains paused; its original checkpoints, prompts, and completed results are preserved. Peer recovery is coordinated by the Inkling owner rather than issuing cross-host commands from this lane.
+
+## Changes under test
+
+- `inkling_depth_transfer.py`: actual Mini execution stops after 6, 12, 24, or 48 logical visits. Every rank reports exactly which visit count ran over every input token. The mapper requires a checkpoint fitted for that depth; no untrained shallow proxy is accepted. Native Mini controls explicitly restore all 48 visits.
+- `inkling_fused_copy_kernels.py`, `inkling_fused_io.py`, and `inkling_fused_connector.py`: copy retained paged states with three grouped Triton launches (global KV, local KV, convolution), instead of hundreds of individual tensor operations. Check geometry, absolute block ownership, complete packed extent, and receiver finiteness before writing native pages. The mapper and state values are unchanged.
+- `inkling_fused_transfer.py`: opt-in service connecting the depth contract and fused transport. All eight receiver load receipts remain mandatory.
+- `inkling_depth_parity.py`: untimed comparison of full-48 capture and early capture using the same TP8 models, BF16 map weights, and mapping batch size. Hash every retained source state and all eight full packed receiver buffers. Optional CPU exports support an independent disk-mapper comparison.
+
+## Verified measurements so far
+
+Three fixed real-text prompts per context size, identical token hashes across relevant controls. Strongest measured native Small controls:
+
+| Prompt tokens | Small TP8 native | Native chunk size |
+|---:|---:|---:|
+| 32,768 | 0.8622 s | 16,384 |
+| 65,536 | 1.8813 s | 16,384 |
+| 131,072 | 4.6448 s | 8,192 |
+| 262,144 | 12.1390 s | 8,192 |
+
+The 16K-chunk native deployment could not reserve enough KV memory for a 262K maximum context, including a retry at utilization 0.98. It was measured successfully with a 65,537 maximum. Do not describe its short-context timing as a deployment that already supports 256K.
+
+First fused **trained 24-visit** transfer, native opening 12 and fixed document tail 64 (65 actual native suffix tokens): median **0.8004 s at 32K**, **1.3994 s at 64K**. These are only about **1.08× / 1.34×** faster than the strongest native controls. The first-ever fused request took **9.08 s**, including Triton compilation; that sample is retained, not discarded. Matched co-resident native controls are also recorded but are slower than the optimized standalone controls and must not replace them in the headline comparison.
+
+At warmed 32K, one representative full transfer spent 27 ms allocating arenas, 464 ms on concurrent Mini/opening, 86 ms mapping and handoff, and 194 ms in the receiver path. The fused restore itself was approximately 13 ms. At 64K the receiver generation call still took about 0.33 s despite a roughly 15 ms fused restore. Next tests separate suffix query count (1/9/65 actual tokens) from long-position overhead, using trained 6- and 12-visit maps.
+
+## Verification and durable evidence
+
+- GPU gate: eight fixtures spanning lengths 1/4/9/1031, strided cache storage, nonidentity physical pages, all six state groups, and untouched native pages. Gather and restore matched the reference bit-for-bit. A nonfinite last packed element was rejected before any native KV write.
+- Full versus early24 audit: all retained source states and every complete receiver rank buffer matched bit-for-bit on the three frozen Math, QuALITY, and RULER canaries. This proves cache parity, not answer quality.
+- Local tests cover depth/neighbor contracts, full-depth native controls, rank/token traces, and fused descriptor ownership/extent checks.
+
+Remote results: `/home/ubuntu/inkling-speed-hillclimb-20261210/results/`.
+
+Read-back-verified Cloudflare R2 root: `r2:onetriangle-research/inkling-2/mini-to-small/hillclimb-20261210-speed/`.
+
+Key completed result directories: `native-small-tp8-c8192-32-256k`, `native-small-tp8-c16384-32-64k`, `donor-depth-floors-c8192-32-256k`, `fused-io-gate-v1`, `fused-early24-32-64k-v1`, `fused-early24-depth-parity-v1`. Each corresponding `jobs/<name>/archive-verified.json` records the backup read-back. Failed startup and materialization attempts remain separate records and are not speed evidence.
