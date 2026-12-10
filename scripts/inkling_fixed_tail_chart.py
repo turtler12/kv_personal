@@ -40,7 +40,7 @@ def chunks(jobs, token_budget, batch_width=1):
 def docker(config, root, command, gpu=None):
     cmd = ["sudo", "-n", "docker", "run", "--rm", "--ipc=host"]
     if not gpu:
-        cmd += ["--user", f"{os.getuid()}:{os.getgid()}"]
+        cmd += ["--cpus", "4", "--user", f"{os.getuid()}:{os.getgid()}"]
     cmd += ["--label", "inkling.fixed_tail_chart.owner=" + root.name]
     cmd += ["-e", "OMP_NUM_THREADS=8", "-e", "PYTHONPATH=/code:/scorer_packages", "-e", "HF_HUB_OFFLINE=1"]
     if gpu:

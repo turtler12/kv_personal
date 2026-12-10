@@ -53,6 +53,7 @@ def recipe(base, auxiliary, *, capture_early, document_tail, base_map_batch_rows
         auxiliary_anchor_visit=aux["exact_global_visit"],
         auxiliary_capture_early=bool(capture_early),
         auxiliary_truncate=True,
+        auxiliary_global_conv_policy="mapped",
         document_tail=document_tail,
         maximum_document_fraction=0.5,
         selector=False,

@@ -21,8 +21,7 @@ def load(path):
     return torch.load(path, map_location="cpu", weights_only=True, mmap=True)
 
 
-def checked_snapshot(root, ref):
-    original = Path("/home/ubuntu/quality-hillclimb-20261210") / root.name
+def checked_snapshot(root, ref, original):
     path = root / Path(ref["path"]).relative_to(original)
     if sha(path) != ref["sha256"]:
         raise ValueError("live snapshot changed")
@@ -60,7 +59,7 @@ def run(args):
     )
     weights = AuxWeights(args.auxiliary, args.device)
     audits = []
-    for row in read(args.proof / "summary.json")["records"]:
+    for row in [r for r in read(args.proof / "summary.json")["records"] if r.get("state_snapshots")]:
         export = args.reference / digest(row["uid"])
         manifest, job = read(export / "manifest.json"), read(export / "job.json")
         if sha(args.checkpoint / "index.json") != manifest["checkpoint_index_sha256"]:
@@ -70,11 +69,16 @@ def run(args):
             raise ValueError("proof and reference prompt differs")
         snapshots = row["state_snapshots"]
         live = {
-            role: [checked_snapshot(args.proof, r) for r in snapshots[role]] for role in ["source", "head", "target"]
+            role: [checked_snapshot(args.proof, r, args.original_proof_root) for r in snapshots[role]]
+            for role in ["source", "head", "target"]
         }
         sources = [load(export / f"source-{r}.pt") for r in range(8)]
         heads = [load(export / f"head-{r}.pt") for r in range(8)]
-        embedding = checked_snapshot(args.proof, snapshots["embeddings"])
+        embedding = checked_snapshot(args.proof, snapshots["embeddings"], args.original_proof_root)
+        if isinstance(embedding, dict):
+            if embedding["prefix_sha256"] != digest(ids[:n]):
+                raise ValueError("embedding bundle prompt differs")
+            embedding = embedding["embeddings"]
         source_rows = compare_envelopes(sources, live["source"], 6)
         head_rows = compare_envelopes(heads, live["head"], 48)
         embedding_check = compare(load(export / "embeddings.pt"), embedding)
@@ -138,7 +142,7 @@ def run(args):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    for name in ["proof", "reference", "checkpoint", "auxiliary", "result-root", "output"]:
+    for name in ["proof", "original-proof-root", "reference", "checkpoint", "auxiliary", "result-root", "output"]:
         p.add_argument("--" + name, required=True, type=Path)
     p.add_argument("--device", default="cuda:0")
     p.add_argument("--base-map-batch-rows", type=int, choices=[4096, 8192], required=True)

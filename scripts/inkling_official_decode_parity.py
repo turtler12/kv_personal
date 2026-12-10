@@ -153,6 +153,53 @@ def prepare(exports, source_plan, model_config, output):
     return dict(n=len(jobs), plan_sha256=plan["plan_sha256"])
 
 
+def prepare_auxiliary(proof, audits, baseline, output):
+    from scripts.inkling_official_aux_parity import checked_snapshot
+
+    if output.exists():
+        raise ValueError("auxiliary decoder diagnostic already exists")
+    plan = copy.deepcopy(read(baseline / "plan.json"))
+    live = {r["uid"]: r for r in read(proof / "summary.json")["records"] if r.get("state_snapshots")}
+    original = Path(next(iter(live.values()))["state_snapshots"]["embeddings"]["path"]).parent.parent
+    entries, references = {}, []
+    for job in plan["items"]:
+        row = live[job["uid"]]
+        audit_path = audits / (digest(job["uid"]) + "-audit.json")
+        audit = read(audit_path)
+        if not audit["all_equal"] or len(audit["states"]) != 2304:
+            raise ValueError("selected auxiliary state parity not established")
+        if audit["input_ids_sha256"] != job["boundary"]["input_ids_sha256"]:
+            raise ValueError("auxiliary proof uses a different question")
+        job["generation"] = row["result"]["generation"]
+        target = [checked_snapshot(proof, r, original) for r in row["state_snapshots"]["target"]]
+        for state in audit["states"]:
+            value = target[state["rank"]]["snapshot"]["states"][state["visit"]]["groups"][state["state"]]
+            if tensor_bytes_sha(value) != state["expected_sha256"]:
+                raise ValueError("selected auxiliary target changed after parity")
+        artifact = "aux-parity-" + digest([audit["recipe"]["recipe_digest"], job["uid"]])
+        entries[job["uid"]] = dict(
+            artifact=artifact,
+            translation=audit["translation"],
+            recipe=audit["recipe"],
+            **save_translated(output / "small", artifact, target),
+        )
+        references.append(dict(uid=job["uid"], live=row["result"], state_audit_sha256=sha(audit_path)))
+    plan.pop("plan_sha256", None)
+    plan = pilot.freeze_plan(plan)
+    mapping = dict(
+        plan_sha256=plan["plan_sha256"],
+        mapper_digest=next(iter(entries.values()))["translation"]["mapper_sha256"],
+        items=entries,
+    )
+    save(output / "plan.json", plan)
+    save(output / "mapping.json", mapping)
+    save(output / "references.json", references)
+    for width in [1, 2]:
+        save(output / f"batch{width}/plan.json", plan)
+        save(output / f"batch{width}/mapping.json", mapping)
+    return dict(n=len(entries), plan_sha256=plan["plan_sha256"])
+
+
 def run(root, model, revision, engine_config, aux_proof=None, aux_result_root=None):
     plan = read(root / "plan.json")
     args = SimpleNamespace(
@@ -207,7 +254,7 @@ def run(root, model, revision, engine_config, aux_proof=None, aux_result_root=No
         complete=True,
         all_equal=all(r["exact"] for r in records),
         questions=len(plan["items"]),
-        diagnostic_max_tokens=32,
+        diagnostic_output_budgets=sorted({j["generation"]["max_tokens"] for j in plan["items"]}),
         quality_claim=False,
         plan_sha256=plan["plan_sha256"],
         engine=engine[1],
@@ -224,13 +271,18 @@ def run(root, model, revision, engine_config, aux_proof=None, aux_result_root=No
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("phase", choices=["prepare", "run"])
+    p.add_argument("phase", choices=["prepare", "prepare-auxiliary", "run"])
     for key in ["exports", "source-plan", "model-config", "root", "model", "engine-config"]:
         p.add_argument("--" + key, type=Path, required=key == "root")
     p.add_argument("--revision")
     p.add_argument("--aux-proof", type=Path)
     p.add_argument("--aux-result-root", type=Path)
+    p.add_argument("--state-audits", type=Path)
+    p.add_argument("--baseline", type=Path)
     a = p.parse_args()
+    if a.phase == "prepare-auxiliary":
+        print(json.dumps(prepare_auxiliary(a.aux_proof, a.state_audits, a.baseline, a.root)))
+        return
     result = (
         prepare(a.exports, a.source_plan, a.model_config, a.root)
         if a.phase == "prepare"
