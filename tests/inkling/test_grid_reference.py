@@ -28,3 +28,45 @@ def test_vocabulary_lookup_preserves_all_causal_features():
     precomputed = vocabulary_entries(table, w)
     assert torch.equal(precomputed[ids], entries(table[ids], w))
     assert torch.equal(distilled_features(precomputed, ids, w), from_entries(entries(table[ids], w), w))
+
+
+def test_correction_preserves_native_opening_and_every_unmodified_group(monkeypatch):
+    from kvt_vllm.inkling_grid_reference import copy_and_correct
+
+    class Arena:
+        def __init__(self):
+            self.buffers = {}
+            self.claims = []
+            for rank in range(8):
+                self.buffers[f"source/{rank}"] = torch.randn(8 * 2 * 9 * 128 + 17).bfloat16()
+                self.buffers[f"target/{rank}"] = torch.full_like(self.buffers[f"source/{rank}"], float("nan"))
+
+        def ready(self, role, rank):
+            assert role == "source"
+
+        def claim(self, role, rank):
+            assert role == "target" and rank not in self.claims
+            self.claims.append(rank)
+
+        def local_buffer(self, key):
+            return self.buffers[key]
+
+        def tensor(self, key):
+            role, rank, visit, state = key.split("/")
+            bank = (int(visit) - 5) // 6
+            offset = (bank * 2 + (state == "cached_v")) * 9 * 128
+            return self.buffers[f"{role}/{rank}"][offset : offset + 9 * 128].reshape(9, 128)
+
+    monkeypatch.setattr(torch.cuda, "synchronize", lambda *_: None)
+    arena = Arena()
+    w = {name: torch.zeros(64, 385, 128) for name in ("key", "value")}
+    w["value"][0, -1] = 1
+    pos = torch.tensor([0, *range(57, 65)])
+    result = copy_and_correct(arena, torch.randn(65, 64).bfloat16(), pos, 1, w)
+    assert result["native_state_tensors"] == 2304 and arena.claims == list(range(8))
+    for rank in range(8):
+        expected = arena.buffers[f"source/{rank}"].clone()
+        if rank == 0:
+            values = expected[9 * 128 : 2 * 9 * 128].view(9, 128)
+            values[1:] = (values[1:].float() + 1).bfloat16()
+        assert torch.equal(arena.buffers[f"target/{rank}"], expected)
