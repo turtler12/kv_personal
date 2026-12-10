@@ -1,6 +1,6 @@
 # Official quality hillclimb, December 10
 
-The target is near-native Small quality with lower end-to-end prefill time. The official quality lane evaluates one frozen mapper chosen on development data on **13 benchmarks ×100 questions**, preserving exact original prompts and output budgets. It does not choose which passage Mini reads: Mini sees the entire translated prefix; Small receives a deterministic opening and document tail.
+The target is near-native Small quality with lower end-to-end prefill time. The official quality lane evaluates one frozen mapper chosen on development data on **13 benchmarks ×100 questions**, preserving exact original prompts and output budgets. It does not choose which passage Mini reads: Mini sees the entire translated prefix; Small receives a deterministic opening and document tail. Auxiliary candidates additionally run the same fixed early Small blocks over every prefix token; this is recorded explicitly and is not token selection.
 
 ## Frozen evidence
 
@@ -36,6 +36,8 @@ The primary candidate must be frozen before official evaluation. Training/calibr
 The durable dispatcher waits for an explicit host-owner GPU lease, then holds its own shared host lock. Existing services and paused supervisors are managed by their owners. Each phase checks config, code and checkpoint hashes; failed partial batches remain for audit. A successful chunk is scored, uploaded, and downloaded for verification before disposable activation tensors are removed.
 
 The quality path uses the existing batch 8 decoder with native batch membership preserved. Trained depth 6/12/24 checkpoints accept the corresponding early states from a full 48-visit capture; that slower capture is an evaluation implementation, not a latency claim. TP 8 donor capture, BF 16 map weights/features and 8,192-row mapping are explicit settings. GPU source-state/map-output parity and a short decode comparison against the production transport are required before linking quality to its latency. Small's original prompt IDs, fixed-tail boundaries, all six state groups at 48 receiver visits, and all 8 receiver ranks are checked.
+
+A native-Small auxiliary candidate pins both checkpoints in one `recipe_digest`. It executes five or eleven complete Small blocks, then constructs K/V at the next global block without completing that attention operation. An optional flag copies the completed early blocks’ six state groups exactly. The disk evaluator captures all eight ranks at all original prefix positions and invokes the same live `AuxMapper.replace_globals` function (BF16, 512-row chunks), then uses the existing batch decoder. Every auxiliary trace, matrix hash, fixed tail and final receiver cache is retained in the answer evidence. This composite path requires its own live-versus-disk state parity check.
 
 Canonical DevEval tests run in an isolated CPU container using the pinned source archive and original dependency constraints. Its pass@1 scorer and timeout retry rule are unchanged. Batched scoring restores the harness once per answer arm. Math uses the repository's pinned math-verify 0.8.0 harness. Environment locks and reference-code diagnostics are retained.
 

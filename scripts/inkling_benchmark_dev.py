@@ -139,7 +139,7 @@ def build(inputs, results, suite, output):
             complete=True,
             n=len(jobs),
             counts=dict(Counter(j["boundary"]["eval_id"] for j in jobs)),
-            official_overlap=dict(uid=0, input_ids=0, context=0),
+            official_overlap=dict(uid=0, input_ids=0, nonempty_context=0),
             official_membership_sha256=sha(suite / "membership.json"),
             sources={str(p): sha(p) for p in sources},
             controls_source_sha256=sha(paired_source),

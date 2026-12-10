@@ -46,6 +46,8 @@ def docker(config, root, command, gpu=None):
     if gpu:
         cmd += ["--gpus", gpu]
     mounts = [(str(root), "/run", False)]
+    if config.get("aux_checkpoint"):
+        mounts.append((str(root), "/result", False))
     for key, target in {
         "code": "/code",
         "native": "/native",
@@ -53,6 +55,7 @@ def docker(config, root, command, gpu=None):
         "index": "/index.json",
         "models": "/models",
         "checkpoint": "/ridge",
+        "aux_checkpoint": "/auxiliary",
         "adapter": "/joint",
         "attention_adapter": "/local",
         "engine": "/engine.json",
@@ -70,6 +73,7 @@ def docker(config, root, command, gpu=None):
 def execute(config, root, label, command, gpu=None):
     if gpu and config.get("official_gpu_lease"):
         from scripts.inkling_official_dispatch import check_gpu_lease
+
         check_gpu_lease(config, root)
     with (root / (label + ".log")).open("a") as log:
         subprocess.run(docker(config, root, command, gpu), stdout=log, stderr=subprocess.STDOUT, check=True)
@@ -157,7 +161,7 @@ def prepare_internal(root):
         tasks[name] = dict(n=len(plan["items"]), chunks=parts, plan_sha256=plan["plan_sha256"])
     pins = {str(p.relative_to(root)): sha(p) for p in root.rglob("*.json") if p.name != "prepared.json"}
     checkpoint_pins = {"checkpoint": sha(Path("/ridge/index.json"))}
-    for field, path in [("adapter", "/joint"), ("attention_adapter", "/local")]:
+    for field, path in [("adapter", "/joint"), ("attention_adapter", "/local"), ("aux_checkpoint", "/auxiliary")]:
         if config.get(field):
             checkpoint_pins[field] = sha(Path(path) / "index.json")
     code_pins = {
@@ -170,6 +174,16 @@ def prepare_internal(root):
         for p in Path("/scorer_packages").rglob("*")
         if p.is_file() and "__pycache__" not in p.parts
     }
+    composite_recipe = None
+    if config.get("aux_checkpoint"):
+        from kvt_vllm.inkling_official_auxiliary import recipe
+
+        composite_recipe = recipe(
+            Path("/ridge"),
+            Path("/auxiliary"),
+            capture_early=config.get("aux_early_states", False),
+            document_tail=config["tail"],
+        )
     save(
         root / "prepared.json",
         dict(
@@ -179,6 +193,7 @@ def prepare_internal(root):
             checkpoint_pins=checkpoint_pins,
             code_pins=code_pins,
             scorer_pins=scorer_pins,
+            composite_recipe=composite_recipe,
         ),
     )
 
@@ -201,6 +216,26 @@ def preflight(root, config):
     for path, pin in prepared.get("scorer_pins", {}).items():
         if sha(Path(config["scorer_packages"]) / path) != pin:
             raise ValueError("frozen scorer package changed: " + path)
+    if config.get("aux_checkpoint"):
+        from kvt_vllm.inkling_official_auxiliary import recipe
+
+        if config.get("adapter") or config.get("attention_adapter"):
+            raise ValueError("auxiliary must compose with a single folded base checkpoint")
+        if (
+            config.get("map_dtype") != "bfloat16"
+            or config.get("map_batch_rows") != 8192
+            or config.get("mini_tp") != 8
+            or type(config.get("aux_early_states", False)) is not bool
+        ):
+            raise ValueError("auxiliary numerical/capture contract differs")
+        actual = recipe(
+            Path(config["checkpoint"]),
+            Path(config["aux_checkpoint"]),
+            capture_early=config.get("aux_early_states", False),
+            document_tail=config["tail"],
+        )
+        if actual != prepared.get("composite_recipe"):
+            raise ValueError("frozen composite checkpoint or policy changed")
     if config.get("attention_adapter") and not config.get("adapter"):
         raise ValueError("attention correction requires its joint base")
     # 128 KiB/token conservatively covers both global caches, donor embeddings,
@@ -231,12 +266,29 @@ def score_internal(root, relative):
     options = read(task / "options.json") if (task / "options.json").exists() else None
     if mapping["plan_sha256"] != plan["plan_sha256"]:
         raise ValueError("foreign full-state mapping")
+    composition = read(root / "prepared.json").get("composite_recipe")
+    if composition and mapping.get("recipe") != composition:
+        raise ValueError("scored mapping uses a different composite recipe")
     location = folder / ("choice" if options else "responses/mapped")
     records = {j["uid"]: read(location / (digest(j["uid"]) + ".json")) for j in plan["items"]}
     originals = {j["uid"]: j["boundary"] for j in read(task / "native-plan.json")["items"]}
     for j in plan["items"]:
         n, ids = j["prefix_length"], j["boundary"]["input_ids"]
         entry, record = mapping["items"][j["uid"]], records[j["uid"]]
+        if composition:
+            from kvt_vllm.inkling_official_auxiliary import check_capture
+
+            if (
+                entry.get("recipe") != composition
+                or entry["translation"].get("recipe_digest") != composition["recipe_digest"]
+            ):
+                raise ValueError("mapped answer recipe differs")
+            check_capture(
+                entry["auxiliary_capture"],
+                j,
+                composition["auxiliary_anchor_visit"],
+                composition["auxiliary_capture_early"],
+            )
         if entry["translation"]["mapper_sha256"] != mapping["mapper_digest"]:
             raise ValueError("mapper identity differs")
         refs = verify_ranks(
@@ -268,6 +320,7 @@ def score_internal(root, relative):
     scoring = read(root / "config.json").get("scoring", {})
     if scoring:
         from scripts.inkling_official_scoring import finish_harness_rows
+
         mapped = finish_harness_rows(plan, mapped, scoring)
     native = read(task / "native-answers.json")
     paired = []
@@ -328,12 +381,39 @@ def run(root, config):
             stem = "/run/" + relative
             args = ["--plan", stem + "/plan.json", "--directory", stem]
             revisions = plan["quality"]["config"]["arms"]
-            for phase in ("capture", "map", "generate", "score"):
+            for phase in (("auxiliary",) if config.get("aux_checkpoint") else ()) + (
+                "capture",
+                "map",
+                "generate",
+                "score",
+            ):
                 done = folder / (phase + ".done.json")
                 if done.exists():
                     continue
                 save(root / "status.json", dict(stage=phase, chunk=relative, time=time.time()))
-                if phase == "capture":
+                if phase == "auxiliary":
+                    command = [
+                        "-m",
+                        "kvt_vllm.inkling_official_auxiliary",
+                        "capture",
+                        *args,
+                        "--aux-checkpoint",
+                        "/auxiliary",
+                        "--model",
+                        "/models/Small",
+                        "--revision",
+                        revisions["big"]["revision"],
+                        "--tp",
+                        "8",
+                        "--batch-tokens",
+                        str(config.get("target_batch_tokens", 1024)),
+                        "--engine-config",
+                        "/engine.json",
+                    ]
+                    if config.get("aux_early_states"):
+                        command += ["--aux-early-states"]
+                    gpu = "all"
+                elif phase == "capture":
                     command = [
                         "-m",
                         "kvt_vllm.inkling_pilot",
@@ -343,7 +423,8 @@ def run(root, config):
                         "mini",
                         "--tp",
                         str(config.get("mini_tp", 1)),
-                        "--batch-tokens", str(config.get("mini_batch_tokens", 1024)),
+                        "--batch-tokens",
+                        str(config.get("mini_batch_tokens", 1024)),
                         "--model",
                         "/models/Mini",
                         "--revision",
@@ -363,9 +444,32 @@ def run(root, config):
                         "--device",
                         "cuda:0",
                         "--resident",
-                        "--map-dtype", config.get("map_dtype", "float32"),
-                        "--batch-rows", str(config.get("map_batch_rows", 512)),
+                        "--map-dtype",
+                        config.get("map_dtype", "float32"),
+                        "--batch-rows",
+                        str(config.get("map_batch_rows", 512)),
                     ]
+                    if config.get("aux_checkpoint"):
+                        command = [
+                            "-m",
+                            "kvt_vllm.inkling_official_auxiliary",
+                            "map",
+                            *args,
+                            "--checkpoint",
+                            "/ridge",
+                            "--aux-checkpoint",
+                            "/auxiliary",
+                            "--device",
+                            "cuda:0",
+                            "--map-dtype",
+                            config["map_dtype"],
+                            "--batch-rows",
+                            str(config["map_batch_rows"]),
+                            "--document-tail",
+                            str(config["tail"]),
+                        ]
+                        if config.get("aux_early_states"):
+                            command += ["--aux-early-states"]
                     if config.get("adapter"):
                         command += ["--adapter", "/joint"]
                     if config.get("attention_adapter"):
@@ -384,7 +488,8 @@ def run(root, config):
                         "/engine.json",
                         "--gpu-memory-utilization",
                         ".96",
-                        "--batch-tokens", str(config.get("target_batch_tokens", 1024)),
+                        "--batch-tokens",
+                        str(config.get("target_batch_tokens", 1024)),
                     ]
                     if options.exists():
                         command = [
@@ -413,9 +518,17 @@ def run(root, config):
                             for j in native_plan["items"]
                         )
                         command = [
-                            "-m", "kvt_vllm.inkling_replay_batch", *args,
-                            "--arms", "mapped", "--quality-batch", "8", "--preserve-batches",
-                            "--max-model-len", str(maximum), *common,
+                            "-m",
+                            "kvt_vllm.inkling_replay_batch",
+                            *args,
+                            "--arms",
+                            "mapped",
+                            "--quality-batch",
+                            "8",
+                            "--preserve-batches",
+                            "--max-model-len",
+                            str(maximum),
+                            *common,
                         ]
                     gpu = "all"
                 else:
@@ -458,6 +571,9 @@ def run(root, config):
                 for path in (folder / role).glob("*.pt"):
                     if not path.name.startswith("head-"):
                         path.unlink()
+            if config.get("aux_checkpoint"):
+                for path in (folder / "aux/shards").rglob("*.pt"):
+                    path.unlink()
             task = folder.parent.parent
             parts = prepared["tasks"][task.name]["chunks"]
             if all((root / p / "backed-up.json").exists() for p in parts):
@@ -677,7 +793,7 @@ def main():
         for key in ("index", "engine"):
             if not Path(config[key]).is_file():
                 raise ValueError(key + " must reference a file")
-        for key in ("adapter", "attention_adapter"):
+        for key in ("adapter", "attention_adapter", "aux_checkpoint"):
             if config.get(key) and not (Path(config[key]) / "index.json").is_file():
                 raise FileNotFoundError(config[key])
         a.root.mkdir(parents=True, exist_ok=False)

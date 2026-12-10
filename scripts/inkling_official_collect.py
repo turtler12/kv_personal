@@ -81,7 +81,7 @@ def verify_answer_loads(raw, entry, job, option_spec=None):
             check_loads(choice["load_receipts"], refs, n, length + extra - n)
 
 
-def collect(roots, suite, index_path, output, candidate_id):
+def collect(roots, suite, index_path, output, candidate_id, aux_index_path=None):
     suite, output = Path(suite), Path(output)
     membership = read(suite / "membership.json")
     index = read(index_path)
@@ -101,6 +101,24 @@ def collect(roots, suite, index_path, output, candidate_id):
         if prepared["checkpoint_pins"]["checkpoint"] != index_sha:
             raise ValueError("run prepared a different checkpoint file")
         this = policy(config, index)
+        composition = prepared.get("composite_recipe")
+        if config.get("aux_checkpoint"):
+            if aux_index_path is None:
+                raise ValueError("auxiliary collection requires its separately frozen index")
+            auxiliary = read(aux_index_path)
+            if (
+                composition is None
+                or composition["base_index_sha256"] != index_sha
+                or composition["base_mapper_digest"] != mapper
+                or composition["auxiliary_index_sha256"] != sha(aux_index_path)
+                or composition["auxiliary_weight_sha256"] != auxiliary["selected"]["sha256"]
+                or composition["recipe_digest"]
+                != plan_digest({k: v for k, v in composition.items() if k != "recipe_digest"})
+            ):
+                raise ValueError("auxiliary recipe identity differs from checkpoints")
+            this["auxiliary_recipe"] = composition
+        elif composition is not None or aux_index_path is not None:
+            raise ValueError("unexpected auxiliary checkpoint")
         if fixed is None:
             fixed, code = this, prepared["code_pins"]
         if this != fixed or prepared["code_pins"] != code:
@@ -151,6 +169,30 @@ def collect(roots, suite, index_path, output, candidate_id):
                     raise ValueError("actual transfer boundary differs from frozen deterministic policy")
                 entry = mapping["items"][uid]
                 verify_mapping(entry, expected, fixed, mapper, index)
+                if composition:
+                    from kvt_vllm.inkling_official_auxiliary import check_capture
+
+                    overlay = entry["translation"]["auxiliary"]
+                    if (
+                        mapping.get("recipe") != composition
+                        or entry.get("recipe") != composition
+                        or entry["translation"].get("recipe_digest") != composition["recipe_digest"]
+                        or overlay["checkpoint_index_sha256"] != composition["auxiliary_index_sha256"]
+                        or overlay["exact_global_visit"] != composition["auxiliary_anchor_visit"]
+                        or overlay["dtype"] != composition["auxiliary_weight_dtype"]
+                    ):
+                        raise ValueError("answer used a different auxiliary recipe")
+                    expected_early = (
+                        8 * 6 * composition["auxiliary_anchor_visit"] if composition["auxiliary_capture_early"] else 0
+                    )
+                    if overlay["exact_early_state_tensors"] != expected_early:
+                        raise ValueError("auxiliary early-state policy differs")
+                    check_capture(
+                        entry["auxiliary_capture"],
+                        job,
+                        composition["auxiliary_anchor_visit"],
+                        composition["auxiliary_capture_early"],
+                    )
                 answers = {arm: normalize_answer(row["answers"][arm], expected, arm) for arm in ROLES}
                 raw = row["answers"]["mapped"]["runtime_attempt"]
                 if raw.get("mapping_receipt") is not None and raw["mapping_receipt"] != entry:
@@ -176,13 +218,18 @@ def collect(roots, suite, index_path, output, candidate_id):
                     expected_n=100,
                     mapper_digest=mapper,
                     mapper_index_sha256=index_sha,
+                    recipe_digest=composition["recipe_digest"] if composition else mapper,
                     fixed_policy=fixed,
                     answers=answers,
                     flags=sorted(set(flags)),
                     actual_native_head_tokens=job["boundary"]["native_head_tokens"],
                     actual_native_suffix_tokens=job["boundary"]["native_suffix_tokens"],
                     actual_translated_prefix_tokens=job["prefix_length"],
-                    quality_implementation="disk-staged-full48-donor-capture-batched8",
+                    actual_auxiliary_prefix_tokens=job["prefix_length"] if composition else 0,
+                    auxiliary_native_completed_blocks=composition["auxiliary_anchor_visit"] if composition else 0,
+                    quality_implementation="disk-staged-full48-donor-capture-with-small-aux-batched8"
+                    if composition
+                    else "disk-staged-full48-donor-capture-batched8",
                     mapping_receipt=entry,
                     source=dict(path=str(source), sha256=source_sha, line=line_number, archive=read(receipt_path)),
                 )
@@ -199,6 +246,7 @@ def collect(roots, suite, index_path, output, candidate_id):
         fixed_policy=fixed,
         suite_membership_sha256=sha(suite / "membership.json"),
         runtime_code_pins=code,
+        recipe_digest=fixed.get("auxiliary_recipe", {}).get("recipe_digest", mapper) if fixed else mapper,
     )
     identity_path = output / "candidate.json"
     if identity_path.exists() and read(identity_path) != identity:
@@ -238,6 +286,7 @@ def collect(roots, suite, index_path, output, candidate_id):
         paired_sha256=sha(output / "paired.jsonl"),
         candidate_sha256=sha(identity_path),
         arm_roles=ROLES,
+        recipe_digest=fixed.get("auxiliary_recipe", {}).get("recipe_digest", mapper) if fixed else mapper,
         source_runs=runs,
         transfer_speed_claim="Requires separately verified serving-path state/output equivalence and actual latency measurements",
     )
@@ -252,8 +301,9 @@ def main():
     p.add_argument("--index", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--candidate-id", required=True)
+    p.add_argument("--aux-index", type=Path)
     a = p.parse_args()
-    result = collect(a.run, a.suite, a.index, a.output, a.candidate_id)
+    result = collect(a.run, a.suite, a.index, a.output, a.candidate_id, a.aux_index)
     print(json.dumps(dict(complete=result["complete"], actual_questions=result["actual_questions"])))
 
 

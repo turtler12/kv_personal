@@ -18,7 +18,7 @@ from kvt_vllm.inkling_map import _tensor_digest, translate
 from kvt_vllm.inkling_training import STATES
 from kvt_vllm.inkling_transfer import digest
 from scripts.inkling_official_inventory import read, save, sha
-from scripts.inkling_ridge_apply import ResidentRidge
+from scripts.inkling_ridge_apply import ResidentRidge, _check_index, _load_map
 
 
 def tensor_bytes_sha(value):
@@ -45,8 +45,29 @@ def compare(actual, expected):
     )
 
 
+class StreamingBF16Ridge(ResidentRidge):
+    """Same verified matrix bytes/GEMM, bounded residency for an audit GPU."""
+
+    def __init__(self, directory, provenance, *, device, dtype):
+        self.device = torch.device(device)
+        self.index = _check_index(directory, provenance)
+        self.closed = False
+        self.load_wall_seconds = 0.0
+        self.directory, self.dtype = directory, dtype
+        self._entries = self.entries()
+
+    def entries(self):
+        for key, ref in self.index["maps"].items():
+            value = _load_map(self.directory, self.index, key, ref)
+            yield key, ref, value["metadata"], value["W"].to(self.device, dtype=self.dtype)
+
+    def close(self):
+        self._entries.close()
+        self.closed = True
+
+
 @torch.inference_mode()
-def run(export, checkpoint, output, device):
+def run(export, checkpoint, output, device, stream_weights=False):
     manifest = read(export / "manifest.json")
     index = read(checkpoint / "index.json")
     if sha(checkpoint / "index.json") != manifest["checkpoint_index_sha256"]:
@@ -69,7 +90,8 @@ def run(export, checkpoint, output, device):
         info=dict(token_hash=digest(ids[:n]), stride=1, shape=list(embedding.shape), sha256=_tensor_digest(embedding)),
     )
     provenance = index["run"]["provenance"]
-    with ResidentRidge(checkpoint, provenance, device=device, dtype=torch.bfloat16) as ridge:
+    factory = StreamingBF16Ridge if stream_weights else ResidentRidge
+    with factory(checkpoint, provenance, device=device, dtype=torch.bfloat16) as ridge:
         result, receipt = translate(
             ridge,
             envelopes["source"],
@@ -109,6 +131,7 @@ def run(export, checkpoint, output, device):
         mapper_digest=digest(index),
         original_input_ids_sha256=digest(ids),
         source_capture_visits=48,
+        audit_streams_weight_io=stream_weights,
         fitted_source_visits=manifest["trained_depth"],
         map_batch_rows=manifest["batch_rows"],
         weight_dtype="torch.bfloat16",
@@ -128,8 +151,9 @@ def main():
     for key in ["export", "checkpoint", "output"]:
         p.add_argument("--" + key, type=Path, required=True)
     p.add_argument("--device", default="cuda:4")
+    p.add_argument("--stream-weights", action="store_true")
     a = p.parse_args()
-    result = run(a.export, a.checkpoint, a.output, a.device)
+    result = run(a.export, a.checkpoint, a.output, a.device, a.stream_weights)
     print(json.dumps(dict(all_equal=result["all_equal"], checked_states=len(result["states"]))))
 
 
