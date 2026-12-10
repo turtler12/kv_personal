@@ -16,7 +16,7 @@ DeepSeek, eight H100s, three distinct matched prompts per length. Every native c
 
 The distilled route is **2.00× / 2.44×** faster than those fresh native controls. It executes zero live Mini transformer layers and is a separate quality candidate. The true-Mini routes have not reached 3×. This report makes no answer-quality claim.
 
-At 262,144 tokens, a single distilled request completed in **3.5829 s**. The first full-native attempt failed before loading a model because its input fixture used `uid` instead of `id`; the unchanged-token correction is staged for a separate bounded run. There is no matched 256K speedup claim yet. First-use grid/control measurements are retained separately, including compilation/allocation costs.
+At 262,144 tokens, a single distilled request completed in **3.5829 s**, versus **12.0809 s** for the exact-input native control: **3.37×, n=1 feasibility**. This is not a repeated median. The first full-native attempt failed before loading a model because its input fixture used `uid` instead of `id`; the unchanged-token correction subsequently completed in a separate bounded lease. First-use grid/control measurements are retained separately, including compilation/allocation costs. Native runtime receives a 128-token warmup; the distilled arm follows the compact controls, so these single-trial initialization conditions are not identical.
 
 ## Validation and next implementation
 

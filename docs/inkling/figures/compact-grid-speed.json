@@ -86015,7 +86015,7 @@
           }
         }
       ],
-      "fastest_native_speedup": null,
+      "fastest_native_speedup": 1.80541844067089,
       "first_use_feasibility": true
     },
     {
@@ -89953,7 +89953,7 @@
           }
         }
       ],
-      "fastest_native_speedup": null,
+      "fastest_native_speedup": 2.3901470966856664,
       "first_use_feasibility": true
     },
     {
@@ -93895,7 +93895,7 @@
           }
         }
       ],
-      "fastest_native_speedup": null,
+      "fastest_native_speedup": 3.3717952284502313,
       "first_use_feasibility": true
     },
     {
@@ -173014,6 +173014,59 @@
       "first_use_feasibility": false
     },
     {
+      "run": "native-floor-262144-c8192-fixed",
+      "arm": "native-floor",
+      "prompt_tokens": 262144,
+      "n": 1,
+      "median_seconds": 12.08089592307806,
+      "min_seconds": 12.08089592307806,
+      "max_seconds": 12.08089592307806,
+      "representative_seconds": 12.08089592307806,
+      "representative_uid": "realtext-0-262144-tail1024-repeat0",
+      "representative_phases_seconds": {},
+      "phase_selection": "lower middle actual total-time trial; identical to median for odd n",
+      "prompt_hashes": [
+        "c0cb2cb08b10bc44b34f3ec6e2dfa05d579144ea09ffe1b75b9bbc2423074681"
+      ],
+      "rows": [
+        {
+          "uid": "realtext-0-262144-tail1024-repeat0",
+          "status": "ok",
+          "seconds": 12.08089592307806,
+          "prompt_sha256": "c0cb2cb08b10bc44b34f3ec6e2dfa05d579144ea09ffe1b75b9bbc2423074681",
+          "phases_seconds": {},
+          "raw": {
+            "call_seconds": 12.08089592307806,
+            "input_ids_sha256": "c0cb2cb08b10bc44b34f3ec6e2dfa05d579144ea09ffe1b75b9bbc2423074681",
+            "native_chunk_tokens": 8192,
+            "output_ids": [
+              149876
+            ],
+            "prompt_tokens": 262144,
+            "role": "small",
+            "status": "ok",
+            "timing": {
+              "engine_arrival_to_first_token_ms": null,
+              "engine_timestamps_seconds": {
+                "arrival_time": null,
+                "finished_time": null,
+                "first_scheduled_time": null,
+                "first_token_time": null
+              },
+              "native_generate_call_scope": "blocking native generation including scheduler, connector I/O and one output; excludes outer audit",
+              "native_generate_call_wall_seconds": 12.08089592307806,
+              "pure_engine_prefill_ms": null,
+              "pure_engine_prefill_unavailable_reason": "no isolated uncached prefill counter or kernel interval exported by this direct LLM path"
+            },
+            "tp": 8,
+            "uid": "realtext-0-262144-tail1024-repeat0"
+          }
+        }
+      ],
+      "fastest_native_speedup": 1.0,
+      "first_use_feasibility": true
+    },
+    {
       "run": "native-floor-65536-c16384",
       "arm": "native-floor",
       "prompt_tokens": 65536,
@@ -251833,6 +251886,10 @@
     {
       "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-grid/results/native-floor-131072-c8192/summary.json",
       "sha256": "46450156838cb39c3575c0d26aaa87dc8789da48b00b45ae463cb2a75edc5b41"
+    },
+    {
+      "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-grid/results/native-floor-262144-c8192-fixed/summary.json",
+      "sha256": "894ddcccb5d1a9be0fdc33d4e67849261620f99e87adc8a165e91ca0b19d3b91"
     },
     {
       "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-grid/results/native-floor-65536-c16384/summary.json",
