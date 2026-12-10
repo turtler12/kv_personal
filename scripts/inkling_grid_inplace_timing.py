@@ -31,9 +31,24 @@ def gate_files(root, label, uid):
     ]
 
 
+def projection_kind(source, choice):
+    if source not in {"mini6", "distilled"} or choice not in {"gpu", "cpu-streamed"}:
+        raise ValueError("unknown source/projection policy")
+    if source == "distilled":
+        if choice != "gpu":
+            raise ValueError("cpu-streamed projection applies only to actual Mini features")
+        return "distilled-vocabulary"
+    return choice
+
+
+def candidate_recipe(weight_index_sha256, source, math, projection):
+    return digest([weight_index_sha256, source, math, projection_kind(source, projection)])
+
+
 @torch.inference_mode()
 def run(a):
     torch.set_num_threads(a.threads)
+    projection_policy = projection_kind(a.source, a.projection)
     config = read(a.config)
     small = Client(a.small_port)
     assert (
@@ -49,7 +64,7 @@ def run(a):
 
         os.environ["INKLING_DONOR_VISITS"] = "6"
         weights, _ = load_weights(Path(config["true_weights"]))
-        projection = weights["projection"].to("cuda:0")
+        projection = weights["projection"].to("cuda:0") if a.projection == "gpu" else weights["projection"]
         assert not mini.metadata["settings"]["enable_prefix_caching"]
     student = load_student(Path(config["student"]))
     obj = torch.load(config["vocabulary"], weights_only=True, mmap=True, map_location="cpu")
@@ -67,13 +82,15 @@ def run(a):
         student_sha=file_digest(Path(config["student"]) / "index.json"),
         weight_index_sha256=weight_sha,
         plan=p["plan_sha256"],
-        feature_producer="actual Mini6 capture and GPU projection"
+        feature_producer=f"actual Mini6 capture and {projection_policy} projection"
         if true_source
         else "Mini vocabulary projection student",
         mini=mini.metadata if mini else None,
         timing="request preparation through first token, same request owns every Small cache page",
         cpu_threads=a.threads,
         client_code_sha256=file_digest(Path(__file__)),
+        projection=projection_policy,
+        projection_rows=512 if true_source else None,
     )
     atomic_write(a.output / "deployment.json", setup)
     rows = []
@@ -115,7 +132,7 @@ def run(a):
                 if mode != "identity":
                     if true_source:
                         from kvt_vllm.inkling_capture_only_arena import create
-                        from kvt_vllm.inkling_grid_sharded import project_source
+                        from kvt_vllm.inkling_grid_sharded import project_source, project_source_cpu_streamed
 
                         art = "source-" + nonce
                         src = create(a.directory / "mini" / art, mini.metadata, ids[:n])
@@ -124,7 +141,8 @@ def run(a):
                             assert len(proof["grid_feature_trace"]) == 8 and all(
                                 t["prefix_tokens"] == n and t["reference"] is False for t in proof["grid_feature_trace"]
                             )
-                            z = project_source(src, projection)
+                            z = (project_source(src, projection) if a.projection == "gpu"
+                                 else project_source_cpu_streamed(src, projection))
                         finally:
                             src.close()
                             shutil.rmtree(src.directory)
@@ -146,9 +164,10 @@ def run(a):
                     small_native_prefix=m,
                     native_suffix=len(ids) - n,
                     original_input_ids_sha256=digest(ids),
-                    recipe=digest([setup["weight_index_sha256"], a.source, mode]),
+                    recipe=candidate_recipe(setup["weight_index_sha256"], a.source, mode, a.projection),
                     arm=mode,
                     source=a.source,
+                    projection=projection_policy,
                     ttft_ms=(token[0][0] - began) * 1000,
                     producer_ms=(ready - producer) * 1000,
                     token=out["first_token"],
@@ -175,6 +194,7 @@ if __name__ == "__main__":
     p.add_argument("--small-port", type=int, default=19740)
     p.add_argument("--mini-port", type=int, default=19741)
     p.add_argument("--source", choices=("distilled", "mini6"), default="distilled")
+    p.add_argument("--projection", choices=("gpu", "cpu-streamed"), default="gpu")
     p.add_argument("--gate", action="store_true")
     p.add_argument("--arms", nargs="+", choices=("identity", "cpu", "gpu"), default=["identity", "cpu", "gpu"])
     p.add_argument("--threads", type=int, default=12)
