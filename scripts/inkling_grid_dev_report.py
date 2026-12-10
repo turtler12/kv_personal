@@ -21,6 +21,18 @@ ARMS = ("mini", "candidate", "small")
 COLORS = ("#b6c5ce", "#99c6dc", "#19567b")
 NAMES = {
     "native-full": "Small reads the full input",
+    "blocks-all-native": "Small reads every block independently",
+    "blocks-three-quarters": "Small reads three of four blocks, Mini maps the rest",
+    "blocks-half": "Small reads every other block, Mini maps the rest",
+    "blocks-quarter": "Small reads every fourth block, Mini maps the rest",
+    "blocks-quarter-matched-readout": "Every fourth Small block, calibrated Mini keys and refitted values in the gaps",
+    "mini-matched-readout-values": "Original positions, values refitted under calibrated Mini keys",
+    "mini-key-geometry-joint": "Original positions, calibrated Mini keys and earlier readout-trained values",
+    "mini-prefix-distill-values": "Original positions, Mini values trained on the passage readout",
+    "mini-transition-both": "Original positions, token-transition correction for Mini keys and values",
+    "grid-receiver-logit": "Fixed grid, correction trained against receiver logits",
+    "tail-2-native": "Fixed compact prefix, Small reads the final half of the document",
+    "tail-2-value": "Fixed compact prefix with learned Mini values, Small reads the final half",
     "frozen-small17-mixed": "Mini + first 17 Small blocks",
     "grid-native-control": "Fixed grid, native Small",
     "grid-learned-memory": "Fixed grid, learned values from Mini",
