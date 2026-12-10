@@ -1,0 +1,144 @@
+{
+  "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-official/candidates/aux17-mixed-tail1024/paired.jsonl",
+  "source_sha256": "cdb29dcc0b75aaafbdeb332251367ca87c8456f10c231e2cd23f0198c8082a19",
+  "rows": 32,
+  "requested_rows": 1300,
+  "arm_roles": {
+    "small": "native_mini",
+    "big": "native_small",
+    "mapped": "transfer"
+  },
+  "benchmarks": {
+    "arc_chat@off": {
+      "label": "ARC-Challenge",
+      "n": 0,
+      "documents": 0,
+      "arms": {},
+      "delta": null
+    },
+    "hellaswag@off": {
+      "label": "HellaSwag",
+      "n": 0,
+      "documents": 0,
+      "arms": {},
+      "delta": null
+    },
+    "piqa@off": {
+      "label": "PIQA",
+      "n": 0,
+      "documents": 0,
+      "arms": {},
+      "delta": null
+    },
+    "zebralogic@off": {
+      "label": "ZebraLogic",
+      "n": 0,
+      "documents": 0,
+      "arms": {},
+      "delta": null
+    },
+    "quality_chat@off": {
+      "label": "QuALITY",
+      "n": 0,
+      "documents": 0,
+      "arms": {},
+      "delta": null
+    },
+    "contractnli@off": {
+      "label": "ContractNLI",
+      "n": 0,
+      "documents": 0,
+      "arms": {},
+      "delta": null
+    },
+    "bamboo@off": {
+      "label": "BAMBOO PaperQA",
+      "n": 0,
+      "documents": 0,
+      "arms": {},
+      "delta": null
+    },
+    "longbench2_chat@off": {
+      "label": "LongBench v2",
+      "n": 32,
+      "documents": 32,
+      "arms": {
+        "small": {
+          "mean": 0.5625,
+          "ci95": [
+            0.375,
+            0.7195312499999957
+          ]
+        },
+        "mapped": {
+          "mean": 0.28125,
+          "ci95": [
+            0.125,
+            0.4375
+          ]
+        },
+        "big": {
+          "mean": 0.59375,
+          "ci95": [
+            0.4375,
+            0.75
+          ]
+        }
+      },
+      "delta": {
+        "mean": -0.3125,
+        "ci95": [
+          -0.5,
+          -0.125
+        ]
+      }
+    },
+    "ruler@off": {
+      "label": "RULER",
+      "n": 0,
+      "documents": 0,
+      "arms": {},
+      "delta": null
+    },
+    "mrcr@off": {
+      "label": "MRCR",
+      "n": 0,
+      "documents": 0,
+      "arms": {},
+      "delta": null
+    },
+    "locomo@off": {
+      "label": "LoCoMo",
+      "n": 0,
+      "documents": 0,
+      "arms": {},
+      "delta": null
+    },
+    "math500@off": {
+      "label": "MATH-500",
+      "n": 0,
+      "documents": 0,
+      "arms": {},
+      "delta": null
+    },
+    "deveval@off": {
+      "label": "DevEval",
+      "n": 0,
+      "documents": 0,
+      "arms": {},
+      "delta": null
+    }
+  },
+  "bootstrap": {
+    "unit": "document",
+    "paired": true,
+    "draws": 2000,
+    "seed": 20261210
+  },
+  "partition": [
+    "historically_exposed_official_regression"
+  ],
+  "mapper_digests": [
+    "9e9bbdc6d838f0af60800fd78586ab03c1a070c7fbc331fae43c49de4a9d4e20"
+  ]
+}
