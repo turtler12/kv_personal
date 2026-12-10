@@ -55,16 +55,16 @@ def build(paired, output):
     statistics = {}
     if rows:
         combined = metrics(rows)
+        native_n = sum(r["execution_route"] == "native_small" for r in rows)
         overall = draw(
             combined,
-            "Fixed compact/native policy · includes native-full fallbacks",
+            f"Fixed compact/native policy · {native_n}/{len(rows)} native-full routes",
             output.with_name(output.name + "-system.png"),
             mapped_label="Fixed compact/native policy",
             tasks=tasks,
         )
         output.with_name(output.name + "-system.svg").write_text(overall)
         statistics["overall_system"] = dict(n=len(rows), benchmarks=combined)
-        native_n = sum(r["execution_route"] == "native_small" for r in rows)
         sections.append(
             f"<section><h2>Overall system · route counts shown separately below</h2><p>{native_n} of {len(rows)} evaluated questions use native Small on the full prompt. Their quality is not evidence of cache-transfer retention.</p>{overall}</section>"
         )
