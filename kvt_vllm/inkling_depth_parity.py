@@ -77,6 +77,10 @@ def audit_capture(args, transport, job, mini, small, ridge, provenance, pool, de
         donor = capture_pair(pool, mini, small, dict(nonce=nonce, input_ids=ids[:prefix], artifact=artifact),
                              dict(nonce=nonce, input_ids=ids[:h], artifact=opening), concurrent=False)
         trace = validate_steps(donor['donor_step_trace'], mini.metadata['identity']['world'], prefix, 48 if full else depth)
+        embedding_reference = None
+        if args.embedding_reference:
+            embedding_reference = mini.call('/embedding-reference',
+                                            dict(nonce=nonce, input_ids=ids[:prefix], artifact=artifact))
         sources = source_hashes(arena, depth)
         heads = head.envelopes('source')
         mapper = (FullCaptureReference if full else transport.FastMapper)(ridge, arena, provenance=provenance,
@@ -91,12 +95,22 @@ def audit_capture(args, transport, job, mini, small, ridge, provenance, pool, de
                 for rank, envelope in enumerate(envelopes):
                     torch.save(cpu_tree(envelope), destination/f'{role}-{rank}.pt')
             torch.save(arena.tensor('embeddings').cpu().clone(), destination/'embeddings.pt')
+            atomic_write(destination/'job.json', job)
+            atomic_write(destination/'deployments.json', dict(mini=mini.metadata, small=small.metadata))
+            shutil.copyfile(args.checkpoint/'index.json', destination/'checkpoint_index.json')
+            if args.quality_max_tokens:
+                continuation = small.call('/quality', dict(job=job, artifact=artifact, prefix_length=prefix,
+                                                          max_tokens=args.quality_max_tokens))
+                atomic_write(destination/'live-quality.json', dict(diagnostic_only=True, result=continuation))
             atomic_write(destination/'manifest.json', dict(uid=job['uid'], input_ids=ids, prefix_length=prefix,
                          native_head_tokens=h, checkpoint_index_sha256=file_digest(args.checkpoint/'index.json'),
+                         checkpoint_path=str(args.checkpoint),
+                         diagnostic_continuation_budget=args.quality_max_tokens,
                          weight_dtype='torch.bfloat16', batch_rows=args.batch_rows,
                          target_hashes=hashes, trained_depth=depth, actual_capture_depth=48))
         return dict(capture_depth=48 if full else depth, nonce=nonce, source_states=sources,
-                    target_ranks=hashes, donor_steps=trace, translation=translation)
+                    target_ranks=hashes, donor_steps=trace, translation=translation,
+                    embedding_reference=embedding_reference)
     finally:
         heads = mapper = None
         for arena in reversed(arenas):
@@ -150,6 +164,9 @@ if __name__ == '__main__':
     for key in ['plan', 'directory', 'checkpoint', 'output']:
         parser.add_argument('--'+key, type=Path, required=True)
     parser.add_argument('--export', type=Path)
+    parser.add_argument('--embedding-reference', action='store_true')
+    parser.add_argument('--quality-max-tokens', type=int, default=0,
+                        help='Optional capped diagnostic continuation saved with full-capture exports')
     parser.add_argument('--transport-module', default='kvt_vllm.inkling_fused_transfer')
     parser.add_argument('--mini-port', type=int, default=19840)
     parser.add_argument('--small-port', type=int, default=19841)

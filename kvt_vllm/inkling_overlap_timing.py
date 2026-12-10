@@ -42,8 +42,11 @@ def measure(args):
             client_sha256=file_digest(Path(__file__)),
             scope="concurrent-native-opening-cuda-ipc",
             transport_module=args.transport_module,
+            mapper_implementation_sha256=(transport.mapper_implementation_digest()
+                                           if hasattr(transport, 'mapper_implementation_digest') else None),
             startup_excluded=True,
             allocation_included=True,
+            diagnostic_model_profile=getattr(args, 'profile_receiver', False),
         ),
     )
     with transport.resident_class(args.checkpoint, provenance, device=args.device) as ridge, ThreadPoolExecutor(2) as pool:
@@ -110,6 +113,11 @@ def measure(args):
                         mark("map_and_handoff")
                         body.update(artifact=artifact, prefix_length=p)
 
+                    if getattr(args, 'profile_receiver', False):
+                        small.call('/profile-next', dict(nonce=nonce))
+                        row['diagnostic_only'] = True
+                        mark('diagnostic_profile_arm')
+
                     def first(tokens, row=row, start=start):
                         row.update(client_ttft_ms=(time.perf_counter() - start) * 1000, token_ids=tokens)
                         mark("receiver_to_first_token")
@@ -155,4 +163,5 @@ if __name__ == "__main__":
     p.add_argument("--mini-port", type=int, default=19740)
     p.add_argument("--device", default="cuda:4")
     p.add_argument("--batch-rows", type=int, default=8192)
+    p.add_argument("--profile-receiver", action="store_true")
     measure(p.parse_args())

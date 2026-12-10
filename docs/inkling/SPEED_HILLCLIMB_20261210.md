@@ -41,3 +41,15 @@ Remote results: `/home/ubuntu/inkling-speed-hillclimb-20261210/results/`.
 Read-back-verified Cloudflare R2 root: `r2:onetriangle-research/inkling-2/mini-to-small/hillclimb-20261210-speed/`.
 
 Key completed result directories: `native-small-tp8-c8192-32-256k`, `native-small-tp8-c16384-32-64k`, `donor-depth-floors-c8192-32-256k`, `fused-io-gate-v1`, `fused-early24-32-64k-v1`, `fused-early24-depth-parity-v1`. Each corresponding `jobs/<name>/archive-verified.json` records the backup read-back. Failed startup and materialization attempts remain separate records and are not speed evidence.
+
+## Terminal-state and transport checks
+
+At 64K, trained depth12 with actual native suffix lengths 65/9/1 measured median 1.349/0.981/0.962 seconds. Depth6 measured 0.983/0.888/0.927 seconds. These are latency-only candidates: the shorter donor does not establish native-quality retention. Reducing the suffix from nine queries to one did not remove most receiver cost. An instrumented one-query receiver forward took about 165 ms of GPU time; instrumentation is excluded from speed claims.
+
+`inkling_terminal_cache.py` skips the final donor global attention/MLP on early chunks after native K/V and their convolution states have been written. The final two scheduled chunks run completely to refill the attention/MLP convolution rings. Full-depth versus six-visit capture matched every retained source byte and every target byte at 16,385, 32,769, and 65,535 prefix tokens, including final one-token chunk cases. Evidence: `terminal-depth6-parity-v1`.
+
+`inkling_peer_scatter.py` writes each unchanged BF16 matrix result directly into the eight CUDA IPC target buffers. It removes the central packed target staging allocation (about 2.3 GiB at 64K), retaining original token positions and all state groups. Eight-GPU fixtures and the same three real-prefix full-state parity gates passed. Evidence: `peer-scatter-gate-v1` and `peer-scatter-depth6-parity-v1`. This paragraph establishes numerical equivalence; an end-to-end timing improvement still requires measurement.
+
+The independent disk mapper also reproduced all 2,304 target tensors exactly for each of two fresh development prompts, including positions. The audit used the same BF16 weights and 8,192-row GEMM shapes. Those exports include frozen prompt, deployment, checkpoint index, and capped diagnostic continuations; capped continuations are not official quality scores.
+
+The native Small auxiliary floor (five local blocks and first global K/V prologue, without its global attention) measured 0.314 s at 32K and 0.615 s at 64K using 2K chunks. It excludes Mini, mapping, and final Small decoding. An 8K-chunk Small startup with 3.5 GiB KV was rejected: the planner requires 12.44 GiB at a 65,537 maximum context. This is a deployment constraint, not a measured latency result.
