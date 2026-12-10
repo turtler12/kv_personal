@@ -1,4 +1,4 @@
-"""Optional exact CPU specialization for a frozen, positive-zero key correction.
+"""Optional exact CPU specialization for a frozen, zero key correction.
 
 This helper is not installed in the reference service or any frozen speed ticket.
 Its caller must still gate complete receiver states before associating quality.
@@ -18,10 +18,8 @@ class ValueOnlyMap:
             "unexpected correction weights",
         )
         _require(
-            bool(torch.isfinite(value).all())
-            and not bool(torch.count_nonzero(key))
-            and not bool(torch.signbit(key).any()),
-            "requires an identically positive-zero key map",
+            bool(torch.isfinite(value).all()) and not bool(torch.count_nonzero(key)),
+            "requires an identically zero key map",
         )
         self.value = value
 
