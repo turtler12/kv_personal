@@ -20,6 +20,13 @@ def matched_evaluation(original, candidate):
     if grid:
         from kvt_vllm.inkling_periodic_aux import layout_positions
 
+        if candidate["parent_plan_sha256"] != original["plan_sha256"]:
+            from scripts.inkling_fixed_span_development import fractional_tail
+
+            assert candidate["prior_tail_plan_sha256"] == original["plan_sha256"]
+            rule = candidate["repair_policy"]
+            assert rule["keep_existing_tail"] is True
+            original = fractional_tail(original, rule["numerator"], rule["denominator"])
         assert candidate["parent_plan_sha256"] == original["plan_sha256"]
     for job, trial in zip(original["items"], candidate["items"], strict=True):
         assert job["uid"] == trial["uid"] and job["generation"] == trial["generation"]
