@@ -218,8 +218,9 @@ def run(a):
     )
     cases = []
     layouts = [("bookends8", "bookends8", orig), ("span128", "span128", orig)]
-    if a.fractional:
-        layouts = [(f"tail-{d}", "periodic8", fractional_tail(orig, 1, d)) for d in (2, 4)]
+    if a.fractional or a.combined:
+        fractions = [(f"tail-{d}", "periodic8", fractional_tail(orig, 1, d)) for d in (2, 4)]
+        layouts = [layouts[0], fractions[0], layouts[1], fractions[1]] if a.combined else fractions
     for label, layout, plan in layouts:
         if time.time() + a.minimum > a.deadline:
             break
@@ -260,7 +261,9 @@ if __name__ == "__main__":
         p.add_argument("--" + arg, type=Path, required=arg in ("plan", "weights", "output"))
     p.add_argument("--revision", default="885d78bfca61a7e9a498e33cfa7ad35850533b8c")
     p.add_argument("--deadline", type=float)
-    p.add_argument("--fractional", action="store_true")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--fractional", action="store_true")
+    group.add_argument("--combined", action="store_true")
     p.add_argument("--minimum", type=int, default=160)
     args = p.parse_args()
     torch.set_num_threads(8)
