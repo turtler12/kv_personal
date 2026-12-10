@@ -18,7 +18,7 @@ def staged_inputs(tmp_path, monkeypatch):
     model = {"small": "mini-r", "big": "small-r"}
     receiver = tmp_path / "receiver"
     receiver.mkdir()
-    info = {"identity": {"model_revision": "small-r", "world": 8}}
+    info = {"identity": {"model": "/models/Small", "model_revision": "small-r", "world": 8}}
     save(receiver / "engine.json", info)
     mapper_source = tmp_path / "mapper.py"
     mapper_source.write_text("# frozen mapper\n")
@@ -79,7 +79,7 @@ def staged_inputs(tmp_path, monkeypatch):
         jobs=[spec],
         max_model_len=5000,
         target_cache_limit_gib=1,
-        model="small",
+        model="/models/Small",
         gpu_memory_utilization=0.9,
         engine_config=str(tmp_path / "engine.json"),
         gpu_lock=str(tmp_path / "gpu.lock"),
@@ -215,3 +215,12 @@ def test_genuine_capture_subset_must_preserve_source_items_and_parent():
     bad = freeze_plan(bad)
     with pytest.raises(ValueError, match="changed source prompts"):
         queue.check_capture_manifest({}, source, physical, mapping, {}, verify_files=False, capture_plan=bad)
+
+
+def test_model_path_mismatch_is_rejected_before_any_gpu_boot(tmp_path, monkeypatch):
+    path, config = staged_inputs(tmp_path, monkeypatch)
+    config["model"] = "/host/downloads/Small"
+    save(path, config)
+    monkeypatch.setattr(queue.pilot, "open_engine", lambda *args: pytest.fail("CPU staging must not boot a model"))
+    with pytest.raises(ValueError, match="model path differs"):
+        queue.stage(path, tmp_path / "wrong-path")

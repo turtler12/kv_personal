@@ -26,7 +26,7 @@ The existing full-position collector remains unchanged and rejects shortened inp
 
 ## Execution
 
-`inkling_official_compact_queue` stages immutable plans and verified target files on CPU. It uses the existing shared GPU lock and a configuration-bound host lease. One pinned Small receiver can process successive plans: generation preserves original groups of eight; forced-choice scoring restores state for every forced token. Partial or changed outputs are rejected, and a completed answer is never silently rerun.
+`inkling_official_compact_queue` stages immutable plans and verified target files on CPU. It uses the existing shared GPU lock and a configuration-bound host lease. The receiver model argument must match the captured deployment identity exactly (currently `/models/Small`); mount the pinned weights there rather than substituting the host download path. A CPU smoke check in the actual pinned image validates the engine arguments before a GPU lease. One pinned Small receiver can process successive plans: generation preserves original groups of eight; forced-choice scoring restores state for every forced token. Partial or changed outputs are rejected, and a completed answer is never silently rerun.
 
 ```sh
 python -m scripts.inkling_official_compact_queue stage --config CONFIG.json --output RUN
@@ -38,8 +38,8 @@ python -m scripts.inkling_official_compact_collect collect --run RUN --membershi
 python -m scripts.inkling_official_compact_report --paired RESULTS/paired.jsonl --output FIGURE_STEM
 ```
 
-Scoring runs in the pinned benchmark environment, including executable Math/DevEval harnesses. Archive publication requires Cloudflare byte read-back. The report shows separate compact-transfer, compressed-native-control, and native-full panels with matched native controls and document-cluster bootstrap intervals. Quality replay timings are not serving latency.
+Scoring runs in the pinned benchmark environment, including executable Math/DevEval harnesses. Archive publication requires Cloudflare byte read-back. The report shows separate compact-transfer, compressed-native-control, and native-full panels with matched native controls and document-cluster bootstrap intervals. Quality replay timings are not serving latency. For a predeclared secondary panel, pass `--requested-task quality_chat@off` to the collector; it still validates all 1,300 native controls but requires all 100 frozen QuALITY IDs for panel completion. The panel denominator and the full 1,300-question suite are separate. `inkling_official_compact_publish` refreshes only read-back-verified rows and generates the three-arm figure for the declared tasks; pending rows never become zero scores.
 
 ## Current validation boundary
 
-CPU tests cover deterministic position/suffix preservation, native fallback/no injection, actual target bytes, frozen generation groups, lease/resume behavior, donor depth and compressed capture receipts, dual input identity, native-control pairing, and separate graph denominators. **Actual persistent receiver batch parity and an officially nominated compact checkpoint are still required before launch.** Existing full-position official jobs and frozen remote runtimes are unaffected.
+CPU tests cover deterministic position/suffix preservation, native fallback/no injection, actual target bytes, frozen generation groups, lease/resume behavior, donor depth and compressed capture receipts, dual input identity, native-control pairing, and separate graph denominators. **The full-160 V-only checkpoint is nominated for QuALITY100. Its real source captures, target tensors, projection-equivalence proof, and model-path preflights are complete; GPU batch1/batch2 continuation validation and the actual official answers remain pending.** The two freshly remapped development prompts match the historical V-only states in all 4,608 tensors. Existing full-position official jobs and frozen remote runtimes are unaffected.

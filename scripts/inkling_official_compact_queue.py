@@ -282,6 +282,8 @@ def stage(config_path, output):
             info["identity"]["model_revision"] == config["model_revisions"]["big"] and info["identity"]["world"] == 8,
             "compact receiver identity changed",
         )
+        require(config["model"] == info["identity"]["model"],
+                "receiver model path differs from captured deployment identity; bind the pinned weights at that path")
         geometry = info if geometry is None else geometry
         require(info == geometry, "mixed compact receiver layouts")
         for job in physical["items"]:
