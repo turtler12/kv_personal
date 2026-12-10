@@ -10,6 +10,7 @@ from kvt_vllm.inkling_official_auxiliary import DiskArena
 from kvt_vllm.inkling_periodic_aux import positions
 from kvt_vllm.inkling_periodic_map import PeriodicWeights, replace
 from kvt_vllm.inkling_transfer import digest
+from scripts.inkling_dev_donor_maps import DonorArena
 from scripts.inkling_official_dev_screen import checked_load
 from scripts.inkling_official_inventory import read, save, sha
 
@@ -35,6 +36,7 @@ def run(a):
             mini_base_digest=parent["mapper_digest"],
             block=64,
             kept=8,
+            include_local_mini=w.local_mini,
             selector=False,
             local_cache="unchanged original Mini6 affine",
             native_full_prefix=False,
@@ -66,6 +68,11 @@ def run(a):
             assert coarse["uid"] == uid and coarse["positions"].tolist() == positions(n, h)
             assert coarse["compressed_input_ids"] == [ids[i] for i in positions(n, h)]
             arena = DiskArena(envelopes, emb["embeddings"], exp["mini"]["identity"], exp["mini"]["signature"])
+            if w.local_mini:
+                source_ranks = [checked_load(t, Path("/"), Path("/")) for t in row["state_snapshots"]["source"]]
+                assert [x["snapshot"]["rank"] for x in source_ranks] == list(range(8))
+                assert all(x["prefix_sha256"] == digest(ids[:n]) for x in source_ranks)
+                arena = DonorArena(envelopes, emb["embeddings"], source_ranks)
             effect = replace(arena, w, coarse, h, mode)
             art = "periodic-" + digest([uid, recipe["recipe_digest"]])
             out["items"][uid] = dict(

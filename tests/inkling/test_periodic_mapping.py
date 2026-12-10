@@ -1,7 +1,15 @@
 import torch
 
-from kvt_vllm.inkling_periodic_map import predict
+from kvt_vllm.inkling_periodic_map import local_inputs, predict
 from scripts.inkling_periodic_fit import fitted
+
+
+def test_local_feature_order_matches_training_capture():
+    x = torch.arange(8704).repeat(2, 1)
+    keys = list(x[:, :1024].split(128, 1))
+    values = list(x[:, 2048:3072].split(128, 1))
+    got = local_inputs(x[:, 4096:], keys, values)
+    assert torch.equal(got, x[:, list(range(1024)) + list(range(2048, 3072)) + list(range(4096, 8704))])
 
 
 def test_scatter_uses_true_compressed_rows_only_at_retained_indices():

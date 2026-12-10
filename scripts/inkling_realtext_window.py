@@ -167,7 +167,13 @@ def run(a):
             ]
             write(root / (role + "-command.json"), cmd)
             subprocess.run(cmd, check=True, timeout=30)
-            ready(port, min(deadline - 90, time.time() + 300), root, role)
+            hidden_failure = None
+            try:
+                ready(port, min(deadline - 90, time.time() + (180 if role == "small" and hidden else 300)), root, role)
+            except TimeoutError as error:
+                if role != "small" or not hidden:
+                    raise
+                hidden_failure = str(error)
             if role == "small" and hidden:
                 probe_name = f"inkling-reading-hidden-gate-{stamp}"
                 names.append(probe_name)
@@ -189,12 +195,18 @@ def run(a):
                     "--output",
                     "/result/hidden5-gate.json",
                 ]
-                with (root / "hidden5-gate.log").open("w") as logfile:
-                    outcome = subprocess.run(probe, stdout=logfile, stderr=subprocess.STDOUT, timeout=90)
-                if outcome.returncode:
-                    # Keep the capture window useful when this optional new worker hook fails.
+                if hidden_failure is None:
+                    try:
+                        with (root / "hidden5-gate.log").open("w") as logfile:
+                            test = subprocess.run(probe, stdout=logfile, stderr=subprocess.STDOUT, timeout=90)
+                        if test.returncode:
+                            hidden_failure = f"gate exit {test.returncode}"
+                    except subprocess.TimeoutExpired:
+                        hidden_failure = "gate exceeded 90s"
+                        subprocess.run([*DOCKER, "stop", "-t", "2", probe_name], check=False, timeout=15)
+                if hidden_failure:
                     hidden = False
-                    write(root / "hidden5-disabled.json", dict(returncode=outcome.returncode, observed=time.time()))
+                    write(root / "hidden5-disabled.json", dict(reason=hidden_failure, observed=time.time()))
                     subprocess.run([*DOCKER, "stop", "-t", "4", name], check=True, timeout=20)
                     fallback = cmd.copy()
                     new_name = name + "-base"
@@ -204,7 +216,18 @@ def run(a):
                     write(root / "small-fallback-command.json", fallback)
                     subprocess.run(fallback, check=True, timeout=30)
                     ready(port, min(deadline - 90, time.time() + 300), root, role)
-        if combined:
+        previous_export = root / "dev12-exports" / "summary.json"
+        reuse_export = False
+        if combined and previous_export.is_file():
+            prev = json.loads(previous_export.read_text())
+            plan = json.loads(dev_plan.read_text())
+            reuse_export = (
+                prev.get("complete")
+                and prev.get("source_visit_limit") == 48
+                and prev.get("plan_sha256") == plan["plan_sha256"]
+                and [r["uid"] for r in prev["records"]] == [j["uid"] for j in plan["items"]]
+            )
+        if combined and not reuse_export:
             name = f"inkling-reading-dev-export-{stamp}"
             names.append(name)
             cmd = [

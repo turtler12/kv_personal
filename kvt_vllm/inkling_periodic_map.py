@@ -20,7 +20,15 @@ class PeriodicWeights:
             for k, t in torch.load(file, weights_only=True, mmap=True).items()
         }
         self.device = device
-        assert self.w["word"].shape == (4608, 16384) and self.w["coarse"].shape == (8, 2, 2048, 2048)
+        self.local_mini = m.get("include_local_mini", False)
+        assert self.w["word"].shape == (6656 if self.local_mini else 4608, 16384)
+        assert self.w["coarse"].shape == (8, 2, 2048, 2048)
+
+
+def local_inputs(embedding, key_slices, value_slices):
+    """Concatenate rank-ordered Mini K5, V5, then both embedding streams."""
+    assert len(key_slices) == len(value_slices) == 8
+    return torch.cat([*key_slices, *value_slices, embedding], dim=1)
 
 
 def predict(emb, actual, anchors, coarse, w, mode):
@@ -53,6 +61,12 @@ def replace(arena, w, compressed, head, mode="conditioned"):
     for i in range(head, n, 512):
         end = min(i + 512, n)
         emb = arena.tensor("embeddings")[i:end].flatten(1).to(w.device)
+        if w.local_mini:
+            pieces = [
+                [arena.tensor(f"source/{r}/5/{s}")[i:end].flatten(1).to(w.device) for r in range(8)]
+                for s in ("cached_k", "cached_v")
+            ]
+            emb = local_inputs(emb, *pieces)
         out = predict(emb, torch.arange(i, end, device=w.device), pos, y, w.w, mode).view(end - i, 8, 2, 8, 128)
         assert torch.isfinite(out).all()
         for group in range(8):

@@ -7,11 +7,11 @@ from pathlib import Path
 import torch
 
 from kvt_vllm.inkling_periodic_aux import match_previous, positions
-from kvt_vllm.inkling_periodic_map import predict
+from kvt_vllm.inkling_periodic_map import local_inputs, predict
 from kvt_vllm.inkling_transfer import atomic_write, digest, file_digest
 
 
-def samples(root):
+def samples(root, local_mini=False):
     manifest = json.loads((root / "manifest.json").read_text())
     assert manifest["complete"] and manifest["expected_split_counts"] == {"fit": 128, "calibration": 32}
     out = {"fit": [], "calibration": []}
@@ -31,11 +31,16 @@ def samples(root):
         use = idx >= compact["head_length"]
         idx = idx[use]
         prev = match_previous(anchors, idx)
+        x = source["x"][use]
+        assert x.shape[1] == 8704
+        embedding = x[:, 4096:]
+        if local_mini:
+            embedding = local_inputs(embedding, x[:, :1024].split(128, 1), x[:, 2048:3072].split(128, 1))
         out[d["split"]].append(
             dict(
                 uid=d["id"],
                 source=d["context_sha256"],
-                emb=source["x"][use, -4608:],
+                emb=embedding,
                 y=source["y"][use].reshape(-1, 8, 2048),
                 coarse=compact["y"][prev].reshape(-1, 8, 2048),
                 retained=anchors[prev] == idx,
@@ -56,7 +61,7 @@ def fitted(gram, cross, mean_x, mean_y, ridge):
 
 
 def fit_word(docs, ridge):
-    width = 4608
+    width = docs[0]["emb"].shape[1]
     dest = 16384
     g = torch.zeros(width, width, dtype=torch.float64)
     c = torch.zeros(width, dest, dtype=torch.float64)
@@ -129,7 +134,7 @@ def evaluate(docs, w):
 
 def main(a):
     torch.set_num_threads(a.threads)
-    corpus = samples(a.data)
+    corpus = samples(a.data, a.local_mini)
     a.output.mkdir(parents=True, exist_ok=False)
     word, bias = fit_word(corpus["fit"], a.ridge)
     atomic_write(a.output / "lexical.pt", dict(word=word, word_bias=bias), tensor=True)
@@ -152,7 +157,8 @@ def main(a):
         fit=[d["uid"] for d in corpus["fit"]],
         calibration=[d["uid"] for d in corpus["calibration"]],
         metrics=evaluate(corpus["calibration"], state),
-        input_features="original Mini embeddings and causal compressed Small K/V",
+        include_local_mini=a.local_mini,
+        input_features=("Mini K5/V5, " if a.local_mini else "") + "Mini embeddings and causal compressed Small K/V",
     )
     atomic_write(a.output / "index.json", report)
     print(json.dumps(report["metrics"]), flush=True)
@@ -164,4 +170,9 @@ if __name__ == "__main__":
         p.add_argument("--" + k, type=Path, required=True)
     p.add_argument("--threads", type=int, default=32)
     p.add_argument("--ridge", type=float, default=0.1)
+    p.add_argument(
+        "--local-mini",
+        action="store_true",
+        help="Include Mini global K/V projections before its first global attention.",
+    )
     main(p.parse_args())
