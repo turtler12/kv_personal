@@ -38,3 +38,19 @@ coordinated GPU slot. This candidate does not inherit the original quarter
 route's answer scores, speed measurement, or final-state serving gate. Compare
 its actual answers against unchanged quarter on the same twelve inputs to
 attribute any improvement specifically to calibrated global gap K/V.
+
+## Materialized evidence
+
+All 12 items completed on CPU on 2026-12-10. The 96 target rank files total
+6,292,451,472 bytes including receipts. Across the panel the checks preserved
+26,112 non-global groups, 1,536 global openings and 4,352 native intervals;
+11,520 skipped intervals changed and matched the calibrated donor exactly.
+
+- Plan: `20bd33395198fba5d1388cc9813713329de51e63c33dbb12448f0088c31e661a`.
+- Mapping: `203f79bde7271203be83c49def134426c5f468ab3c40b9abbfe250d3c2e8b6ed`.
+- Recipe: `7616cb2e9c3e305e85d5f6332d6a681f25e0186982a7f99086baa46c72011772`.
+
+The first preflight stopped before publishing any tensors because identity was
+passed positionally to a keyword-only validator. Its artifacts were preserved;
+the corrected immutable v2 runtime produced the complete panel above. These
+checks prove cache composition, not generated-answer retention or serving speed.
