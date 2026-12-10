@@ -355,3 +355,50 @@ The real-text Small17 softmax fine-tune also completed: calibration objective
 0.9163→0.8274. Candidate `aux17-realtext-attention-v1` has attention weight SHA
 `406e3a4007746f94395aa728dd90e64ce61df6a380930d44a710db1963e71a70`.
 Its original Small17 runtime and affine base are unchanged; actual QA is pending.
+
+The matched real-text affine feature ablation uses identical 21/6 document splits,
+positions and ridge grid. Adding contextual Mini11 K/V reduces calibration state
+NMSE **0.5026→0.4293** (keys 0.4436→0.3418; values 0.5615→0.5167). On identical
+native question-query cells, the weighted query/readout/state objective decreases
+**1.3756→0.9454**. These are calibration proxies, not generated-answer scores.
+The hybrid candidate is 124,794,880 parameters, with index SHA
+`b398fa3d0aef8749d3645a566750d64ed89156bf0930147e0f805d6f2ab8f6b8`.
+Its complete candidate, source snapshots and comparison artifacts passed R2
+readback checks. The embedding-only ablation has its own diagnostic format and
+cannot be loaded accidentally as the genuine Mini12 hybrid.
+
+## Bounded progressive context residual
+
+`scripts/inkling_pooled_progressive.py` implements a separate Small5 residual that
+uses every original prefix position. Within each fixed 128-token block it performs
+ordinary causal attention. Earlier completed blocks are partitioned deterministically
+into history bins covering 1, 2, 4, ... blocks; each bin contributes mean projected
+K/V with a log-token-count weight. This is a fixed compression of the entire past,
+not evidence selection. The attention score count is
+`O(N * (128 + log N))` per stage. Seven successive stages predict the seven missing
+global banks; a single-stage model is the matched architectural control.
+
+The training objective combines true native Small query-attention KL, relative
+readout error and normalized K/V error, with weights 0.6, 1 and 0.12. It uses no
+answer strings or literal evidence spans, allowing natural comprehension questions.
+Queries are fixed native teacher queries; this is not a claim of full student-model
+answer-likelihood training. The Small5 affine base and deterministic head/tail stay
+fixed. Full generated-answer quality and actual end-to-end latency remain separate
+promotion gates.
+
+A two-step CPU smoke on the existing 27-document corpus completed in 43 seconds,
+including loading, normalization and three calibration passes. It verified finite
+training gradients and saved/reloaded runtime output. The seven-stage residual has
+4,337,152 parameters. It is **not promoted**; the planned fit uses the larger frozen
+v4 corpus with disjoint fit/calibration membership and separately recorded budgets.
+Tests cover exact history coverage, causality, native causal attention within the
+first block, exact full-prefix means for uniform keys, finite global gradients,
+zero initial cache residual and preservation of the native opening/suffix in the
+readout training loss.
+
+`scripts/inkling_realdev_oracle_report.py` audits every oracle against archived Small
+controls, checking identical complete input hashes, full 2,048-token budgets and
+all eight actual receiver-load receipts. It retains both full answers and token
+sequences, score, finish reason and token-prefix agreement. Archived native controls
+can differ in chunk/batch execution; the native-all reload remains the mandatory
+boundary control before interpreting individual state-group replacements.

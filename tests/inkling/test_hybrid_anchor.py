@@ -13,6 +13,9 @@ def test_feature_contract_uses_contextual_mini11_not_mini5():
     assert z.shape == (2, 8704)
     assert [z[0, i * 1024].item() for i in range(4)] == [20, 21, 1, 3]
     assert torch.equal(z[:, 4096:], x[:, 4096:])
+    baseline = features(x, y, contextual_mini=False)
+    assert baseline.shape == (2, 6656)
+    assert torch.equal(baseline, torch.cat([z[:, :2048], z[:, 4096:]], 1))
 
 
 def test_split_rejects_shared_source_and_accepts_variable_membership():

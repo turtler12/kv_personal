@@ -23,8 +23,10 @@ FEATURE_ORDER = (
 )
 
 
-def features(x, y):
+def features(x, y, *, contextual_mini=True):
     assert x.ndim == 2 and x.shape[1] == 8704 and y.shape == (len(x), 16, 1024)
+    if not contextual_mini:
+        return torch.cat((y[:, :2].flatten(1), x[:, 4096:]), 1)
     return torch.cat((y[:, :2].flatten(1), x[:, 1024:2048], x[:, 3072:4096], x[:, 4096:]), 1)
 
 
@@ -45,7 +47,7 @@ def load(a, docs, rows):
         kv, _ = load_doc(a, doc, 0)
         end = kv["prefix_length"]
         pick = torch.linspace(0, end - 1, min(rows, end)).long().unique()
-        xs.append(features(kv["x"][pick], kv["y"][pick]))
+        xs.append(features(kv["x"][pick], kv["y"][pick], contextual_mini=not a.without_contextual_mini))
         ys.append(kv["y"][pick, 2:].flatten(1))
         print("loaded", doc["id"], len(pick), flush=True)
     return torch.cat(xs), torch.cat(ys)
@@ -70,6 +72,8 @@ def fit(a):
         gram.addmm_(z.T, z, alpha=1 / len(x))
         cross.addmm_(z.T, target, alpha=1 / len(x))
     print("moments_ready", flush=True)
+    variant_format = "inkling-small5-embedding-ablation-v1" if a.without_contextual_mini else FORMAT
+    feature_order = FEATURE_ORDER[:2] + FEATURE_ORDER[4:] if a.without_contextual_mini else FEATURE_ORDER
     variants = []
     for ridge in a.ridges:
         lhs = gram.clone()
@@ -79,7 +83,9 @@ def fit(a):
         score = evaluate(cx, cy, w, bias)
         path = a.output / f"ridge-{ridge:g}.pt"
         atomic_save(
-            path, dict(W=w, bias=bias, format=FORMAT, output_order=ORDER, feature_order=FEATURE_ORDER), tensor=True
+            path,
+            dict(W=w, bias=bias, format=variant_format, output_order=ORDER, feature_order=feature_order),
+            tensor=True,
         )
         row = dict(path=path.name, sha256=file_digest(path), ridge=ridge, calibration=score)
         variants.append(row)
@@ -89,7 +95,7 @@ def fit(a):
         a.output / "index.json",
         dict(
             complete=True,
-            format=FORMAT,
+            format=variant_format,
             selected=min(variants, key=lambda r: r["calibration"]["mean"]),
             variants=variants,
             source_manifest_sha256=file_digest(a.data / "manifest.json"),
@@ -98,8 +104,9 @@ def fit(a):
             exact_global_visit=5,
             exact_global_visits=[5],
             predicted_global_visits=list(range(11, 48, 6)),
-            source_visit_limit=12,
-            feature_order=FEATURE_ORDER,
+            source_visit_limit=6 if a.without_contextual_mini else 12,
+            feature_order=feature_order,
+            contextual_mini_feature_ablation=a.without_contextual_mini,
             output_order=ORDER,
             inference_dtype="bfloat16",
             rows_per_fit_document=a.rows,
@@ -108,7 +115,11 @@ def fit(a):
             reader_sha256=file_digest(Path(load_doc.__code__.co_filename)),
             parameters=x.shape[1] * y.shape[1] + y.shape[1],
             actual_answer_validation="pending",
-            deployment_policy="true Mini12 base; exact native Small5 K/V and optional early0..4; fixed head/tail",
+            deployment_policy=(
+                "CPU-only matched feature ablation; no serving runtime"
+                if a.without_contextual_mini
+                else "true Mini12 base; exact native Small5 K/V and optional early0..4; fixed head/tail"
+            ),
             all_prefix_positions_at_inference=True,
         ),
     )
@@ -118,6 +129,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("data", "queries", "output"):
         p.add_argument("--" + name, type=Path, required=True)
+    p.add_argument(
+        "--without-contextual-mini", action="store_true", help="Matched CPU-only Small5+embedding feature ablation"
+    )
     p.add_argument("--rows", type=int, default=1024)
     p.add_argument("--calibration-rows", type=int, default=512)
     p.add_argument("--threads", type=int, default=32)
