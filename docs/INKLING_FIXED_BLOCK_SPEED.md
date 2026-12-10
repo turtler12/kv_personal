@@ -1,6 +1,6 @@
 # Fixed native blocks with Mini-translated gaps
 
-This experiment preserves the original token positions. Split the document prefix into right-aligned 1,024-token blocks. Small prefills selected blocks independently, each with the original 12-token opening and up to 128 preceding document tokens. The half policy takes every second block; quarter takes every fourth. The last block is always native. No content selector is used.
+Final cache rows use the original token positions. Small's independent block prefills use consecutive local positions; this is not equivalent to native full-prefix computation (see [the position audit](INKLING_FIXED_BLOCK_POSITION_AUDIT.md)). Split the document prefix into right-aligned 1,024-token blocks. Small prefills selected blocks independently, each with the original 12-token opening and up to 128 preceding document tokens. The half policy takes every second block; quarter takes every fourth. The last block is always native. No content selector is used.
 
 Selected Small blocks supply their full global K/V rows at the corresponding original positions. Actual Mini 6-visit features and the trained depth-6 mapper fill the remaining global rows. The final Small block supplies all local caches and convolution histories. Small then consumes the original fixed 1,024-token suffix and produces the answer.
 
@@ -36,3 +36,16 @@ The client clock includes arena allocation, original Mini prefill, all selected 
 - Cloud archive: `r2:onetriangle-research/inkling-2/mini-to-small/inkling-fixed-block-speed-20261210`.
 
 The sole coordinator grants this 10–15-minute slot after assigned official work. A separate guard stops only this ticket's containers and records the actual GPU process list before release. Nothing may run beyond 17:44 UTC. Staging and CPU proof are complete; live results are pending that grant.
+
+## Conditional DeepSeek fallback
+
+A separately staged fallback can use DeepSeek if development quality justifies a timing slot and Inkling cannot fit one. It does not supersede or grant itself either existing host lease. The inference archive and numerical code are unchanged; only host paths, storage root, container label and lease identity differ. It starts with fresh native controls on DeepSeek.
+
+- Root: `/home/ubuntu/inkling-fixed-block-speed-deep-20261210`.
+- Ticket: `b8bfb8ce0384d44f7d0d8fdafb4db76fcf47a2c8f4100643704d1adaf1993eb7`.
+- Ready: `4528845d1aa3b7b63dc79249f0836bc86bbc61de3ee4e52688eeb39da481a29f`.
+- Grant: `LEASE_GRANTED`, host `deepseek`, purpose `fixed-block-speed-deep`, matching ready SHA and 600–900 seconds before the same 17:44 cutoff.
+- Reference proof: `reference-materialized.json`: all 48 target rank files from the two canaries and three modes match the producer's hashes, byte sizes and original prefix hashes. The 100-file R2 reference bundle passed read-back with zero differences at 15:22:39 UTC.
+- Independent CPU audit after release: `/home/ubuntu/inkling-fixed-block-post-audit-deep-20261210`; it checks BF16 int16 bits and rank identities, not just numerical equality.
+
+The ready file retains its original staging-time `reference_bytes_pending` flag because its hash is immutable. The separate, verified `reference-materialized.json` records completion. Neither staging proof is a measured latency or generated-answer result.
