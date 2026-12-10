@@ -62,3 +62,9 @@ The [genuine-only state proof](supplement/genuine-uniform-state-proof.json) veri
 The package download-readback verified **1,050 matching files, zero differences at 16:58:25 UTC**; four host-condition control files were re-frozen and separately verified at **16:58:46 UTC**. Inkling’s final ready SHA256 is `836ca836d1dba9a7f3ba6baa9ed4c296dbf478cf861c648c84223538881cbec4`. These are preparation checks, not completed QA.
 
 [DeepSeek readiness](supplement/deepseek-ready.json) independently passed all 192 tensor/receipt hashes and the actual CPU decoder preflight. Its final ready SHA256 is `ff3b1285f07736e6f45f6aabafe1f2ec4e2b7c128b3d20ac60609ad14db65f98`. Neither readiness check launched a GPU controller or publisher. The [archive receipt](supplement/archive-verification.json) records the verified package snapshot.
+
+## Completed downstream development check
+
+Both supplementary candidates completed on DeepSeek before the hard cutoff. `grid-genuine-uniform` scored **3/12**, exactly the same per-item scores as its frozen `grid-query-true` parent. The separate `anchor-refresh-matched` candidate also scored **3/12**. All three have six capped answers. Native Mini and Small each scored **10/12** on these unchanged inputs. Thus the uniform residual’s 3.62% calibration readout gain did **not** improve actual answer quality on this reused development set. Neither new candidate is promoted.
+
+[Actual paired outcome receipt](supplement/actual-development-outcomes.json) pins all answer files, original input hashes, generated lengths, scores, native controls and clean release. Candidate answer packages passed R2 download-readback at **17:41:54** and **17:43:50 UTC**. GPU execution exited successfully at **17:43:48.509 UTC**, with no GPU processes remaining. Both complete answer directories are installed in the canonical local `inkling-results/2026-12-10/hillclimb/replication-dev12/answers/` layout.

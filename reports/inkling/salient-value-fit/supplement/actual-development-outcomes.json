@@ -1,0 +1,326 @@
+{
+  "complete": true,
+  "scope": "12 reused development inputs, four per task; unchanged original2048 generation budgets",
+  "records": [
+    {
+      "case": "grid-query-true",
+      "paired_path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/grid-query-true/answer-data/grid-query-true/paired.jsonl",
+      "paired_sha256": "90f9e6702e84a215775d56f0a61ae209a41059a1aed1e5aa3616d4b349399f92",
+      "n": 12,
+      "scores": {
+        "mini": [
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "small": [
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "mapped": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mapped_capped": 6,
+      "mapped_generated_tokens": [
+        2048,
+        2048,
+        2048,
+        2048,
+        1740,
+        2048,
+        178,
+        2048,
+        74,
+        24,
+        83,
+        116
+      ],
+      "uids": [
+        "longbench2_chat@off:66ec1de5821e116aacb1adca",
+        "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+        "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+        "longbench2_chat@off:66ec0f3c821e116aacb19d70",
+        "quality_chat@off:20073_3CP51ZI3_8",
+        "quality_chat@off:99922_ELKW21SF_7",
+        "quality_chat@off:32665_BFH6JK2Z_3",
+        "quality_chat@off:51320_4G14XR5O_3",
+        "ruler@off:niah_multivalue-8192-00047",
+        "ruler@off:niah_multikey_1-8192-00007",
+        "ruler@off:niah_multiquery-8192-00003",
+        "ruler@off:niah_single_2-8192-00014"
+      ],
+      "input_hashes": [
+        "a81bc693502e0a36164732e84cf090cf4e193bc7fe2b1714d8b6171bd7166daf",
+        "670d74c2cb268dcbe577b2ceda3b2fc858ae79ed9083c4ad17a6de7c5ae69078",
+        "d8a740a3e7429b4e9eb2044083f0c5c44d46bd4b73fff56335ce9c1d80189f72",
+        "40eda7844e8487a4725e04c69801ef14aba90aa8d3978d2813c63040e67f8897",
+        "464330a7b3daf7ec9a4e1f8511fbc8ef49f8741ad3fb97257a5c73053b3c8a41",
+        "0005a86c5b766bcd49cc65788c6ae86635b7f6b6925c13e38135e9cdc668a928",
+        "dc29632d59b86b39870aafa46ec2503361bba053f2635e484cdedb40ccb2f28b",
+        "dc456ed0c21db3a461a8691b85b0f6797429bdc382cba9f860a27d31c9d4c3f2",
+        "a2d79317b3794c08456570c13f1021f1823be299b94f1bb2dfc6b9cf167a2a77",
+        "5fe24cf38ab43d81fbd9e49771620ce68c43691388cff7908f061bb1ce32831d",
+        "ddc780b07304166479e6ff582d076907bee56786bfc2b2db92f1d6a79ffc21b6",
+        "59fbb5cee6586ae71134ea809bb72fce0cb211f6b63c7042201a3994612e2eab"
+      ],
+      "published": {
+        "complete": true,
+        "n": 12,
+        "case": {
+          "name": "grid-query-true",
+          "kind": "mapped",
+          "root": "case-04",
+          "plan_sha256": "03332d5cdaca6d09daa33eeb606735f3d0ccbdd238588aaf89fe3e7a1c591eee",
+          "oracle_only": false,
+          "mapping_sha256": "6ae1d078895ee898ba578e67b17b5d2d914bd4f01433deaf1d38cb1464c49722"
+        },
+        "paired_sha256": "90f9e6702e84a215775d56f0a61ae209a41059a1aed1e5aa3616d4b349399f92",
+        "summary_sha256": "67acee8754bda4a403a9072a1aac1ae32698056bb168ceed1e07978dfacc9c9c"
+      }
+    },
+    {
+      "case": "anchor-refresh-matched",
+      "paired_path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/anchor-refresh-matched/answer-data/anchor-refresh-matched/paired.jsonl",
+      "paired_sha256": "1f8220528ba15b86dec6c44e18285f7651cb146a53613ef44bfa6211cef87fcd",
+      "n": 12,
+      "scores": {
+        "mini": [
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "small": [
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "mapped": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mapped_capped": 6,
+      "mapped_generated_tokens": [
+        2048,
+        2048,
+        2048,
+        2048,
+        1346,
+        2048,
+        159,
+        2048,
+        89,
+        24,
+        36,
+        113
+      ],
+      "uids": [
+        "longbench2_chat@off:66ec1de5821e116aacb1adca",
+        "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+        "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+        "longbench2_chat@off:66ec0f3c821e116aacb19d70",
+        "quality_chat@off:20073_3CP51ZI3_8",
+        "quality_chat@off:99922_ELKW21SF_7",
+        "quality_chat@off:32665_BFH6JK2Z_3",
+        "quality_chat@off:51320_4G14XR5O_3",
+        "ruler@off:niah_multivalue-8192-00047",
+        "ruler@off:niah_multikey_1-8192-00007",
+        "ruler@off:niah_multiquery-8192-00003",
+        "ruler@off:niah_single_2-8192-00014"
+      ],
+      "input_hashes": [
+        "a81bc693502e0a36164732e84cf090cf4e193bc7fe2b1714d8b6171bd7166daf",
+        "670d74c2cb268dcbe577b2ceda3b2fc858ae79ed9083c4ad17a6de7c5ae69078",
+        "d8a740a3e7429b4e9eb2044083f0c5c44d46bd4b73fff56335ce9c1d80189f72",
+        "40eda7844e8487a4725e04c69801ef14aba90aa8d3978d2813c63040e67f8897",
+        "464330a7b3daf7ec9a4e1f8511fbc8ef49f8741ad3fb97257a5c73053b3c8a41",
+        "0005a86c5b766bcd49cc65788c6ae86635b7f6b6925c13e38135e9cdc668a928",
+        "dc29632d59b86b39870aafa46ec2503361bba053f2635e484cdedb40ccb2f28b",
+        "dc456ed0c21db3a461a8691b85b0f6797429bdc382cba9f860a27d31c9d4c3f2",
+        "a2d79317b3794c08456570c13f1021f1823be299b94f1bb2dfc6b9cf167a2a77",
+        "5fe24cf38ab43d81fbd9e49771620ce68c43691388cff7908f061bb1ce32831d",
+        "ddc780b07304166479e6ff582d076907bee56786bfc2b2db92f1d6a79ffc21b6",
+        "59fbb5cee6586ae71134ea809bb72fce0cb211f6b63c7042201a3994612e2eab"
+      ],
+      "published": {
+        "complete": true,
+        "n": 12,
+        "case": "anchor-refresh-matched",
+        "paired_sha256": "1f8220528ba15b86dec6c44e18285f7651cb146a53613ef44bfa6211cef87fcd",
+        "summary_sha256": "9ff25f5dd4f5ed1372475657fa1c7baeefd233c3e6dd2dc57ed847ccc1387ed8"
+      }
+    },
+    {
+      "case": "grid-genuine-uniform",
+      "paired_path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/grid-genuine-uniform/answer-data/grid-genuine-uniform/paired.jsonl",
+      "paired_sha256": "fb1aa5825c89d3b94621b0d22aa76460f6cb684c5bb7fbd27b19f00b761e33e2",
+      "n": 12,
+      "scores": {
+        "mini": [
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "small": [
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "mapped": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mapped_capped": 6,
+      "mapped_generated_tokens": [
+        2048,
+        2048,
+        2048,
+        2048,
+        1144,
+        2048,
+        240,
+        2048,
+        88,
+        24,
+        122,
+        220
+      ],
+      "uids": [
+        "longbench2_chat@off:66ec1de5821e116aacb1adca",
+        "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+        "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+        "longbench2_chat@off:66ec0f3c821e116aacb19d70",
+        "quality_chat@off:20073_3CP51ZI3_8",
+        "quality_chat@off:99922_ELKW21SF_7",
+        "quality_chat@off:32665_BFH6JK2Z_3",
+        "quality_chat@off:51320_4G14XR5O_3",
+        "ruler@off:niah_multivalue-8192-00047",
+        "ruler@off:niah_multikey_1-8192-00007",
+        "ruler@off:niah_multiquery-8192-00003",
+        "ruler@off:niah_single_2-8192-00014"
+      ],
+      "input_hashes": [
+        "a81bc693502e0a36164732e84cf090cf4e193bc7fe2b1714d8b6171bd7166daf",
+        "670d74c2cb268dcbe577b2ceda3b2fc858ae79ed9083c4ad17a6de7c5ae69078",
+        "d8a740a3e7429b4e9eb2044083f0c5c44d46bd4b73fff56335ce9c1d80189f72",
+        "40eda7844e8487a4725e04c69801ef14aba90aa8d3978d2813c63040e67f8897",
+        "464330a7b3daf7ec9a4e1f8511fbc8ef49f8741ad3fb97257a5c73053b3c8a41",
+        "0005a86c5b766bcd49cc65788c6ae86635b7f6b6925c13e38135e9cdc668a928",
+        "dc29632d59b86b39870aafa46ec2503361bba053f2635e484cdedb40ccb2f28b",
+        "dc456ed0c21db3a461a8691b85b0f6797429bdc382cba9f860a27d31c9d4c3f2",
+        "a2d79317b3794c08456570c13f1021f1823be299b94f1bb2dfc6b9cf167a2a77",
+        "5fe24cf38ab43d81fbd9e49771620ce68c43691388cff7908f061bb1ce32831d",
+        "ddc780b07304166479e6ff582d076907bee56786bfc2b2db92f1d6a79ffc21b6",
+        "59fbb5cee6586ae71134ea809bb72fce0cb211f6b63c7042201a3994612e2eab"
+      ],
+      "published": {
+        "complete": true,
+        "n": 12,
+        "case": "grid-genuine-uniform",
+        "paired_sha256": "fb1aa5825c89d3b94621b0d22aa76460f6cb684c5bb7fbd27b19f00b761e33e2",
+        "summary_sha256": "fa7ed579524380aa122bdc8cc034efb7c85be44278ccea3bd461d31266a08fff"
+      }
+    }
+  ],
+  "release": {
+    "started": 1796924273.9374592,
+    "ended": 1796924628.5094643,
+    "status": 0,
+    "gpu_pids": [],
+    "lease_sha256": "9ef3d0d0237b9c1f85b4ca76b11efbea5706e901116f1445a80dbad91a6a4f6f"
+  },
+  "archive": "r2:onetriangle-research/inkling-2/mini-to-small/quality-hillclimb-20261210/uniform-supplement-qa/deepseek/answers",
+  "readback_utc": {
+    "anchor-refresh-matched": "2026-12-10T17:41:54Z",
+    "grid-genuine-uniform": "2026-12-10T17:43:50Z"
+  },
+  "conclusion": "Both3/12; identical per-item scores and six capped answers as frozen genuine parent. No downstream improvement."
+}
