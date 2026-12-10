@@ -105,6 +105,7 @@ def load(roots):
                 cells=cells, audits=audits, errors=errors, warmups=warmups, sources=sources,
                 notes=["Producer and receiver intervals overlap and must not be stacked or summed.",
                        "Native generation excludes HTTP; transfer includes HTTP and request feature preparation.",
+                       "Model loading and distilled whole-vocabulary table preparation are amortized setup outside request timing.",
                        "State parity on short audit prompts does not establish long-context answer quality.",
                        "n=1 means one request, not necessarily first-use or cold-runtime latency."])
 
@@ -181,6 +182,7 @@ th{background:#f2f1ed}details{margin-top:20px}pre{white-space:pre-wrap;overflow-
 <h1>Measured long-context transfer latency</h1><p>All points are actual completed requests. Speed ratios require the
 same host and identical original prompt hashes. No extrapolation or answer-quality claim is made.</p>"""
     page += f"<img alt='Measured time to first token by original input length' src='data:image/png;base64,{image}'>"
+    page += "<p>Model loading and distilled whole-vocabulary table preparation are amortized setup outside request timing.</p>"
     page += "<p><b>Diagnostic intervals overlap.</b> Producer, rank patch and waiting times must not be added or stacked. "
     page += "They come from the actual median-total request; the client TTFT is the measured end-to-end quantity.</p>"
     page += "<table><thead><tr>" + "".join(f"<th>{h}</th>" for h in headings) + "</tr></thead><tbody>"
