@@ -13,6 +13,7 @@ from kvt_vllm.inkling_grid_memory import apply_weights, group_indices, token_fea
 from kvt_vllm.inkling_grid_projection_student import entries, from_entries, load_student
 from kvt_vllm.inkling_map import save_translated
 from kvt_vllm.inkling_periodic_aux import positions
+from kvt_vllm.inkling_projection_equivalence import evidence
 from kvt_vllm.inkling_transfer import digest
 from scripts.inkling_official_dev_screen import checked_load
 from scripts.inkling_official_inventory import read, save, sha
@@ -120,6 +121,17 @@ def run(a):
         selector=False,
         native_grid_fraction=0.125,
     )
+    projection_source = getattr(a, "projection_source_index", None)
+    projection_hash = recipe["train_weights_sha256"]
+    if projection_source:
+        assert weight is not None and not small_only and student is None
+        assert all("projected_mini" in row for row in rows.values())
+        proof = evidence(projection_source, a.weights / "index.json")
+        assert proof["target_index_sha256"] == recipe["train_weights_sha256"]
+        projection_hash = proof["source_index_sha256"]
+        proof_file = a.output / "projection-equivalence.json"
+        save(proof_file, proof)
+        recipe["projection_equivalence_sha256"] = sha(proof_file)
     key = digest(recipe)
     save(a.output / label / "variant.json", dict(recipe=recipe))
     out = dict(plan_sha256=p["plan_sha256"], mapper_digest=key, items={})
@@ -165,7 +177,7 @@ def run(a):
             elif "projected_mini" in r:
                 obj = checked_load(r["projected_mini"], Path("/"), Path("/"))
                 assert obj["uid"] == uid and obj["prefix_sha256"] == t["original_prefix_sha256"]
-                assert obj["checkpoint_index_sha256"] == recipe["train_weights_sha256"]
+                assert obj["checkpoint_index_sha256"] == projection_hash
                 mini = obj["projected"]
                 assert mini.shape == (n, weight["projection"].shape[1]) and mini.dtype == torch.bfloat16
             else:
@@ -219,5 +231,6 @@ if __name__ == "__main__":
     arg.add_argument("--registered-routes", type=Path)
     arg.add_argument("--capture-plan", type=Path)
     arg.add_argument("--projection-student", type=Path)
+    arg.add_argument("--projection-source-index", type=Path)
     arg.add_argument("--threads", type=int, default=8)
     run(arg.parse_args())
