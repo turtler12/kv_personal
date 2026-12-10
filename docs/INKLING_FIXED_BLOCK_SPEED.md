@@ -29,7 +29,7 @@ The client clock includes arena allocation, original Mini prefill, all selected 
 - Client: `scripts/inkling_fixed_blocks_timing.py`.
 - Lease controller: `scripts/inkling_fixed_blocks_window.py`.
 - Host root: `/home/ubuntu/inkling-fixed-block-speed-20261210` on Inkling.
-- Ticket: `cfb4f56eccc6b2c730bbc85b24da73e2ea528d0cba691d69597be01f1f0ab4fc`.
+- Ticket: `bcf6dcf938e1778a857218a1f0f55aa9e6f15c2a66151ca0e0b4dae370f7a1a2`.
 - Raw results: `results/<case>/summary.json`; exported states and unchanged generation plans accompany gate cases.
 - CPU recorded-state proof: `cpu-recorded-global-gate.json`.
 - Cloud archive: `r2:onetriangle-research/inkling-2/mini-to-small/inkling-fixed-block-speed-20261210`.
