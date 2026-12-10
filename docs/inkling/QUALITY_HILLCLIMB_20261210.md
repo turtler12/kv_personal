@@ -327,3 +327,31 @@ CPU tests show identity initialization reproduces the existing nonzero mapper
 predictions exactly in FP32 and BF16 and preserves causality after perturbing the
 new blocks. It is an untrained architecture candidate, pending causal-oracle
 evidence and actual-answer validation.
+
+## Contextual donor plus shallow native anchor
+
+`inkling_hybrid_anchor_fit` trains a distinct all-position affine map from native
+Small5 K/V, contextual Mini11 K/V, and the current/previous Mini embeddings. Unlike
+the Small5 plus embedding-only candidate, Mini11 already incorporates the first
+global attention computation. This candidate requires **genuine Mini12 execution**
+and a matching depth12 six-state base checkpoint. The runtime rejects Mini6.
+
+The initial fit uses 21 real-text training documents with 1,024 deterministic
+positions per document, and six separate calibration documents with 512 positions.
+It selects ridge strength using calibration state error; generated-answer quality
+and full end-to-end latency remain independent gates. The membership reader accepts
+a larger explicitly split corpus only when source, context and full-input hashes
+remain disjoint. No benchmark answer labels enter fitting.
+
+The diagnostic runtime first reuses the verified native Small5 overlay and then
+overwrites its provisional late global banks with the hybrid prediction. This
+extra temporary work is intentional for initial correctness and must be counted
+in timing. It is not an optimized serving implementation. CPU tests establish
+the feature order, rejection of overlapping split identities, correct all-position
+state writes, preservation of the native opening and untouched state groups, and
+rejection of a six-visit donor.
+
+The real-text Small17 softmax fine-tune also completed: calibration objective
+0.9163→0.8274. Candidate `aux17-realtext-attention-v1` has attention weight SHA
+`406e3a4007746f94395aa728dd90e64ce61df6a380930d44a710db1963e71a70`.
+Its original Small17 runtime and affine base are unchanged; actual QA is pending.
