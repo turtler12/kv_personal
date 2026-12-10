@@ -192,8 +192,8 @@
           }
         }
       ],
-      "fastest_exact_prompt_native": null,
-      "speedup": null,
+      "fastest_exact_prompt_native": "native-long-recovery/native-1048575-c8192",
+      "speedup": 15.83090060486914,
       "sample_note": "single measured request; no confidence interval"
     },
     {
@@ -387,8 +387,8 @@
           }
         }
       ],
-      "fastest_exact_prompt_native": null,
-      "speedup": null,
+      "fastest_exact_prompt_native": "native-long-recovery/native-1048575-c8192",
+      "speedup": 10.334055653690632,
       "sample_note": "single measured request; no confidence interval"
     },
     {
@@ -972,8 +972,8 @@
           }
         }
       ],
-      "fastest_exact_prompt_native": null,
-      "speedup": null,
+      "fastest_exact_prompt_native": "native-long-recovery/native-524288-c8192",
+      "speedup": 11.900207604303796,
       "sample_note": "single measured request; no confidence interval"
     },
     {
@@ -1167,8 +1167,8 @@
           }
         }
       ],
-      "fastest_exact_prompt_native": null,
-      "speedup": null,
+      "fastest_exact_prompt_native": "native-long-recovery/native-524288-c8192",
+      "speedup": 7.498209768321034,
       "sample_note": "single measured request; no confidence interval"
     },
     {
@@ -4142,6 +4142,122 @@
       "sample_note": "measured trials"
     },
     {
+      "run": "native-long-recovery/native-1048575-c8192",
+      "arm": "native-full",
+      "original_tokens": 1048575,
+      "identity": "native",
+      "native_suffix": null,
+      "small_native_prefix": null,
+      "host": "209.20.157.40",
+      "n": 1,
+      "median_seconds": 117.05528951436281,
+      "min_seconds": 117.05528951436281,
+      "max_seconds": 117.05528951436281,
+      "representative_seconds": 117.05528951436281,
+      "representative_uid": "realtext-0-1048575-tail1024-repeat0",
+      "representative_phases_seconds": {},
+      "phase_selection": "lower middle actual total-time trial; identical to median for odd n",
+      "prompt_hashes": [
+        "a9ebc7146f711aaf9a0dc213bb30e80b52c3d45c781339c2a793beb2faf61c8b"
+      ],
+      "rows": [
+        {
+          "uid": "realtext-0-1048575-tail1024-repeat0",
+          "status": "ok",
+          "seconds": 117.05528951436281,
+          "prompt_sha256": "a9ebc7146f711aaf9a0dc213bb30e80b52c3d45c781339c2a793beb2faf61c8b",
+          "phases_seconds": {},
+          "raw": {
+            "call_seconds": 117.05528951436281,
+            "input_ids_sha256": "a9ebc7146f711aaf9a0dc213bb30e80b52c3d45c781339c2a793beb2faf61c8b",
+            "native_chunk_tokens": 8192,
+            "output_ids": [
+              158084
+            ],
+            "prompt_tokens": 1048575,
+            "role": "small",
+            "status": "ok",
+            "timing": {
+              "engine_arrival_to_first_token_ms": null,
+              "engine_timestamps_seconds": {
+                "arrival_time": null,
+                "finished_time": null,
+                "first_scheduled_time": null,
+                "first_token_time": null
+              },
+              "native_generate_call_scope": "blocking native generation including scheduler, connector I/O and one output; excludes outer audit",
+              "native_generate_call_wall_seconds": 117.05528951436281,
+              "pure_engine_prefill_ms": null,
+              "pure_engine_prefill_unavailable_reason": "no isolated uncached prefill counter or kernel interval exported by this direct LLM path"
+            },
+            "tp": 8,
+            "uid": "realtext-0-1048575-tail1024-repeat0"
+          }
+        }
+      ],
+      "fastest_exact_prompt_native": "native-long-recovery/native-1048575-c8192",
+      "speedup": 1.0,
+      "sample_note": "single measured request; no confidence interval"
+    },
+    {
+      "run": "native-long-recovery/native-524288-c8192",
+      "arm": "native-full",
+      "original_tokens": 524288,
+      "identity": "native",
+      "native_suffix": null,
+      "small_native_prefix": null,
+      "host": "209.20.157.40",
+      "n": 1,
+      "median_seconds": 35.791213147342205,
+      "min_seconds": 35.791213147342205,
+      "max_seconds": 35.791213147342205,
+      "representative_seconds": 35.791213147342205,
+      "representative_uid": "realtext-0-524288-tail1024-repeat0",
+      "representative_phases_seconds": {},
+      "phase_selection": "lower middle actual total-time trial; identical to median for odd n",
+      "prompt_hashes": [
+        "11fbe27148484873500fc98f2bf5b57b5fc982c9b542ed75f751555ebeccf799"
+      ],
+      "rows": [
+        {
+          "uid": "realtext-0-524288-tail1024-repeat0",
+          "status": "ok",
+          "seconds": 35.791213147342205,
+          "prompt_sha256": "11fbe27148484873500fc98f2bf5b57b5fc982c9b542ed75f751555ebeccf799",
+          "phases_seconds": {},
+          "raw": {
+            "call_seconds": 35.791213147342205,
+            "input_ids_sha256": "11fbe27148484873500fc98f2bf5b57b5fc982c9b542ed75f751555ebeccf799",
+            "native_chunk_tokens": 8192,
+            "output_ids": [
+              68014
+            ],
+            "prompt_tokens": 524288,
+            "role": "small",
+            "status": "ok",
+            "timing": {
+              "engine_arrival_to_first_token_ms": null,
+              "engine_timestamps_seconds": {
+                "arrival_time": null,
+                "finished_time": null,
+                "first_scheduled_time": null,
+                "first_token_time": null
+              },
+              "native_generate_call_scope": "blocking native generation including scheduler, connector I/O and one output; excludes outer audit",
+              "native_generate_call_wall_seconds": 35.791213147342205,
+              "pure_engine_prefill_ms": null,
+              "pure_engine_prefill_unavailable_reason": "no isolated uncached prefill counter or kernel interval exported by this direct LLM path"
+            },
+            "tp": 8,
+            "uid": "realtext-0-524288-tail1024-repeat0"
+          }
+        }
+      ],
+      "fastest_exact_prompt_native": "native-long-recovery/native-524288-c8192",
+      "speedup": 1.0,
+      "sample_note": "single measured request; no confidence interval"
+    },
+    {
       "run": "compact-grid/native-floor-131072-c8192",
       "arm": "native-full",
       "original_tokens": 131072,
@@ -5313,6 +5429,32 @@
       "scope": "native synchronous generate to one returned token; no capture or transfer; 262144-token runtime warmup"
     },
     {
+      "run": "native-long-recovery/native-1048575-c8192",
+      "warmup": {
+        "included_in_measured_calls": false,
+        "input_ids_sha256": "a9ebc7146f711aaf9a0dc213bb30e80b52c3d45c781339c2a793beb2faf61c8b",
+        "prefix_caching": false,
+        "requested_tokens": 1048575,
+        "seconds": 117.94128668494523,
+        "tokens": 1048575
+      },
+      "scheduling": 8192,
+      "scope": "native synchronous generate to one returned token; no capture or transfer; 1048575-token runtime warmup"
+    },
+    {
+      "run": "native-long-recovery/native-524288-c8192",
+      "warmup": {
+        "included_in_measured_calls": false,
+        "input_ids_sha256": "11fbe27148484873500fc98f2bf5b57b5fc982c9b542ed75f751555ebeccf799",
+        "prefix_caching": false,
+        "requested_tokens": 524288,
+        "seconds": 35.82990307547152,
+        "tokens": 524288
+      },
+      "scheduling": 8192,
+      "scope": "native synchronous generate to one returned token; no capture or transfer; 524288-token runtime warmup"
+    },
+    {
       "run": "compact-grid/native-floor-131072-c8192",
       "warmup": null,
       "scheduling": 8192,
@@ -5430,6 +5572,33 @@
       "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-true-streamed/results/length-65536-tail-4/summary.json",
       "sha256": "cba4f4b874d8245ba251473f4a57c7022503d083f2ef05273df2d1c60c604072",
       "complete": true
+    },
+    {
+      "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/native-long-recovery/ticket.json",
+      "sha256": "3d329b7889572fbfb7b4ee4f796afc9a0feea1cbc8d47e3105c7ffe6b2cdafb4",
+      "host": "209.20.157.40"
+    },
+    {
+      "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/native-long-recovery/gpu-released.json",
+      "sha256": "e918f9dd08dab123045ed5699cd34bf7ec9b1354975ec5b0a76582bfa86967bd",
+      "release": {
+        "reason": "completed native overnight recovery",
+        "started": 1796920744.3251536,
+        "ended": 1796921241.7133415,
+        "ticket_sha256": "3d329b7889572fbfb7b4ee4f796afc9a0feea1cbc8d47e3105c7ffe6b2cdafb4",
+        "grant_sha256": "dfc2db4c57c3a69bc9a20de8cd36ae9d0fb84cd3778d88db4cf78f21e8d84e47",
+        "gpu_pids": []
+      }
+    },
+    {
+      "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/native-long-recovery/results/native-1048575-c8192/summary.json",
+      "sha256": "2d6d35e5bf94945049a6f14338c57f1a8f91e458ba24a56c37ad64f46e93870d",
+      "complete": null
+    },
+    {
+      "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/native-long-recovery/results/native-524288-c8192/summary.json",
+      "sha256": "866e82fa055a7fa8eb9af98955ad2e866d0f9a15b0c7aaa98266ecc0d30f5e8d",
+      "complete": null
     },
     {
       "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-grid/compact-ticket.json",
