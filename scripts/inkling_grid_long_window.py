@@ -195,7 +195,7 @@ def run(root):
     ticket, grant = read(root / "ticket.json"), read(root / "lease.json")
     assert grant["granted_by"] in {"root", "floor_timing"} and grant["owner"] == "fast_transfer"
     assert grant["host"] == "209.20.157.40" and grant["ticket_sha256"] == sha(root / "ticket.json")
-    deadline = min(grant["deadline"], GLOBAL_STOP)
+    deadline = min(grant["deadline"], time.time() + 60 * ticket["max_minutes"], GLOBAL_STOP)
     assert 0 <= time.time() - grant["granted_at"] < 600 and deadline - time.time() >= 600
     assert not (root / "started.json").exists() and not gpu_pids()
     for path, expected in ticket["files"].items():
