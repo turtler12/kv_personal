@@ -34,6 +34,14 @@ def frozen_job(root, part):
         digest(identity) == config["candidate_digest"] and identity == prepared["candidate"],
         "compact candidate changed",
     )
+    if prepared.get("projection_equivalence_sha256"):
+        proof_path = root / "projection-equivalence.json"
+        require(sha(proof_path) == prepared["projection_equivalence_sha256"], "staged projection equivalence changed")
+        proof = read(proof_path)
+        require(
+            proof["exact_equal"] and proof["target_index_sha256"] == config["mapper_policy"]["train_weights_sha256"],
+            "projection proof targets another mapper",
+        )
     folder = root / part["directory"]
     require(
         all(sha(folder / name) == checksum for name, checksum in part["files"].items()), "compact staged inputs changed"
@@ -144,7 +152,7 @@ def archive_queue(root):
     remote = config["archive_remote"].rstrip("/")
     rclone = config.get("rclone", "rclone")
     # Prepared config is the root of each per-job provenance chain.
-    for name in ("config.json", "prepared.json", "route-manifest.json"):
+    for name in ("config.json", "prepared.json", "route-manifest.json", "projection-equivalence.json"):
         path = root / name
         if path.exists():
             subprocess.run([rclone, "copyto", str(path), remote + "/" + name], check=True)

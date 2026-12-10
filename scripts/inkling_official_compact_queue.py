@@ -44,6 +44,13 @@ def candidate_identity(config):
             metadata["complete"] and sha(path.parent / "weights.pt") == metadata["weights_sha256"],
             "compact weights changed",
         )
+    if config.get("projection_equivalence"):
+        require(weight_index is not None, "projection reuse requires a learned compact mapper")
+        from kvt_vllm.inkling_projection_equivalence import validate as validate_projection
+
+        proof = Path(config["projection_equivalence"])
+        require(sha(proof) == config["projection_equivalence_sha256"], "projection equivalence file changed")
+        validate_projection(config["projection_source_index"], config["weights_index"], read(proof))
     return identity
 
 
@@ -113,10 +120,22 @@ def check_capture_manifest(config, source, physical, mapping, manifest, verify_f
             manifest["source_evaluation_only"] and manifest["small_full_original_prefill"] is False,
             "official compact capture must not prefill full original Small",
         )
-        require(
-            manifest["checkpoint_index_sha256"] == config["mapper_policy"]["train_weights_sha256"],
-            "compact projected source uses another checkpoint",
-        )
+        captured_index = manifest["checkpoint_index_sha256"]
+        target_index = config["mapper_policy"]["train_weights_sha256"]
+        if captured_index != target_index:
+            require(
+                bool(config.get("projection_equivalence")),
+                "compact projected source uses another checkpoint without exact projection proof",
+            )
+            from kvt_vllm.inkling_projection_equivalence import validate as validate_projection
+
+            proof_path = Path(config["projection_equivalence"])
+            require(sha(proof_path) == config["projection_equivalence_sha256"], "projection equivalence file changed")
+            proof = validate_projection(config["projection_source_index"], config["weights_index"], read(proof_path))
+            require(
+                proof["source_index_sha256"] == captured_index and proof["target_index_sha256"] == target_index,
+                "projection equivalence describes different capture or mapper",
+            )
     records = {r["uid"]: r for r in manifest["records"]}
     required = {j["uid"] for j in physical["items"] if mapping["items"][j["uid"]].get("route") != "native_small"}
     require(
@@ -212,6 +231,8 @@ def stage(config_path, output):
     common = output / "small"
     common.mkdir(parents=True)
     save(output / "config.json", config)
+    if config.get("projection_equivalence"):
+        save(output / "projection-equivalence.json", read(config["projection_equivalence"]))
     if membership is not None:
         save(output / "route-manifest.json", routes)
     rows, seen, total, geometry = [], set(), 0, None
@@ -328,6 +349,9 @@ def stage(config_path, output):
             jobs=rows,
             code_pins=code_pins(),
             target_cache_bytes=total,
+            projection_equivalence_sha256=sha(output / "projection-equivalence.json")
+            if config.get("projection_equivalence")
+            else None,
             route_manifest_sha256=sha(output / "route-manifest.json") if membership is not None else None,
             engine_config_sha256=sha(Path(config["engine_config"])),
         ),
@@ -343,6 +367,11 @@ def validate(output):
         "compact runtime changed",
     )
     require(sha(Path(config["engine_config"])) == prepared["engine_config_sha256"], "compact engine config changed")
+    if prepared.get("projection_equivalence_sha256"):
+        require(
+            sha(output / "projection-equivalence.json") == prepared["projection_equivalence_sha256"],
+            "staged projection proof changed",
+        )
     if prepared.get("route_manifest_sha256"):
         require(
             sha(output / "route-manifest.json") == prepared["route_manifest_sha256"], "staged compact routes changed"

@@ -20,6 +20,8 @@ Each row preserves:
 - For learned transfer, actual eight-rank Mini capture depth/token receipts, projected feature references, compressed native Small capture receipts, and the resulting eight target rank hashes. Official compact captures require Mini6 on the full prefix and no full-original Small prefill. Development can explicitly retain an actual Mini48 reference capture.
 - Every generated response or forced-choice likelihood, actual load receipts, raw output tokens/text, score and official scorer evidence.
 
+Projected Mini features may be reused by another fitted mapper only with `inkling_projection_equivalence.evidence(source_index, target_index)`: both actual weight files and indices are pinned, and projection shape, dtype and contiguous bytes must be identical. The capture retains its original checkpoint identity. The separate receipt is validated and archived; approximate projection matches are rejected.
+
 The existing full-position collector remains unchanged and rejects shortened input identities. The compact collector validates physical inputs separately, then joins native controls on the original full identity. Native-only cached answers are reused only when their declared route and original generation batch peers are also native. All 100 DevEval rows are decoded freshly to preserve mixed native/compact batch peers.
 
 ## Execution
