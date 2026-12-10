@@ -55,22 +55,23 @@ def ready(port, deadline, root, role):
 
 def run(a):
     root = a.root.resolve()
+    data = (a.data_root or root).resolve()
     assert (root / "LEASE_GRANTED").exists(), "explicit host handoff marker required"
     assert not processes(), "another GPU workload is still running"
     pins = json.loads((root / "runtime-manifest.json").read_text())
     for rel, sha in pins["files"].items():
         assert hashlib.sha256((root / rel).read_bytes()).hexdigest() == sha, rel
     stamp = str(int(time.time()))
-    dev_plan = root / "tail1024-plan.json"
+    dev_plan = data / "tail1024-plan.json"
     combined = dev_plan.exists()
     owner = a.owner
-    hidden = combined and (root / "hidden5-request.json").exists()
+    hidden = combined and (data / "hidden5-request.json").exists()
     started = time.time()
     deadline = min(started + (1200 if combined else 900), a.until or float("inf"))
     if deadline - started < 150:
         raise RuntimeError("insufficient lease for teacher startup")
     (root / "gpu-released.json").unlink(missing_ok=True)
-    store = "/dev/shm/" + root.name
+    store = "/dev/shm/" + data.name
     common = [
         *DOCKER,
         "run",
@@ -90,7 +91,7 @@ def run(a):
         "-v",
         f"{root / 'code'}:/work:ro",
         "-v",
-        f"{root}:/result",
+        f"{data}:/result",
         "-v",
         f"{root}:{root}",
         "-v",
@@ -102,6 +103,8 @@ def run(a):
         "--gpus",
         "all",
     ]
+    if data != root:
+        common += ["-v", f"{data}:{data}"]
     watchdog = subprocess.Popen(
         [sys.executable, __file__, "--root", str(root), "--guard", str(deadline), "--owner", owner],
         start_new_session=True,
@@ -193,7 +196,7 @@ def run(a):
                     "--plan",
                     "/result/inputs/capture-plan.json",
                     "--output",
-                    "/result/hidden5-gate.json",
+                    str(root / "hidden5-gate.json"),
                 ]
                 if hidden_failure is None:
                     try:
@@ -216,7 +219,7 @@ def run(a):
                     write(root / "small-fallback-command.json", fallback)
                     subprocess.run(fallback, check=True, timeout=30)
                     ready(port, min(deadline - 90, time.time() + 300), root, role)
-        previous_export = root / "dev12-exports" / "summary.json"
+        previous_export = data / "dev12-exports" / "summary.json"
         reuse_export = False
         if combined and previous_export.is_file():
             prev = json.loads(previous_export.read_text())
@@ -247,7 +250,7 @@ def run(a):
                 "--directory",
                 store,
                 "--output",
-                str(root / "dev12-exports"),
+                str(data / "dev12-exports"),
                 "--mini-port",
                 str(a.mini_port),
                 "--small-port",
@@ -294,7 +297,9 @@ def run(a):
             cmd.append("--capture-hidden")
         if a.periodic_aux:
             cmd.append("--periodic-aux")
-        if (root / "oracle4-plan.json").exists():
+        if (root / "resume-contract.json").is_file():
+            cmd.extend(["--resume-contract", str(root / "resume-contract.json")])
+        if (data / "oracle4-plan.json").exists():
             cmd.extend(["--oracle-plan", "/result/oracle4-plan.json"])
         write(root / "capture-command.json", cmd)
         with (root / "capture.log").open("a") as log:
@@ -323,6 +328,7 @@ def run(a):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, required=True)
+    p.add_argument("--data-root", type=Path, help="Continue an existing corpus with independent attempt metadata")
     p.add_argument("--models", type=Path, default=Path("/home/ubuntu/inkling-mini-day1/models"))
     p.add_argument("--cache", type=Path, default=Path("/home/ubuntu/inkling-mini-day1/kernel-cache"))
     p.add_argument("--mini-port", type=int, default=19640)

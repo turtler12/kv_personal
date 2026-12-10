@@ -136,6 +136,31 @@ def run(args):
         },
     )
     index = json.loads(path.read_text()) if path.exists() else dict(design=design, docs=[], complete=False)
+    overrides = {}
+    if getattr(args, "resume_contract", None):
+        contract = json.loads(args.resume_contract.read_text())
+        assert path.is_file() and not index["complete"] and file_digest(path) == contract["previous_manifest_sha256"]
+        old = index["design"]
+        assert digest(old) == contract["previous_design_sha256"]
+        assert {k: v for k, v in old.items() if k != "source_sha256"} == {
+            k: v for k, v in design.items() if k != "source_sha256"
+        }
+        assert len(index["docs"]) == contract["previous_documents"]
+        overrides = contract["query_positions_by_uid"]
+        pending = {j["uid"]: j for j in plan["items"] if j["uid"] not in {d["id"] for d in index["docs"]}}
+        for uid, rule in overrides.items():
+            job = pending[uid]
+            assert job["boundary"]["input_ids_sha256"] == rule["input_ids_sha256"]
+            assert len(rule["positions"]) == 32 and rule["positions"] == sorted(set(rule["positions"]))
+            assert (
+                job["prefix_length"]
+                <= min(rule["positions"])
+                <= max(rule["positions"])
+                < len(job["boundary"]["input_ids"])
+            )
+        index.setdefault("capture_continuations", []).append(dict(previous_design=old, resume_contract=contract))
+        design["query_positions"] += "; explicit per-UID exceptions in capture_continuations"
+        index["design"] = design
     assert index["design"] == design
     deployment = dict(mini=mini.metadata, small=small.metadata)
     if deployment not in index.setdefault("deployments", []):
@@ -169,6 +194,8 @@ def run(args):
                 dense_capture(dense, donor, teacher, job)
                 ids = job["boundary"]["input_ids"]
                 positions = list(range(max(job["prefix_length"], len(ids) - 32), len(ids)))
+                if uid in overrides:
+                    positions = overrides[uid]["positions"]
                 audit["queries"] = small.call(
                     "/teacher-queries",
                     dict(
@@ -212,6 +239,7 @@ def run(args):
                         dict(file=str((archived / q["file"]).relative_to(args.output)), sha256=q["sha256"])
                         for q in query_files
                     ],
+                    query_positions=positions,
                     seconds=time.perf_counter() - started,
                     deployments={
                         role: client.metadata["deployment_sha256"]
@@ -268,5 +296,6 @@ if __name__ == "__main__":
     parser.add_argument("--samples", type=int, default=768)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--oracle-plan", type=Path)
+    parser.add_argument("--resume-contract", type=Path)
     parser.add_argument("--stop-at", type=float, help="UTC epoch; do not begin another document after this time")
     run(parser.parse_args())
