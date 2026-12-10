@@ -10,7 +10,7 @@ from kvt_vllm.inkling_worker import _require
 
 def window_plan(plan, window=1024, fraction=0.75, per_eval=8):
     check_plan(plan)
-    _require(plan["kind"] == "quality" and window > 0 and 0 < fraction < 1 and per_eval > 0, "invalid repair policy")
+    _require(plan["kind"] == "quality" and window >= 0 and 0 < fraction < 1 and per_eval > 0, "invalid repair policy")
     jobs = []
     counts = {}
     for job in plan["items"]:
@@ -21,7 +21,7 @@ def window_plan(plan, window=1024, fraction=0.75, per_eval=8):
             continue
         length = old["mapped_context_tokens"]
         n = min(window, int(length * fraction))
-        _require(0 < n < length, "repair needs native and genuinely mapped document tokens")
+        _require(0 <= n < length, "repair must leave genuinely mapped document tokens")
         new = dict(old, mapped_context_tokens=length - n, native_suffix_tokens=old["native_suffix_tokens"] + n)
         row = _job(uid, new, job["generation"], item_id=job["item_id"], messages=job["messages"])
         row["repair"] = {
@@ -48,7 +48,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--plan", type=Path, required=True)
     p.add_argument("--directory", type=Path, required=True)
-    p.add_argument("--window", type=int, default=1024)
+    p.add_argument(
+        "--window", type=int, default=1024, help="Maximum document-tail tokens for Small; 0 maps the whole document"
+    )
     p.add_argument("--fraction", type=float, default=0.75)
     p.add_argument("--per-eval", type=int, default=8)
     a = p.parse_args()
