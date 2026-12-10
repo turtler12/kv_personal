@@ -160,6 +160,8 @@ def run(a):
                     artifact = "blocks-" + nonce
                     row = dict(
                         uid=job["uid"],
+                        nonce=nonce,
+                        prefix_caching=False,
                         mode=mode,
                         original_tokens=len(ids),
                         original_input_ids_sha256=digest(ids),
