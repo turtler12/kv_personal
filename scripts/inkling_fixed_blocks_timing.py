@@ -143,6 +143,7 @@ def run(a):
             continue
         label = "blocks-" + mode
         case = a.output / label
+        (case / label).mkdir(parents=True, exist_ok=False)
         atomic_write(case / "plan.json", plan)
         atomic_write(case / label / "plan.json", plan)
         atomic_write(case / label / "variant.json", dict(recipe={**recipe, "mode": mode}))

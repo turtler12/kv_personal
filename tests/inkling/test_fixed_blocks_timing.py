@@ -195,3 +195,127 @@ def test_native_block_service_preserves_each_prompt_and_all_rank_receipts(monkey
     result = service.request("/blocks-capture", dict(deployment_sha256="frozen", blocks=jobs), None)
     assert result["batch"] == 2 and all(a.closed for a in opened)
     assert all([r["rank"] for r in block["rank_receipts"]] == list(range(8)) for block in result["blocks"])
+
+
+def test_driver_runs_native_and_both_block_arms_with_fresh_requests(monkeypatch, tmp_path):
+    import json
+    import os
+    from types import SimpleNamespace
+
+    from kvt_vllm import inkling_pilot as pilot
+    from kvt_vllm.inkling_transfer import digest
+    from scripts import inkling_fixed_blocks_timing as runner
+
+    ids = list(range(101))
+    boundary = dict(
+        input_ids=ids,
+        input_ids_sha256=digest(ids),
+        native_head_tokens=12,
+        mapped_context_tokens=88,
+        native_suffix_tokens=1,
+    )
+    plan = pilot.freeze_plan(dict(kind="latency", items=[pilot._job("fixture", boundary, dict(max_tokens=1))]))
+    plan_file = tmp_path / "plan.json"
+    plan_file.write_text(json.dumps(plan))
+    checkpoint = tmp_path / "checkpoint"
+    checkpoint.mkdir()
+    (checkpoint / "index.json").write_text("{}")
+    directory = tmp_path / "store"
+    for role in ("mini", "small"):
+        (directory / role).mkdir(parents=True)
+    arenas, requests, calls = {}, [], []
+
+    class Arena:
+        def __init__(self, path, source_ids):
+            self.directory = path
+            path.mkdir(parents=True)
+            self.config = dict(length=len(source_ids))
+            self.published = []
+            arenas[path.name] = self
+
+        @classmethod
+        def from_deployments(cls, path, mini, small, source_ids):
+            return cls(path, source_ids)
+
+        def claim(self, role, rank):
+            assert role == "target"
+
+        def publish(self, role, rank, request):
+            assert role == "target"
+            self.published.append(rank)
+
+        def close(self):
+            assert self.directory.exists()
+
+    class Client:
+        def __init__(self, port):
+            self.role = "mini" if port == 1 else "small"
+            self.metadata = dict(
+                hostname=os.uname().nodename,
+                scope=runner.SCOPE,
+                implementation_sha256="frozen",
+                settings=dict(enable_prefix_caching=False, max_num_batched_tokens=8192 if port == 1 else 2048),
+            )
+
+        def call(self, route, body):
+            calls.append((self.role, route))
+            if route == "/capture":
+                return dict(donor_step_trace=[dict(visits=6)])
+            if route == "/blocks-capture":
+                return dict(blocks=[dict(input_ids_sha256=digest(j["input_ids"])) for j in body["blocks"]])
+            assert route == "/begin"
+            return {}
+
+        def generate(self, body, callback):
+            requests.append(body)
+            if "artifact" in body:
+                assert arenas[body["artifact"]].published == list(range(8))
+            callback([7])
+            return dict(
+                token_ids=[7],
+                original_prompt_tokens=len(ids),
+                injected_tokens=body.get("prefix_length", 0),
+                load_receipts=[dict(rank=r) for r in range(8)] if "artifact" in body else [],
+            )
+
+    class Mapper:
+        bytes = 32
+
+        def __init__(self, *args):
+            pass
+
+        def apply(self, arena, partition, head, mode):
+            assert mode == "half" and head == 12
+            return dict(global_maps=16)
+
+    monkeypatch.setattr(runner, "Client", Client)
+    monkeypatch.setattr(runner, "GlobalMaps", Mapper)
+    monkeypatch.setattr(runner, "DeviceArena", Arena)
+    monkeypatch.setattr(runner, "capture_arena", lambda path, meta, ids: Arena(path, ids))
+    monkeypatch.setattr(runner, "overlay_block", lambda *args: None)
+    monkeypatch.setattr(runner, "implementation_digest", lambda: "frozen")
+    monkeypatch.setattr(runner.POOL, "clear", lambda: None)
+    args = SimpleNamespace(
+        native_batch=1,
+        threads=1,
+        mini_port=1,
+        small_port=2,
+        plan=plan_file,
+        output=tmp_path / "output",
+        checkpoint=checkpoint,
+        map_device="cpu",
+        batch_rows=8192,
+        modes=["native-small", "all-native", "half"],
+        directory=directory,
+        reference=None,
+        export=False,
+        allow_mismatch=False,
+    )
+    runner.run(args)
+    summary = json.loads((args.output / "summary.json").read_text())
+    assert summary["complete"] and len(summary["rows"]) == 3
+    assert all(row["status"] == "ok" and row["ttft_ms"] > 0 for row in summary["rows"])
+    assert len({r["nonce"] for r in requests}) == 3
+    assert calls.count(("mini", "/capture")) == 1
+    assert summary["rows"][-1]["mini_capture_ms"] >= 0
+    assert not list((directory / "mini").iterdir()) and not list((directory / "small").iterdir())
