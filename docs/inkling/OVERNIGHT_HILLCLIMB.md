@@ -187,3 +187,21 @@ The block fraction understates the text Small sees because it also reads the fix
 The LoCoMo evidence audit locates the source-annotated dialogue turns inside each rendered prompt and checks the exact Mini/Small token boundary. On **74 non-adversarial questions** for which every annotated turn was in the translated region, Mini scored **44.4**, transfer **9.5**, and Small **57.1** F1 points. The 100 questions cover ten conversations. Redundant clues can occur outside the annotated turns. [Per-question evidence spans and scores](../../../inkling-results/2026-12-10/hillclimb-official/candidates/aux17-mixed-tail1024/locomo-evidence-audit.json)
 
 For a direct comparison, the fixed compact-value route and the 17-layer route answered the *same* 100 QuALITY questions with identical native Mini and Small answer token IDs. Compact scored **57**, the 17-layer route **55**. Compact gained ten questions and lost eight. The paired difference was +2 points, with a document-bootstrap 95% interval from −6.3 to +10.2. Both remained far below native Small's 82. The compact route hit the generation cap 25 times and the 17-layer route 33 times, against once for Small. [Matched per-question comparison](../../../inkling-results/2026-12-10/hillclimb-official/candidates/compact-value-quality100/paired-vs-17-layer.json)
+
+### Letting Small refresh a fixed eighth of the global cache
+
+Mini supplies an estimate of all original-position global keys and values. Small reads the opening and the final eight tokens in each older block of 64. At those fixed positions we independently blend each Small KV head's compact and Mini-derived keys and values. All other global rows keep their Mini-derived states. The fit selects a key gain and a value gain from 0, 0.5 and 1 for each of the 64 visit/head combinations, using the 128 training documents. The 64 stored choices have no dependence on a request's question or token content.
+
+On 32 separate calibration documents, Small's actual suffix queries gave these full-attention results. Lower values are better.
+
+| Update at the fixed positions | Readout normalized squared error | Attention KL |
+| --- | ---: | ---: |
+| Original-position Mini map with refitted values | 0.16476 | 0.70167 |
+| Replace keys with compact Small keys | 0.18755 | 0.81215 |
+| Replace values with compact Small values | 0.15891 | 0.70167 |
+| Replace keys and values with compact Small states | 0.17506 | 0.81215 |
+| Learn separate key and value gains per head | **0.15229** | 0.71697 |
+| Diagnostic using full native Small K/V at those fixed positions | 0.13438 | 0.63872 |
+| Diagnostic using full native Small K/V at all the other translated positions | 0.00851 | 0.08542 |
+
+The fitted gains reduced readout error **7.6%**, with an improvement on all 32 documents. Attention divergence increased slightly. Replacing the keys outright made readout error worse on all 32. Small formed those keys after seeing a compressed history, even though we placed them at the correct original positions. Replacing just the values helped on all 32. The two diagnostic controls used full native Small to locate the remaining error. The fixed positions covered 17,451 of 140,402 older passage tokens. [Per-document values and frozen fitting objective](../../../inkling-results/2026-12-10/hillclimb/anchor-refresh/held.json) · [Fitting code](../../scripts/inkling_anchor_refresh_fit.py) · [Cache assembly](../../scripts/inkling_anchor_refresh_dev.py)
