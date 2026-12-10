@@ -40,18 +40,20 @@ def run(args):
 
             class Source:
                 def __init__(self, value):
-                    self.raw = value
+                    self.columns = [value[:, i * 128:(i + 1) * 128].contiguous() for i in range(16)]
+                    self.columns.append(value[:, 2048:].contiguous())
+                    torch.cuda.synchronize(value.device)
 
                 def ready(self, role, rank=0):
                     assert role in {"source", "embeddings"}
 
                 def tensor(self, name):
                     if name == "embeddings":
-                        return self.raw[:, 2048:].contiguous()
+                        return self.columns[-1]
                     _, rank, visit, state = name.split("/")
                     assert visit == "5"
                     column = int(rank) + 8 * (state == "cached_v")
-                    return self.raw[:, column * 128:(column + 1) * 128].contiguous()
+                    return self.columns[column]
 
             streamed = project_source_cpu_streamed(Source(raw), weight)
             cells = {}
