@@ -60,7 +60,7 @@ def load(root):
                 key = (run, 'native-floor', r['prompt_tokens'], 'warmed runtime')
                 groups[key].append(dict(uid=r['uid'], status=r['status'], seconds=r['call_seconds'],
                     prompt_sha256=r['input_ids_sha256'], phases_seconds={}, raw=r,
-                    measurement_scope=summary['scope']))
+                    measurement_scope=('EARLIER same-host text-only native; ' if run.startswith('prior-') else 'FRESH window2 native; ') + summary['scope']))
             continue
         execution = summary.get('execution_recipe', {})
         for r in summary.get('records', []):
@@ -88,6 +88,11 @@ def load(root):
         audits.append(dict(run=path.parent.name, path=str(path), sha256=file_sha(path), proof=read(path)))
     cells = [dict(run=k[0], arm=k[1], prompt_tokens=k[2], mode=k[3], **aggregate(v))
              for k, v in groups.items()]
+    for c in cells:
+        if c['n'] == 1 and c['mode'] == 'cold prompt':
+            c['mode'] = 'first use'
+    measured_lengths = {c['prompt_tokens'] for c in cells if c['arm'] == 'mapped'}
+    cells = [c for c in cells if c['prompt_tokens'] in measured_lengths]
     # Only compare exact prompt multisets. Chunk/memory/runtime remain explicit in raw rows.
     for c in cells:
         if c['arm'] != 'mapped':
@@ -98,7 +103,7 @@ def load(root):
                 and n['prompt_hashes']==c['prompt_hashes']]
         c['paired_native_speedup'] = paired[0]['median_seconds']/c['median_seconds'] if paired else None
         c['fastest_native_speedup'] = min(n['median_seconds'] for n in fast)/c['median_seconds'] if fast else None
-    return dict(scope='measured window2 only; no extrapolation', cells=cells,
+    return dict(scope='measured window2 plus explicitly labeled earlier exact-hash native controls; no extrapolation', cells=cells,
                 quality=quality, audits=audits, errors=errors, sources=sources)
 
 
@@ -108,7 +113,9 @@ def evidence_label(data, cell):
     run = cell['run']
     gate = ('nominee-drift-c8192' if 'c8192' in run else
             'shallow-overlay-gate' if run.startswith('shallow') else 'nominee-gate')
-    audit = next((a['proof'] for a in data['audits'] if a['run'] == gate), None)
+    matches = [a for a in data['audits'] if a['run'] == gate or a['run'].startswith(gate+'-v')]
+    matches.sort(key=lambda a: (bool(a['proof'].get('complete')), a['run']), reverse=True)
+    audit = matches[0]['proof'] if matches else None
     if audit is None:
         return 'parity receipt unavailable'
     exact = audit.get('complete') and all(
@@ -126,9 +133,16 @@ def label(cell):
     run, arm = cell['run'], cell['arm']
     if arm == 'native-floor':
         return 'Native Small direct · best tested scheduling'
+    settings = cell['rows'][0].get('execution', {}).get('small', {}).get('settings', {})
+    chunk = settings.get('max_num_batched_tokens')
+    schedule = f'{chunk//1024}K chunk' if chunk else 'unknown chunk'
     if arm == 'native-small':
-        return 'Native Small HTTP · ' + run
-    return run + (' · ' + cell['mode'] if 'reuse' in run else '')
+        return 'Native Small HTTP · ' + schedule
+    recipe = cell['rows'][0].get('recipe') or {}
+    anchor = recipe.get('auxiliary_anchor_visit', '?')
+    tail = recipe.get('document_tail', '?')
+    source = 'Bounded Mini (diagnostic)' if run.startswith('shallow') else 'Mini6'
+    return f'{source} + Small{anchor} · tail{tail} · {schedule}'
 
 
 def render(data, output):
@@ -146,16 +160,21 @@ def render(data, output):
     series = defaultdict(list)
     for c in cells:
         # Explicitly keep one-time setup separate from repeatable runtime measurements.
-        if c['mode'] == 'first use':
+        if c['mode'] == 'first use' or 'opening-reuse' in c['run']:
             continue
         if c['arm'] == 'native-small' and (not c['run'].startswith('nominee-')
                 or not c['run'].endswith('-n3')):
             continue
+        if c['arm'] == 'native-floor':
+            controls = [v for v in cells if v['arm']=='native-floor' and v['prompt_tokens']==c['prompt_tokens']]
+            if c is not min(controls, key=lambda v: v['median_seconds']):
+                continue
         # Consolidate length-specific IDs only for equivalent nominated settings.
         name = label(c)
         for n in (32768, 65536, 131072, 262144, 524288, 1048575):
             name = name.replace('-'+str(n)+'-n3', '')
         series[name].append(c)
+    annotations = defaultdict(list)
     for i, (name, values) in enumerate(series.items()):
         values = sorted(values, key=lambda c: c['prompt_tokens'])
         native = values[0]['arm'] != 'mapped'
@@ -164,15 +183,27 @@ def render(data, output):
                      [c['median_seconds'] for c in values], 's--' if native else 'o-',
                      label=name, color=color, linewidth=1.7)
         for c in values:
+            annotations[c['prompt_tokens']/1024].append(c)
+    ymax = max(c['median_seconds'] for c in cells)*1.15
+    xs = sorted(annotations)
+    for x, points in annotations.items():
+        previous = -1
+        for c in sorted(points, key=lambda c: c['median_seconds']):
+            text_y = max(c['median_seconds']+ymax*.025, previous+ymax*.045)
+            previous = text_y
+            right = x == max(xs)
+            dx = (max(xs)-min(xs) or 10)*.008*(-1 if right else 1)
             axes[0].annotate(f"{c['median_seconds']:.3f}s (n={c['n']})",
-                (c['prompt_tokens']/1024, c['median_seconds']), xytext=(4, 6), textcoords='offset points', fontsize=8)
+                (x,c['median_seconds']), xytext=(x+dx,text_y), textcoords='data',
+                ha='right' if right else 'left', fontsize=8,
+                arrowprops=dict(arrowstyle='-', color='#aaa', linewidth=.5))
     axes[0].set(xlabel='Original prompt length (Ki tokens)', ylabel='First-token latency (seconds)',
                 title='Measured end-to-end latency · exact routes and native controls')
     axes[0].set_ylim(0, max(c['median_seconds'] for c in cells)*1.15)
     axes[0].set_xticks(sorted({c['prompt_tokens']/1024 for c in cells}))
     axes[0].grid(axis='y', alpha=.2)
     axes[0].legend(fontsize=7, loc='upper left', bbox_to_anchor=(1.01, 1))
-    selected = [c for c in cells if c['arm']=='mapped']
+    selected = sorted([c for c in cells if c['arm']=='mapped'], key=lambda c: (c['prompt_tokens'], c['run'], c['mode']))
     ticks = []
     for x, c in enumerate(selected):
         bottom = 0
@@ -183,7 +214,7 @@ def render(data, output):
             bottom += value
         axes[1].annotate(f"{c['representative_seconds']:.3f}s", (x,bottom),
                          ha='center', xytext=(0,4), textcoords='offset points', fontsize=8)
-        ticks.append(f"{c['prompt_tokens']/1024:g} Ki\n{c['run']}\n{c['mode']} · n={c['n']}")
+        ticks.append(f"{c['prompt_tokens']/1024:g} Ki\n{label(c)}\n{c['mode']} · n={c['n']}")
     axes[1].set_ylim(0, max((c['representative_seconds'] for c in selected), default=1)*1.15)
     axes[1].set_xticks(range(len(ticks)), ticks, rotation=25, ha='right', fontsize=7)
     axes[1].set(ylabel='Actual representative-trial latency (seconds)',
@@ -213,11 +244,19 @@ def render(data, output):
     text = '''<!doctype html><html lang="en"><meta charset="utf-8"><title>Measured cache-transfer latency · window2</title>
 <style>body{font:15px system-ui;margin:32px;color:#252525;max-width:1500px}img{width:100%}table{border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left;overflow-wrap:anywhere}td:nth-last-child(2){max-width:180px}p{max-width:1000px}.scroll{overflow:auto}</style>
 <h1>Measured cache-transfer latency</h1><p>All lengths are original prompt tokens. Transfer includes allocation, concurrent Mini and native Small auxiliary computation, the native opening, mapping, cache handoff, and the first Small token. Model and mapper startup are excluded. The separate n=1 feasibility run is retained. Each fresh timing client may also pay mapping compilation on its first request; all n=3 samples remain included in the reported median. Concurrent model times are counted once.</p>
-<p>Native direct-call controls exclude HTTP transport and therefore provide a stronger speed comparison. Speedups are shown only for identical prompt-hash multisets. The larger Small scheduling variant, bounded Mini variant, and opening reuse are distinct candidates; quality does not transfer automatically between them.</p>'''
+<p>Native direct-call controls exclude HTTP transport and therefore provide a stronger speed comparison. The strongest64K control and an additional128K control are earlier archived text-only runs on the same host with identical prompt hashes; their prior-run provenance is explicit. Fresh128K also completed. Fresh64K16K starts failed because the text-only loading flag was omitted; those failures have no plotted latency. Speedups are shown only for identical prompt-hash multisets. The larger Small scheduling variant, bounded Mini variant, and opening reuse are distinct candidates; quality does not transfer automatically between them.</p>'''
     text += f'<img alt="Measured total latency and additive components by original context length" src="data:image/png;base64,{image}">'
     headers = ['Run','Arm','Original tokens','Scope','n','Median seconds','Vs fastest matched native','Mini/Small chunk','Fixed document tail','Recipe SHA-256','Parity / candidate status','Timing boundary']
     text += '<div class="scroll"><table><tr>'+''.join('<th>'+h+'</th>' for h in headers)+'</tr>'+''.join(rows)+'</table></div>'
     text += '<h2>Parity and quality evidence</h2><p>Raw JSON contains complete parity audits, exact checkpoint recipes, all individual timing rows, failures, and any full-budget development answers. A cache parity audit proves state equivalence on its audited prompts; it is not a new benchmark-quality score.</p>'
+    for q in data.get('quality', []):
+        records = q['summary'].get('records', [])
+        scores = [r.get('scoring', {}).get('score') for r in records]
+        valid = [v for v in scores if isinstance(v, (int, float))]
+        if valid:
+            text += '<p>' + html.escape(q['run']) + ': full-budget development scores ' + html.escape(str(scores)) + f'; mean {sum(valid)/len(valid):.3f}. This is a small diagnostic, not the official100-per-benchmark evaluation.</p>'
+    text += '<p><a href="official-hillclimb-current.html">Separate official quality report</a></p>'
+    text += '<p>' + ' · '.join(f'<a href="{html.escape(output.with_suffix(ext).name)}">{title}</a>' for ext, title in [('.json', 'Raw timing and audit JSON'), ('.png', 'PNG'), ('.svg', 'SVG')]) + '</p>'
     text += '<p>Archive status: '+html.escape(str(data.get('archive_status','not supplied')))+'</p></html>'
     output.with_suffix('.html').write_text(text)
 
@@ -229,6 +268,7 @@ def main():
     a = p.parse_args()
     data = load(a.root)
     receipt = a.root/'archive-receipt.json'
+    data['prior_native_provenance'] = read(a.root/'prior-native-control-provenance.json') if (a.root/'prior-native-control-provenance.json').exists() else []
     data['archive_status'] = read(receipt) if receipt.exists() else 'pending; preliminary local evidence'
     render(data, a.output)
 
