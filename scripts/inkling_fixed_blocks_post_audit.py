@@ -76,7 +76,8 @@ def run(root, reference):
             comparisons.append(dict(rank=rank, **compare(*envelopes)))
         rows.append(dict(uid=row["uid"], mode=row["mode"], recipe_sha256=row["recipe_sha256"],
                          blocks=blocks, ranks=comparisons, exact=all(r["equal"] == 288 for r in comparisons)))
-    return dict(complete=True, all_bitwise_equal=bool(rows) and all(r["exact"] for r in rows), rows=rows,
+    return dict(complete=True, source_complete=summary.get("complete", False),
+                all_bitwise_equal=summary.get("complete", False) and bool(rows) and all(r["exact"] for r in rows), rows=rows,
                 source_summary_sha256=file_digest(root / "summary.json"),
                 scope="strict saved-target bytes and TP receipt identities; not generated-answer quality")
 
