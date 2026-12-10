@@ -41,14 +41,18 @@ def projection_kind(source, choice):
     return choice
 
 
-def candidate_recipe(weight_index_sha256, source, math, projection):
-    return digest([weight_index_sha256, source, math, projection_kind(source, projection)])
+def candidate_recipe(weight_index_sha256, source, math, projection, implementation):
+    return digest([weight_index_sha256, source, math, projection_kind(source, projection), implementation])
 
 
 @torch.inference_mode()
 def run(a):
     torch.set_num_threads(a.threads)
     projection_policy = projection_kind(a.source, a.projection)
+    module = Path(__file__).parents[1] / "kvt_vllm"
+    feature_files = ["inkling_grid_feature_pool.py", "inkling_grid_memory.py",
+                     "inkling_grid_sharded.py" if a.source == "mini6" else "inkling_grid_projection_student.py"]
+    feature_implementation = {name: file_digest(module / name) for name in feature_files}
     config = read(a.config)
     small = Client(a.small_port)
     assert (
@@ -91,6 +95,7 @@ def run(a):
         client_code_sha256=file_digest(Path(__file__)),
         projection=projection_policy,
         projection_rows=512 if true_source else None,
+        feature_implementation_sha256=feature_implementation,
     )
     atomic_write(a.output / "deployment.json", setup)
     rows = []
@@ -164,7 +169,8 @@ def run(a):
                     small_native_prefix=m,
                     native_suffix=len(ids) - n,
                     original_input_ids_sha256=digest(ids),
-                    recipe=candidate_recipe(setup["weight_index_sha256"], a.source, mode, a.projection),
+                    recipe=candidate_recipe(setup["weight_index_sha256"], a.source, mode, a.projection,
+                                            digest(feature_implementation)),
                     arm=mode,
                     source=a.source,
                     projection=projection_policy,

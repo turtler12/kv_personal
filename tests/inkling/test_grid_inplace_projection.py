@@ -4,11 +4,12 @@ from scripts.inkling_grid_inplace_timing import candidate_recipe, projection_kin
 
 
 def test_provenance_distinguishes_donor_projection_and_receiver_math():
-    recipes = {candidate_recipe("same-weights", "mini6", math, projection)
+    recipes = {candidate_recipe("same-weights", "mini6", math, projection, "same-code")
                for math in ("cpu", "gpu") for projection in ("gpu", "cpu-streamed")}
     assert len(recipes) == 4
-    assert candidate_recipe("same-weights", "distilled", "cpu", "gpu") not in recipes
-    assert candidate_recipe("new-weights", "mini6", "cpu", "cpu-streamed") not in recipes
+    assert candidate_recipe("same-weights", "distilled", "cpu", "gpu", "same-code") not in recipes
+    assert candidate_recipe("new-weights", "mini6", "cpu", "cpu-streamed", "same-code") not in recipes
+    assert candidate_recipe("same-weights", "mini6", "cpu", "cpu-streamed", "new-code") not in recipes
 
 
 def test_cpu_streamed_requires_true_mini_and_distilled_label_is_explicit():
