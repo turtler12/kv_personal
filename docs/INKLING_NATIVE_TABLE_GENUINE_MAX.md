@@ -37,6 +37,27 @@ suffix. A same-host native control is required for a speed ratio; cross-host
 numbers remain explicitly unpaired. All new GPU work stops by 17:44 UTC.
 
 Verification before a GPU grant: 24 focused tests pass, lint and compilation pass,
-and the pinned image imports the new service in a CPU-only container. Full GPU
-state equivalence and maximum-context feasibility remain runtime gates. No new
-latency or answer-quality result is claimed by this document.
+and the pinned image imports the new service in a CPU-only container. Full GPU state equivalence and maximum-context feasibility were required runtime
+gates; their completed results are recorded below.
+
+## Completed measurement
+
+DeepSeek completed both mandatory canaries and both long requests, then released
+all GPUs at 17:37:13 UTC. Each canary matched 2,304/2,304 target state groups using
+`torch.equal` (numerical equality; no separate signed-zero bit audit).
+
+| Original input tokens | Genuine Mini TTFT | Same-host native Small | Speedup |
+|---:|---:|---:|---:|
+| 524,288 | 9.5748s | 35.7912s | 3.738× |
+| 1,048,575 | 21.4887s | 117.0553s | 5.447× |
+
+These are one measured request each with identical original input hashes. Native
+controls used full-context uncached warmups; this transfer ran the two short
+canaries, then max first and 512K second. Model startup is excluded on both sides;
+request preparation and the genuine Mini path are included in transfer TTFT.
+No answer quality was measured at these long lengths.
+
+Raw results: `/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/genuine-max-table-deep/`.
+Graph: `docs/inkling/figures/compact-long-speed.html`, adjacent raw JSON.
+R2: `inkling-2/mini-to-small/inkling-grid-true-max-table-20261210-deep`,
+control/plans/results read-back verified with zero differences at 17:37:23 UTC.
