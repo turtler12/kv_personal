@@ -40,14 +40,25 @@ def run(a):
         small.metadata["scope"] == "single-request-compact-global-patch-v1"
         and not small.metadata["settings"]["enable_prefix_caching"]
     )
+    true_source = a.source == "mini6"
+    mini = Client(a.mini_port) if true_source else None
+    if true_source:
+        import os
+
+        from kvt_vllm.inkling_grid_reference import load_weights
+
+        os.environ["INKLING_DONOR_VISITS"] = "6"
+        weights, _ = load_weights(Path(config["true_weights"]))
+        projection = weights["projection"].to("cuda:0")
+        assert not mini.metadata["settings"]["enable_prefix_caching"]
     student = load_student(Path(config["student"]))
     obj = torch.load(config["vocabulary"], weights_only=True, mmap=True, map_location="cpu")
     assert obj["capture"]["identity"]["model_revision"] == "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
-    table = vocabulary_entries(obj["table"], student)
+    table = None if true_source else vocabulary_entries(obj["table"], student)
     p = read(a.plan)
     check_plan(p)
     a.output.mkdir(parents=True, exist_ok=False)
-    weight_sha = file_digest(Path(config["distilled_weights"]) / "index.json")
+    weight_sha = file_digest(Path(config["true_weights" if true_source else "distilled_weights"]) / "index.json")
     assert read(Path(config["distilled_weights"]) / "index.json")["source_student_index_sha256"] == file_digest(
         Path(config["student"]) / "index.json"
     )
@@ -56,7 +67,10 @@ def run(a):
         student_sha=file_digest(Path(config["student"]) / "index.json"),
         weight_index_sha256=weight_sha,
         plan=p["plan_sha256"],
-        feature_producer="Mini vocabulary projection student",
+        feature_producer="actual Mini6 capture and GPU projection"
+        if true_source
+        else "Mini vocabulary projection student",
+        mini=mini.metadata if mini else None,
         timing="request preparation through first token, same request owns every Small cache page",
         cpu_threads=a.threads,
         client_code_sha256=file_digest(Path(__file__)),
@@ -72,8 +86,9 @@ def run(a):
                 nonce = uuid.uuid4().hex
                 gate = None
                 if a.gate:
-                    root = Path(config["native_reference" if mode == "identity" else "distilled_reference"])
-                    label = config["native_label" if mode == "identity" else "distilled_label"]
+                    producer = "true" if true_source else "distilled"
+                    root = Path(config["native_reference" if mode == "identity" else producer + "_reference"])
+                    label = config["native_label" if mode == "identity" else producer + "_label"]
                     gate = gate_files(root, label, j["uid"])
                 began = time.perf_counter()
                 short, pos = compact_ids(ids, n, h)
@@ -92,13 +107,29 @@ def run(a):
                 )
                 token = []
 
-                def first(tokens):
+                def first(tokens, token=token):
                     token.append((time.perf_counter(), tokens))
 
                 future = pool.submit(small.generate, dict(nonce=nonce, input_ids=short, inplace=req), first)
                 producer = time.perf_counter()
                 if mode != "identity":
-                    z = distilled_features(table, ids[:n], student)
+                    if true_source:
+                        from kvt_vllm.inkling_capture_only_arena import create
+                        from kvt_vllm.inkling_grid_sharded import project_source
+
+                        art = "source-" + nonce
+                        src = create(a.directory / "mini" / art, mini.metadata, ids[:n])
+                        try:
+                            proof = mini.call("/grid-mini-capture", dict(nonce=nonce, input_ids=ids[:n], artifact=art))
+                            assert len(proof["grid_feature_trace"]) == 8 and all(
+                                t["prefix_tokens"] == n and t["reference"] is False for t in proof["grid_feature_trace"]
+                            )
+                            z = project_source(src, projection)
+                        finally:
+                            src.close()
+                            shutil.rmtree(src.directory)
+                    else:
+                        z = distilled_features(table, ids[:n], student)
                     phi = feature_pool(z, pos, h)
                     publish_features(folder, req, phi)
                 ready = time.perf_counter()
@@ -115,8 +146,9 @@ def run(a):
                     small_native_prefix=m,
                     native_suffix=len(ids) - n,
                     original_input_ids_sha256=digest(ids),
-                    recipe=digest([setup["weight_index_sha256"], mode]),
+                    recipe=digest([setup["weight_index_sha256"], a.source, mode]),
                     arm=mode,
+                    source=a.source,
                     ttft_ms=(token[0][0] - began) * 1000,
                     producer_ms=(ready - producer) * 1000,
                     token=out["first_token"],
@@ -141,6 +173,8 @@ if __name__ == "__main__":
     for arg in ("config", "output", "plan", "directory"):
         p.add_argument("--" + arg, type=Path, required=True)
     p.add_argument("--small-port", type=int, default=19740)
+    p.add_argument("--mini-port", type=int, default=19741)
+    p.add_argument("--source", choices=("distilled", "mini6"), default="distilled")
     p.add_argument("--gate", action="store_true")
     p.add_argument("--arms", nargs="+", choices=("identity", "cpu", "gpu"), default=["identity", "cpu", "gpu"])
     p.add_argument("--threads", type=int, default=12)
