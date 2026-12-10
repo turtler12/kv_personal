@@ -140,8 +140,6 @@ def run(a):
                 ids = job["boundary"]["input_ids"]
                 p = job["prefix_length"]
                 h = job["boundary"]["native_head_tokens"]
-                short, pos = compact_ids(ids, p, h)
-                m = len(pos)
                 arms = list(a.arms)
                 if index % 2:
                     arms.reverse()
@@ -149,6 +147,8 @@ def run(a):
                     nonce = uuid.uuid4().hex
                     phases = {}
                     start = last = time.perf_counter()
+                    short, pos = (None, None) if arm == "native-full" else compact_ids(ids, p, h)
+                    m = len(pos) if pos is not None else 0
                     row = dict(
                         uid=job["uid"],
                         arm=arm,
@@ -157,7 +157,7 @@ def run(a):
                         prompt_tokens=len(ids),
                         original_input_ids_sha256=digest(ids),
                         original_prefix_tokens=p,
-                        compact_input_ids_sha256=digest(short),
+                        compact_input_ids_sha256=digest(short) if short is not None else None,
                         compact_prefix_tokens=m,
                         native_suffix_tokens=len(ids) - p,
                         phase_ms=phases,
@@ -169,7 +169,9 @@ def run(a):
                         now = time.perf_counter()
                         phases[name] = (now - last) * 1000
                         last = now
+                        return now
 
+                    mark("input_preparation")
                     try:
                         with ExitStack() as lifetime:
 
@@ -260,9 +262,9 @@ def run(a):
                                 body.update(artifact=art, prefix_length=m)
                                 injected = m
 
-                            def first(tokens, row=row, start=start):
-                                row.update(client_ttft_ms=(time.perf_counter() - start) * 1000, token_ids=tokens)
-                                mark("receiver_to_first_token")
+                            def first(tokens, row=row, start=start, mark=mark):
+                                now = mark("receiver_to_first_token")
+                                row.update(client_ttft_ms=(now - start) * 1000, token_ids=tokens)
 
                             terminal = small.generate(body, first)
                             _require(

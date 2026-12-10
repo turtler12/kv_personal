@@ -20,6 +20,7 @@ LABELS = {
 }
 COLORS = dict(zip(LABELS, ["#444444", "#b6b1a7", "#9aabad", "#5e896d", "#bd813f", "#17587d", "#111111"], strict=True))
 PHASES = {
+    "input_preparation": "Token IDs + fixed grid",
     "receiver_clock": "Request setup",
     "allocation": "Buffer allocation",
     "parallel_compact_and_features": "Concurrent compact Small + features",
@@ -95,6 +96,10 @@ def load(root):
         audits=audits,
         errors=errors,
         sources=sources,
+        source_proofs=[
+            dict(path=str(p), sha256=file_sha(p), proof=read(p))
+            for p in sorted((root / "results").glob("*/proof.json"))
+        ],
         note="All original prompts are hash-paired. Native floor excludes HTTP; transfer includes HTTP and all copies. "
         "The 8/64 grid changes physical positions. Distilled features use zero live Mini transformer layers; "
         "whole-vocabulary setup is excluded and documented. First-use n1 is retained separately.",
@@ -137,7 +142,7 @@ def render(data, output):
     )
     ax.grid(axis="y", color="#e8e6e1")
     ax.legend(fontsize=9, ncol=2)
-    phase_colors = ["#bcb7ac", "#e3ddcf", "#9ecadd", "#7d9eae", "#b4caaf", "#5e896d", "#17587d", "#eeeeee"]
+    phase_colors = ["#d8d3c8", "#bcb7ac", "#e3ddcf", "#9ecadd", "#7d9eae", "#b4caaf", "#5e896d", "#17587d", "#eeeeee"]
     phase_cells = [c for c in cells if c["arm"].startswith("grid-")]
     for i, c in enumerate(phase_cells):
         left = 0
@@ -180,7 +185,7 @@ def render(data, output):
         )
     image = base64.b64encode(output.with_suffix(".png").read_bytes()).decode()
     proof = [
-        dict(uid=a["row"]["uid"], arm=a["row"]["arm"], gate=a["row"]["target_gate"])
+        dict(run=a["run"], uid=a["row"]["uid"], arm=a["row"]["arm"], gate=a["row"]["target_gate"])
         for a in data["audits"]
         if "target_gate" in a["row"]
     ]
