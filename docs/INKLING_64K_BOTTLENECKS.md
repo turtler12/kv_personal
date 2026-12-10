@@ -18,6 +18,8 @@ Measured median: **2.227 s transfer versus 1.881 s tuned native**, or 0.845×. T
 | Receiver suffix through first token | 0.330 |
 | Allocation and request setup | 0.051 |
 
+The same 2K-chunk native service takes 2.851 s, so transfer is 1.28× faster against that slower control. The tuned 16K-chunk native control reverses the comparison. Increasing the auxiliary service's chunk size is a separate candidate requiring fresh state/quality validation; its cost cannot be replaced by a faster standalone timing from another schedule.
+
 Mini's call takes 0.779 s and Small's 1.623 s inside the 1.629 s concurrent interval. Therefore **0.772–0.779 s of their calls overlap**: 47.6–48.0% of Small's call, and nearly all Mini's call. This is wall-call overlap, not a GPU utilization measurement. Summing the two calls would double-count that overlap. Small still contributes approximately 0.844 s beyond the entire Mini call.
 
 Deleting the whole 75 ms map/scatter/handoff interval leaves **2.152 s** in that trial. A 3× speedup requires **0.627 s total**: another **1.525 s, or 70.9% of the remaining non-mapping time**, must disappear. Even the concurrent prefix phase alone exceeds the whole target budget by 1.002 s. Optimizing only the matrix multiplication cannot reach 3×.
