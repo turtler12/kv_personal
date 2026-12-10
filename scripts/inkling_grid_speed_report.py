@@ -89,7 +89,7 @@ def load(root):
         cell["fastest_native_speedup"] = (
             min(v["median_seconds"] for v in matched) / cell["median_seconds"] if matched else None
         )
-        cell["first_use_feasibility"] = cell["run"].endswith("-n1")
+        cell["first_use_feasibility"] = cell["run"].endswith("-n1") or cell["n"] == 1
     return dict(
         scope="measured compact-grid client TTFT; no extrapolation or quality inference",
         cells=cells,
@@ -113,8 +113,8 @@ def render(data, output):
     import matplotlib.pyplot as plt
 
     cells = [c for c in data["cells"] if not c["first_use_feasibility"]]
-    if not cells:
-        raise ValueError("no repeatable measured rows")
+    if not data["cells"]:
+        raise ValueError("no measured rows")
     output.parent.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update(
         {"font.family": "DejaVu Sans", "font.size": 11, "axes.spines.top": False, "axes.spines.right": False}
@@ -135,6 +135,22 @@ def render(data, output):
             ls="--" if arm == "native-floor" else "-",
             linewidth=2,
         )
+    sparse = [
+        c
+        for c in data["cells"]
+        if c["first_use_feasibility"]
+        and not any(r["arm"] == c["arm"] and r["prompt_tokens"] == c["prompt_tokens"] for r in cells)
+    ]
+    for i, cell in enumerate(sparse):
+        ax.scatter(
+            [cell["prompt_tokens"] / 1024],
+            [cell["median_seconds"]],
+            facecolors="white",
+            edgecolors=COLORS[cell["arm"]],
+            linewidths=2,
+            s=65,
+            label="Open markers: n=1 feasibility" if i == 0 else None,
+        )
     ax.set(
         xlabel="Original input length (Ki tokens)",
         ylabel="Time to first token (seconds)",
@@ -144,6 +160,8 @@ def render(data, output):
     ax.legend(fontsize=9, ncol=2)
     phase_colors = ["#d8d3c8", "#bcb7ac", "#e3ddcf", "#9ecadd", "#7d9eae", "#b4caaf", "#5e896d", "#17587d", "#eeeeee"]
     phase_cells = [c for c in cells if c["arm"].startswith("grid-")]
+    if not phase_cells:
+        phase_cells = [c for c in data["cells"] if c["arm"].startswith("grid-")]
     for i, c in enumerate(phase_cells):
         left = 0
         for (key, label), color in zip(PHASES.items(), phase_colors, strict=True):
