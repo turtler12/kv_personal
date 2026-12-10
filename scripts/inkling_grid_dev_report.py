@@ -25,6 +25,8 @@ NAMES = {
     "blocks-three-quarters": "Small reads three of four blocks, Mini maps the rest",
     "blocks-half": "Small reads every other block, Mini maps the rest",
     "blocks-quarter": "Small reads every fourth block, Mini maps the rest",
+    "blocks-quarter-calibrated": "Every fourth Small block, gap K/V calibrated on fixed native observations",
+    "blocks-half-calibrated": "Every other Small block, gap K/V calibrated on fixed native observations",
     "blocks-quarter-matched-readout": "Every fourth Small block, calibrated Mini keys and refitted values in the gaps",
     "anchor-refresh-matched": "Original Mini positions, learned K/V gains at fixed Small anchors",
     "grid-genuine-uniform": "Compact genuine Mini, uniform readout-trained value refit",

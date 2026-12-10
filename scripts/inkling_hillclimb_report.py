@@ -122,6 +122,8 @@ def build(repo, results):
     candidates = read(figures / "fixed-grid-development.json")
     dev_labels = {
         "blocks-quarter": "Every fourth Small block, original gap mapper",
+        "blocks-quarter-calibrated": "Every fourth Small block, gap K/V calibrated on fixed native observations",
+        "blocks-half-calibrated": "Every other Small block, gap K/V calibrated on fixed native observations",
         "blocks-quarter-matched-readout": "Same Small blocks, calibrated Mini K/V in the gaps",
         "mini-key-geometry-joint": "Mini only, calibrated keys with previous values",
         "mini-matched-readout-values": "Mini only, calibrated keys with refitted values",
