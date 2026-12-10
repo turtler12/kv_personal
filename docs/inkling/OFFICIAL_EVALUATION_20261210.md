@@ -48,11 +48,13 @@ Quality execution uses full Mini captures while selecting exactly the trained fi
 
 ## Durable execution
 
-Inkling owns six tasks/600 questions; DeepSeek owns the complementary seven tasks/700 questions. All missing Math/Dev native controls finished and were independently scored before the 700-question transfer run. MATH-500 scored 0.95 for both native models; DevEval scored 0.33 for Mini and 0.61 for Small. These are native controls, not transfer results.
+The initial split was Inkling 600 / DeepSeek 700. The untouched MATH-500 and DevEval tasks were subsequently assigned to Inkling, with an explicit ownership-release receipt before execution: the resulting split is Inkling 800 / DeepSeek 500. No question or generation group changes hosts mid-run. All missing Math/Dev native controls finished and were independently scored before their transfer evaluation. MATH-500 scored 0.95 for both native models; DevEval scored 0.33 for Mini and 0.61 for Small. These are native controls, not transfer results.
 
 The dispatcher checks a config-bound host lease before every GPU phase, keeps successful phase markers, and preserves failures. Bounded experimental windows occur only between completed phases; no in-flight answer batch is interrupted. After LongBench 100, Inkling's remaining 500 use seven larger disk-staging chunks; DeepSeek 700 use nine. Original question order, native batch groups, answer budgets, mapper identity and GPU runtime are byte-checked against the original preparation. Only disk staging changes.
 
 Implementation: `scripts/inkling_official_dispatch.py`, `scripts/inkling_fixed_tail_chart.py`, `scripts/inkling_official_collect.py`, and `scripts/inkling_official_publish.py`. The collector rejects mixed checkpoint identities, modified prompts/budgets, missing state restores and incomplete chunks. Figures report paired document-bootstrap uncertainty and explicit denominators. Subsequent fitting and checkpoint selection remain separate from the official test answers.
+
+Some LoCoMo and QuALITY questions share an identical document prefix. The original artifact naming scheme collided on those questions. `inkling_official_uid_dispatch.py` now invokes a separately hashed file-identity wrapper for the map phase: it includes the question UID in the output artifact name, while calling the unchanged frozen numerical mapper with each question's own auxiliary receipt. Original base files/configuration hashes remain preserved. The wrapper source, base-source hash and execution command are archived, and the collector validates them. This is a persistence fix, not a new learned mapper or a changed inference policy. A real pair of distinct LoCoMo questions with the same prefix produced byte-identical tensors in all 2,304 target state groups across eight ranks; this check alone does not authorize arbitrary cache reuse or establish answer quality.
 
 ## Preparing a second candidate
 
