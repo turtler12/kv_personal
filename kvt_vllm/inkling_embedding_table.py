@@ -85,7 +85,7 @@ class BoundEmbeddingFeatures:
 
 
 class NormalizedEmbeddingTable:
-    """Own no model weights: bind a validated native table and original IDs."""
+    """Bind a validated native feature table to original token IDs."""
 
     def __init__(self, table, capture):
         _require(capture['format'] == 'inkling-native-normalized-vocabulary-v1'
@@ -105,3 +105,40 @@ class NormalizedEmbeddingTable:
         return BoundEmbeddingFeatures(self.table,
             torch.tensor(input_ids, dtype=torch.long, device=self.table.device),
             digest(input_ids), self.source_identity_sha256)
+
+
+@torch.inference_mode()
+def audit_native_rows(model, features, input_ids, *, rank, chunk_rows=8192):
+    """All TP ranks replay native lookups; rank zero checks all paired bytes.
+
+    This audit is outside timing. A caller still has to establish the pinned
+    model identity and call it on every TP rank, just like vocabulary capture.
+    """
+    _require(type(rank) is int and rank >= 0 and input_ids
+             and type(chunk_rows) is int and chunk_rows > 0, 'invalid embedding audit request')
+    if rank == 0:
+        _require(features is not None and features.input_ids_sha256 == digest(input_ids),
+                 'embedding audit prompt differs from bound features')
+    else:
+        _require(features is None, 'only rank zero compares normalized vocabulary rows')
+    device = model.embed_tokens.weight.device
+    ids = torch.tensor(input_ids, dtype=torch.long, device=device)
+    previous, count, chunks = None, 0, []
+    for start in range(0, len(ids), chunk_rows):
+        value = model.embed_input_ids(ids[start:start+chunk_rows])
+        if rank == 0:
+            expected = torch.empty((len(value), 2, value.shape[1]), dtype=value.dtype, device=device)
+            expected[:, 0].copy_(value)
+            expected[1:, 1].copy_(value[:-1])
+            if previous is None:
+                expected[0, 1].zero_()
+            else:
+                expected[0, 1].copy_(previous)
+            actual = features.rows(start, start+len(value)).to(device)
+            _require(torch.equal(actual, expected), 'normalized vocabulary differs from native paired features')
+            previous = value[-1].clone()
+            count += expected.numel()*expected.element_size()
+        chunks.append(dict(start=start, stop=start+len(value)))
+    return dict(rank=rank, prefix_sha256=digest(input_ids), tokens=len(ids), chunks=chunks,
+                compared_bytes=count, all_paired_rows_equal=True if rank == 0 else None,
+                native_device=str(device), timing_claim=False)

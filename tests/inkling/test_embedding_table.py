@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from kvt_vllm.inkling_embedding_table import NormalizedEmbeddingTable, capture_native_vocabulary
+from kvt_vllm.inkling_embedding_table import NormalizedEmbeddingTable, audit_native_rows, capture_native_vocabulary
 from kvt_vllm.inkling_transfer import digest, file_digest
 
 
@@ -78,3 +78,25 @@ def test_binding_rejects_rebased_or_empty_ranges():
     for start, stop in ((-1, 1), (1, 1), (1, 3)):
         with pytest.raises(ValueError, match='original prompt'):
             features.rows(start, stop)
+
+
+@pytest.mark.parametrize('chunk', [1, 4, 8])
+def test_full_native_audit_checks_every_pair_including_partial_final_chunk(chunk):
+    native, table, _, identity = table_fixture()
+    ids = [0, 4, 1, 2, 2, 8, 3, 1, 0]
+    result = audit_native_rows(native, table.bind(ids, expected_identity=identity), ids,
+                               rank=0, chunk_rows=chunk)
+    assert result['all_paired_rows_equal']
+    assert result['compared_bytes'] == len(ids)*2*4*2
+    assert result['chunks'][-1]['stop'] == len(ids)
+    assert result['timing_claim'] is False
+
+
+def test_native_audit_does_not_hide_a_corrupt_table_or_changed_prompt():
+    native, table, _, identity = table_fixture()
+    bound = table.bind([3, 2, 4], expected_identity=identity)
+    with pytest.raises(ValueError, match='prompt differs'):
+        audit_native_rows(native, bound, [2, 3, 4], rank=0)
+    table.table[3, 0] += 1
+    with pytest.raises(ValueError, match='differs from native paired'):
+        audit_native_rows(native, bound, [3, 2, 4], rank=0)
