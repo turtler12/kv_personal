@@ -10,6 +10,7 @@ from tokenizers import Tokenizer
 
 from kvt_vllm import inkling_pilot as pilot
 from kvt_vllm.inkling_grid_memory import apply_weights, group_indices, token_features
+from kvt_vllm.inkling_grid_projection_student import entries, from_entries, load_student
 from kvt_vllm.inkling_map import save_translated
 from kvt_vllm.inkling_periodic_aux import positions
 from kvt_vllm.inkling_transfer import digest
@@ -76,12 +77,22 @@ def run(a):
         f = a.weights / "weights.pt"
         assert m["complete"] and sha(f) == m["weights_sha256"]
         weight = torch.load(f, weights_only=True, mmap=True)
-    label = "grid-learned-memory" if weight is not None else "grid-native-control"
+    student_dir = getattr(a, "projection_student", None)
+    student = load_student(student_dir) if student_dir else None
+    student_sha = sha(student_dir / "index.json") if student_dir else None
+    if student is not None:
+        assert weight is not None and m.get("source_student_index_sha256") in (None, student_sha)
+    elif weight is not None:
+        assert not m.get("source_student_index_sha256")
+    label = "grid-native-control" if weight is None else "grid-learned-memory"
+    if student is not None:
+        label = "grid-distilled-memory"
     a.output.mkdir(parents=True, exist_ok=False)
     save(a.output / "plan.json", p)
     save(a.output / label / "plan.json", p)
     recipe = dict(
         label=label,
+        source_student_index_sha256=student_sha,
         train_weights_sha256=sha(a.weights / "index.json") if a.weights else None,
         plan_sha256=p["plan_sha256"],
         original_plan_sha256=original["plan_sha256"],
@@ -124,7 +135,11 @@ def run(a):
             v["prefix_sha256"] == t["compressed_sha256"] and v["identity"] == exp["small"]["identity"] for v in native
         )
         if weight is not None:
-            if "projected_mini" in r:
+            if student is not None:
+                emb = checked_load(r["state_snapshots"]["embeddings"], Path("/"), Path("/"))
+                assert emb["prefix_sha256"] == t["original_prefix_sha256"] and emb["embeddings"].shape == (n, 2, 2304)
+                mini = from_entries(entries(emb["embeddings"][:, 0], student), student)
+            elif "projected_mini" in r:
                 obj = checked_load(r["projected_mini"], Path("/"), Path("/"))
                 assert obj["uid"] == uid and obj["prefix_sha256"] == t["original_prefix_sha256"]
                 assert obj["checkpoint_index_sha256"] == recipe["train_weights_sha256"]
@@ -153,7 +168,12 @@ def run(a):
             original_prefix_sha256=t["original_prefix_sha256"],
             native_grid_tokens=m,
             original_prefix_tokens=n,
-            mini_projected_tokens=n if weight is not None else 0,
+            mini_projected_tokens=n if weight is not None and student is None else 0,
+            distilled_embedding_tokens=n if student is not None else 0,
+            compact_small_capture_sha256=digest(aux["capture"]),
+            compact_small_rank_sha256=[item["sha256"] for item in aux["native_ranks"]],
+            projected_mini_ref=r.get("projected_mini") if weight is not None and student is None else None,
+            donor_capture_sha256=digest(r["donor_capture"]) if weight is not None and student is None else None,
         )
         out["items"][uid] = dict(
             artifact=art, recipe=recipe, translation=provenance, **save_translated(a.output / "small", art, native)
@@ -167,5 +187,6 @@ if __name__ == "__main__":
     arg = argparse.ArgumentParser(description=__doc__)
     for name in ("plan", "exports", "output", "tokenizer", "weights"):
         arg.add_argument("--" + name, type=Path, required=name != "weights")
+    arg.add_argument("--projection-student", type=Path)
     arg.add_argument("--threads", type=int, default=8)
     run(arg.parse_args())

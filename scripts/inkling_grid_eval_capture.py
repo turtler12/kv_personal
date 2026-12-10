@@ -39,6 +39,13 @@ def run(a):
         source_evaluation_only=True,
     )
     a.output.mkdir(parents=True, exist_ok=True)
+    geometry = {k: small.metadata[k] for k in ("identity", "signature")}
+    geometry_path = a.output / "small" / "engine.json"
+    if geometry_path.exists():
+        assert read(geometry_path) == geometry
+    else:
+        atomic_write(geometry_path, geometry)
+    contract["small_geometry_sha256"] = sha(geometry_path)
     receipt = a.output / "summary.json"
     history = (
         read(receipt)

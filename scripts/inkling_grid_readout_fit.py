@@ -7,6 +7,7 @@ from pathlib import Path
 import torch
 
 from kvt_vllm.inkling_grid_memory import features, group_indices, pool, projected, token_features
+from kvt_vllm.inkling_grid_projection_student import entries, from_entries, load_student
 from kvt_vllm.inkling_periodic_aux import positions
 from kvt_vllm.inkling_transfer import atomic_write, digest, file_digest
 from scripts.inkling_query_grounded_fit import attention, query_data
@@ -31,7 +32,7 @@ def load(root, ref, checked):
     return torch.load(path, weights_only=True, map_location="cpu", mmap=True)
 
 
-def prepare(root, doc, projection, checked):
+def prepare(root, doc, projection, checked, student=None):
     dense = load(root, doc["dense"], checked)
     coarse = load(root, doc["periodic_auxiliary"], checked)
     n, h = dense["prefix_length"], dense["head_length"]
@@ -39,7 +40,9 @@ def prepare(root, doc, projection, checked):
     assert dense["uid"] == coarse["uid"] == doc["id"]
     assert a.tolist() == positions(n, h) and digest(dense["token_ids"][:n].tolist()) == coarse["original_prefix_sha256"]
     ix = group_indices(n, h, a)
-    tokens = token_features(projected(dense["x"], projection), a, ix)
+    x = dense["x"]
+    mini = projected(x, projection) if student is None else from_entries(entries(x[:, 4096:6400], student), student)
+    tokens = token_features(mini, a, ix)
     source = coarse["y"].reshape(len(a), 8, 2, 8, 128).permute(1, 3, 0, 2, 4).reshape(64, len(a), 2, 128)
     phi = torch.stack([features(tokens, k) for k in source])
     return dense, a, ix, phi, source
@@ -99,23 +102,24 @@ def query_examples(row, root, doc, checked, keys, qi=8):
 
 def run(args):
     torch.set_num_threads(args.threads)
-    manifest = json.loads((args.data / "manifest.json").read_text())
-    assert manifest["complete"] and manifest["expected_split_counts"] == {"fit": 128, "calibration": 32}
+    path = args.pilot_manifest or args.data / "manifest.json"
+    manifest = json.loads(path.read_text())
     docs = manifest["docs"]
     fit = [d for d in docs if d["split"] == "fit"]
     cal = [d for d in docs if d["split"] == "calibration"]
-    assert (
-        len(fit) == 128
-        and len(cal) == 32
-        and {d["context_sha256"] for d in fit}.isdisjoint(d["context_sha256"] for d in cal)
-    )
+    if args.pilot_manifest:
+        assert not manifest["complete"] and len(fit) == 37 and len(cal) == 9
+    else:
+        assert manifest["complete"] and len(fit) == 128 and len(cal) == 32
+    assert {d["context_sha256"] for d in fit}.isdisjoint(d["context_sha256"] for d in cal)
+    student = load_student(args.projection_student) if args.projection_student else None
     args.output.mkdir(parents=True, exist_ok=False)
     proj = (torch.randn(6656, WIDTH, generator=torch.Generator().manual_seed(7207)) / 6656**0.5).bfloat16()
     checked = set()
     gram = torch.zeros(64, D, D, dtype=torch.double)
     cross = torch.zeros(64, D, 128, dtype=torch.double)
     for i, d in enumerate(fit):
-        dense, a, ix, x, coarse = prepare(args.data, d, proj, checked)
+        dense, a, ix, x, coarse = prepare(args.data, d, proj, checked, student)
         n, h = dense["prefix_length"], dense["head_length"]
         target = (
             pool(dense["y"][:n, ::2], ix, len(a))
@@ -135,7 +139,7 @@ def run(args):
     gram = torch.zeros(len(FRACTIONS), 64, D, D, dtype=torch.double)
     cross = torch.zeros(len(FRACTIONS), 64, D, 128, dtype=torch.double)
     for i, d in enumerate(fit):
-        row = prepare(args.data, d, proj, checked)
+        row = prepare(args.data, d, proj, checked, student)
         for b, c, x, y, _ in query_examples(row, args.data, d, checked, keys):
             x = x.double()
             y = y.double()
@@ -147,7 +151,7 @@ def run(args):
     del gram, cross
     rows = []
     for d in cal:
-        row = prepare(args.data, d, proj, checked)
+        row = prepare(args.data, d, proj, checked, student)
         for b, c, x, y, kl in query_examples(row, args.data, d, checked, keys):
             delta = x @ values[b, c]
             errs = [(f * delta - y).square().sum(-1).mean().item() for f in FRACTIONS]
@@ -185,7 +189,9 @@ def run(args):
         format="inkling-compact-grid-readout-v1",
         selected=selected,
         calibration=scores,
-        training_manifest_sha256=file_digest(args.data / "manifest.json"),
+        training_manifest_sha256=file_digest(args.pilot_manifest or args.data / "manifest.json"),
+        pilot_count=len(docs) if args.pilot_manifest else None,
+        source_student_index_sha256=file_digest(args.projection_student / "index.json") if student else None,
         weights_sha256=file_digest(path),
         fit_ids=[d["id"] for d in fit],
         calibration_ids=[d["id"] for d in cal],
@@ -201,5 +207,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for k in ("data", "output"):
         p.add_argument("--" + k, type=Path, required=True)
+    p.add_argument("--pilot-manifest", type=Path)
+    p.add_argument("--projection-student", type=Path)
     p.add_argument("--threads", type=int, default=24)
     run(p.parse_args())
