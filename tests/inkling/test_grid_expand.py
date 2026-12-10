@@ -39,3 +39,13 @@ def test_expanded_local_and_global_state_lengths_without_expanding_native_convol
     assert s[0]["groups"]["cached_k"].tolist() == ix.tolist()
     assert s[1]["kv_start"] == 14 and s[1]["groups"]["cached_k"].tolist() == [3, 3]
     assert s[1]["conv_start"] == 14 and s[1]["groups"]["conv_k"] is states[1]["groups"]["conv_k"]
+
+
+def test_subslots_preserve_original_order_and_handle_short_terminal_group():
+    from kvt_vllm.inkling_grid_expand import subslots
+
+    g = torch.tensor([0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3])
+    v, own, ends = subslots(g, 2, 4)
+    assert v.tolist() == [0, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8]
+    assert torch.equal(own[v], g)
+    assert ends.tolist() == [0, 1, 3, 5, 7, 9, 10, 11, 12]

@@ -38,3 +38,20 @@ def expand_envelope(envelope, original_ids, compact_ids, groups, request_id):
         prefix_sha256=digest(original_ids),
         snapshot=dict(snap, request_id=request_id, prefix_length=n, states=out),
     )
+
+
+def subslots(group, head, factor):
+    """Split each fixed non-opening memory group into ordered contiguous subgroups."""
+    assert factor in (2, 4) and 0 < head < len(group) and torch.all(group[1:] >= group[:-1])
+    sizes = torch.bincount(group)
+    assert sizes.min() >= 1 and torch.all(sizes[:head] == 1)
+    counts = sizes.clamp(max=factor)
+    counts[:head] = 1
+    owners = torch.repeat_interleave(torch.arange(len(sizes), device=group.device), counts)
+    first_pos = sizes.cumsum(0) - sizes
+    first_slot = counts.cumsum(0) - counts
+    offsets = torch.arange(len(group), device=group.device) - first_pos[group]
+    virtual = first_slot[group] + offsets * counts[group] // sizes[group]
+    ends = torch.bincount(virtual).cumsum(0) - 1
+    assert torch.equal(owners[virtual], group) and len(ends) == len(owners)
+    return virtual, owners, ends

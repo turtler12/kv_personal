@@ -6,8 +6,9 @@ from pathlib import Path
 
 import torch
 
-from kvt_vllm.inkling_grid_expand import grouped_position_bias
-from kvt_vllm.inkling_grid_projection_student import load_student
+from kvt_vllm.inkling_grid_expand import grouped_position_bias, subslots
+from kvt_vllm.inkling_grid_memory import features, projected, token_features
+from kvt_vllm.inkling_grid_projection_student import entries, from_entries, load_student
 from kvt_vllm.inkling_transfer import atomic_write, file_digest
 from scripts.inkling_grid_readout_fit import load, prepare
 from scripts.inkling_query_grounded_fit import attention, query_data
@@ -22,10 +23,19 @@ def grouped_mass(native, groups, slots):
     return out
 
 
-def example(root, doc, proj, checked, student, count, compact_only, original_positions=False):
+def example(root, doc, proj, checked, student, count, compact_only, original_positions=False, slot_factor=1):
     dense, pos, groups, phi, source = prepare(root, doc, proj, checked, student)
     m, n, h = len(pos), dense["prefix_length"], dense["head_length"]
     assert m > h
+    if slot_factor > 1:
+        assert original_positions
+        groups, owners, pos = subslots(groups, h, slot_factor)
+        m = len(pos)
+        x = dense["x"]
+        z = projected(x, proj) if student is None else from_entries(entries(x[:, 4096:6400], student), student)
+        source = source[:, owners]
+        tokens = token_features(z, pos, groups)
+        phi = torch.stack([features(tokens, b) for b in source])
     if compact_only:
         phi[..., :128] = 0
     orig = torch.arange(len(dense["y"]))
@@ -113,7 +123,7 @@ def run(a):
     checked = set()
     for j, doc in enumerate(meta["docs"]):
         example_data = example(
-            a.data, doc, w["projection"], checked, st, a.queries, a.compact_only, a.original_positions
+            a.data, doc, w["projection"], checked, st, a.queries, a.compact_only, a.original_positions, a.slot_factor
         )
         (fit if doc["split"] == "fit" else cal).append(example_data)
         if (j + 1) % 16 == 0:
@@ -180,6 +190,7 @@ def run(a):
             source_student_index_sha256=st_sha,
             compact_features_only=a.compact_only,
             original_position_training=a.original_positions,
+            virtual_slots_per_native=a.slot_factor,
             weights_sha256=file_digest(a.output / "weights.pt"),
             training_manifest_sha256=file_digest(a.data / "manifest.json"),
             selected=selected,
@@ -204,6 +215,7 @@ if __name__ == "__main__":
     p.add_argument("--projection-student", type=Path)
     p.add_argument("--compact-only", action="store_true")
     p.add_argument("--original-positions", action="store_true")
+    p.add_argument("--slot-factor", type=int, choices=(1, 2, 4), default=1)
     p.add_argument("--threads", type=int, default=24)
     p.add_argument("--epochs", type=int, default=3)
     p.add_argument("--queries", type=int, default=6)
