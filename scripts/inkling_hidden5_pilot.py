@@ -10,17 +10,19 @@ from pathlib import Path
 from scripts.inkling_quality_v4_queue import IMAGE, read, write
 
 
-def run(extend=False):
+def run(extend=False, query=False):
+    assert not (extend and query)
+    reuse = extend or query
     q = Path("/home/ubuntu/quality-hillclimb-20261210")
     capture = Path("/home/ubuntu/inkling-reading-capture-20261210-v4")
     root = q / "hidden-v4-pilot46"
-    root.mkdir(exist_ok=extend)
+    root.mkdir(exist_ok=reuse)
     manifest_path = capture / "captures/manifest.json"
-    source = read(root / "data/manifest.json") if extend else read(manifest_path)
-    assert len(source["docs"]) == 46 and (extend or not source["complete"])
+    source = read(root / "data/manifest.json") if reuse else read(manifest_path)
+    assert len(source["docs"]) == 46 and (reuse or not source["complete"])
     assert read(q / "v4-quality-training/status.json")["waiting"]
     data = root / "data"
-    if not extend:
+    if not reuse:
         data.mkdir()
         for doc in source["docs"]:
             for key in ("dense", "receipts", "sampled"):
@@ -36,7 +38,7 @@ def run(extend=False):
             source_manifest_sha256=hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
         )
         write(data / "manifest.json", manifest)
-    status_path = root / ("extension-status.json" if extend else "status.json")
+    status_path = root / ("query-status.json" if query else "extension-status.json" if extend else "status.json")
     state = dict(
         pid=os.getpid(),
         cpu_only=True,
@@ -54,6 +56,8 @@ def run(extend=False):
         if extend
         else (("kv-control", "kv-embedding"), ("hidden", "qkv"))
     )
+    if query:
+        jobs = (("kv-query", "kv-embedding"),)
     for name, features in jobs:
         container = "inkling-hidden-pilot46-" + name
         cmd = [
@@ -108,6 +112,29 @@ def run(extend=False):
         ]
         if extend:
             cmd.append("--reduce-kv")
+        if query:
+            cmd = cmd[: cmd.index("-m")] + [
+                "-m",
+                "scripts.inkling_hidden5_query_fit",
+                "--data",
+                str(data),
+                "--queries",
+                str(capture / "captures/query-shards"),
+                "--artifact-root",
+                str(capture),
+                "--sidecar",
+                str(q / "v4-query-position-sidecar.json"),
+                "--initial",
+                str(q / "candidates/pilot46-small5-kv-rrr256"),
+                "--output",
+                str(q / "candidates/pilot46-small5-kv-rrr256-query"),
+                "--threads",
+                "32",
+                "--steps",
+                "192",
+                "--interval",
+                "32",
+            ]
         row = dict(name=name, command=cmd, started=time.time())
         state["runs"].append(row)
         write(status_path, state)
@@ -130,4 +157,6 @@ def run(extend=False):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--extend", action="store_true")
-    run(p.parse_args().extend)
+    p.add_argument("--query", action="store_true")
+    a = p.parse_args()
+    run(a.extend, a.query)
