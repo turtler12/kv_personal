@@ -59,6 +59,18 @@ def test_recipe_and_suffix_never_merge(tmp_path):
     assert all(cell["speedup"] is None for cell in result["cells"])
 
 
+def test_static_embedding_transport_is_explicit_and_never_merges(tmp_path):
+    from scripts.inkling_grid_long_report import label
+
+    write(tmp_path / "ticket.json", dict(host="same-host"))
+    a, b = transfer(), transfer()
+    b["embedding_source"] = "native-table"
+    write(tmp_path / "results/run/summary.json", dict(rows=[a, b]))
+    cells = load([tmp_path])["cells"]
+    assert len(cells) == 2
+    assert sum("exact static table" in label(c) for c in cells) == 1
+
+
 @pytest.mark.parametrize("damage", ["missing-rank", "nonce", "audit"])
 def test_reject_incomplete_or_mislabelled_receipts(tmp_path, damage):
     write(tmp_path / "ticket.json", dict(host="same-host"))

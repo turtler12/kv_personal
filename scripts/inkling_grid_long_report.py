@@ -72,7 +72,8 @@ def load(roots):
                     continue
                 weight = receiver_identity(row)
                 identity = dict(weight_index_sha256=weight, recipe=row.get("recipe"),
-                                source=row.get("source"), projection=row.get("projection"), arm=row["arm"])
+                                source=row.get("source"), projection=row.get("projection"), arm=row["arm"],
+                                embedding_source=row.get("embedding_source", "captured"))
                 if row.get("audit_only"):
                     checks = [r["audit"] for r in row["proof"]["ranks"]]
                     compared = sum(r["compared"] for r in checks)
@@ -125,6 +126,8 @@ def label(cell):
     name = "Fixed-grid native control" if cell["arm"] == "identity" else (
         "True Mini features · " + str(identity["projection"]) if identity["source"] == "mini6"
         else "Distilled vocabulary features")
+    if identity["source"] == "mini6" and identity.get("embedding_source") == "native-table":
+        name += " · exact static table"
     return f"{name} · {cell['arm']} · suffix{cell['native_suffix']}"
 
 
