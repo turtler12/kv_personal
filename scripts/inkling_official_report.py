@@ -14,6 +14,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.patches import Patch
 
 from scripts.inkling_official_inventory import ROLES, TASKS, sha
 
@@ -111,7 +112,13 @@ def draw(stats, title, png=None):
     ax.spines[["left", "bottom"]].set_color("#b8b5ac")
     ax.tick_params(length=0, pad=12, colors="#46443e")
     ax.set_ylabel("Official score (task-specific)")
-    ax.legend(ncol=3, frameon=False, loc="upper left", bbox_to_anchor=(0, 1.18))
+    ax.legend(
+        handles=[Patch(facecolor=COLORS[arm], edgecolor="#466275", label=LABELS[arm]) for arm in ORDER],
+        ncol=3,
+        frameon=False,
+        loc="upper left",
+        bbox_to_anchor=(0, 1.18),
+    )
     ax.set_title(title, loc="left", pad=48, weight="bold", fontsize=16)
     fig.subplots_adjust(left=0.055, right=0.995, bottom=0.15, top=0.76)
     stream = io.StringIO()

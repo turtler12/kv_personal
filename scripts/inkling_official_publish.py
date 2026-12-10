@@ -54,7 +54,12 @@ def refresh(config):
     paired = output / "paired.jsonl"
     receipt = output / "publication-verified.json"
     fingerprint = sha(paired)
-    if receipt.exists() and read(receipt)["paired_sha256"] == fingerprint:
+    renderer = sha(Path(__file__).with_name("inkling_official_report.py"))
+    if (
+        receipt.exists()
+        and read(receipt)["paired_sha256"] == fingerprint
+        and read(receipt).get("renderer_sha256") == renderer
+    ):
         return summary
     figure = Path(config["figure"])
     build(paired, figure, title=config["title"])
@@ -97,6 +102,7 @@ def refresh(config):
             readback_verified=True,
             utc=time.time(),
             figure_sha256=sha(figure),
+            renderer_sha256=renderer,
         ),
     )
     subprocess.run(

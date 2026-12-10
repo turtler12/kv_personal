@@ -22,3 +22,10 @@ def test_document_bootstrap_keeps_paired_differences_and_missing_tasks():
 def test_invalid_score_is_not_silently_plotted():
     with pytest.raises(ValueError, match="invalid official score"):
         metrics([row("bad", "d", float("nan"))])
+
+
+def test_partial_report_still_identifies_every_model_arm():
+    from scripts.inkling_official_report import LABELS, draw, metrics
+
+    figure = draw(metrics([]), "Waiting for first complete chunk")
+    assert all(label in figure for label in LABELS.values())
