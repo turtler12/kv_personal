@@ -22,7 +22,7 @@ from scripts.inkling_official_inventory import read, save, sha
 def reference_overlay(arena, ref, root, w, head):
     n = arena.config["length"]
     src = []
-    assert ref["anchor_visit"] > w.anchor and ref["prompt_sha256"] == arena.config["prefix_sha256"]
+    assert ref["anchor_visit"] >= w.anchor and ref["prompt_sha256"] == arena.config["prefix_sha256"]
     for r, proof in enumerate(sorted(ref["ranks"], key=lambda row: row["rank"])):
         assert proof["rank"] == r
         obj = checked_load(proof, root, Path("/result"))

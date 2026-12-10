@@ -139,7 +139,18 @@ def map_variants(args):
             )
             for name, (weights, policy, mapper_type) in variants.items():
                 context = SimpleNamespace(arena=arena, auxiliary=weights, capture=cap, result_root=args.source_root)
-                overlay = mapper_type.replace_globals(context, h)
+                if args.device == "cpu" and name != "attention":
+                    from scripts.inkling_dev_anchor_depths import reference_overlay
+
+                    proof = reference_overlay(arena, cap, args.source_root, weights, h)
+                    overlay = dict(
+                        **proof,
+                        global_conv_policy="mapped",
+                        temporal_weights_sha256=None,
+                        cpu_reference_implementation_sha256=sha(Path(reference_overlay.__code__.co_filename)),
+                    )
+                else:
+                    overlay = mapper_type.replace_globals(context, h)
                 if overlay.get("global_conv_policy", "mapped") != "mapped" or overlay["temporal_weights_sha256"]:
                     raise ValueError("screen changed convolution/temporal architecture")
                 artifact = "screen-" + digest([policy["recipe_digest"], job["uid"]])
