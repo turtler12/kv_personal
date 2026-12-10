@@ -195,8 +195,8 @@ def build(repo, results):
 
     accuracy_links = " · ".join(
         [
-            link(figures / "official-hillclimb-current.html", "Scores, intervals and output lengths"),
-            link(figures / "official-hillclimb-by-context.html", "Quality by context length"),
+            link(figures / "official-hillclimb-current.html", "Scores and paired intervals"),
+            link(figures / "official-hillclimb-by-context.html", "Quality, output length and generation caps by context length"),
             link(official / "aux17-mixed-tail1024/answers.html", "Questions, answers and flags"),
         ]
     )
