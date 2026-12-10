@@ -31,7 +31,7 @@ Host paths:
 - Native: `/home/ubuntu/inkling-fixed-block-dev-20261210/run/blocks-quarter/blocks-quarter`
 - Donor: `/home/ubuntu/inkling-joint-value-20261210/dev12/mini-matched-readout-values`
 - Output: `/home/ubuntu/quality-hillclimb-20261210/quarter-matched-readout-dev12`
-- Frozen runtime: `/home/ubuntu/quality-hillclimb-20261210/quarter-matched-readout-code`
+- Frozen runtime: `/home/ubuntu/quality-hillclimb-20261210/quarter-matched-readout-code-v2`
 
 Materialization uses CPU only. Generated-answer evaluation requires its own
 coordinated GPU slot. This candidate does not inherit the original quarter
