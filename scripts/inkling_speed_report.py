@@ -26,6 +26,7 @@ PHASES = [
         ("receiver_clock_handshake", "native_opening_capture", "receiver_clock", "native_head_capture"),
     ),
     ("Mini prefill + capture", "#a4cddd", ("mini_capture_and_embedding_export", "mini_capture_embeddings")),
+    ("Mini + Small opening · concurrent", "#80b4ca", ("parallel_opening_and_mini",)),
     ("Allocate buffers", "#a19ab9", ("arena_allocation",)),
     ("Read source files", "#cdb78d", ("source_and_opening_load",)),
     ("Map + device copies", "#5a8b72", ("full_state_mapping_and_device_copies", "map_and_handoff")),
@@ -184,9 +185,18 @@ def quality_snapshot(path):
                 correct=row["scoring"]["correct"],
                 generation=row["result"]["generation"],
                 finish=row["result"]["response"]["finish"],
+                output_tokens=row["result"]["response"].get("gen_tokens"),
+                whole_continuation_seconds=row["result"].get("elapsed_seconds"),
             )
         )
-    return dict(source=str(path), source_sha256=sha(path), rows=rows)
+    result = dict(source=str(path), source_sha256=sha(path), rows=rows)
+    for name in ("official-summary.json", "decode-diagnostics.json"):
+        evidence = path.parent / name
+        if evidence.exists():
+            result[name] = dict(
+                source=str(evidence), source_sha256=sha(evidence), data=json.loads(evidence.read_text())
+            )
+    return result
 
 
 def transfer_snapshot(label, path):
@@ -467,28 +477,44 @@ def html(snapshot):
             f"Mini TP{run['source_tp']} → Small TP{run['target_tp']}. Prefill chunks {run['source_chunk_tokens']:,} / {run['target_chunk_tokens']:,} tokens. "
             f"Native suffix {' / '.join(map(str, tails))} tokens, including the final prompt token. All timing includes the native opening and transfer buffer allocation."
         )
+        if run.get("notes"):
+            desc += " " + run["notes"]
         if failed := run.get("failed_requests"):
             lengths = ", ".join(str(n // 1024) + "K" for n in sorted({r["prompt_tokens"] for r in failed}))
             desc += (
                 f" {lengths} transfer ran out of GPU memory; no successful transfer latency is plotted at that length."
             )
-        if len(run["cells"]) == 1:
-            measured = sorted(pair["mapped_seconds"] for pair in run["pairs"])
-            desc += (
-                " Individual transfer trials: "
-                + ", ".join(f"{value:.3f} s" for value in measured)
-                + ". The first request includes a substantial cold-path overhead."
-            )
+        for cell in run["cells"]:
+            measured = [
+                pair["mapped_seconds"] for pair in run["pairs"] if pair["prompt_tokens"] == cell["prompt_tokens"]
+            ]
+            if len(run["cells"]) == 1 or max(measured) > 3 * cell["mapped_seconds"]:
+                desc += (
+                    f" Individual {cell['prompt_tokens'] // 1024}K transfer trials: "
+                    + ", ".join(f"{value:.3f} s" for value in measured)
+                    + ". First-request overhead remains included in the sample."
+                )
+        comparisons = "".join(
+            f"<p><b>{escape(extra['label'])}</b></p>"
+            + transfer_table(extra, tuned_reference(snapshot["native"], extra))
+            for extra in run.get("additional_comparisons", [])
+        )
         panels.append(
-            f'<div class="run" id="run-{i}" {"hidden" if i != len(runs) - 1 else ""}><p class="meta">{escape(desc)}</p><figure><img alt="{escape(run["label"])} end-to-end timing by context length" src="{transfer_figure(run, reference)}"><figcaption>Each stack is the transfer request at the median total latency. Black segments show the paired native control with the same receiver settings and client timing. Dashed segments show separate native timings with TP8 and 8K-token chunks on the same host and identical prompts. {reference_boundary} Timing starts with resident model and mapper weights.</figcaption></figure>{transfer_table(run, reference)}</div>'
+            f'<div class="run" id="run-{i}" {"hidden" if i != len(runs) - 1 else ""}><p class="meta">{escape(desc)}</p><figure><img alt="{escape(run["label"])} end-to-end timing by context length" src="{transfer_figure(run, reference)}"><figcaption>Each stack is the transfer request at the median total latency. Black segments show the paired native control with the same receiver settings and client timing. Dashed segments show separate native timings with TP8 and 8K-token chunks on the same host and identical prompts. {reference_boundary} Timing starts with resident model and mapper weights.</figcaption></figure>{transfer_table(run, reference)}{comparisons}</div>'
         )
     tail_html = ""
     if sweep := snapshot.get("tail_sweep"):
         tail_html = f'''<section id="tail"><h2>Small’s fixed document tail</h2>
 <figure><img alt="Measured total transfer latency with document tails of zero, 64 and 1,024 tokens" src="{tail_figure(sweep)}">
-<figcaption>Full 48-step donor with GPU-memory BF16 mapping; three paired prompts per setting. Every request also includes Small’s 12-token opening and final prompt token. The median within-prompt change for a 64-token tail versus zero was {sweep["delta_64_minus_0"] * 1000:+.1f} ms. A 1,024-token tail versus 64 added {sweep["delta_1024_minus_64"] * 1000:.1f} ms.</figcaption></figure></section>'''
+<figcaption>Full 48-step donor with GPU-memory BF16 mapping; three paired prompts per setting. Every request also includes Small’s 12-token opening and final prompt token. The median within-prompt change for a 64-token tail versus zero was {sweep["delta_64_minus_0"] * 1000:+.1f} ms. Removing the 64-token tail did not give a consistent paired speedup. A 1,024-token tail versus 64 added {sweep["delta_1024_minus_64"] * 1000:.1f} ms.</figcaption></figure></section>'''
     quality = snapshot.get("quality_notes", [])
     quality_html = "".join(f"<p>{escape(note)}</p>" for note in quality)
+    if previous := snapshot.get("previous_quality_notes"):
+        quality_html += (
+            "<details><summary>Earlier implementation checks</summary>"
+            + "".join(f"<p>{escape(note)}</p>" for note in previous)
+            + "</details>"
+        )
     if not quality:
         quality_html = "<p>The speed experiments below measure a single output token. Full-answer quality for the new speed configurations is still being checked.</p>"
     fastest = next(c["median_seconds"] for c in tuned_native["cells"] if c["prompt_tokens"] == largest["prompt_tokens"])
@@ -497,14 +523,19 @@ def html(snapshot):
     comparison = (
         "effectively tied at this sample size"
         if abs(ratio - 1) < 0.01
-        else (f"{1 / ratio:.2f}× the native latency" if ratio < 1 else f"{ratio:.2f}× faster than native")
+        else (
+            f"{1 / ratio:.2f}× the native latency"
+            if ratio < 1
+            else f"{ratio:.2f}× speedup; {100 * (1 - 1 / ratio):.0f}% shorter TTFT"
+        )
     )
+    headline_note = f"<p>{escape(snapshot['headline_note'])}</p>" if snapshot.get("headline_note") else ""
     stamp = datetime.fromisoformat(snapshot["as_of"]).strftime("%d %b %Y, %H:%M UTC")
     return f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Inkling Mini → Small | Prefill speed</title><style>
 *{{box-sizing:border-box}}body{{margin:0;background:#fff;color:#253139;font:16px/1.55 system-ui,sans-serif}}main{{max-width:1260px;margin:auto;padding:36px clamp(18px,4vw,60px) 60px}}h1,h2{{line-height:1.16;letter-spacing:-.03em;margin:0 0 .5em}}h1{{font-size:clamp(30px,4vw,46px)}}h2{{font-size:25px}}p{{max-width:94ch;margin:.5em 0}}nav{{display:flex;gap:24px;flex-wrap:wrap;margin:20px 0}}a{{color:#16567c;text-underline-offset:3px}}.meta,figcaption{{color:#53636b;font-size:14px}}section{{padding:25px 0 22px;border-top:1px solid #d4dbdf}}figure{{margin:16px 0 0;overflow-x:auto}}img{{display:block;width:100%;height:auto;min-width:640px}}figcaption{{margin-top:8px}}select{{font:inherit;padding:5px;color:#16567c;background:white;border:1px solid #acb9bf;border-radius:4px;max-width:100%}}label{{margin-right:8px}}details{{margin-top:18px}}summary{{cursor:pointer;color:#16567c}}.table-scroll{{overflow-x:auto}}table{{border-collapse:collapse;font-size:14px;margin-top:12px}}th,td{{padding:7px 14px;border-bottom:1px solid #e0e5e7;text-align:right;white-space:nowrap}}th:first-child{{text-align:left}}[hidden]{{display:none!important}}
 </style><main><header><h1>Mini → Small prefill speed</h1><p class="meta">{stamp} · Eight H100s per timing host · Three paired prompts per length</p>
-<p>The latest completed configuration, <b>{escape(latest["label"])}</b>, takes <b>{largest["mapped_seconds"]:.3f} s</b> at {largest["prompt_tokens"] // 1024}K. The fastest measured native Small result is <b>{fastest:.3f} s</b> — {comparison}. Its paired receiver control takes {largest["native_seconds"]:.3f} s.</p>
+<p>The highlighted configuration, <b>{escape(latest["label"])}</b>, takes <b>{largest["mapped_seconds"]:.3f} s</b> at {largest["prompt_tokens"] // 1024}K. The fastest measured native Small result is <b>{fastest:.3f} s</b> — {comparison}. Its paired receiver control takes {largest["native_seconds"]:.3f} s.</p>{headline_note}
 <nav><a href="#transfer">Complete transfer timing</a><a href="#native">Native model costs</a><a href="#quality">Quality checks</a><a href="fixed-tail-results.html">Benchmark quality graphs</a></nav></header>
 <section id="transfer"><h2>Complete transfer timing</h2><label for="profile">Configuration</label><select id="profile">{options}</select>{"".join(panels)}</section>
 {tail_html}
