@@ -39,6 +39,20 @@ from scripts.inkling_ridge_apply import ResidentRidge, _check_index, _load_map, 
 from scripts.inkling_ridge_capture import source_visits
 
 
+def fitted_source_visits(index, source_layout, target_layout, visit):
+    """Validate the trained cutoff without renormalizing full-model layer positions."""
+    depth = index.get("source_visit_limit", index["run"].get("source_visit_limit", len(source_layout)))
+    _require(index["run"].get("source_visit_limit", depth) == depth, "conflicting fitted donor depth")
+    if depth == len(source_layout):
+        return source_visits(source_layout, target_layout, visit)
+    _require(depth in (6, 12, 24) and len(source_layout) == len(target_layout) == 48,
+             "unsupported fitted donor depth/layout")
+    choices = [i for i, item in enumerate(source_layout[:depth]) if item["type"] == target_layout[visit]["type"]]
+    _require(bool(choices), "no compatible donor attention type")
+    nearest = sorted(choices, key=lambda i: (abs(i / 47 - visit / 47), i))[:2]
+    return nearest if len(nearest) == 2 else nearest * 2
+
+
 def _token_ids(ids):
     _require(isinstance(ids, (list, tuple)) and all(type(t) is int and t >= 0 for t in ids), "invalid token IDs")
     return list(ids)
@@ -238,7 +252,7 @@ def translate(checkpoint, sources, *, provenance, source_input_ids, target_input
         visit, state, neighbors = spec["target_visit"], spec["state"], spec["source_visits"]
         _require(type(visit) is int and 0 <= visit < len(target_signature) and state in STATES
                  and (visit, state) not in seen, "duplicate/invalid target map")
-        _require(neighbors == source_visits(source_layout, target_layout, visit), "incorrect nearest compatible source visits")
+        _require(neighbors == fitted_source_visits(index, source_layout, target_layout, visit), "incorrect nearest compatible source visits")
         seen.add((visit, state))
         target = target_signature[visit]
         begin, mapped_begin = _start(target, state, length), max(head_length, _start(target, state, length))
@@ -258,7 +272,7 @@ def translate(checkpoint, sources, *, provenance, source_input_ids, target_input
             stop = min(length, offset + batch_rows)
             features = [_slice(sources, v, state, offset, stop, device, replicate=state in REPLICAS) for v in neighbors]
             features.append(embeddings[offset:stop].flatten(1).to(device, torch.float32))
-            x = torch.cat(features, dim=-1)
+            x = torch.cat(features, dim=-1).to(dtype=weights.dtype)
             prediction = x @ weights
             if adapter is not None:
                 if hasattr(adapter, "apply"):
@@ -296,6 +310,8 @@ def translate(checkpoint, sources, *, provenance, source_input_ids, target_input
                "mapper_sha256": digest(index), "native_head_tokens": head_length,
                "translated_context_tokens": length - head_length, "target_native_context_tokens": 0,
                "prefix_length": length, "maps": used, "mapper_device": str(device), "output_device": str(output_device),
+               "weight_dtype": str(weights.dtype), "matmul_precision": torch.get_float32_matmul_precision(),
+               "batch_rows": batch_rows, "source_visit_limit": index.get("source_visit_limit", index["run"].get("source_visit_limit", len(source_layout))),
                "mode": "resident" if resident else "offline-reference", "weights_read_per_request": resident is None,
                "resident_load_wall_seconds": resident.load_wall_seconds if resident else None,
                "translation_wall_seconds": time.perf_counter() - started,

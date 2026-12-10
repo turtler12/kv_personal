@@ -49,6 +49,7 @@ def docker(config, root, command, gpu=None):
     for key, target in {
         "code": "/code",
         "native": "/native",
+        "native_extra": "/native-extra",
         "index": "/index.json",
         "models": "/models",
         "checkpoint": "/ridge",
@@ -57,21 +58,26 @@ def docker(config, root, command, gpu=None):
         "engine": "/engine.json",
         "kernel_cache": "/root/.cache/flashinfer",
         "scorer_packages": "/scorer_packages",
+        "scorer_harness": "/scorer-harness",
     }.items():
         if config.get(key):
-            mounts.append((config[key], target, key != "kernel_cache"))
+            mounts.append((config[key], target, key not in {"kernel_cache", "scorer_harness"}))
     for source, target, readonly in mounts:
         cmd += ["-v", str(source) + ":" + target + (":ro" if readonly else "")]
     return cmd + ["--entrypoint", "python3", IMAGE, *command]
 
 
 def execute(config, root, label, command, gpu=None):
+    if gpu and config.get("official_gpu_lease"):
+        from scripts.inkling_official_dispatch import check_gpu_lease
+        check_gpu_lease(config, root)
     with (root / (label + ".log")).open("a") as log:
         subprocess.run(docker(config, root, command, gpu), stdout=log, stderr=subprocess.STDOUT, check=True)
 
 
-def native_rows(source, plan, options):
+def native_rows(source, plan, options, scoring=None):
     from scripts.inkling_chart100_score import choice_rows
+    from scripts.inkling_official_scoring import finish_harness_rows
     from scripts.inkling_score_candidate import export_records
 
     result = {}
@@ -79,6 +85,8 @@ def native_rows(source, plan, options):
         path = source / folder / ("choice" if options else "responses/" + label)
         records = {j["uid"]: read(path / (digest(j["uid"]) + ".json")) for j in plan["items"]}
         rows = choice_rows(plan, records, options, label) if options else export_records(plan, records, label)
+        if scoring:
+            rows = finish_harness_rows(plan, rows, scoring)
         if any(r["score_status"] != "scored" or r["status"] != "ok" for r in rows):
             raise ValueError("native panel has missing or unscored answers")
         result[label] = {r["uid"]: r for r in rows}
@@ -97,7 +105,10 @@ def prepare_internal(root):
     if not requested or len(set(requested)) != len(requested) or set(requested) - set(pins):
         raise ValueError("tasks must be an explicit unique subset of the frozen panel")
     sources = {}
-    for path in sorted(Path("/native").glob("*/native-plan.json")):
+    source_paths = list(Path("/native").glob("*/native-plan.json"))
+    if config.get("native_extra"):
+        source_paths += list(Path("/native-extra").glob("*/native-plan.json"))
+    for path in sorted(source_paths):
         plan = read(path)
         sources.setdefault(plan["plan_sha256"], []).append(path.parent)
     tasks, all_jobs = {}, []
@@ -117,7 +128,7 @@ def prepare_internal(root):
         save(target / "plan.json", plan)
         if options:
             save(target / "options.json", options)
-        save(target / "native-answers.json", native_rows(source, native, options))
+        save(target / "native-answers.json", native_rows(source, native, options, config.get("scoring")))
         if not options:
             groups = []
             for start in range(0, len(native["items"]), 8):
@@ -174,6 +185,10 @@ def prepare_internal(root):
 
 def preflight(root, config):
     prepared = read(root / "prepared.json")
+    if config.get("mini_tp", 1) not in (1, 8) or config.get("map_dtype", "float32") not in ("float32", "bfloat16"):
+        raise ValueError("unsupported official capture TP or mapper dtype")
+    if type(config.get("map_batch_rows", 512)) is not int or config.get("map_batch_rows", 512) <= 0:
+        raise ValueError("map_batch_rows must be a positive integer")
     for path, pin in prepared["files"].items():
         if sha(root / path) != pin:
             raise ValueError("frozen run input changed: " + path)
@@ -250,6 +265,10 @@ def score_internal(root, relative):
                 raise ValueError("generated answer changed native batch without an explicit collision")
             check_loads(record["load_receipts"], refs, n, len(ids) - n)
     mapped = choice_rows(plan, records, options, "mapped") if options else export_records(plan, records, "mapped")
+    scoring = read(root / "config.json").get("scoring", {})
+    if scoring:
+        from scripts.inkling_official_scoring import finish_harness_rows
+        mapped = finish_harness_rows(plan, mapped, scoring)
     native = read(task / "native-answers.json")
     paired = []
     for row in mapped:
@@ -323,7 +342,8 @@ def run(root, config):
                         "--role",
                         "mini",
                         "--tp",
-                        "1",
+                        str(config.get("mini_tp", 1)),
+                        "--batch-tokens", str(config.get("mini_batch_tokens", 1024)),
                         "--model",
                         "/models/Mini",
                         "--revision",
@@ -331,7 +351,7 @@ def run(root, config):
                         "--engine-config",
                         "/engine.json",
                     ]
-                    gpu = "device=" + str(config.get("mini_gpu", 0))
+                    gpu = "all" if config.get("mini_tp", 1) == 8 else "device=" + str(config.get("mini_gpu", 0))
                 elif phase == "map":
                     command = [
                         "-m",
@@ -343,6 +363,8 @@ def run(root, config):
                         "--device",
                         "cuda:0",
                         "--resident",
+                        "--map-dtype", config.get("map_dtype", "float32"),
+                        "--batch-rows", str(config.get("map_batch_rows", 512)),
                     ]
                     if config.get("adapter"):
                         command += ["--adapter", "/joint"]
@@ -362,6 +384,7 @@ def run(root, config):
                         "/engine.json",
                         "--gpu-memory-utilization",
                         ".96",
+                        "--batch-tokens", str(config.get("target_batch_tokens", 1024)),
                     ]
                     if options.exists():
                         command = [

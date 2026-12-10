@@ -272,7 +272,10 @@ def map_stage(args, plan, root):
             from kvt_vllm.inkling_attention_adapter import ResidentAttention
             adapter = ResidentAttention(args.attention_adapter, adapter)
         report["mapper_digest"] = digest([digest(index), adapter.adapter_sha256])
-    resident = ResidentRidge(args.checkpoint, provenance, device=args.device) if args.resident else None
+    _require(getattr(args, "map_dtype", "float32") == "float32" or args.resident, "BF16 mapping requires resident weights")
+    _require(getattr(args, "map_dtype", "float32") == "float32" or adapter is None, "BF16 mapping requires a folded checkpoint")
+    resident = ResidentRidge(args.checkpoint, provenance, device=args.device,
+                             dtype=getattr(torch, getattr(args, "map_dtype", "float32"))) if args.resident else None
     try:
         for job in plan["items"]:
             began = time.perf_counter()
@@ -568,6 +571,7 @@ def main():
             command.add_argument("--attention-adapter", type=Path)
             command.add_argument("--device", default="cpu")
             command.add_argument("--resident", action="store_true")
+            command.add_argument("--map-dtype", choices=("float32", "bfloat16"), default="float32")
             command.add_argument("--batch-rows", type=int, default=512)
         elif name == "export-quality":
             command.add_argument("--arm", choices=quality.ARMS, action="append", dest="arms", required=True)

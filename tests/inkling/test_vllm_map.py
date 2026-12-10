@@ -259,3 +259,24 @@ def test_pinned_worker_source_and_released_tp8_geometry():
     assert mapping._width(layout, "conv_k") == 128
     assert mapping._start(layout, "cached_k", 32768) == 32768 - 1023
     assert mapping._start(layout, "conv_k", 32768) == 32768 - 3
+
+
+def test_resident_bf16_features_match_frozen_weight_precision(trained):
+    directory, sources, kwargs = arguments(trained, length=9, head=2)
+    with ResidentRidge(directory, kwargs['provenance'], dtype=torch.bfloat16) as resident:
+        envelopes, receipt = mapping.translate(resident, sources, **kwargs)
+    assert receipt['weight_dtype'] == 'torch.bfloat16'
+    for used in receipt['maps']:
+        visit, state = used['target_visit'], used['state']
+        start, stop = used['mapped_positions']
+        begin = used['retained_positions'][0]
+        weights = torch.load(directory / (used['id'] + '.pt'), weights_only=True)['W'].bfloat16()
+        features = [mapping._slice(sources, source, state, start, stop, 'cpu', replicate=state in STATES[4:])
+                    for source in used['source_visits']]
+        features.append(kwargs['embedding_bundle']['embeddings'][start:stop].flatten(1).float())
+        expected = torch.cat(features, dim=1).bfloat16() @ weights
+        for rank, envelope_out in enumerate(envelopes):
+            actual = envelope_out['snapshot']['states'][visit]['groups'][state].flatten(1)
+            width = actual.shape[1]
+            part = expected if state in STATES[4:] else expected[:, rank*width:(rank+1)*width]
+            torch.testing.assert_close(actual[start-begin:], part, rtol=0, atol=0)
