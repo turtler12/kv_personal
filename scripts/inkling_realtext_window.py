@@ -1,0 +1,219 @@
+"""Run a leased, hard-bounded teacher capture window; never stop unrelated jobs."""
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+IMAGE = "sha256:05721c25041d22cfdd62be17e7691569eb2b0b246f06699ff7f04e186a10ae34"
+OWNER = "inkling.realtext.owner=20261210-v3"
+DOCKER = ["sudo", "-n", "docker"]
+
+
+def write(path, value):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(value, indent=2))
+    tmp.replace(path)
+
+
+def stop_owned():
+    ids = subprocess.check_output([*DOCKER, "ps", "-q", "--filter", "label=" + OWNER], text=True).split()
+    if ids:
+        subprocess.run([*DOCKER, "stop", "-t", "10", *ids], check=False, timeout=30)
+
+
+def processes():
+    return subprocess.check_output(
+        ["nvidia-smi", "--query-compute-apps=pid,process_name,used_gpu_memory", "--format=csv,noheader"], text=True
+    ).strip()
+
+
+def guard(root, deadline):
+    while time.time() < deadline and not (root / "gpu-released.json").exists():
+        time.sleep(min(1, max(0, deadline - time.time())))
+    if not (root / "gpu-released.json").exists():
+        write(root / "deadline-hit.json", dict(deadline=deadline, observed=time.time()))
+        stop_owned()
+
+
+def ready(port, deadline, root, role):
+    while time.time() < deadline:
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/ready", timeout=2) as response:
+                metadata = json.load(response)
+            assert metadata["role"] == role
+            write(root / f"{role}-ready.json", metadata)
+            return
+        except (OSError, ValueError):
+            time.sleep(1)
+    raise TimeoutError(f"{role} startup exceeded lease budget")
+
+
+def run(a):
+    root = a.root.resolve()
+    assert (root / "LEASE_GRANTED").exists(), "explicit host handoff marker required"
+    assert not processes(), "another GPU workload is still running"
+    pins = json.loads((root / "runtime-manifest.json").read_text())
+    for rel, sha in pins["files"].items():
+        assert hashlib.sha256((root / rel).read_bytes()).hexdigest() == sha, rel
+    stamp = str(int(time.time()))
+    started, deadline = time.time(), time.time() + 15 * 60
+    (root / "gpu-released.json").unlink(missing_ok=True)
+    store = "/dev/shm/inkling-realtext-capture-20261210-v3"
+    common = [
+        *DOCKER,
+        "run",
+        "--ipc=host",
+        "--uts=host",
+        "--network=host",
+        "--label",
+        OWNER,
+        "-e",
+        "PYTHONPATH=/work",
+        "-e",
+        "OMP_NUM_THREADS=4",
+        "-e",
+        "HF_HUB_OFFLINE=1",
+        "-e",
+        "INKLING_DONOR_VISITS=12",
+        "-v",
+        f"{root / 'code'}:/work:ro",
+        "-v",
+        f"{root}:/result",
+        "-v",
+        f"{a.models}:/models:ro",
+        "-v",
+        f"{a.cache}:/root/.cache",
+        "-w",
+        "/work",
+        "--gpus",
+        "all",
+    ]
+    watchdog = subprocess.Popen(
+        [sys.executable, __file__, "--root", str(root), "--guard", str(deadline)], start_new_session=True
+    )
+    write(root / "window.json", dict(started=started, deadline=deadline, guard_pid=watchdog.pid, image=IMAGE))
+    names, outcome = [], dict(status="starting")
+    try:
+        for role, module, revision, chunk, kv, util, port in [
+            (
+                "small",
+                "inkling_teacher_probe",
+                "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
+                2048,
+                4831838208,
+                0.77,
+                a.small_port,
+            ),
+            (
+                "mini",
+                "inkling_depth_transfer",
+                "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+                8192,
+                7516192768,
+                0.13,
+                a.mini_port,
+            ),
+        ]:
+            name = f"inkling-realtext-{role}-{stamp}"
+            names.append(name)
+            cmd = [
+                *common,
+                "-d",
+                "--name",
+                name,
+                "--entrypoint",
+                "python3",
+                IMAGE,
+                "-m",
+                "kvt_vllm." + module,
+                "serve",
+                "--role",
+                role,
+                "--tp",
+                "8",
+                "--model",
+                "/models/" + role.title(),
+                "--revision",
+                revision,
+                "--max-model-len",
+                "65537",
+                "--kv-bytes",
+                str(kv),
+                "--gpu-memory-utilization",
+                str(util),
+                "--batch-tokens",
+                str(chunk),
+                "--port",
+                str(port),
+                "--directory",
+                store,
+            ]
+            write(root / (role + "-command.json"), cmd)
+            subprocess.run(cmd, check=True, timeout=30)
+            ready(port, min(deadline - 90, time.time() + 300), root, role)
+        name = f"inkling-realtext-collector-{stamp}"
+        names.append(name)
+        cmd = [
+            *common,
+            "--name",
+            name,
+            "--entrypoint",
+            "python3",
+            IMAGE,
+            "-m",
+            "kvt_vllm.inkling_realtext_collect",
+            "--inputs",
+            "/result/inputs",
+            "--output",
+            "/result/captures",
+            "--directory",
+            store,
+            "--mini-port",
+            str(a.mini_port),
+            "--small-port",
+            str(a.small_port),
+            "--samples",
+            "512",
+            "--stop-at",
+            str(deadline - 45),
+            "--oracle-plan",
+            "/result/oracle4-plan.json",
+        ]
+        write(root / "capture-command.json", cmd)
+        with (root / "capture.log").open("a") as log:
+            child = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
+            outcome = dict(status="finished", returncode=child.wait(timeout=max(1, deadline - time.time() - 20)))
+    except BaseException as error:
+        outcome = dict(status="failed", error=repr(error))
+        raise
+    finally:
+        stop_owned()
+        for name in names:
+            with (root / (name + ".log")).open("w") as log:
+                subprocess.run([*DOCKER, "logs", name], stdout=log, stderr=subprocess.STDOUT, check=False, timeout=15)
+        for _ in range(20):
+            if not processes():
+                break
+            time.sleep(1)
+        write(
+            root / "gpu-released.json",
+            dict(**outcome, started=started, ended=time.time(), remaining_gpu_processes=processes()),
+        )
+        watchdog.terminate()
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--root", type=Path, required=True)
+    p.add_argument("--models", type=Path, default=Path("/home/ubuntu/inkling-mini-day1/models"))
+    p.add_argument("--cache", type=Path, default=Path("/home/ubuntu/inkling-mini-day1/kernel-cache"))
+    p.add_argument("--mini-port", type=int, default=19640)
+    p.add_argument("--small-port", type=int, default=19641)
+    p.add_argument("--guard", type=float)
+    args = p.parse_args()
+    guard(args.root, args.guard) if args.guard else run(args)

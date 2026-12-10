@@ -1,3 +1,4 @@
+import pytest
 import torch
 
 from scripts.inkling_attention_aux_fit import GlobalAttentionAux
@@ -17,7 +18,8 @@ def test_full_attention_is_causal_and_all_past_positions_can_contribute():
     assert torch.equal(net.correction(h.detach(), 3, 0), torch.zeros(32, 2, 128))
 
 
-def test_disk_overlay_preserves_native_opening_and_exact_early_banks():
+@pytest.mark.parametrize("anchor", [5, 11, 17])
+def test_disk_overlay_preserves_native_opening_and_exact_early_banks(anchor):
     from types import SimpleNamespace
 
     from kvt_vllm.inkling_attention_aux_map import apply_attention_correction
@@ -42,8 +44,8 @@ def test_disk_overlay_preserves_native_opening_and_exact_early_banks():
     )
     weights = SimpleNamespace(
         w=torch.empty(1),
-        exact=(5, 11, 17),
-        anchor=17,
+        exact=tuple(range(5, anchor + 1, 6)),
+        anchor=anchor,
         attention=net,
         attention_sha256="pinned",
         attention_recipe={"format": "test"},
@@ -53,7 +55,7 @@ def test_disk_overlay_preserves_native_opening_and_exact_early_banks():
     for key, value in tensors.items():
         _, rank, visit, state = key.split("/")
         assert torch.equal(value[:2], torch.ones_like(value[:2]))
-        if int(visit) > 17 and state != "conv_k":
+        if int(visit) > anchor and state != "conv_k":
             assert torch.equal(value[2:], torch.full_like(value[2:], 1 + int(visit) // 6 + int(rank)))
         else:
             assert torch.equal(value, torch.ones_like(value))

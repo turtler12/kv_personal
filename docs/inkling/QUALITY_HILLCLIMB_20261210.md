@@ -246,3 +246,48 @@ is identical to the mixed-affine control and would otherwise alias two methods.
 CPU tests verify causality, a gradient path from the first prefix token to the
 last output, zero initial residual, and preservation of native opening, exact
 early banks and convolution groups during the disk overlay.
+
+The unchanged four-question real development screen subsequently scored mixed
+affine64 at0.375 and mixed attention64 at0.625 (QuALITY1/2, RULER0.5/1), versus
+native Small0.75. This is a small, reused development screen, not a population
+quality estimate. The residual repaired one QuALITY answer with a normal finish.
+Its live-versus-disk state gate and end-to-end latency remain separate pending
+checks. Independent Small5/Small11 versions use the same128-wide softmax block
+and mixed training recipe; they have separate files and checkpoint formats so
+the measured Small17 runtime is unchanged.
+
+## Real-text question distillation corpus and bounded capture
+
+`scripts/inkling_realtext_queries.py` freezes21 fit and6 calibration documents
+from the original diverse training corpus. Each uses its fixed first4K/8K tokens,
+before choosing a grounded question:15 sentence quotations,10 quantity lookups,
+and2 source-code-line extractions. Mini and Small token IDs match exactly; the
+original12-token opening and64-token document tail are explicit. All evidence
+spans lie inside the transferred prefix. Source groups are disjoint between fit
+and calibration. The selected corpus contains181,486 prompt tokens.
+
+Input-only decontamination checks the **entire** original32K documents against
+official, benchmark-development and synthetic-development/confirmation inputs:
+normalized32-word shingles, exact normalized short questions and exact context
+hashes. Three code documents are conservatively excluded for shared MIT-license
+boilerplate with DevEval; this is not evidence of shared answers. Benchmark
+answers are not used. This screening cannot rule out paraphrases or pretraining
+overlap. The manifest pins every reference file and all source/tokenizer inputs.
+
+`kvt_vllm/inkling_realtext_collect.py` captures true native Small global K/V,
+all-position Mini12 features and the last32 actual native question queries with
+their kernel readouts. Fit/calibration identities remain explicit. Every shard
+is hash-checked, copied into a self-contained corpus and recorded with all eight
+rank receipts. Completed documents can resume across service restarts. Four
+development native-prefix state exports, if time permits, are stored separately
+as oracle-only artifacts and never enter the training manifest.
+
+The immutable DeepSeek stage is
+`/home/ubuntu/inkling-realtext-capture-20261210-v3`, plan SHA
+`4936411bcf0200dd042bf48ca2ff28f9ca7b5ede82e2cc8801d57833500e3ecc`.
+Estimated corpus storage is9.06GB dense K/V/features,1.28GB true query/readout
+shards and0.73GB sampled features. `scripts/inkling_realtext_window.py` requires
+the coordinated idle-host handoff, starts Small before Mini and has an independent
+15-minute guard that stops only its own labeled containers. Training captures
+take priority over optional development oracles; completed rows are retained if
+the deadline interrupts the corpus. No new GPU work starts before the handoff.
