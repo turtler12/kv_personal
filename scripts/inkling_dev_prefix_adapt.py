@@ -106,7 +106,7 @@ def emit(a):
     a.output.mkdir(parents=True, exist_ok=False)
     save(a.output / "plan.json", orig)
     result = {}
-    for mode in ("opening-base", "opening-prior", "opening-adapt"):
+    for mode in ("opening-base", "opening-prior", "opening-adapt", "opening-key-only"):
         variant = a.output / mode
         recipe = dict(
             name=mode,
@@ -147,7 +147,9 @@ def emit(a):
         assert relative < 0.0001
         prior, adapted = predict(ids, z, initial, true, prefix, w, m["selection"])
         initial[:b] = true
-        for mode, t in zip(result, (initial, prior, adapted), strict=True):
+        keys_only = prior.clone()
+        keys_only.view(n, 16, 1024)[:, ::2] = adapted.view(n, 16, 1024)[:, ::2]
+        for mode, t in zip(result, (initial, prior, adapted, keys_only), strict=True):
             values = t.view(n, 16, 8, 128)
             for rank, env in enumerate(envs):
                 for bank in range(8):
