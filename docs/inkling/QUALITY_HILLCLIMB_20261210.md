@@ -189,3 +189,60 @@ The next gate is the frozen benchmark development8 plus MRCR2 with each original
 2,048-token generation budget and task-specific official scorer. Neither this
 small development panel nor the reused official regression panel establishes
 near-native quality on an untouched population.
+
+## Actual benchmark development: synthetic success did not generalize
+
+The frozen original Small17 auxiliary was then tested on the disjoint development
+panel using the original full 2,048-token generation budgets and official scorers.
+The complete mapped answers are archived under `dev/aux17-actual-dev8` and
+`dev/aux17-actual-mrcr2` in the same remote/R2 experiment root.
+
+| Task (two questions each) | Native Mini | Native Small | Original auxiliary17 |
+| --- | ---: | ---: | ---: |
+| ARC | 1.00 | 1.00 | 0.50 |
+| QuALITY | 0.50 | 0.50 | 0.00 |
+| RULER | 1.00 | 1.00 | 0.25 |
+| LongBench v2 | 1.00 | 1.00 | 0.00 |
+| MRCR | pending | pending | 0.00 |
+
+These are task scores, including partial credit. Seven of ten mapped answers hit
+the generation cap: one ARC, both QuALITY, both LongBench and both MRCR. Native
+MRCR controls were explicitly deferred at a safe request boundary for the speed
+window; they must not be invented or silently removed from the eventual table.
+The native controls for the other eight questions have identical input hashes
+and generation settings. `benchmark-development-answer-ledger.json` retains
+prompts, all available answer records and flags for lost native quality/caps.
+
+The 11/12 synthetic result is therefore insufficient evidence of useful general
+retention. The next comparison uses the same native-auxiliary architecture with
+mixed generic/retrieval training, then an independently trained causal-attention
+residual. The official primary checkpoint is not silently replaced.
+
+## Full-prefix softmax residual candidate
+
+`scripts/inkling_attention_aux_fit.py` trains a single 128-wide, four-head causal
+softmax attention block with an MLP, operating on exact native Small5/11/17 K/V
+and Mini's current/previous input embeddings. Its residual heads correct only
+later global K/V. It adds 3,671,808 parameters to the affine auxiliary/base
+mapper. Every original prefix position participates at inference; no relevance
+selection or query text is supplied to the mapper. The native opening and early
+exact banks remain untouched.
+
+Training alternates genuine full-prefix retrieval query KL/readout supervision
+(36 fit,12 calibration documents) and generic state reconstruction (24 fit,6
+calibration documents). Generic captures contain strided rows; that part is
+explicitly a sampled-sequence loss, not full-token attention replay. Development
+and official labels are excluded. A 384-step CPU run on the mixed-affine base
+reduced the calibration objective from0.5844 to0.5357, native-query KL from0.865
+to0.754 and readout error from0.170 to0.145. Generic reconstruction slightly
+worsened from0.4224 to0.4257. These are proxy results; actual generated answers
+are still required before promotion.
+
+The candidate is `candidates/aux17-mixed-attention-v1`, runtime
+`kvt_vllm.inkling_attention_aux_map`. The same correction function supports live
+and verified disk-staged tensors. Recipe identity must include its attention
+checkpoint hash and runtime/model source hashes; the affine base index alone
+is identical to the mixed-affine control and would otherwise alias two methods.
+CPU tests verify causality, a gradient path from the first prefix token to the
+last output, zero initial residual, and preservation of native opening, exact
+early banks and convolution groups during the disk overlay.
