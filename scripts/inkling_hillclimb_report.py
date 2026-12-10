@@ -113,7 +113,11 @@ def build(repo, results):
     )
     genuine_text = ""
     if genuine:
-        measured = ", ".join(f"{r['speedup']:.2f}× at {r['tokens'] // 1024}K (n={r['n']})" for r in genuine)
+
+        def token_label(n):
+            return f"{n // 1024}K" if n % 1024 == 0 else f"{n:,} tokens"
+
+        measured = ", ".join(f"{r['speedup']:.2f}× at {token_label(r['tokens'])} (n={r['n']})" for r in genuine)
         genuine_text = f"<p>The genuine Mini V-only route measured <b>{measured}</b> over native Small. The same cache recipe scored <b>{genuine[0]['quality']['mapped']:.0%}</b> on QuALITY100 versus <b>{genuine[0]['quality']['small']:.0%}</b> for native Small. Quality was evaluated on the benchmark's original prompts.</p>"
     candidates = read(figures / "fixed-grid-development.json")
     dev_labels = {
@@ -196,7 +200,10 @@ def build(repo, results):
     accuracy_links = " · ".join(
         [
             link(figures / "official-hillclimb-current.html", "Scores and paired intervals"),
-            link(figures / "official-hillclimb-by-context.html", "Quality, output length and generation caps by context length"),
+            link(
+                figures / "official-hillclimb-by-context.html",
+                "Quality, output length and generation caps by context length",
+            ),
             link(official / "aux17-mixed-tail1024/answers.html", "Questions, answers and flags"),
         ]
     )
