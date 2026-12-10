@@ -28,7 +28,7 @@ def shorten(job):
     return result, [[0, h], [end, len(ids)]]
 
 
-def run(engine, plan, output, revision):
+def run(engine, plan, output, revision, *, full=False, width=4):
     from vllm import SamplingParams
     from vllm.inputs import TokensPrompt
 
@@ -36,10 +36,10 @@ def run(engine, plan, output, revision):
     pilot.check_plan(plan)
     assert info["identity"]["model_revision"] == revision and not output.exists()
     jobs = plan["items"]
-    assert len(jobs) > 0
+    assert jobs and width in (4, 8)
     inputs, kept, params = [], [], []
     for j in jobs:
-        sj, ranges = shorten(j)
+        sj, ranges = (j, [[0, len(j["boundary"]["input_ids"])]]) if full else shorten(j)
         inputs.append(sj)
         kept.append(ranges)
         opts = dict(j["generation"])
@@ -47,7 +47,12 @@ def run(engine, plan, output, revision):
         assert opts.pop("reasoning_effort", None) in (None, "none")
         params.append(SamplingParams(**opts, skip_special_tokens=False, spaces_between_special_tokens=False))
     prompts = [TokensPrompt(prompt_token_ids=x["boundary"]["input_ids"]) for x in inputs]
-    returned = llm.generate(prompts, params, use_tqdm=False)
+    returned = []
+    batch_sizes = []
+    for start in range(0, len(jobs), width):
+        batch = prompts[start : start + width]
+        returned.extend(llm.generate(batch, params[start : start + width], use_tqdm=False))
+        batch_sizes.append(len(batch))
     rows = []
     for orig, small, ranges, result in zip(jobs, inputs, kept, returned, strict=True):
         ids = small["boundary"]["input_ids"]
@@ -65,7 +70,7 @@ def run(engine, plan, output, revision):
             actual_input_ids=ids,
             actual_input_ids_sha256=digest(ids),
             kept_original_ranges=ranges,
-            middle_tokens_removed=ranges[1][0] - ranges[0][1],
+            middle_tokens_removed=0 if full else ranges[1][0] - ranges[0][1],
             response=parsed,
             generation=orig["generation"],
             model_revision=revision,
@@ -78,10 +83,12 @@ def run(engine, plan, output, revision):
         output,
         dict(
             complete=True,
-            scope="native Small fixed opening and suffix only, compressed positions",
+            scope="native Small complete original prompt"
+            if full
+            else "native Small fixed opening and suffix only, compressed positions",
             plan_sha256=plan["plan_sha256"],
             fixed_policy=plan["repair_policy"],
-            batch_size=len(jobs),
+            submitted_batch_sizes=batch_sizes,
             rows=rows,
         ),
     )

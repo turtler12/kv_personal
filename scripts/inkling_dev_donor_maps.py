@@ -36,7 +36,7 @@ def run(a):
     plan = read(a.plan)
     exports = read(a.exports)
     check_plan(plan)
-    assert exports["plan_sha256"] == plan["plan_sha256"]
+    assert exports["plan_sha256"] in {plan["plan_sha256"], plan.get("parent_plan_sha256")}
     assert exports["complete"] and exports["source_visit_limit"] == 48
     records = {d["uid"]: d for d in exports["records"]}
     assert set(records) == {j["uid"] for j in plan["items"]} and len(records) == len(plan["items"]) > 0

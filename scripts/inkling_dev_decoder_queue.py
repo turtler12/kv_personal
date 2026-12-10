@@ -61,7 +61,7 @@ def stage(a):
                 save(case / name / f, read(v / f))
             save(case / "mapping-complete.json", dict(n=len(p["items"]), variants=[name]))
         else:
-            assert c["kind"] == "native-fixed-tail-only"
+            assert c["kind"] in ("native-fixed-tail-only", "native-full")
         rows.append(
             dict(
                 name=name,
@@ -84,7 +84,7 @@ def run(a):
         tp=8,
         batch_tokens=2048,
         gpu_memory_utilization=0.96,
-        quality_batch=4,
+        quality_batch=a.quality_batch,
         model=str(a.model),
         revision=a.revision,
         engine_config=a.engine_config,
@@ -104,8 +104,8 @@ def run(a):
             if a.deadline - time.time() < a.min_case_seconds:
                 print("yielding before", c["name"], flush=True)
                 break
-            if c["kind"] == "native-fixed-tail-only":
-                native_tail(engine, p, out, a.revision)
+            if c["kind"] in ("native-fixed-tail-only", "native-full"):
+                native_tail(engine, p, out, a.revision, full=c["kind"] == "native-full", width=a.quality_batch)
             else:
                 assert sha(path / c["name"] / "mapping.json") == c["mapping_sha256"]
                 decode(
@@ -116,6 +116,7 @@ def run(a):
                         revision=a.revision,
                         engine_config=a.engine_config,
                         followup_root=None,
+                        quality_batch=a.quality_batch,
                     ),
                     engine,
                 )
@@ -144,6 +145,7 @@ if __name__ == "__main__":
     for name in ("config", "model", "engine-config", "output"):
         p.add_argument("--" + name, type=Path, required=name == "output")
     p.add_argument("--revision")
+    p.add_argument("--quality-batch", type=int, choices=(4, 8), default=4)
     p.add_argument("--deadline", type=float)
     p.add_argument("--min-case-seconds", type=int, default=160)
     a = p.parse_args()

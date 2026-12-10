@@ -55,6 +55,7 @@ def run(a):
                         capture=True,
                         anchor_visit=17,
                         capture_early=True,
+                        capture_local_hidden=a.capture_hidden,
                         deployment_sha256=small.metadata["deployment_sha256"],
                     ),
                 )
@@ -80,6 +81,11 @@ def run(a):
                 tensor=True,
             )
             snapshots["embeddings"] = dict(path=str(path), sha256=file_digest(path), bytes=path.stat().st_size)
+            periodic = None
+            if a.periodic_aux:
+                from kvt_vllm.inkling_periodic_aux import capture
+
+                periodic = capture(small, a.directory, job, folder / "periodic.pt", "oracle")
             result.append(
                 dict(
                     uid=job["uid"],
@@ -88,6 +94,7 @@ def run(a):
                     donor_capture=donor_capture,
                     head_capture=head_capture,
                     auxiliary_capture=auxiliary_capture,
+                    periodic_auxiliary=periodic,
                     original_answer_file=str(a.answers) if a.answers else None,
                     original_answer_file_sha256=file_digest(a.answers) if a.answers else None,
                 )
@@ -130,6 +137,8 @@ if __name__ == "__main__":
     p.add_argument("--mini-port", type=int, default=19630)
     p.add_argument("--small-port", type=int, default=19631)
     p.add_argument("--answers", type=Path)
+    p.add_argument("--capture-hidden", action="store_true")
+    p.add_argument("--periodic-aux", action="store_true")
     p.add_argument("--fresh-aux", action="store_true")
     p.add_argument("--source-visits", type=int, choices=[6, 48], default=48)
     p.add_argument("--uid", nargs="+")

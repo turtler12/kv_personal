@@ -48,7 +48,10 @@ def pair(args, job, gold, mini, small, storage):
     close_link(args.directory / "mini" / m, a.directory, storage)
     reference_ids = job["boundary"]["input_ids"] if args.dense_global else ids
     teacher = allocate(args.directory / "small" / n, small, small, reference_ids, storage)
-    receipt = small.call("/teacher-capture", dict(artifact=n, nonce=tag, input_ids=reference_ids, purpose=args.action))
+    teacher_request = dict(artifact=n, nonce=tag, input_ids=reference_ids, purpose=args.action)
+    if getattr(args, "capture_hidden", False):
+        teacher_request["capture_local_hidden"] = True
+    receipt = small.call("/teacher-capture", teacher_request)
     donor = mini.call("/capture", dict(artifact=m, nonce=tag, input_ids=ids))
     assert receipt["prefix_sha256"] == digest(reference_ids)
     assert len(receipt["rank_receipts"]) == len(donor["rank_receipts"]) == 8

@@ -126,6 +126,8 @@ def run(args):
         source_sha256=file_digest(Path(__file__)),
         capture_helper_sha256=file_digest(Path(__file__).with_name("inkling_retrieval_probe.py")),
         donor_visits=args.collection_depth,
+        periodic_auxiliary=args.periodic_aux,
+        native_hidden=args.capture_hidden,
         samples=args.samples,
         query_positions="last32 suffix positions in the full original prompt",
         models={
@@ -148,6 +150,12 @@ def run(args):
             if existing:
                 for key in ("sampled", "dense", "receipts"):
                     assert file_digest(args.output / existing[key]["file"]) == existing[key]["sha256"]
+                if args.capture_hidden:
+                    ref = existing["local_hidden"]
+                    assert file_digest(Path(ref["path"])) == ref["sha256"]
+                if args.periodic_aux:
+                    aux = existing["periodic_auxiliary"]
+                    assert file_digest(args.output / aux["file"]) == aux["sha256"]
                 for query_file in existing["query_shards"]:
                     assert file_digest(args.output / query_file["file"]) == query_file["sha256"]
                 continue
@@ -210,6 +218,30 @@ def run(args):
                         for role, client in (("mini", mini), ("small", small))
                     },
                 )
+            if args.capture_hidden:
+                hidden = audit["teacher"]["local_hidden"]
+                assert hidden["input_ids_sha256"] == job["boundary"]["input_ids_sha256"] and hidden["tokens"] == len(
+                    ids
+                )
+                record["local_hidden"] = {
+                    k: hidden[k]
+                    for k in (
+                        "path",
+                        "sha256",
+                        "tensor_sha256",
+                        "input_ids_sha256",
+                        "tokens",
+                        "shape",
+                        "bytes",
+                        "positions_sha256",
+                    )
+                }
+            if args.periodic_aux:
+                from kvt_vllm.inkling_periodic_aux import capture
+
+                record["periodic_auxiliary"] = capture(
+                    small, args.directory, job, args.output / f"{stem}.periodic.pt", "train"
+                )
             index["docs"].append(record)
             index["complete"] = False
             atomic_write(path, index)
@@ -230,6 +262,8 @@ if __name__ == "__main__":
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--mini-port", type=int, default=19630)
     parser.add_argument("--small-port", type=int, default=19631)
+    parser.add_argument("--capture-hidden", action="store_true")
+    parser.add_argument("--periodic-aux", action="store_true")
     parser.add_argument("--collection-depth", type=int, choices=(12, 48), default=12)
     parser.add_argument("--samples", type=int, default=768)
     parser.add_argument("--limit", type=int)

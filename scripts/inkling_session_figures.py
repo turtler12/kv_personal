@@ -1,6 +1,7 @@
 """Render paired real-development scores and independently measured TTFT from saved run receipts."""
 
 import argparse
+import hashlib
 import html
 import json
 import statistics
@@ -131,6 +132,71 @@ def paired_screen(run, ledger):
     return chart, methods, winner
 
 
+def state_controls(run, ledger):
+    root = run / "learned-answers/combined-dev-lease2"
+    if not (root / "progress.json").exists():
+        return []
+    sources = {r["uid"]: r for r in ledger["records"]}
+    cases = {r["name"]: r for r in load(root / "queue.json")["cases"]}
+    results = []
+    for progress in load(root / "progress.json")["rows"]:
+        name = progress["name"]
+        case = cases[name]
+        path = root / case["root"] / "summary.json"
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == progress["summary_sha256"]
+        result = load(path)
+        assert result["complete"] and result["plan_sha256"] == case["plan_sha256"] and len(result["rows"]) == 4
+        pairs = []
+        for row in result["rows"]:
+            src = sources[row["uid"]]
+            if case["kind"] == "native-fixed-tail-only":
+                resp = row["response"]
+                assert row["original_input_ids_sha256"] == src["input_ids_sha256"] and row["middle_tokens_removed"] > 0
+            else:
+                wrap = row["response"]
+                assert wrap["actual_input_ids_sha256"] == wrap["original_input_ids_sha256"] == src["input_ids_sha256"]
+                resp = wrap["response"]
+            arms = {
+                k: dict(
+                    score=v["score"],
+                    tokens=v["response"]["gen_tokens"],
+                    capped=v["response"]["truncated"],
+                    answer=v["response"]["text"],
+                )
+                for k, v in src["answers"].items()
+                if k != "mapped"
+            }
+            arms["mapped"] = dict(
+                score=row["scoring"]["score"], tokens=resp["gen_tokens"], capped=resp["truncated"], answer=resp["text"]
+            )
+            flag = []
+            if arms["mapped"]["score"] != arms["small"]["score"]:
+                flag.append("transfer gain" if arms["mapped"]["score"] > arms["small"]["score"] else "transfer loss")
+            if resp["truncated"]:
+                flag.append("generation cap")
+            pairs.append(
+                dict(
+                    uid=row["uid"],
+                    task=NAMES[src["item"]["eval_id"].split("@")[0]],
+                    question=src["item"]["question"],
+                    gold=src["item"]["gold"],
+                    arms=arms,
+                    flags=flag,
+                )
+            )
+        results.append(
+            dict(
+                name=name,
+                oracle=case["oracle_only"],
+                pairs=pairs,
+                mean=statistics.mean(r["arms"]["mapped"]["score"] for r in pairs),
+                tokens=statistics.mean(r["arms"]["mapped"]["tokens"] for r in pairs),
+                capped=sum(r["arms"]["mapped"]["capped"] for r in pairs),
+            )
+        )
+    return results
+
+
 def summarize(run):
     ledger = load(run / "learned-answers/aux17-benchmark-dev.json")
     nomination, methods, selected_pairs = paired_screen(run, ledger)
@@ -212,6 +278,7 @@ def summarize(run):
         quality=quality,
         nomination=nomination,
         methods=methods,
+        state_controls=state_controls(run, ledger),
         selected_pairs=selected_pairs,
         rows=rows,
         native=[native[n] for n in sorted(native)],
@@ -327,6 +394,41 @@ def write_html(d, path):
         f"<tr><td>{esc(r['name'])}</td><td>{r['scores']['QuALITY']:.2f}</td><td>{r['scores']['RULER']:.2f}</td><td>{r['mean']:.4g}</td><td>{r['caps']}/4</td></tr>"
         for r in d["methods"]
     )
+    control_names = {
+        "fixed-1024-tail-only": "Small opening and tail only",
+        "small5-affine-conv4": "Small5 affine with local convolution map",
+        "small5-real-conv4": "Small5 calibrated values and keys",
+        "small11-mixed": "Small11 mixed affine",
+        "small11-fold-real": "Small11 calibrated values and keys",
+        "small5-attention": "Small5 attention residual",
+        "native_all": "All native states",
+        "native_global_kv": "Native global K + V",
+        "native_global_k": "Native global K",
+        "native_global_v": "Native global V",
+    }
+    controls = d.get("state_controls", [])
+    control_rows = "".join(
+        f"<tr><td>{esc(control_names.get(c['name'], c['name']))}</td><td>{'64' if c['oracle'] else '1,024'}</td><td>{c['mean']:.4g}</td><td>{c['tokens']:,.0f}</td><td>{c['capped']}/4</td></tr>"
+        for c in controls
+    )
+    oracle = [c for c in controls if c["oracle"]]
+    oracle_plot = ""
+    if oracle:
+        oracle_plot = bars(
+            [control_names.get(c["name"], c["name"]) for c in oracle],
+            [
+                (label, [statistics.mean(r["arms"][key]["score"] for r in c["pairs"]) for c in oracle], color)
+                for (key, label), color in zip(ARMS.items(), COLORS, strict=True)
+            ],
+            1,
+            "score",
+            "Native-state substitution on the same four questions",
+        )
+    controls_html = (
+        f"""<h2>Which cache states recover native answers?</h2><p>The 64-token-tail diagnostic restores exact Small states at the original positions. Every native-state substitution requires a full Small prefill. The comparison uses the same two QuALITY and two RULER questions.</p><p class="legend">{legend}</p>{oracle_plot}<table><tr><th>Development intervention</th><th>Document tail</th><th>Mean score</th><th>Mean answer tokens</th><th>Capped</th></tr>{control_rows}</table>"""
+        if controls
+        else ""
+    )
     n = sum(r["n"] for r in quality)
     c = sum(r["metrics"]["mapped"]["capped"] for r in quality)
     counts = ", ".join(f"{r['task']} {r['n']}" for r in quality)
@@ -350,6 +452,7 @@ def write_html(d, path):
 <h3>Four nominated-mapper answer triples</h3>{picked}
 <h2>Original synthetic fit on eight development questions</h2><p>Mean benchmark score, 0–1. Mini executes six visits. Small computes the first three global K/V banks at every translated position. The mapper predicts five later banks. Small reads a fixed document tail of up to 64 tokens and the question.</p>
 <p class="legend">{legend}</p>{qplot}<small>Source · aux17 benchmark-development answers. Counts per task: {esc(counts)}. RULER awards partial credit. Each bar uses the same prompts as the other two.</small>
+{controls_html}
 <h2>Answer length on the same questions</h2><p>Mean generated tokens by benchmark. {c} of {n} transfer answers reached the configured generation limit.</p><p class="legend">{legend}</p>{lplot}
 <h2>Time to first token for the quality-tested mapper</h2><p>At 65,536 tokens the three-bank auxiliary took <strong>{anchor["mapped_seconds"]:.3f} s</strong> versus <strong>{anchor["native_seconds"]:.3f} s</strong> for tuned native Small ({anchor["speedup"]:.2f}×). Three measured transfer requests took {", ".join(format(x, ".3f") for x in anchor["seconds"])} s in run order. The first request includes first-use kernel overhead.</p><table><tr><th>Stage in the median transfer request</th><th>Elapsed time</th></tr>{breakdown}</table><small>All eight GPU ranks passed a two-prompt exact cache comparison before timing. Total wall time includes the native document tail and first target token.</small>
 <h2>Mini6 base-ridge latency by native suffix</h2><p>Median request-to-first-token time in seconds over three fixed prompts. This sweep uses Mini6 and the base ridge. Small reads the stated suffix; the quality graph above uses an additional Small auxiliary whose timing is measured separately.</p>
@@ -361,7 +464,7 @@ def write_html(d, path):
 
 
 def write_canvas(d, path):
-    dataset = {k: v for k, v in d.items() if k not in ("rows", "selected_pairs")}
+    dataset = {k: v for k, v in d.items() if k not in ("rows", "selected_pairs", "state_controls")}
     src = """import { BarChart, H1, H2 } from "cursor/canvas"
 const d = DATASET
 export default function InklingTransfer() {
@@ -398,8 +501,19 @@ if __name__ == "__main__":
     p.add_argument("--run", type=Path, required=True)
     p.add_argument("--html", type=Path, required=True)
     p.add_argument("--canvas", type=Path)
+    p.add_argument("--development-pairs", type=Path)
     a = p.parse_args()
     data = summarize(a.run)
     write_html(data, a.html)
+    if a.development_pairs:
+        with a.development_pairs.open("w") as out:
+            for case in data["state_controls"]:
+                for row in case["pairs"]:
+                    out.write(
+                        json.dumps(
+                            dict(**row, intervention=case["name"], oracle_only=case["oracle"]), ensure_ascii=False
+                        )
+                        + "\n"
+                    )
     if a.canvas:
         write_canvas(data, a.canvas)

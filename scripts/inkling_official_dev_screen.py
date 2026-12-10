@@ -154,7 +154,10 @@ def map_variants(args):
                 save(args.root / name / "mapping.json", mappings[name])
             print(job["uid"], "both variants mapped", flush=True)
             del targets, groups, arena, context, embedding
-    save(args.root / "mapping-complete.json", dict(seconds=time.time() - started, variants=list(variants), n=len(plan["items"])))
+    save(
+        args.root / "mapping-complete.json",
+        dict(seconds=time.time() - started, variants=list(variants), n=len(plan["items"])),
+    )
 
 
 def decode(args, engine=None):
@@ -171,7 +174,7 @@ def decode(args, engine=None):
         tp=8,
         batch_tokens=2048,
         gpu_memory_utilization=0.96,
-        quality_batch=4,
+        quality_batch=getattr(args, "quality_batch", 4),
         preserve_batches=False,
         max_model_len=None,
         engine_config=args.engine_config,

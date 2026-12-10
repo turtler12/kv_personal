@@ -1,0 +1,68 @@
+"""Native Small global features from a fixed, causal grid of original token positions."""
+
+import uuid
+from contextlib import ExitStack
+
+import torch
+
+from kvt_vllm.inkling_retrieval_probe import allocate, gather
+from kvt_vllm.inkling_transfer import atomic_write, digest, file_digest
+from scripts.inkling_shared_global_fit import ORDER
+
+
+def positions(length, head, block=64, keep=8):
+    if not (0 < head <= length and 0 < keep <= block):
+        raise ValueError("invalid deterministic block or prefix")
+    return list(range(head)) + [i for i in range(head, length) if (i - head) % block >= block - keep]
+
+
+def match_previous(anchors, original):
+    """Index of the last Small observation at or before each original position."""
+    assert anchors.ndim == original.ndim == 1 and int(anchors[0]) == 0
+    return torch.searchsorted(anchors, original, right=True) - 1
+
+
+@torch.inference_mode()
+def capture(small, directory, job, destination, purpose):
+    head = job["boundary"]["native_head_tokens"]
+    original = job["boundary"]["input_ids"][: job["prefix_length"]]
+    pos = positions(len(original), head)
+    ids = [original[i] for i in pos]
+    nonce = uuid.uuid4().hex
+    with ExitStack() as scope:
+        arena = allocate(directory / "small" / nonce, small, small, ids, scope)
+        receipt = small.call("/teacher-capture", dict(input_ids=ids, nonce=nonce, artifact=nonce, purpose=purpose))
+        assert receipt["prefix_sha256"] == digest(ids) and {t["rank"] for t in receipt["rank_receipts"]} == set(
+            range(8)
+        )
+        idx = torch.arange(len(ids))
+        glob = torch.stack([gather(arena, int(k.split(".")[0]), k.split(".")[1], idx) for k in ORDER], 1)
+        assert glob.shape == (len(ids), 16, 1024)
+        atomic_write(
+            destination,
+            dict(
+                uid=job["uid"],
+                original_prefix_sha256=digest(original),
+                original_length=len(original),
+                compressed_input_ids=ids,
+                compressed_sha256=digest(ids),
+                positions=torch.tensor(pos),
+                head_length=head,
+                block=64,
+                keep=8,
+                output_order=ORDER,
+                y=glob,
+            ),
+            tensor=True,
+        )
+    return dict(
+        file=destination.name,
+        sha256=file_digest(destination),
+        prefix_length=len(original),
+        original_prefix_sha256=digest(original),
+        sampled_tokens=len(ids),
+        compressed_sha256=digest(ids),
+        capture=receipt,
+        positions="opening then last eight positions of every 64-token block",
+        native_position_ids="consecutive positions on compressed input",
+    )

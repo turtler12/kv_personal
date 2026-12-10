@@ -64,6 +64,7 @@ def run(a):
     dev_plan = root / "tail1024-plan.json"
     combined = dev_plan.exists()
     owner = a.owner
+    hidden = combined and (root / "hidden5-request.json").exists()
     started = time.time()
     deadline = min(started + (1200 if combined else 900), a.until or float("inf"))
     if deadline - started < 150:
@@ -111,7 +112,9 @@ def run(a):
         for role, module, revision, chunk, kv, util, port in [
             (
                 "small",
-                "inkling_small_aux_service" if combined else "inkling_teacher_probe",
+                ("inkling_hidden5_service" if hidden else "inkling_small_aux_service")
+                if combined
+                else "inkling_teacher_probe",
                 "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
                 2048,
                 4831838208,
@@ -165,6 +168,42 @@ def run(a):
             write(root / (role + "-command.json"), cmd)
             subprocess.run(cmd, check=True, timeout=30)
             ready(port, min(deadline - 90, time.time() + 300), root, role)
+            if role == "small" and hidden:
+                probe_name = f"inkling-reading-hidden-gate-{stamp}"
+                names.append(probe_name)
+                probe = [
+                    *common,
+                    "--name",
+                    probe_name,
+                    "--entrypoint",
+                    "python3",
+                    IMAGE,
+                    "-m",
+                    "scripts.inkling_hidden5_gate",
+                    "--small-port",
+                    str(port),
+                    "--directory",
+                    store,
+                    "--plan",
+                    "/result/inputs/capture-plan.json",
+                    "--output",
+                    "/result/hidden5-gate.json",
+                ]
+                with (root / "hidden5-gate.log").open("w") as logfile:
+                    outcome = subprocess.run(probe, stdout=logfile, stderr=subprocess.STDOUT, timeout=90)
+                if outcome.returncode:
+                    # Keep the capture window useful when this optional new worker hook fails.
+                    hidden = False
+                    write(root / "hidden5-disabled.json", dict(returncode=outcome.returncode, observed=time.time()))
+                    subprocess.run([*DOCKER, "stop", "-t", "4", name], check=True, timeout=20)
+                    fallback = cmd.copy()
+                    new_name = name + "-base"
+                    names.append(new_name)
+                    fallback[fallback.index(name)] = new_name
+                    fallback[fallback.index("kvt_vllm.inkling_hidden5_service")] = "kvt_vllm.inkling_small_aux_service"
+                    write(root / "small-fallback-command.json", fallback)
+                    subprocess.run(fallback, check=True, timeout=30)
+                    ready(port, min(deadline - 90, time.time() + 300), root, role)
         if combined:
             name = f"inkling-reading-dev-export-{stamp}"
             names.append(name)
@@ -191,6 +230,10 @@ def run(a):
                 "--small-port",
                 str(a.small_port),
             ]
+            if hidden:
+                cmd.append("--capture-hidden")
+            if a.periodic_aux:
+                cmd.append("--periodic-aux")
             write(root / "dev-export-command.json", cmd)
             with (root / "dev-export.log").open("a") as log:
                 subprocess.run(
@@ -224,6 +267,10 @@ def run(a):
             "--collection-depth",
             "48" if combined else "12",
         ]
+        if hidden:
+            cmd.append("--capture-hidden")
+        if a.periodic_aux:
+            cmd.append("--periodic-aux")
         if (root / "oracle4-plan.json").exists():
             cmd.extend(["--oracle-plan", "/result/oracle4-plan.json"])
         write(root / "capture-command.json", cmd)
@@ -258,6 +305,7 @@ if __name__ == "__main__":
     p.add_argument("--mini-port", type=int, default=19640)
     p.add_argument("--small-port", type=int, default=19641)
     p.add_argument("--guard", type=float)
+    p.add_argument("--periodic-aux", action="store_true")
     p.add_argument("--until", type=float, help="Explicit lease end as UTC epoch")
     p.add_argument("--owner", default=OWNER)
     args = p.parse_args()

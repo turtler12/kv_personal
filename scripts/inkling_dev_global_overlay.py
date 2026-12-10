@@ -54,7 +54,8 @@ def run(a):
     src = read(a.inputs / parent / "variant.json")["recipe"]
     expected = src["auxiliary_index_sha256"]
     if a.kind == "folded":
-        assert w.index["readout_calibration"]["parent_index_sha256"] == expected
+        ancestry = w.index["readout_calibration"]
+        assert ancestry.get("root_index_sha256", ancestry["parent_index_sha256"]) == expected
     else:
         assert w.sha256 == expected
     conv = NativeConvolutionWeights(a.convolution, "cpu") if a.convolution is not None else None

@@ -260,6 +260,9 @@ def run(a):
     spec = dict(
         format="native-readout-calibration-v1",
         parent_index_sha256=file_digest(a.base / "index.json"),
+        root_index_sha256=idx.get("readout_calibration", {}).get("root_index_sha256")
+        or idx.get("readout_calibration", {}).get("parent_index_sha256")
+        or file_digest(a.base / "index.json"),
         parent_weights_sha256=idx["selected"]["sha256"],
         source_sha256=file_digest(Path(__file__)),
         data_sha256=file_digest(a.data / "manifest.json"),
