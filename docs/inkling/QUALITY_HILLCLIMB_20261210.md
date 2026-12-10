@@ -423,6 +423,17 @@ and serving speed remain unmeasured for these pilot checkpoints. The full 160-ro
 experiment keeps separate names and selection. A four-input unchanged-affine
 deployment smoke reproduced all 9,216 original target tensors exactly.
 
+On those nine calibration documents, actual native-query readout error was
+0.1640 for the affine KV control and 0.1819 for rank256. Hidden-only and combined
+KV/hidden/embedding predictors did not improve this control. A separate 192-step
+rank256 refinement then optimized attention KL, relative readout error and state
+NMSE with weights 0.6/1/0.12. Its balanced question/continuation calibration
+objective improved from 0.7746 to 0.7009 at step160; readout error improved from
+0.1873 to 0.1749 under that **different, balanced query weighting**. These are
+teacher-query diagnostics, not generated-answer scores. The three paired dev12
+arms are the affine control, rank256 control and query-refined rank256 checkpoint.
+All use the same original full prompts and fixed1024 native tail.
+
 A two-step CPU smoke on the existing 27-document corpus completed in 43 seconds,
 including loading, normalization and three calibration passes. It verified finite
 training gradients and saved/reloaded runtime output. The seven-stage residual has
@@ -466,8 +477,10 @@ at ranks 256, 512 and 1,024. Selection checks the **actual two-stage BF16 arithm
 not an unrounded matrix product. The first diagnostic runtime includes CPU hidden
 export and a provisional affine overlay; these costs must be included until a
 separately validated optimized path exists. The Mini6 local/convolution base,
-original positions and deterministic native opening/tail stay fixed. Actual v4
-fit, answer quality and latency gates are pending.
+original positions and deterministic native opening/tail stay fixed. The actual
+2,049-token teacher-versus-truncated-auxiliary capture gate passed byte-for-byte,
+and a genuine v4 reader validated the prefix-only BF16 tensor. The full160 fit,
+generated-answer quality and serving-latency gates remain pending.
 
 ## Real-development oracle outcome so far
 
