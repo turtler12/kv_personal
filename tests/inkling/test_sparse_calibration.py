@@ -29,3 +29,13 @@ def test_mask_key_value_and_fixed_propagation():
     a = propagate(ids, z, pos, torch.tensor([[2.0], [-2.0]]), t, torch.ones(4), 0.3)
     torch.testing.assert_close(a[:, 0], torch.tensor([-2 / 3, 2 / 3, 0.0]))
     assert subset(17, 5).tolist() == [0, 4, 8, 12, 16]
+
+
+def test_gap_estimator_observes_only_fixed_native_blocks():
+    from scripts.inkling_fixed_block_gap_fit import error, mask_positions
+
+    native, gaps = mask_positions(2212, 12, "half")
+    assert native.tolist() == [*range(12, 164), *range(1188, 2212)]
+    assert gaps.tolist() == list(range(164, 1188))
+    reference = torch.ones(2, 16384)
+    assert torch.tensor(error(reference, torch.zeros_like(reference))).eq(1).all()
