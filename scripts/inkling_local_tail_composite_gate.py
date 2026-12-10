@@ -18,7 +18,6 @@ import torch
 
 from kvt_vllm.inkling_aux_convolution import NativeConvolutionWeights
 from kvt_vllm.inkling_aux_device import AuxArena, apply_auxiliary
-from kvt_vllm.inkling_aux_fast import apply_auxiliary_fast
 from kvt_vllm.inkling_aux_timing import map_then_overlay
 from kvt_vllm.inkling_compact_timing import Client
 from kvt_vllm.inkling_cuda_arena import POOL
@@ -33,7 +32,23 @@ from kvt_vllm.inkling_worker import _require
 
 
 @torch.inference_mode()
+def compare_overlays(arena, keys, reference_overlay, optimized_overlay):
+    """Compare from identical base bytes before the single target publication."""
+    base = {key: arena.tensor(key).cpu().clone() for key in keys}
+    reference_overlay()
+    expected = {key: arena.tensor(key).cpu().clone() for key in keys}
+    for key, value in base.items():
+        arena.tensor(key).copy_(value)
+    result = optimized_overlay()
+    for key, value in expected.items():
+        _require(torch.equal(arena.tensor(key).cpu(), value), 'optimized bounded target differs: '+key)
+    return result
+
+
+@torch.inference_mode()
 def gate(a):
+    from kvt_vllm.inkling_aux_fast import apply_auxiliary_fast
+
     os.environ['INKLING_DONOR_VISITS'] = '6'
     plan = json.loads(a.plan.read_text())
     check_plan(plan)
@@ -88,12 +103,9 @@ def gate(a):
                     def overlay(function, arena=arena, aux=aux, h=h, capture=capture):
                         return partial(overlay_with_native_convolution, function, arena, aux, conv, h, capture, weights)
 
-                    map_then_overlay(mapper, artifact, head.envelopes('source'), h, overlay(apply_auxiliary))
-                    reference = {key: arena.tensor(key).cpu() for key in keys}
                     translation = map_then_overlay(mapper, artifact, head.envelopes('source'), h,
-                                                   overlay(apply_auxiliary_fast))
-                    for key, value in reference.items():
-                        _require(torch.equal(arena.tensor(key).cpu(), value), 'optimized bounded target differs: '+key)
+                        partial(compare_overlays, arena, keys, overlay(apply_auxiliary),
+                                overlay(apply_auxiliary_fast)))
                     result['items'].append(dict(uid=job['uid'], prefix_sha256=digest(ids),
                         all_target_tensors_equal=len(keys), donor=donor_reply, native_auxiliary=capture,
                         overlay=translation['auxiliary'], recipe_digest=contract['recipe_digest']))

@@ -125,7 +125,7 @@ def evidence_label(data, cell):
 def label(cell):
     run, arm = cell['run'], cell['arm']
     if arm == 'native-floor':
-        return 'Native Small direct (' + run.split('-c')[-1] + ' chunk)'
+        return 'Native Small direct · best tested scheduling'
     if arm == 'native-small':
         return 'Native Small HTTP · ' + run
     return run + (' · ' + cell['mode'] if 'reuse' in run else '')
@@ -148,6 +148,9 @@ def render(data, output):
         # Explicitly keep one-time setup separate from repeatable runtime measurements.
         if c['mode'] == 'first use':
             continue
+        if c['arm'] == 'native-small' and (not c['run'].startswith('nominee-')
+                or not c['run'].endswith('-n3')):
+            continue
         # Consolidate length-specific IDs only for equivalent nominated settings.
         name = label(c)
         for n in (32768, 65536, 131072, 262144, 524288, 1048575):
@@ -165,7 +168,8 @@ def render(data, output):
                 (c['prompt_tokens']/1024, c['median_seconds']), xytext=(4, 6), textcoords='offset points', fontsize=8)
     axes[0].set(xlabel='Original prompt length (Ki tokens)', ylabel='First-token latency (seconds)',
                 title='Measured end-to-end latency · exact routes and native controls')
-    axes[0].set_ylim(bottom=0)
+    axes[0].set_ylim(0, max(c['median_seconds'] for c in cells)*1.15)
+    axes[0].set_xticks(sorted({c['prompt_tokens']/1024 for c in cells}))
     axes[0].grid(axis='y', alpha=.2)
     axes[0].legend(fontsize=7, loc='upper left', bbox_to_anchor=(1.01, 1))
     selected = [c for c in cells if c['arm']=='mapped']
@@ -180,6 +184,7 @@ def render(data, output):
         axes[1].annotate(f"{c['representative_seconds']:.3f}s", (x,bottom),
                          ha='center', xytext=(0,4), textcoords='offset points', fontsize=8)
         ticks.append(f"{c['prompt_tokens']/1024:g} Ki\n{c['run']}\n{c['mode']} · n={c['n']}")
+    axes[1].set_ylim(0, max((c['representative_seconds'] for c in selected), default=1)*1.15)
     axes[1].set_xticks(range(len(ticks)), ticks, rotation=25, ha='right', fontsize=7)
     axes[1].set(ylabel='Actual representative-trial latency (seconds)',
                 xlabel='Original prompt length and execution route',
@@ -207,7 +212,7 @@ def render(data, output):
             recipe.get('recipe_digest','native'),evidence_label(data,c),r.get('measurement_scope','')])+'</tr>')
     text = '''<!doctype html><html lang="en"><meta charset="utf-8"><title>Measured cache-transfer latency · window2</title>
 <style>body{font:15px system-ui;margin:32px;color:#252525;max-width:1500px}img{width:100%}table{border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left;overflow-wrap:anywhere}td:nth-last-child(2){max-width:180px}p{max-width:1000px}.scroll{overflow:auto}</style>
-<h1>Measured cache-transfer latency</h1><p>All lengths are original prompt tokens. Transfer includes allocation, concurrent Mini and native Small auxiliary computation, the native opening, mapping, cache handoff, and the first Small token. Model and mapper startup are excluded. First-use observations remain separate. Concurrent model times are counted once.</p>
+<h1>Measured cache-transfer latency</h1><p>All lengths are original prompt tokens. Transfer includes allocation, concurrent Mini and native Small auxiliary computation, the native opening, mapping, cache handoff, and the first Small token. Model and mapper startup are excluded. The separate n=1 feasibility run is retained. Each fresh timing client may also pay mapping compilation on its first request; all n=3 samples remain included in the reported median. Concurrent model times are counted once.</p>
 <p>Native direct-call controls exclude HTTP transport and therefore provide a stronger speed comparison. Speedups are shown only for identical prompt-hash multisets. The larger Small scheduling variant, bounded Mini variant, and opening reuse are distinct candidates; quality does not transfer automatically between them.</p>'''
     text += f'<img alt="Measured total latency and additive components by original context length" src="data:image/png;base64,{image}">'
     headers = ['Run','Arm','Original tokens','Scope','n','Median seconds','Vs fastest matched native','Mini/Small chunk','Fixed document tail','Recipe SHA-256','Parity / candidate status','Timing boundary']
