@@ -33,7 +33,7 @@ class Service(TeacherService):
         truncate, capture = body.get("truncate", True), body.get("capture", True)
         _require(type(truncate) is bool and type(capture) is bool, "auxiliary flags must be booleans")
         anchor, early = body.get("anchor_visit", 5), body.get("capture_early", False)
-        _require(anchor in (5, 11) and type(early) is bool and (not early or capture), "invalid auxiliary state policy")
+        _require(anchor in (5, 11, 17) and type(early) is bool and (not early or capture), "invalid auxiliary state policy")
         store = Path("/result/small-aux-captures") / digest([body["nonce"], ids, truncate, capture, anchor, early])
         self.llm.collective_rpc(
             "inkling_aux_begin", args=(body["nonce"], len(ids), digest(ids), truncate, capture, anchor, early)

@@ -27,7 +27,7 @@ class SmallAuxMixin:
         from vllm.utils.gpu_sync_debug import gpu_sync_allowed
 
         _require(getattr(self, "small_aux_spec", None) is None, "auxiliary already armed")
-        _require(type(length) is int and length > 0 and anchor_visit in (5, 11), "invalid auxiliary extent")
+        _require(type(length) is int and length > 0 and anchor_visit in (5, 11, 17), "invalid auxiliary extent")
         model = self.model_runner.get_model().model
         _require(
             type(model).__name__ == "Inkling2Model" and not model.aux_hidden_state_layers,
@@ -121,7 +121,7 @@ class SmallAuxMixin:
 
             att._fa4_attention, att._decode_attention = boundary, decode_boundary
 
-        for visit in (5, 11):
+        for visit in (5, 11, 17):
             install(visit)
 
         def forward(positions, inputs_embeds):

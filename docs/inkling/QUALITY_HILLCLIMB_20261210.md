@@ -83,3 +83,109 @@ Implementation: `scripts/inkling_depth_fit.py`,
 `scripts/inkling_folded_attention_assemble.py`, and
 `kvt_vllm/inkling_retrieval_run.py`. The native Mini quality route explicitly
 restores all 48 visits and prohibits loading transferred state.
+
+## Fresh development results at 09:27 UTC
+
+All rows below use the same 12 synthetic development prompts, exact original
+IDs, deterministic 64-token tail and 192-token answer budget. These are actual
+generated-answer scores; no native fallback or omitted failures.
+
+| Candidate | Correct / 12 |
+| --- | ---: |
+| Native Mini | 12 |
+| Native Small | 12 |
+| Original full-depth ridge | 0 |
+| Refit 24-visit ridge | 0 |
+| Joint folded attention correction, all 48 target visits | 0 |
+| Native-query calibrated joint global K/V, donor depth 12 | 0 |
+| Native-query calibrated joint global K/V, donor depth 6 | 0 |
+| Native Small first-global auxiliary + Mini6, ridge 0.01 | 3 |
+
+The reconstruction/readout proxy improvements did **not** establish downstream
+retention. Three separate causal diagnostic prompts recovered native answers
+exactly when all eight global K **and** V banks were replaced with genuine
+native state. Native global K alone, global V alone or local+convolution state
+alone did not recover those answers. The native all-state reload also matched
+native output tokens exactly. These oracle controls diagnose the failure; they
+are not deployable speedups.
+
+## Native first-global auxiliary candidate
+
+This explicitly different candidate runs Mini's first six visits for the
+ordinary six-state mapper, plus Small's first five complete local blocks and
+its sixth block's native K/V construction. It stops **before** the first global
+attention readout and subsequent MLP. Thus it produces exact native global
+visit-5 K/V at every original prefix position without executing a quadratic
+Small global-attention kernel. Both prefill and one-token decode kernel entries
+must be intercepted because vLLM can classify a final one-token prefill chunk
+as decode. The discarded sampler token is never a model answer.
+
+The first Small global bank is copied exactly. Later seven global K/V banks
+are predicted jointly from `[Small5 K, Small5 V, Mini embedding(t), Mini
+embedding(t−1)]` (6,656 features). A centered, scaled ridge maps these features
+to 14 × 1,024 outputs with bias: 95,434,752 parameters, about 191 MB at BF16,
+in addition to the base mapper. This is a linear architecture with richer
+native features, not a selector. The original native 12-token opening remains
+exact in every later target bank. Target readiness is withheld until all eight
+rank buffers contain the final auxiliary replacement.
+
+Fit data is 36 new synthetic training documents (28,665 sampled aligned rows),
+with 12 separate calibration documents (9,555 rows). Neither the 12 development
+prompts nor confirmation prompts are fitted. A wider calibration-only ridge
+grid selects 0.1 with mean later-bank relative squared error 0.2888; the first
+frozen grid selected 0.01 with 0.2982. These are state errors, not answer scores.
+Actual auxiliary time, copies and Mini work must all be included in later
+end-to-end timing. Quality and speed promotion require measured evidence.
+
+The auxiliary recovered revision/0, revision/1 and revision/2 (3/12).
+All 14 answer/deployment files, 19 fit/parity files and 160 native auxiliary
+shards passed R2 download read-back checks. Exact native-versus-truncated
+first-bank K/V parity passed every token on all eight ranks at 2,047, 2,049
+and 8,189 tokens, including the one-token final-chunk edge case.
+
+## Deeper native auxiliaries and exact early state (09:55 UTC)
+
+The same frozen synthetic development12 now gives these actual answer results:
+
+| Auxiliary / state policy | Correct / 12 |
+| --- | ---: |
+| Native Small through global11 KV, later globals learned | 7 |
+| Above plus exact completed states at visits0–10 | 9 |
+| Native Small through global17 KV plus exact states0–16 | 11 |
+| Above, but zero later global attention/MLP convolution buffers | 10 |
+
+Small11 executes one global attention readout; Small17 executes two. Each stops
+before the final anchor's attention readout, after constructing that anchor's
+K/V. The learned joint global bank map uses all available exact early global
+K/V plus current/previous Mini embeddings. Mini6 supplies the remaining states.
+Exact early state includes local attention and all convolution groups. Every
+original prefix token is processed; no relevance selector or native fallback
+is involved. The auxiliary has a real cost which the separate speed lane must
+include in end-to-end TTFT.
+
+The strongest frozen Small17 checkpoint is
+`small-aux-global17/ridge/index.json` (SHA256
+`473ffc92f83bbf8f53e01814cac14db5e9026e8ff0da0575f92a16261964b1e5`),
+with selected `ridge-0.1.pt` (SHA256
+`9a0449a072422001f31a0bca60b67a13f7c420f93ab5498c0a5d7c0f6db7ef19`).
+Its native-auxiliary parity audit compares every exact early state and all three
+global K/V banks with a full native Small pass on all eight ranks: bitwise
+agreement at 2,047, 2,049 and 8,189 tokens (463 MB total). Two live transfer
+exports retain source/head/embedding/final-target tensors for an independent
+same-state disk-versus-live gate. The complete answers and exact auxiliary
+rank files passed R2 download read-back checks.
+
+The zero-convolution ablation changes only global `conv_attn`/`conv_mlp` at
+visits17,23,29,35,41,47, preserving exact early state, native opening and all K/V.
+It loses two_hop/2 at ~16K; all other final texts are identical to the mapped
+policy. It is **not** promoted as equivalent. A separate experimental fit is
+learning these late convolution states from the already-native Small11 output
+buffers, which may remove the full Mini global-attention dependency without
+zeroing useful state. This fit uses24 generic training documents and6 distinct
+calibration documents; actual generated-answer validation remains required.
+
+Synthetic development is used for iteration, not an official quality claim.
+The next gate is the frozen benchmark development8 plus MRCR2 with each original
+2,048-token generation budget and task-specific official scorer. Neither this
+small development panel nor the reused official regression panel establishes
+near-native quality on an untouched population.

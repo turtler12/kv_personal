@@ -77,7 +77,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("plan", "output", "result-root"):
         p.add_argument("--" + key, type=Path, required=True)
-    p.add_argument("--anchor-visit", type=int, choices=[5, 11], default=5)
+    p.add_argument("--anchor-visit", type=int, choices=[5, 11, 17], default=5)
     p.add_argument("--early-states", action="store_true")
     p.add_argument("--port", type=int, default=19631)
     p.add_argument("--lengths", nargs="+", type=int, default=[2047, 2049, 8189])

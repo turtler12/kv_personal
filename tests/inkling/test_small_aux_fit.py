@@ -40,3 +40,12 @@ def test_two_native_banks_exclude_later_teacher_rows():
     assert actual.shape == (3, 8704)
     assert torch.equal(actual, features(x, changed, 11))
     assert torch.equal(actual[:, :4096], y[:, :4].flatten(1))
+
+
+def test_three_native_banks_exclude_later_teacher_rows():
+    x, y = torch.randn(2, 8704), torch.randn(2, 16, 1024)
+    actual = features(x, y, 17)
+    changed = y.clone()
+    changed[:, 6:] = float("nan")
+    assert actual.shape == (2, 10752)
+    assert torch.equal(actual, features(x, changed, 17))

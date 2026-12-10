@@ -18,7 +18,7 @@ ORDER = tuple(f"{v}.{s}" for v in range(11, 48, 6) for s in ("cached_k", "cached
 
 def features(x, y, anchor_visit=5):
     assert x.ndim == 2 and x.shape[1] == 8704 and y.shape == (len(x), 16, 1024)
-    assert anchor_visit in (5, 11)
+    assert anchor_visit in (5, 11, 17)
     count = 2 * ((anchor_visit + 1) // 6)
     return torch.cat([y[:, :count].flatten(1), x[:, -4608:]], 1)
 
@@ -141,7 +141,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
-    p.add_argument("--anchor-visit", type=int, choices=[5, 11], default=5)
+    p.add_argument("--anchor-visit", type=int, choices=[5, 11, 17], default=5)
     p.add_argument("--threads", type=int, default=32)
     p.add_argument("--ridges", type=float, nargs="+", default=[0.0001, 0.001, 0.01])
     fit(p.parse_args())
