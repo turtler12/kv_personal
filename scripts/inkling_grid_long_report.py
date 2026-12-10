@@ -5,6 +5,8 @@ additive phase breakdown. Audit requests remain separate from measured latency.
 """
 
 import argparse
+import base64
+import html
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -102,14 +104,98 @@ def load(roots):
                        "n=1 means one request, not necessarily first-use or cold-runtime latency."])
 
 
+def label(cell):
+    if cell["arm"] == "native-full":
+        chunk = cell["rows"][0]["raw"].get("native_chunk_tokens", "unknown")
+        return f"Native Small · chunk{chunk}"
+    identity = cell["rows"][0]["identity"]
+    name = "Fixed-grid native control" if cell["arm"] == "identity" else (
+        "True Mini6 · " + str(identity["projection"]) if identity["source"] == "mini6"
+        else "Distilled vocabulary features")
+    return f"{name} · {cell['arm']} · suffix{cell['native_suffix']}"
+
+
+def render(data, output):
+    """Publish measured points only; diagnostics remain an unstacked table."""
+    if not data["cells"]:
+        raise ValueError("no completed measurements to plot")
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11,
+                         "axes.spines.top": False, "axes.spines.right": False})
+    fig, ax = plt.subplots(figsize=(13, 7))
+    series = defaultdict(list)
+    for cell in data["cells"]:
+        series[(cell["host"], label(cell))].append(cell)
+    palette = ["#171717", "#77736b", "#9fcbdc", "#17577d", "#5f896d", "#bd813f"]
+    for index, ((host, name), cells) in enumerate(series.items()):
+        ordered = sorted(cells, key=lambda c: c["original_tokens"])
+        color = palette[index % len(palette)]
+        # Separate cells with the same length can have different prompt sets or
+        # runtime histories. Do not silently pick a favorable duplicate.
+        unique = len({c["original_tokens"] for c in ordered}) == len(ordered)
+        ax.plot([c["original_tokens"] / 1024 for c in ordered], [c["median_seconds"] for c in ordered],
+                color=color, linewidth=1.8, linestyle="-" if unique else "none", label=f"{name} · {host}")
+        for c in ordered:
+            ax.scatter(c["original_tokens"] / 1024, c["median_seconds"], edgecolors=color,
+                       facecolors="white" if c["n"] == 1 else color, s=55, zorder=3)
+    lengths = sorted({c["original_tokens"] for c in data["cells"]})
+    ax.set_xscale("log", base=2)
+    ax.set_yscale("log")
+    ax.set_xticks([n / 1024 for n in lengths], [f"{n / 1024:.0f}K" for n in lengths])
+    ax.set(xlabel="Original input length (tokens; K=1024)", ylabel="Measured time to first token (seconds, log scale)",
+           title="Full native and in-place transfer · identical original prompts for speed ratios")
+    ax.grid(axis="y", color="#e5e3df")
+    ax.legend(fontsize=8, ncol=2, loc="best")
+    fig.text(.01, .01, "Open points: n=1. Model startup excluded; native full-length warmup listed separately. No quality inference.",
+             fontsize=9, color="#555555")
+    fig.tight_layout(rect=(0, .035, 1, 1))
+    fig.savefig(output.with_suffix(".png"), dpi=170)
+    fig.savefig(output.with_suffix(".svg"))
+    plt.close(fig)
+    rows = []
+    for c in sorted(data["cells"], key=lambda c: (c["original_tokens"], c["run"], c["arm"])):
+        representative = sorted(c["rows"], key=lambda r: r["seconds"])[(c["n"] - 1) // 2]
+        diag = representative.get("overlapping_diagnostics_seconds", {})
+        values = [label(c), c["original_tokens"], c["n"], f"{c['median_seconds']:.4f}",
+                  "unpaired" if c["speedup"] is None else f"{c['speedup']:.2f}×",
+                  *["—" if key not in diag else f"{diag[key]:.4f}" for key in
+                    ("producer", "max_rank_patch", "max_rank_wait_and_setup")], c["run"]]
+        rows.append("<tr>" + "".join("<td>" + html.escape(str(v)) + "</td>" for v in values) + "</tr>")
+    image = base64.b64encode(output.with_suffix(".png").read_bytes()).decode()
+    headings = ("Route", "Original tokens", "n", "TTFT s", "Native / route", "Producer s", "Max rank patch s",
+                "Max rank wait/setup s", "Run")
+    page = """<!doctype html><meta charset='utf-8'><title>Measured long-context transfer latency</title>
+<style>body{font:15px system-ui;margin:28px;color:#232323}h1{font-size:25px}img{width:100%;max-width:1400px}
+table{border-collapse:collapse;font-size:12px;width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}
+th{background:#f2f1ed}details{margin-top:20px}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<h1>Measured long-context transfer latency</h1><p>All points are actual completed requests. Speed ratios require the
+same host and identical original prompt hashes. No extrapolation or answer-quality claim is made.</p>"""
+    page += f"<img alt='Measured time to first token by original input length' src='data:image/png;base64,{image}'>"
+    page += "<p><b>Diagnostic intervals overlap.</b> Producer, rank patch and waiting times must not be added or stacked. "
+    page += "They come from the actual median-total request; the client TTFT is the measured end-to-end quantity.</p>"
+    page += "<table><thead><tr>" + "".join(f"<th>{h}</th>" for h in headings) + "</tr></thead><tbody>"
+    page += "".join(rows) + "</tbody></table>"
+    for key in ("warmups", "audits", "errors", "sources"):
+        page += f"<details><summary>{key.title()}</summary><pre>{html.escape(json.dumps(data[key], indent=2))}</pre></details>"
+    output.with_suffix(".html").write_text(page)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, action="append", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--figure-base", type=Path)
     args = parser.parse_args()
     result = load(args.root)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2))
+    if args.figure_base:
+        render(result, args.figure_base)
 
 
 if __name__ == "__main__":

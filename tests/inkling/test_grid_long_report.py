@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from scripts.inkling_grid_long_report import load
+from scripts.inkling_grid_long_report import load, render
 
 
 def write(path, value):
@@ -83,3 +83,17 @@ def test_never_join_controls_from_another_host(tmp_path):
     result = load([a, b])
     cell = next(c for c in result["cells"] if c["arm"] == "cpu")
     assert cell["speedup"] is None
+
+
+def test_render_measured_rows_and_reject_empty_artifact(tmp_path):
+    write(tmp_path / "ticket.json", dict(host="test-only"))
+    native(tmp_path, "native", 12)
+    write(tmp_path / "results/run/summary.json", dict(rows=[transfer()]))
+    data = load([tmp_path])
+    render(data, tmp_path / "report")
+    assert (tmp_path / "report.png").stat().st_size > 1000
+    assert (tmp_path / "report.svg").stat().st_size > 1000
+    page = (tmp_path / "report.html").read_text()
+    assert "Diagnostic intervals overlap" in page and "3.00×" in page
+    with pytest.raises(ValueError, match="no completed"):
+        render(dict(cells=[]), tmp_path / "empty")
