@@ -47,7 +47,7 @@ def gate(a):
              'bounded composite service differs')
     weights, conv = AuxWeights(a.aux_checkpoint, a.device), NativeConvolutionWeights(a.convolution, a.device)
     contract = recipe(a.checkpoint, a.aux_checkpoint, a.convolution, capture_early=True,
-                      document_tail=64, base_map_batch_rows=8192)
+                      document_tail=a.document_tail, base_map_batch_rows=8192)
     _require(contract['recipe_digest'] == a.expected_recipe, 'bounded composite recipe differs')
     provenance = json.loads((a.checkpoint/'index.json').read_text())['run']['provenance']
     a.output.mkdir(parents=True, exist_ok=False)
@@ -112,5 +112,6 @@ if __name__ == '__main__':
     p.add_argument('--mini-port', type=int, default=19960)
     p.add_argument('--small-port', type=int, default=19961)
     p.add_argument('--device', default='cuda:4')
+    p.add_argument('--document-tail', type=int, choices=[64, 1024], default=64)
     p.add_argument('--expected-recipe', required=True)
     gate(p.parse_args())
