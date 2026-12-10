@@ -68,6 +68,16 @@ def quality_result(plan, job, result, gold=None):
     return dict(score=float(correct(result['response']['text'], gold['gold'])), score_status='ok')
 
 
+def execution_recipe(composition, mini, small, reuse_opening):
+    fields = ('max_num_batched_tokens', 'max_model_len', 'kv_cache_dtype', 'enforce_eager',
+              'async_scheduling', 'enable_prefix_caching', 'tensor_parallel_size')
+    value = dict(composite_recipe_digest=composition['recipe_digest'], opening_reuse=bool(reuse_opening))
+    for role, metadata in [('mini', mini), ('small', small)]:
+        value[role] = dict(identity=metadata['identity'], implementation_sha256=metadata['implementation_sha256'],
+                           settings={k: metadata['settings'][k] for k in fields})
+    return dict(value, execution_candidate_digest=digest(value))
+
+
 def measure(args):
     transport = importlib.import_module(args.transport_module)
     mini, small = base.Client(args.mini_port), base.Client(args.small_port)
@@ -113,6 +123,7 @@ def measure(args):
     composition = (local.recipe(args.checkpoint, args.aux_checkpoint, bounded, **recipe_kwargs) if bounded
                    else recipe(args.checkpoint, args.aux_checkpoint, **recipe_kwargs))
     _require(composition['recipe_digest'] == args.expected_recipe, 'timing composite recipe differs')
+    execution = execution_recipe(composition, mini.metadata, small.metadata, reuse_opening)
     weights = AuxWeights(args.aux_checkpoint, args.device)
     if bounded:
         convolution = NativeConvolutionWeights(bounded, args.device)
@@ -131,6 +142,10 @@ def measure(args):
                          and r['overlay']['checkpoint_index_sha256'] == weights.sha256
                          and r['overlay']['implementation_sha256'] == fast_digest() for r in proof['items']),
                  'fast overlay lacks the matching two-prompt full-state parity gate')
+        if bounded:
+            _require(proof['recipe']['recipe_digest'] == composition['recipe_digest']
+                     and all(r['overlay']['native_convolution_index_sha256'] == convolution.sha256
+                             for r in proof['items']), 'bounded convolution composite proof differs')
         overlay, overlay_proof = apply_auxiliary_fast, file_digest(args.fast_overlay_proof)
     if bounded:
         original_overlay = overlay
@@ -150,6 +165,7 @@ def measure(args):
             client_sha256=file_digest(Path(__file__)),
             scope="concurrent-mini-and-native-auxiliary-cuda-ipc",
             composite_recipe=composition,
+            execution_recipe=execution,
             auxiliary_device_implementation_sha256=auxiliary_source_sha256,
             fast_overlay_proof_sha256=overlay_proof,
             transport_module=args.transport_module,
@@ -181,6 +197,7 @@ def measure(args):
         for j, job in enumerate(plan["items"]):
             ids = job["boundary"]["input_ids"]
             h, p = job["boundary"]["native_head_tokens"], job["prefix_length"]
+            _require(h == 12, 'live auxiliary client supports chat12; option scoring uses the official batch runtime')
             _require(quality_mode or (h == 12 and len(ids)-p == args.document_tail+1),
                      "timing prompt does not implement the declared fixed opening/tail policy")
             arms = ("mapped",) if getattr(args, 'mapped_only', False) else \
@@ -191,6 +208,7 @@ def measure(args):
                 phases, arenas = {}, []
                 row = dict(
                     recipe_digest=composition["recipe_digest"],
+                    execution_candidate_digest=execution['execution_candidate_digest'],
                     uid=job["uid"],
                     arm=arm,
                     nonce=nonce,
@@ -318,13 +336,14 @@ def measure(args):
                 atomic_write(args.output / (nonce + ".json"), row)
                 rows.append(row)
                 atomic_write(args.output/'summary.json', dict(complete=False, quality_mode=quality_mode,
-                             composite_recipe=composition, records=rows))
+                             composite_recipe=composition, execution_recipe=execution, records=rows))
                 print(job["uid"], arm, row["status"], row.get("client_ttft_ms"), row.get("error"), flush=True)
                 if row["status"] != "ok":
                     raise RuntimeError(row["error"])
     POOL.clear()
     atomic_write(args.output / "summary.json", dict(scope="concurrent-mini-and-native-auxiliary-cuda-ipc",
-            complete=True, quality_mode=quality_mode, composite_recipe=composition, records=rows))
+            complete=True, quality_mode=quality_mode, composite_recipe=composition,
+            execution_recipe=execution, records=rows))
 
 
 if __name__ == "__main__":

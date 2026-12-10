@@ -81,6 +81,7 @@ class LocalTailWorker(auxiliary.AuxiliaryWorker):
 
 class Service(UninstrumentedGenerateMixin, auxiliary.Service):
     scope = 'native-auxiliary-with-fixed-local-mini-features-v1'
+    max_chunk_tokens = 16384  # Standalone Small control; bounded Mini still requires exactly8192.
 
     def configure_settings(self, settings, role):
         super().configure_settings(settings, role)

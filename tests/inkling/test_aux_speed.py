@@ -3,7 +3,7 @@ from types import SimpleNamespace
 import pytest
 
 from kvt_vllm.inkling_aux_base_map import overwritten
-from kvt_vllm.inkling_aux_timing import map_then_overlay, quality_result
+from kvt_vllm.inkling_aux_timing import execution_recipe, map_then_overlay, quality_result
 from kvt_vllm.inkling_training import STATES
 from kvt_vllm.inkling_transfer import digest
 
@@ -82,3 +82,13 @@ def test_quality_rejects_different_question_before_scoring():
     reply = dict(input_ids_sha256=digest([1, 3]), generation=job['generation'])
     with pytest.raises(ValueError, match='quality prompt'):
         quality_result({}, job, reply)
+
+
+def test_chunk_schedule_is_a_distinct_execution_candidate():
+    fields = dict(max_num_batched_tokens=2048, max_model_len=65537, kv_cache_dtype='bfloat16',
+                  enforce_eager=True, async_scheduling=False, enable_prefix_caching=False, tensor_parallel_size=8)
+    native = dict(identity={'model': 'pinned'}, implementation_sha256='runtime', settings=fields)
+    larger = dict(native, settings=dict(fields, max_num_batched_tokens=8192))
+    recipe = {'recipe_digest': 'same-weights'}
+    assert execution_recipe(recipe, native, native, False)['execution_candidate_digest'] != \
+        execution_recipe(recipe, native, larger, False)['execution_candidate_digest']
