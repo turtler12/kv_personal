@@ -388,6 +388,22 @@ of full student-model answer-likelihood training. The Small5 affine base and det
 fixed. Full generated-answer quality and actual end-to-end latency remain separate
 promotion gates.
 
+The v4 comparison freezes a same-data Small5 K/V affine control, full hidden-input
+affine map, calibration-selected hidden rank-256/512/1024 map, and matched single-
+versus seven-stage pooled residuals. CPU development overlays replace only later
+global K/V after the native opening. They verify byte equality of every protected
+local/convolution state and publish an individual 12-input completion receipt.
+These receipts indicate complete decoder inputs, not completed answer evaluation.
+
+An independent compact-factor follow-up starts from the frozen reduced-rank map
+and optimizes actual native-query attention/readout plus K/V error. Its immutable
+token-position sidecar reproduces all 160 prompts from the pinned tokenizer and
+template. Of 80 teacher continuations, 54 retain both question and continuation
+positions in the captured last 32 tokens (46 fitting and 8 calibration examples).
+Those examples receive equal question/continuation losses; all other examples
+retain the original last-32-query objective. No absent query is reconstructed.
+The original input manifests and first-stage candidate selection remain unchanged.
+
 A two-step CPU smoke on the existing 27-document corpus completed in 43 seconds,
 including loading, normalization and three calibration passes. It verified finite
 training gradients and saved/reloaded runtime output. The seven-stage residual has
