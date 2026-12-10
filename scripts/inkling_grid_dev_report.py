@@ -116,7 +116,8 @@ def draw(data):
     iofig = io.StringIO()
     fig.savefig(iofig, format="svg")
     plt.close(fig)
-    return "<svg" + iofig.getvalue().split("<svg", 1)[1]
+    svg = "<svg" + iofig.getvalue().split("<svg", 1)[1]
+    return "\n".join(line.rstrip() for line in svg.splitlines())
 
 
 def publish(root, output):
@@ -161,7 +162,7 @@ def publish(root, output):
     page = (
         """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Inkling transfer development comparisons</title>
 <style>body{max-width:920px;margin:42px auto;padding:0 20px;font:16px/1.5 system-ui;color:#26323b}h1,h2,h3{line-height:1.2}h1{font-size:31px}select{padding:8px;max-width:100%}svg{width:100%;height:auto}td,th{padding:6px 15px;border-bottom:1px solid #dedbd6;text-align:right}th:first-child{text-align:left}small{overflow-wrap:anywhere}section{margin-top:25px}</style>
-<h1>Inkling Mini → Small development quality</h1><p>Four fixed questions per benchmark. Each run keeps the original answer budget. RULER awards partial credit. The independent 100-question-per-task suite is reported separately.</p><label>Candidate <select id="select">"""
+<h1>Inkling Mini → Small development quality</h1><p>Four fixed questions per benchmark. Each run keeps the original answer budget. RULER awards partial credit. The separate 100-question-per-task suite includes 11 historical regression panels and two newly sampled panels.</p><label>Candidate <select id="select">"""
         + "".join(options)
         + "</select></label>"
         + "".join(sections)

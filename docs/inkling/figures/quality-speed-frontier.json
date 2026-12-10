@@ -72,7 +72,7 @@
       "n": 1,
       "native": 35.791213147342205,
       "transfer": 4.773301128298044,
-      "source": "6a587d7a8d0a87602d6b52b8822f51d2457caf488991551180c1fb6441c30ce5",
+      "source": "14df44e4dde309e5ee95c925495e8cb9491f298e075ceb56359cb538da501693",
       "source_files": [
         {
           "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-long/results/compact-524288/summary.json",
@@ -96,6 +96,7 @@
       ],
       "timing_recipe": {
         "arm": "cpu",
+        "embedding_source": "captured",
         "projection": null,
         "recipe": "98ad91c544790568ef0390e35aca726b1c55dae0b0d7d9bc8cf8fee959a89e5e",
         "source": "distilled",
@@ -123,7 +124,7 @@
       "n": 1,
       "native": 117.05528951436281,
       "transfer": 11.327139453962445,
-      "source": "6a587d7a8d0a87602d6b52b8822f51d2457caf488991551180c1fb6441c30ce5",
+      "source": "14df44e4dde309e5ee95c925495e8cb9491f298e075ceb56359cb538da501693",
       "source_files": [
         {
           "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-long/results/compact-1048575/summary.json",
@@ -147,6 +148,7 @@
       ],
       "timing_recipe": {
         "arm": "cpu",
+        "embedding_source": "captured",
         "projection": null,
         "recipe": "98ad91c544790568ef0390e35aca726b1c55dae0b0d7d9bc8cf8fee959a89e5e",
         "source": "distilled",
@@ -202,7 +204,7 @@
       "n": 3,
       "native": 1.8847502302378416,
       "transfer": 1.4315988030284643,
-      "source": "6a587d7a8d0a87602d6b52b8822f51d2457caf488991551180c1fb6441c30ce5",
+      "source": "14df44e4dde309e5ee95c925495e8cb9491f298e075ceb56359cb538da501693",
       "source_files": [
         {
           "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-true-streamed/results/length-65536/summary.json",
@@ -228,6 +230,7 @@
       ],
       "timing_recipe": {
         "arm": "cpu",
+        "embedding_source": "captured",
         "projection": "cpu-streamed",
         "recipe": "2c1d6b291b4d7d4dfa4fed6ad049fb3dd23dc4a4c753e18fecc05f27f34a2bd0",
         "source": "mini6",
@@ -283,7 +286,7 @@
       "n": 3,
       "native": 4.6682753674685955,
       "transfer": 2.6005493234843016,
-      "source": "6a587d7a8d0a87602d6b52b8822f51d2457caf488991551180c1fb6441c30ce5",
+      "source": "14df44e4dde309e5ee95c925495e8cb9491f298e075ceb56359cb538da501693",
       "source_files": [
         {
           "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-true-streamed/results/length-131072/summary.json",
@@ -309,6 +312,7 @@
       ],
       "timing_recipe": {
         "arm": "cpu",
+        "embedding_source": "captured",
         "projection": "cpu-streamed",
         "recipe": "2c1d6b291b4d7d4dfa4fed6ad049fb3dd23dc4a4c753e18fecc05f27f34a2bd0",
         "source": "mini6",
@@ -364,7 +368,7 @@
       "n": 1,
       "native": 12.069162756204605,
       "transfer": 6.030404387041926,
-      "source": "6a587d7a8d0a87602d6b52b8822f51d2457caf488991551180c1fb6441c30ce5",
+      "source": "14df44e4dde309e5ee95c925495e8cb9491f298e075ceb56359cb538da501693",
       "source_files": [
         {
           "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-true-streamed/results/length-262144/summary.json",
@@ -388,6 +392,7 @@
       ],
       "timing_recipe": {
         "arm": "cpu",
+        "embedding_source": "captured",
         "projection": "cpu-streamed",
         "recipe": "2c1d6b291b4d7d4dfa4fed6ad049fb3dd23dc4a4c753e18fecc05f27f34a2bd0",
         "source": "mini6",
@@ -402,21 +407,182 @@
       "speedup": 2.0013853104343555
     },
     {
+      "checkpoint": "72412f99919bd610d1e2ad0d932de7076c72f04d131a27617b92747e1fe7f4a5",
+      "quality": {
+        "mini": 0.86,
+        "small": 0.82,
+        "mapped": 0.57
+      },
+      "quality_n": 100,
+      "quality_panel": "Official QuALITY · 100 questions",
+      "quality_prompt_tokens": [
+        2747,
+        9556
+      ],
+      "quality_ledger_sha256": "f923c6ec1962a57772c2dcaec4dfe824eba16956ccaf1bba922135d2729e7998",
+      "quality_answers": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-official/candidates/compact-value-quality100/paired.jsonl",
+      "nomination_sha256": "3daedd5b7aaac9cab86393b357a7917738ba1c837c25282f34ccbed942a41918",
+      "streamed_ticket_sha256": "e0d188b697d0071bbc933333a1ef509c3b2bd017fae2f01958f0e68ec051ca32",
+      "source_projection_index_sha256": "1a483ad97a93ea297d6b5a8a22eaba21b83370daf3130b7c8bfdba9500389bfe",
+      "dev2_equivalence_sha256": "5b802651e20df7b47a548bba9d2c552cb3155728e8245f14d3009680814ba8ca",
+      "receiver_identity": {
+        "runtime": "0.35.0rc1.dev376+g899943466",
+        "model": "/models/Small",
+        "model_revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
+        "world": 8,
+        "config_sha256": "091eb3fbf05dabe6560d6e36870c668a4a99393e67a561a524049b07e7936a0a",
+        "precision": "torch.bfloat16"
+      },
+      "receiver_ready_sha256": "60dd2dcb27cb95c7d62f364251cf5fa6d57913f4605152763a2dec7324bc9db5",
+      "policy": {
+        "source_mini_visits": 6,
+        "source_positions": "all original prefix positions",
+        "small_compact_prefix": "opening plus last8 tokens in each64-token older-document block",
+        "small_native_tail_document_tokens": 1024,
+        "tail_capped_at_half_document": false,
+        "short_native_policy": "native full if older_document_tokens<=56; zero such QuALITY rows"
+      },
+      "decode_equivalence": "Cache-state equality on two prompts; full-answer batch invariance is not established.",
+      "name": "Genuine Mini with fixed compression",
+      "tokens": 524288,
+      "n": 1,
+      "native": 35.791213147342205,
+      "transfer": 9.574811521917582,
+      "source": "14df44e4dde309e5ee95c925495e8cb9491f298e075ceb56359cb538da501693",
+      "source_files": [
+        {
+          "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/genuine-max-table-deep/results/length-524288/summary.json",
+          "sha256": "c9f06ea1f0049cdb88d67f53879397b85338124fcdf0687102b5b0e38866d23e",
+          "complete": true
+        },
+        {
+          "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/native-long-recovery/results/native-524288-c8192/summary.json",
+          "sha256": "866e82fa055a7fa8eb9af98955ad2e866d0f9a15b0c7aaa98266ecc0d30f5e8d",
+          "complete": null
+        },
+        {
+          "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/genuine-max-table-deep/results/gate/summary.json",
+          "sha256": "d05a5af4c6b5e0c619345e65edafd74bc5c521fbce123648c0a300caddfb41a3",
+          "complete": true
+        }
+      ],
+      "control": "native-long-recovery/native-524288-c8192",
+      "prompt_hashes": [
+        "11fbe27148484873500fc98f2bf5b57b5fc982c9b542ed75f751555ebeccf799"
+      ],
+      "timing_recipe": {
+        "arm": "cpu",
+        "embedding_source": "native-table",
+        "projection": "cpu-streamed",
+        "recipe": "21376c31038268e4edfc6c3e6348a70141f98761523a3c245f1d1d602d36a44b",
+        "source": "mini6",
+        "weight_index_sha256": "72412f99919bd610d1e2ad0d932de7076c72f04d131a27617b92747e1fe7f4a5"
+      },
+      "cache_gate": [
+        2304,
+        2304
+      ],
+      "timing_native_suffix": 1025,
+      "quality_at_timing_length": false,
+      "speedup": 3.738059288729912
+    },
+    {
+      "checkpoint": "72412f99919bd610d1e2ad0d932de7076c72f04d131a27617b92747e1fe7f4a5",
+      "quality": {
+        "mini": 0.86,
+        "small": 0.82,
+        "mapped": 0.57
+      },
+      "quality_n": 100,
+      "quality_panel": "Official QuALITY · 100 questions",
+      "quality_prompt_tokens": [
+        2747,
+        9556
+      ],
+      "quality_ledger_sha256": "f923c6ec1962a57772c2dcaec4dfe824eba16956ccaf1bba922135d2729e7998",
+      "quality_answers": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-official/candidates/compact-value-quality100/paired.jsonl",
+      "nomination_sha256": "3daedd5b7aaac9cab86393b357a7917738ba1c837c25282f34ccbed942a41918",
+      "streamed_ticket_sha256": "e0d188b697d0071bbc933333a1ef509c3b2bd017fae2f01958f0e68ec051ca32",
+      "source_projection_index_sha256": "1a483ad97a93ea297d6b5a8a22eaba21b83370daf3130b7c8bfdba9500389bfe",
+      "dev2_equivalence_sha256": "5b802651e20df7b47a548bba9d2c552cb3155728e8245f14d3009680814ba8ca",
+      "receiver_identity": {
+        "runtime": "0.35.0rc1.dev376+g899943466",
+        "model": "/models/Small",
+        "model_revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
+        "world": 8,
+        "config_sha256": "091eb3fbf05dabe6560d6e36870c668a4a99393e67a561a524049b07e7936a0a",
+        "precision": "torch.bfloat16"
+      },
+      "receiver_ready_sha256": "60dd2dcb27cb95c7d62f364251cf5fa6d57913f4605152763a2dec7324bc9db5",
+      "policy": {
+        "source_mini_visits": 6,
+        "source_positions": "all original prefix positions",
+        "small_compact_prefix": "opening plus last8 tokens in each64-token older-document block",
+        "small_native_tail_document_tokens": 1024,
+        "tail_capped_at_half_document": false,
+        "short_native_policy": "native full if older_document_tokens<=56; zero such QuALITY rows"
+      },
+      "decode_equivalence": "Cache-state equality on two prompts; full-answer batch invariance is not established.",
+      "name": "Genuine Mini with fixed compression",
+      "tokens": 1048575,
+      "n": 1,
+      "native": 117.05528951436281,
+      "transfer": 21.488678442314267,
+      "source": "14df44e4dde309e5ee95c925495e8cb9491f298e075ceb56359cb538da501693",
+      "source_files": [
+        {
+          "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/genuine-max-table-deep/results/length-1048575/summary.json",
+          "sha256": "f8eb64c2453107ab4291555668d572f55ee33705c6f9b63124a8f23040e3fc23",
+          "complete": true
+        },
+        {
+          "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/native-long-recovery/results/native-1048575-c8192/summary.json",
+          "sha256": "2d6d35e5bf94945049a6f14338c57f1a8f91e458ba24a56c37ad64f46e93870d",
+          "complete": null
+        },
+        {
+          "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/genuine-max-table-deep/results/gate/summary.json",
+          "sha256": "d05a5af4c6b5e0c619345e65edafd74bc5c521fbce123648c0a300caddfb41a3",
+          "complete": true
+        }
+      ],
+      "control": "native-long-recovery/native-1048575-c8192",
+      "prompt_hashes": [
+        "a9ebc7146f711aaf9a0dc213bb30e80b52c3d45c781339c2a793beb2faf61c8b"
+      ],
+      "timing_recipe": {
+        "arm": "cpu",
+        "embedding_source": "native-table",
+        "projection": "cpu-streamed",
+        "recipe": "21376c31038268e4edfc6c3e6348a70141f98761523a3c245f1d1d602d36a44b",
+        "source": "mini6",
+        "weight_index_sha256": "72412f99919bd610d1e2ad0d932de7076c72f04d131a27617b92747e1fe7f4a5"
+      },
+      "cache_gate": [
+        2304,
+        2304
+      ],
+      "timing_native_suffix": 1025,
+      "quality_at_timing_length": false,
+      "speedup": 5.447300532166012
+    },
+    {
       "name": "Small-assisted transfer (17 layers)",
       "tokens": 65536,
       "n": 3,
       "native": 1.881283201277256,
       "transfer": 2.227124907076359,
       "quality": {
-        "mini": 0.7555320283104643,
-        "small": 0.8056573370725241,
-        "mapped": 0.5663990763928899
+        "mini": 0.7427169448542033,
+        "small": 0.8097364131327108,
+        "mapped": 0.6087685203022231
       },
-      "quality_panel": "Official results · 10 panels × 100 questions",
-      "quality_n": 1000,
+      "quality_panel": "Official results · 13 panels × 100 questions",
+      "quality_n": 1300,
       "quality_datasets": {
         "arc_chat@off": "ARC-Challenge",
         "hellaswag@off": "HellaSwag",
+        "piqa@off": "PIQA",
         "zebralogic@off": "ZebraLogic",
         "quality_chat@off": "QuALITY",
         "contractnli@off": "ContractNLI",
@@ -424,9 +590,11 @@
         "longbench2_chat@off": "LongBench v2",
         "ruler@off": "RULER",
         "mrcr@off": "MRCR",
-        "locomo@off": "LoCoMo"
+        "locomo@off": "LoCoMo",
+        "math500@off": "MATH-500",
+        "deveval@off": "DevEval"
       },
-      "quality_ledger_sha256": "07dccc361b21c3c3202764f53fba9c0085af5bbc4cf7582dca7975a2a93e58b3",
+      "quality_ledger_sha256": "4d63f44cf8223a0d6cf49298b1f48227472f05bfe2cae9cd1a43f2ee959ebed7",
       "source": "57775ee35c39109fbc2f0e5e8410efb33b81cf6b5cd4035c37da1a1bd38f3a81",
       "checkpoint": "1b1dee999d78886322f922344b1de3ebb23c6eecbbdcfe8284f1a2bc7d59c10f",
       "control": "prior-native-floor-c16384-text-only",
@@ -439,15 +607,16 @@
       "native": 4.644750596955419,
       "transfer": 4.132543968036771,
       "quality": {
-        "mini": 0.7555320283104643,
-        "small": 0.8056573370725241,
-        "mapped": 0.5663990763928899
+        "mini": 0.7427169448542033,
+        "small": 0.8097364131327108,
+        "mapped": 0.6087685203022231
       },
-      "quality_panel": "Official results · 10 panels × 100 questions",
-      "quality_n": 1000,
+      "quality_panel": "Official results · 13 panels × 100 questions",
+      "quality_n": 1300,
       "quality_datasets": {
         "arc_chat@off": "ARC-Challenge",
         "hellaswag@off": "HellaSwag",
+        "piqa@off": "PIQA",
         "zebralogic@off": "ZebraLogic",
         "quality_chat@off": "QuALITY",
         "contractnli@off": "ContractNLI",
@@ -455,9 +624,11 @@
         "longbench2_chat@off": "LongBench v2",
         "ruler@off": "RULER",
         "mrcr@off": "MRCR",
-        "locomo@off": "LoCoMo"
+        "locomo@off": "LoCoMo",
+        "math500@off": "MATH-500",
+        "deveval@off": "DevEval"
       },
-      "quality_ledger_sha256": "07dccc361b21c3c3202764f53fba9c0085af5bbc4cf7582dca7975a2a93e58b3",
+      "quality_ledger_sha256": "4d63f44cf8223a0d6cf49298b1f48227472f05bfe2cae9cd1a43f2ee959ebed7",
       "source": "7b9b826f694bc873c882f2e508d0dd34d85033fb878783a0911ecf8452f23b21",
       "checkpoint": "1b1dee999d78886322f922344b1de3ebb23c6eecbbdcfe8284f1a2bc7d59c10f",
       "control": "prior-native-floor-c8192-text-only",

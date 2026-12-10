@@ -217,6 +217,8 @@ def build(repo, results):
             link(repo / "docs/inkling/OVERNIGHT_HILLCLIMB.md", "Training and validation notes"),
         ]
     )
+    if (root / "RESULTS.md").is_file():
+        accuracy_links += " · " + link(root / "RESULTS.md", "Session results and interpretation")
     compact_links = (
         link(figures / "compact-value-quality100.html", "Compact QuALITY results")
         + " · "

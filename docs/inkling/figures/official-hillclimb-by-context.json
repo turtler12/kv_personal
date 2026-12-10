@@ -1,7 +1,7 @@
 {
   "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-official/candidates/aux17-mixed-tail1024/paired.jsonl",
-  "source_sha256": "07dccc361b21c3c3202764f53fba9c0085af5bbc4cf7582dca7975a2a93e58b3",
-  "n": 1000,
+  "source_sha256": "4d63f44cf8223a0d6cf49298b1f48227472f05bfe2cae9cd1a43f2ee959ebed7",
+  "n": 1300,
   "recipe_digest": "1b1dee999d78886322f922344b1de3ebb23c6eecbbdcfe8284f1a2bc7d59c10f",
   "benchmarks": {
     "arc_chat@off": [
@@ -560,6 +560,408 @@
         "upper_edge": 8192
       }
     ],
+    "deveval@off": [
+      {
+        "label": "DevEval",
+        "n": 14,
+        "documents": 10,
+        "arms": {
+          "small": {
+            "mean": 0.5,
+            "ci95": [
+              0.1,
+              0.7727272727272727
+            ],
+            "generated": 14,
+            "median_generated": 1005.5,
+            "capped": 1
+          },
+          "mapped": {
+            "mean": 0.42857142857142855,
+            "ci95": [
+              0.0,
+              0.6666666666666666
+            ],
+            "generated": 14,
+            "median_generated": 212.5,
+            "capped": 0
+          },
+          "big": {
+            "mean": 0.5,
+            "ci95": [
+              0.0,
+              0.782608695652174
+            ],
+            "generated": 14,
+            "median_generated": 220.0,
+            "capped": 0
+          }
+        },
+        "delta": {
+          "mean": -0.07142857142857145,
+          "ci95": [
+            -0.1578947368421053,
+            0.0
+          ]
+        },
+        "median_prefix": 64,
+        "prefix_range": [
+          15,
+          109
+        ],
+        "upper_edge": 128
+      },
+      {
+        "label": "DevEval",
+        "n": 18,
+        "documents": 15,
+        "arms": {
+          "small": {
+            "mean": 0.3333333333333333,
+            "ci95": [
+              0.13333333333333333,
+              0.5333333333333333
+            ],
+            "generated": 18,
+            "median_generated": 1695.0,
+            "capped": 6
+          },
+          "mapped": {
+            "mean": 0.6666666666666666,
+            "ci95": [
+              0.4444444444444444,
+              0.8666666666666667
+            ],
+            "generated": 18,
+            "median_generated": 248.0,
+            "capped": 0
+          },
+          "big": {
+            "mean": 0.7222222222222222,
+            "ci95": [
+              0.5238095238095238,
+              0.8888888888888888
+            ],
+            "generated": 18,
+            "median_generated": 236.0,
+            "capped": 0
+          }
+        },
+        "delta": {
+          "mean": -0.05555555555555558,
+          "ci95": [
+            -0.20000000000000007,
+            0.0
+          ]
+        },
+        "median_prefix": 183,
+        "prefix_range": [
+          132,
+          250
+        ],
+        "upper_edge": 256
+      },
+      {
+        "label": "DevEval",
+        "n": 20,
+        "documents": 18,
+        "arms": {
+          "small": {
+            "mean": 0.45,
+            "ci95": [
+              0.23809523809523808,
+              0.6666666666666666
+            ],
+            "generated": 20,
+            "median_generated": 1197.0,
+            "capped": 7
+          },
+          "mapped": {
+            "mean": 0.6,
+            "ci95": [
+              0.4090909090909091,
+              0.7894736842105263
+            ],
+            "generated": 20,
+            "median_generated": 213.5,
+            "capped": 0
+          },
+          "big": {
+            "mean": 0.65,
+            "ci95": [
+              0.42857142857142855,
+              0.8421052631578947
+            ],
+            "generated": 20,
+            "median_generated": 203.0,
+            "capped": 0
+          }
+        },
+        "delta": {
+          "mean": -0.050000000000000044,
+          "ci95": [
+            -0.2222222222222222,
+            0.09999999999999998
+          ]
+        },
+        "median_prefix": 346,
+        "prefix_range": [
+          265,
+          504
+        ],
+        "upper_edge": 512
+      },
+      {
+        "label": "DevEval",
+        "n": 16,
+        "documents": 12,
+        "arms": {
+          "small": {
+            "mean": 0.3125,
+            "ci95": [
+              0.11764705882352941,
+              0.562723214285713
+            ],
+            "generated": 16,
+            "median_generated": 2004.0,
+            "capped": 8
+          },
+          "mapped": {
+            "mean": 0.5625,
+            "ci95": [
+              0.375,
+              0.7857142857142857
+            ],
+            "generated": 16,
+            "median_generated": 292.0,
+            "capped": 0
+          },
+          "big": {
+            "mean": 0.5625,
+            "ci95": [
+              0.375,
+              0.7857142857142857
+            ],
+            "generated": 16,
+            "median_generated": 288.0,
+            "capped": 0
+          }
+        },
+        "delta": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "median_prefix": 680,
+        "prefix_range": [
+          519,
+          1023
+        ],
+        "upper_edge": 1024
+      },
+      {
+        "label": "DevEval",
+        "n": 11,
+        "documents": 10,
+        "arms": {
+          "small": {
+            "mean": 0.18181818181818182,
+            "ci95": [
+              0.0,
+              0.45454545454545453
+            ],
+            "generated": 11,
+            "median_generated": 2023.0,
+            "capped": 5
+          },
+          "mapped": {
+            "mean": 0.45454545454545453,
+            "ci95": [
+              0.18181818181818182,
+              0.7272727272727273
+            ],
+            "generated": 11,
+            "median_generated": 196.0,
+            "capped": 0
+          },
+          "big": {
+            "mean": 0.5454545454545454,
+            "ci95": [
+              0.2727272727272727,
+              0.8181818181818182
+            ],
+            "generated": 11,
+            "median_generated": 230.0,
+            "capped": 0
+          }
+        },
+        "delta": {
+          "mean": -0.09090909090909088,
+          "ci95": [
+            -0.3,
+            0.0
+          ]
+        },
+        "median_prefix": 1384,
+        "prefix_range": [
+          1039,
+          1902
+        ],
+        "upper_edge": 2048
+      },
+      {
+        "label": "DevEval",
+        "n": 15,
+        "documents": 14,
+        "arms": {
+          "small": {
+            "mean": 0.2,
+            "ci95": [
+              0.0,
+              0.42857142857142855
+            ],
+            "generated": 15,
+            "median_generated": 2048.0,
+            "capped": 10
+          },
+          "mapped": {
+            "mean": 0.3333333333333333,
+            "ci95": [
+              0.13333333333333333,
+              0.5714285714285714
+            ],
+            "generated": 15,
+            "median_generated": 283.0,
+            "capped": 0
+          },
+          "big": {
+            "mean": 0.4666666666666667,
+            "ci95": [
+              0.21428571428571427,
+              0.7142857142857143
+            ],
+            "generated": 15,
+            "median_generated": 269.0,
+            "capped": 0
+          }
+        },
+        "delta": {
+          "mean": -0.13333333333333336,
+          "ci95": [
+            -0.3571428571428571,
+            0.0
+          ]
+        },
+        "median_prefix": 3285,
+        "prefix_range": [
+          2268,
+          3910
+        ],
+        "upper_edge": 4096
+      },
+      {
+        "label": "DevEval",
+        "n": 3,
+        "documents": 3,
+        "arms": {
+          "small": {
+            "mean": 0.3333333333333333,
+            "ci95": [
+              0.0,
+              1.0
+            ],
+            "generated": 3,
+            "median_generated": 2048.0,
+            "capped": 2
+          },
+          "mapped": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "generated": 3,
+            "median_generated": 420.0,
+            "capped": 0
+          },
+          "big": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "generated": 3,
+            "median_generated": 420.0,
+            "capped": 0
+          }
+        },
+        "delta": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "median_prefix": 6040,
+        "prefix_range": [
+          5244,
+          8114
+        ],
+        "upper_edge": 8192
+      },
+      {
+        "label": "DevEval",
+        "n": 3,
+        "documents": 3,
+        "arms": {
+          "small": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "generated": 3,
+            "median_generated": 2048.0,
+            "capped": 2
+          },
+          "mapped": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "generated": 3,
+            "median_generated": 355.0,
+            "capped": 0
+          },
+          "big": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "generated": 3,
+            "median_generated": 358.0,
+            "capped": 0
+          }
+        },
+        "delta": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "median_prefix": 10749,
+        "prefix_range": [
+          10384,
+          11748
+        ],
+        "upper_edge": 16384
+      }
+    ],
     "hellaswag@off": [
       {
         "label": "HellaSwag",
@@ -866,6 +1268,108 @@
         "upper_edge": 65536
       }
     ],
+    "math500@off": [
+      {
+        "label": "MATH-500",
+        "n": 95,
+        "documents": 95,
+        "arms": {
+          "small": {
+            "mean": 0.9578947368421052,
+            "ci95": [
+              0.9157894736842105,
+              0.9894736842105263
+            ],
+            "generated": 95,
+            "median_generated": 425.0,
+            "capped": 4
+          },
+          "mapped": {
+            "mean": 0.8210526315789474,
+            "ci95": [
+              0.7368421052631579,
+              0.8947368421052632
+            ],
+            "generated": 95,
+            "median_generated": 533.0,
+            "capped": 15
+          },
+          "big": {
+            "mean": 0.9578947368421052,
+            "ci95": [
+              0.9157894736842105,
+              0.9894736842105263
+            ],
+            "generated": 95,
+            "median_generated": 397.0,
+            "capped": 4
+          }
+        },
+        "delta": {
+          "mean": -0.13684210526315788,
+          "ci95": [
+            -0.21052631578947367,
+            -0.0736842105263158
+          ]
+        },
+        "median_prefix": 36,
+        "prefix_range": [
+          18,
+          120
+        ],
+        "upper_edge": 128
+      },
+      {
+        "label": "MATH-500",
+        "n": 5,
+        "documents": 5,
+        "arms": {
+          "small": {
+            "mean": 0.8,
+            "ci95": [
+              0.4,
+              1.0
+            ],
+            "generated": 5,
+            "median_generated": 1753.0,
+            "capped": 1
+          },
+          "mapped": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "generated": 5,
+            "median_generated": 4096.0,
+            "capped": 4
+          },
+          "big": {
+            "mean": 0.8,
+            "ci95": [
+              0.4,
+              1.0
+            ],
+            "generated": 5,
+            "median_generated": 1962.0,
+            "capped": 1
+          }
+        },
+        "delta": {
+          "mean": -0.8,
+          "ci95": [
+            -1.0,
+            -0.4
+          ]
+        },
+        "median_prefix": 158,
+        "prefix_range": [
+          133,
+          213
+        ],
+        "upper_edge": 256
+      }
+    ],
     "mrcr@off": [
       {
         "label": "MRCR",
@@ -1066,6 +1570,58 @@
           31606
         ],
         "upper_edge": 32768
+      }
+    ],
+    "piqa@off": [
+      {
+        "label": "PIQA",
+        "n": 100,
+        "documents": 100,
+        "arms": {
+          "small": {
+            "mean": 0.82,
+            "ci95": [
+              0.74,
+              0.89
+            ],
+            "generated": 0,
+            "median_generated": null,
+            "capped": null
+          },
+          "mapped": {
+            "mean": 0.92,
+            "ci95": [
+              0.86,
+              0.97
+            ],
+            "generated": 0,
+            "median_generated": null,
+            "capped": null
+          },
+          "big": {
+            "mean": 0.91,
+            "ci95": [
+              0.85,
+              0.96
+            ],
+            "generated": 0,
+            "median_generated": null,
+            "capped": null
+          }
+        },
+        "delta": {
+          "mean": 0.010000000000000009,
+          "ci95": [
+            -0.020000000000000018,
+            0.040000000000000036
+          ]
+        },
+        "median_prefix": 5,
+        "prefix_range": [
+          2,
+          11
+        ],
+        "upper_edge": 128
       }
     ],
     "quality_chat@off": [

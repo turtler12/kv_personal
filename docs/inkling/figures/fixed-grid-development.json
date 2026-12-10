@@ -1,4 +1,130 @@
 {
+  "anchor-refresh-matched": {
+    "n": 12,
+    "membership_sha256": "09260fd07e6a0aebfa866ccb744399902f91212af2da21de962f5f68bee9c856",
+    "source_sha256": "1f8220528ba15b86dec6c44e18285f7651cb146a53613ef44bfa6211cef87fcd",
+    "answers": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/anchor-refresh-matched/answer-data/anchor-refresh-matched/paired.jsonl",
+    "by_task": {
+      "quality_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 225.25,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.5,
+          "output_tokens": 1400.25,
+          "capped": 2
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 234.5,
+          "capped": 0
+        }
+      },
+      "ruler@off": {
+        "mini": {
+          "score": 1.0,
+          "output_tokens": 325.5,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 65.5,
+          "capped": 0
+        },
+        "small": {
+          "score": 1.0,
+          "output_tokens": 39.25,
+          "capped": 0
+        }
+      },
+      "longbench2_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 1296.25,
+          "capped": 1
+        },
+        "candidate": {
+          "score": 0.0,
+          "output_tokens": 2048,
+          "capped": 4
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 1165,
+          "capped": 1
+        }
+      }
+    },
+    "flags": [
+      {
+        "uid": "quality_chat@off:99922_ELKW21SF_7",
+        "flags": [
+          "transfer reached answer cap"
+        ]
+      },
+      {
+        "uid": "quality_chat@off:51320_4G14XR5O_3",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multivalue-8192-00047",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multiquery-8192-00003",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_single_2-8192-00014",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+        "flags": [
+          "transfer reached answer cap"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec0f3c821e116aacb19d70",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      }
+    ]
+  },
   "blocks-all-native": {
     "n": 12,
     "membership_sha256": "09260fd07e6a0aebfa866ccb744399902f91212af2da21de962f5f68bee9c856",
@@ -300,6 +426,117 @@
         "flags": [
           "transfer gain",
           "different Mini and transfer scores"
+        ]
+      }
+    ]
+  },
+  "blocks-quarter-matched-readout": {
+    "n": 12,
+    "membership_sha256": "09260fd07e6a0aebfa866ccb744399902f91212af2da21de962f5f68bee9c856",
+    "source_sha256": "713c34bb4ff5ce1bb06c6458d18f4d20b264f319f1113cfb9725838716af4fe8",
+    "answers": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/blocks-quarter-matched-readout/answer-data/blocks-quarter-matched-readout/paired.jsonl",
+    "by_task": {
+      "quality_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 225.25,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.5,
+          "output_tokens": 268.5,
+          "capped": 0
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 234.5,
+          "capped": 0
+        }
+      },
+      "ruler@off": {
+        "mini": {
+          "score": 1.0,
+          "output_tokens": 325.5,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.375,
+          "output_tokens": 46.5,
+          "capped": 0
+        },
+        "small": {
+          "score": 1.0,
+          "output_tokens": 39.25,
+          "capped": 0
+        }
+      },
+      "longbench2_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 1296.25,
+          "capped": 1
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 1926.25,
+          "capped": 3
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 1165,
+          "capped": 1
+        }
+      }
+    },
+    "flags": [
+      {
+        "uid": "quality_chat@off:51320_4G14XR5O_3",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multivalue-8192-00047",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multiquery-8192-00003",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_single_2-8192-00014",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+        "flags": [
+          "transfer reached answer cap"
         ]
       }
     ]
@@ -694,6 +931,132 @@
         "flags": [
           "transfer loss",
           "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec0f3c821e116aacb19d70",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      }
+    ]
+  },
+  "grid-genuine-uniform": {
+    "n": 12,
+    "membership_sha256": "09260fd07e6a0aebfa866ccb744399902f91212af2da21de962f5f68bee9c856",
+    "source_sha256": "fb1aa5825c89d3b94621b0d22aa76460f6cb684c5bb7fbd27b19f00b761e33e2",
+    "answers": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/grid-genuine-uniform/answer-data/grid-genuine-uniform/paired.jsonl",
+    "by_task": {
+      "quality_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 225.25,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.5,
+          "output_tokens": 1370,
+          "capped": 2
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 234.5,
+          "capped": 0
+        }
+      },
+      "ruler@off": {
+        "mini": {
+          "score": 1.0,
+          "output_tokens": 325.5,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 113.5,
+          "capped": 0
+        },
+        "small": {
+          "score": 1.0,
+          "output_tokens": 39.25,
+          "capped": 0
+        }
+      },
+      "longbench2_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 1296.25,
+          "capped": 1
+        },
+        "candidate": {
+          "score": 0.0,
+          "output_tokens": 2048,
+          "capped": 4
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 1165,
+          "capped": 1
+        }
+      }
+    },
+    "flags": [
+      {
+        "uid": "quality_chat@off:99922_ELKW21SF_7",
+        "flags": [
+          "transfer reached answer cap"
+        ]
+      },
+      {
+        "uid": "quality_chat@off:51320_4G14XR5O_3",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multivalue-8192-00047",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multiquery-8192-00003",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_single_2-8192-00014",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+        "flags": [
+          "transfer reached answer cap"
         ]
       },
       {
@@ -1440,6 +1803,140 @@
       }
     ]
   },
+  "grid-receiver-logit": {
+    "n": 12,
+    "membership_sha256": "09260fd07e6a0aebfa866ccb744399902f91212af2da21de962f5f68bee9c856",
+    "source_sha256": "0d14a713cfbf25be413f6443da028a9d7b9754752dc2943f0197af2a1edd6687",
+    "answers": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/grid-receiver-logit/answer-data/grid-receiver-logit/paired.jsonl",
+    "by_task": {
+      "quality_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 225.25,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 1580.5,
+          "capped": 3
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 234.5,
+          "capped": 0
+        }
+      },
+      "ruler@off": {
+        "mini": {
+          "score": 1.0,
+          "output_tokens": 325.5,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 105,
+          "capped": 0
+        },
+        "small": {
+          "score": 1.0,
+          "output_tokens": 39.25,
+          "capped": 0
+        }
+      },
+      "longbench2_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 1296.25,
+          "capped": 1
+        },
+        "candidate": {
+          "score": 0.0,
+          "output_tokens": 2048,
+          "capped": 4
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 1165,
+          "capped": 1
+        }
+      }
+    },
+    "flags": [
+      {
+        "uid": "quality_chat@off:20073_3CP51ZI3_8",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "quality_chat@off:99922_ELKW21SF_7",
+        "flags": [
+          "transfer reached answer cap"
+        ]
+      },
+      {
+        "uid": "quality_chat@off:51320_4G14XR5O_3",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multivalue-8192-00047",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multiquery-8192-00003",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_single_2-8192-00014",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+        "flags": [
+          "transfer reached answer cap"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec0f3c821e116aacb19d70",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      }
+    ]
+  },
   "grid-v4-distilled-trained": {
     "n": 12,
     "membership_sha256": "09260fd07e6a0aebfa866ccb744399902f91212af2da21de962f5f68bee9c856",
@@ -1675,6 +2172,480 @@
           "transfer loss",
           "transfer reached answer cap",
           "different Mini and transfer scores"
+        ]
+      }
+    ]
+  },
+  "mini-key-geometry-joint": {
+    "n": 12,
+    "membership_sha256": "09260fd07e6a0aebfa866ccb744399902f91212af2da21de962f5f68bee9c856",
+    "source_sha256": "15a05cb9a154eaa0b9be4aa747c23ed333864d6f788681b70865fc1ea6989c81",
+    "answers": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/mini-key-geometry-joint/answer-data/mini-key-geometry-joint/paired.jsonl",
+    "by_task": {
+      "quality_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 225.25,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.5,
+          "output_tokens": 962,
+          "capped": 0
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 234.5,
+          "capped": 0
+        }
+      },
+      "ruler@off": {
+        "mini": {
+          "score": 1.0,
+          "output_tokens": 325.5,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 51.5,
+          "capped": 0
+        },
+        "small": {
+          "score": 1.0,
+          "output_tokens": 39.25,
+          "capped": 0
+        }
+      },
+      "longbench2_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 1296.25,
+          "capped": 1
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 1485.5,
+          "capped": 2
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 1165,
+          "capped": 1
+        }
+      }
+    },
+    "flags": [
+      {
+        "uid": "quality_chat@off:51320_4G14XR5O_3",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multivalue-8192-00047",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multiquery-8192-00003",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_single_2-8192-00014",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+        "flags": [
+          "transfer reached answer cap"
+        ]
+      }
+    ]
+  },
+  "mini-matched-readout-values": {
+    "n": 12,
+    "membership_sha256": "09260fd07e6a0aebfa866ccb744399902f91212af2da21de962f5f68bee9c856",
+    "source_sha256": "982c81fddcfbafba7c31917418dafe1f88a3c0c54c89535a8fe80357fbff6a81",
+    "answers": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/mini-matched-readout-values/answer-data/mini-matched-readout-values/paired.jsonl",
+    "by_task": {
+      "quality_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 225.25,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 1208.5,
+          "capped": 1
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 234.5,
+          "capped": 0
+        }
+      },
+      "ruler@off": {
+        "mini": {
+          "score": 1.0,
+          "output_tokens": 325.5,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 55.5,
+          "capped": 0
+        },
+        "small": {
+          "score": 1.0,
+          "output_tokens": 39.25,
+          "capped": 0
+        }
+      },
+      "longbench2_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 1296.25,
+          "capped": 1
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 1526,
+          "capped": 2
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 1165,
+          "capped": 1
+        }
+      }
+    },
+    "flags": [
+      {
+        "uid": "quality_chat@off:20073_3CP51ZI3_8",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "quality_chat@off:51320_4G14XR5O_3",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multivalue-8192-00047",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multiquery-8192-00003",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_single_2-8192-00014",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+        "flags": [
+          "transfer reached answer cap"
+        ]
+      }
+    ]
+  },
+  "mini-prefix-distill-values": {
+    "n": 12,
+    "membership_sha256": "09260fd07e6a0aebfa866ccb744399902f91212af2da21de962f5f68bee9c856",
+    "source_sha256": "62c7222708c83253954938448b73b42b1b9f4a78ef8500099f7a1b689b0a39d9",
+    "answers": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/mini-prefix-distill-values/answer-data/mini-prefix-distill-values/paired.jsonl",
+    "by_task": {
+      "quality_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 225.25,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 1163.25,
+          "capped": 1
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 234.5,
+          "capped": 0
+        }
+      },
+      "ruler@off": {
+        "mini": {
+          "score": 1.0,
+          "output_tokens": 325.5,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 48.75,
+          "capped": 0
+        },
+        "small": {
+          "score": 1.0,
+          "output_tokens": 39.25,
+          "capped": 0
+        }
+      },
+      "longbench2_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 1296.25,
+          "capped": 1
+        },
+        "candidate": {
+          "score": 0.0,
+          "output_tokens": 2048,
+          "capped": 4
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 1165,
+          "capped": 1
+        }
+      }
+    },
+    "flags": [
+      {
+        "uid": "quality_chat@off:20073_3CP51ZI3_8",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "quality_chat@off:51320_4G14XR5O_3",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multivalue-8192-00047",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multiquery-8192-00003",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_single_2-8192-00014",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+        "flags": [
+          "transfer reached answer cap"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec0f3c821e116aacb19d70",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      }
+    ]
+  },
+  "mini-transition-both": {
+    "n": 12,
+    "membership_sha256": "09260fd07e6a0aebfa866ccb744399902f91212af2da21de962f5f68bee9c856",
+    "source_sha256": "fea7bd6fec5210486d8cfb4ab4102cc778a521d9dc314d5a366ea5f28677477a",
+    "answers": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/mini-transition-both/answer-data/mini-transition-both/paired.jsonl",
+    "by_task": {
+      "quality_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 225.25,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 1237.25,
+          "capped": 2
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 234.5,
+          "capped": 0
+        }
+      },
+      "ruler@off": {
+        "mini": {
+          "score": 1.0,
+          "output_tokens": 325.5,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 55.25,
+          "capped": 0
+        },
+        "small": {
+          "score": 1.0,
+          "output_tokens": 39.25,
+          "capped": 0
+        }
+      },
+      "longbench2_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 1296.25,
+          "capped": 1
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 1615.25,
+          "capped": 2
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 1165,
+          "capped": 1
+        }
+      }
+    },
+    "flags": [
+      {
+        "uid": "quality_chat@off:20073_3CP51ZI3_8",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "quality_chat@off:51320_4G14XR5O_3",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multivalue-8192-00047",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multiquery-8192-00003",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_single_2-8192-00014",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+        "flags": [
+          "transfer reached answer cap"
         ]
       }
     ]
@@ -2447,6 +3418,303 @@
       },
       {
         "uid": "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      }
+    ]
+  },
+  "sparse-native-joint": {
+    "n": 12,
+    "membership_sha256": "09260fd07e6a0aebfa866ccb744399902f91212af2da21de962f5f68bee9c856",
+    "source_sha256": "3ce84764e687d5496b52f513f9547932529ecb5e52d1db9ea27fc91b4e1c9a63",
+    "answers": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/sparse-native-joint/answer-data/sparse-native-joint/paired.jsonl",
+    "by_task": {
+      "quality_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 225.25,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.5,
+          "output_tokens": 675.75,
+          "capped": 0
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 234.5,
+          "capped": 0
+        }
+      },
+      "ruler@off": {
+        "mini": {
+          "score": 1.0,
+          "output_tokens": 325.5,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 43.5,
+          "capped": 0
+        },
+        "small": {
+          "score": 1.0,
+          "output_tokens": 39.25,
+          "capped": 0
+        }
+      },
+      "longbench2_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 1296.25,
+          "capped": 1
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 2037.75,
+          "capped": 3
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 1165,
+          "capped": 1
+        }
+      }
+    },
+    "flags": [
+      {
+        "uid": "quality_chat@off:51320_4G14XR5O_3",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multivalue-8192-00047",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multiquery-8192-00003",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_single_2-8192-00014",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+        "flags": [
+          "transfer reached answer cap"
+        ]
+      }
+    ]
+  },
+  "tail-2-native": {
+    "n": 12,
+    "membership_sha256": "09260fd07e6a0aebfa866ccb744399902f91212af2da21de962f5f68bee9c856",
+    "source_sha256": "020fbb33997e334d52d63a2421336bc54eed71558c520a2d21efc4ba52f32dcf",
+    "answers": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/tail-2-native/answer-data/tail-2-native/paired.jsonl",
+    "by_task": {
+      "quality_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 225.25,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.5,
+          "output_tokens": 603.25,
+          "capped": 0
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 234.5,
+          "capped": 0
+        }
+      },
+      "ruler@off": {
+        "mini": {
+          "score": 1.0,
+          "output_tokens": 325.5,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.8125,
+          "output_tokens": 36,
+          "capped": 0
+        },
+        "small": {
+          "score": 1.0,
+          "output_tokens": 39.25,
+          "capped": 0
+        }
+      },
+      "longbench2_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 1296.25,
+          "capped": 1
+        },
+        "candidate": {
+          "score": 0.5,
+          "output_tokens": 1822.75,
+          "capped": 2
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 1165,
+          "capped": 1
+        }
+      }
+    },
+    "flags": [
+      {
+        "uid": "quality_chat@off:51320_4G14XR5O_3",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multiquery-8192-00003",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+        "flags": [
+          "transfer reached answer cap"
+        ]
+      }
+    ]
+  },
+  "tail-2-value": {
+    "n": 12,
+    "membership_sha256": "09260fd07e6a0aebfa866ccb744399902f91212af2da21de962f5f68bee9c856",
+    "source_sha256": "e1815b921aaa968cf3d520b465ed138bffd8cb55e097392b8aa844d50dd78729",
+    "answers": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/tail-2-value/answer-data/tail-2-value/paired.jsonl",
+    "by_task": {
+      "quality_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 225.25,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.5,
+          "output_tokens": 510,
+          "capped": 0
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 234.5,
+          "capped": 0
+        }
+      },
+      "ruler@off": {
+        "mini": {
+          "score": 1.0,
+          "output_tokens": 325.5,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.8125,
+          "output_tokens": 44.75,
+          "capped": 0
+        },
+        "small": {
+          "score": 1.0,
+          "output_tokens": 39.25,
+          "capped": 0
+        }
+      },
+      "longbench2_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 1296.25,
+          "capped": 1
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 1884.25,
+          "capped": 3
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 1165,
+          "capped": 1
+        }
+      }
+    },
+    "flags": [
+      {
+        "uid": "quality_chat@off:51320_4G14XR5O_3",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multiquery-8192-00003",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+        "flags": [
+          "transfer reached answer cap"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec0f3c821e116aacb19d70",
         "flags": [
           "transfer loss",
           "transfer reached answer cap",
