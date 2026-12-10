@@ -49,3 +49,28 @@ def test_control_label_is_applied_before_raster_and_svg_export(tmp_path, monkeyp
     assert len(observed) == 2
     assert all(labels == ["Native Mini", "Compressed Small", "Native Small"] for labels in observed)
     assert "Compressed Small" in svg and "Mini → Small" not in svg and png.stat().st_size > 0
+
+
+def test_compact_report_uses_verified_declared_panel_denominator(tmp_path):
+    import json
+
+    from scripts.inkling_official_compact_report import build
+    from scripts.inkling_official_inventory import sha
+
+    paired = tmp_path / "paired.jsonl"
+    paired.write_text("")
+    summary = dict(paired_sha256=sha(paired), requested_tasks=["quality_chat@off"], requested_questions=100)
+    (tmp_path / "summary.json").write_text(json.dumps(summary))
+    output = tmp_path / "quality100"
+    result = build(paired, output)
+    assert result["requested_questions"] == 100
+    page = output.with_suffix(".html").read_text()
+    assert "0 / 100 requested" in page and "full benchmark suite: 1,300" in page
+    summary["requested_questions"] = 99
+    (tmp_path / "summary.json").write_text(json.dumps(summary))
+    with pytest.raises(ValueError, match="denominator differs"):
+        build(paired, output)
+    summary["paired_sha256"] = "wrong"
+    (tmp_path / "summary.json").write_text(json.dumps(summary))
+    with pytest.raises(ValueError, match="does not match"):
+        build(paired, output)

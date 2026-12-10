@@ -117,3 +117,20 @@ def test_compact_report_keeps_native_and_transfer_denominators_separate(tmp_path
     path.write_text(json.dumps(first))
     with pytest.raises(ValueError, match="receiver identity hidden"):
         build(path, tmp_path / "bad-report")
+
+
+def test_declared_subset_retains_all_100_ids_and_does_not_claim_full_suite():
+    from scripts.inkling_official_compact_collect import requested_population
+    from scripts.inkling_official_inventory import TASKS
+
+    membership = {f"{task}:{i}": {"dataset": task} for task in TASKS for i in range(100)}
+    tasks, expected = requested_population(membership, ["quality_chat@off"])
+    assert tasks == ["quality_chat@off"] and len(expected) == 100
+    assert all(uid.startswith("quality_chat@off:") for uid in expected)
+    assert len(requested_population(membership)[1]) == 1300
+    for invalid in ([], ["unknown"], ["quality_chat@off", "quality_chat@off"]):
+        with pytest.raises(ValueError, match="invalid requested"):
+            requested_population(membership, invalid)
+    del membership["quality_chat@off:0"]
+    with pytest.raises(ValueError, match="frozen 100"):
+        requested_population(membership, ["quality_chat@off"])

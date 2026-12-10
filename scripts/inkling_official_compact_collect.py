@@ -317,8 +317,18 @@ def reused_native_rows(root, config, prepared, membership, native, candidate):
     return rows
 
 
-def collect(roots, membership_path, native_path, output, candidate):
+def requested_population(membership, tasks=None):
+    tasks = list(TASKS) if tasks is None else list(tasks)
+    require(tasks and len(tasks) == len(set(tasks)) and set(tasks) <= set(TASKS), "invalid requested benchmark subset")
+    expected = {uid for uid, row in membership.items() if row["dataset"] in tasks}
+    require(all(sum(row["dataset"] == task for row in membership.values()) == 100 for task in tasks),
+            "requested benchmark must retain its frozen 100 questions")
+    return tasks, expected
+
+
+def collect(roots, membership_path, native_path, output, candidate, requested_tasks=None):
     membership = read(membership_path)
+    requested_tasks, expected_uids = requested_population(membership, requested_tasks)
     native = {r["uid"]: r for r in map(json.loads, Path(native_path).read_text().splitlines())}
     require(
         len(native) == len(membership) == 1300 and set(native) == set(membership), "need all frozen native controls"
@@ -393,6 +403,7 @@ def collect(roots, membership_path, native_path, output, candidate):
                     )
                 )
                 seen.add(uid)
+    require({row["uid"] for row in rows} <= expected_uids, "answers outside declared benchmark subset")
     output.mkdir(parents=True, exist_ok=True)
     for name, subset in (("paired", rows), ("interesting", [r for r in rows if len(r["flags"]) > 1])):
         temporary = output / (name + ".tmp")
@@ -415,8 +426,10 @@ def collect(roots, membership_path, native_path, output, candidate):
         candidate_id=candidate,
         candidate_digest=identity,
         actual_questions=len(rows),
-        requested_questions=1300,
-        complete=len(rows) == 1300,
+        requested_questions=len(expected_uids),
+        requested_tasks=requested_tasks,
+        suite_questions=1300,
+        complete={row["uid"] for row in rows} == expected_uids,
         by_route=by_route,
         benchmark_counts={t: counts[t] for t in TASKS},
         paired_sha256=sha(output / "paired.jsonl"),
@@ -437,13 +450,14 @@ def main():
     c = sub.add_parser("collect")
     for key in ("run", "membership", "native", "output", "candidate"):
         c.add_argument("--" + key, required=True, **({"action": "append", "type": Path} if key == "run" else {}))
+    c.add_argument("--requested-task", action="append", choices=TASKS)
     a = p.parse_args()
     if a.mode == "score":
         score_queue(a.root)
     elif a.mode == "archive":
         archive_queue(a.root)
     else:
-        print(json.dumps(collect(a.run, a.membership, a.native, a.output, a.candidate)))
+        print(json.dumps(collect(a.run, a.membership, a.native, a.output, a.candidate, a.requested_task)))
 
 
 if __name__ == "__main__":
