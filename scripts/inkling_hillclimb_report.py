@@ -2,12 +2,52 @@
 
 import argparse
 import html
+import json
 import os
 from base64 import b64encode
 from pathlib import Path
 from statistics import mean
 
-from scripts.inkling_official_inventory import read, sha
+from scripts.inkling_official_inventory import TASKS, read, sha
+
+
+def answer_retention(path, complete_tasks):
+    """Count exact-score outcomes within each native correctness stratum."""
+    strata = ((1, 1), (0, 1), (1, 0), (0, 0))  # Mini, Small
+    groups = {}
+    counts = {}
+    with path.open() as answers:
+        for line in answers:
+            row = json.loads(line)
+            task = row["dataset"]
+            if task not in complete_tasks or task in {"ruler@off", "locomo@off", "mrcr@off"}:
+                continue
+            mini, receiver, mapped = [row["answers"][arm]["score"] for arm in ("small", "big", "mapped")]
+            if not all(s in (0, 1) for s in (mini, receiver, mapped)):
+                raise ValueError(f"{task} has partial credit")
+            cells = groups.setdefault(task, {s: [0, 0] for s in strata})
+            cell = cells[mini, receiver]
+            cell[0] += int(mapped)
+            cell[1] += 1
+            counts[task] = counts.get(task, 0) + 1
+    if any(n != 100 for n in counts.values()):
+        raise ValueError("incomplete retention panel")
+    return groups
+
+
+def retention_table(rows):
+    table = []
+    for task, label in TASKS.items():
+        if task in rows:
+            counts = "".join(
+                f"<td>{wins}/{total}</td>" if total else "<td>—</td>" for wins, total in rows[task].values()
+            )
+            table.append(f"<tr><th scope='row'>{html.escape(label)}</th>{counts}</tr>")
+    head = "".join(
+        f"<th scope='col'>{label}</th>"
+        for label in ("Benchmark", "Both correct", "Only Small correct", "Only Mini correct", "Neither correct")
+    )
+    return f"<div class='scroll'><table><thead><tr>{head}</tr></thead><tbody>{''.join(table)}</tbody></table></div>"
 
 
 def build(repo, results):
@@ -37,6 +77,9 @@ def build(repo, results):
     )
     panels = [x for x in j["benchmarks"].values() if x["n"] == 100]
     scores = {k: 100 * mean(x["arms"][k]["mean"] for x in panels) for k in ("small", "mapped", "big")}
+    paired_retention = answer_retention(
+        official / "aux17-mixed-tail1024/paired.jsonl", {k for k, v in j["benchmarks"].items() if v["n"] == 100}
+    )
     f = read(figures / "quality-speed-frontier.json")["rows"]
     # The timing comparison is identified by the actual numerical implementation
     # and rollout, independently of how many completed panels have been published.
@@ -109,9 +152,11 @@ def build(repo, results):
 <title>Inkling Mini → Small · transfer results</title><style>
 *{{box-sizing:border-box}}body{{max-width:1220px;margin:0 auto;padding:32px clamp(16px,4vw,52px);color:#202e36;font:16px/1.5 system-ui,Arial,sans-serif;background:#fff}}
 h1,h2{{line-height:1.15}}h1{{font:600 clamp(32px,4vw,52px)/1.1 Georgia,serif;margin:8px 0}}h2{{font-size:24px;margin:0 0 10px}}section{{border-top:1px solid #d7dfe2;margin-top:24px;padding-top:22px}}p{{max-width:91ch;margin:10px 0}}img{{width:100%;height:auto;display:block}}a{{color:#15577e;text-underline-offset:3px}}.links{{max-width:none;font-size:15px}}
+.scroll{{overflow-x:auto}}table{{border-collapse:collapse;font-variant-numeric:tabular-nums}}td,th{{border-bottom:1px solid #d7dfe2;padding:5px 12px;text-align:right}}th:first-child{{text-align:left}}
 </style><main><header><h1>Inkling Mini → Small</h1><p><strong>{j["rows"]:,} of {j["requested_rows"]:,}</strong> paired official questions published for the 17-layer Small-assisted mapper. Across the {len(panels)} completed 100-question benchmarks, mean scores are <b>{scores["small"]:.1f} Mini</b>, <b>{scores["mapped"]:.1f} transfer</b> and <b>{scores["big"]:.1f} Small</b> on a 0–100 scale. Each benchmark has equal weight.</p>
 <p>At 65,536 tokens the 17-layer route took <b>{s["transfer"]:.3f} s</b> to the first Small token, versus <b>{s["native"]:.3f} s</b> for tuned native Small. A separate compressed route using distilled Mini features achieved <b>{q["speedup"]:.2f}×</b> at this length, with <b>{q["quality"]["mapped"]:.1%}</b> quality against <b>{q["quality"]["small"]:.1%}</b> for Small on its 12 development questions.</p>{genuine_text}</header>
 {section("Official benchmark quality", figures / "official-hillclimb-current.png", accuracy_links)}
+<section><h2>Which answers did transfer retain?</h2><p>Each entry is the number of correct 17-layer transfer answers out of the questions in that column. “Only Small correct” shows how often transfer preserved a native Small success on a question Mini missed. The columns use native model scores on each identical prompt. Only completed benchmarks scored as correct or incorrect enter this table.</p>{retention_table(paired_retention)}</section>
 {section("Quality and time to first token", figures / "quality-speed-frontier.png", clocks)}
 {long_figure}
 <section><h2>Fixed context and cache training</h2><p>A fixed subset of right-aligned blocks is read by Small. Mini supplies the global keys and values for the other blocks. The native Small controls measure the quality cost of splitting a continuous document into independent blocks.</p>{learned}<p class="links">{link(repo / "reports/inkling/block-context-fraction/index.html", "Quality versus actual native context")} · {model_links}</p></section>
