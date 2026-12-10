@@ -46,17 +46,40 @@ def distill_loss(q, keys, values, bias, sinks, native_k, native_v):
     return kl + relative, kl, relative
 
 
-def fit_visit(q, bias, sinks, pk, tk, pv, tv, wk, wv, train_idx, tune_idx, test_idx, epochs):
+def fit_visit(
+    q,
+    bias,
+    sinks,
+    pk,
+    tk,
+    pv,
+    tv,
+    wk,
+    wv,
+    train_idx,
+    tune_idx,
+    test_idx,
+    epochs,
+    *,
+    keys_only=False,
+    key_penalty=0.02,
+):
     def score(ix):
-        return distill_loss(
+        keys = apply_head_correction(pk[ix], wk)
+        values = pv[ix] if keys_only else apply_head_correction(pv[ix], wv)
+        loss, kl, readout = distill_loss(
             q[ix],
-            apply_head_correction(pk[ix], wk),
-            apply_head_correction(pv[ix], wv),
+            keys,
+            values,
             bias[ix],
             sinks[ix],
             tk[ix],
             tv[ix],
         )
+        if keys_only:
+            relative = (keys - tk[ix]).square().mean() / tk[ix].square().mean().clamp_min(1e-5)
+            loss = kl + key_penalty * relative
+        return loss, kl, readout
 
     def snapshot():
         return [{k: v.detach().cpu().clone() for k, v in model.items()} for model in (wk, wv)]
@@ -66,14 +89,15 @@ def fit_visit(q, bias, sinks, pk, tk, pv, tv, wk, wv, train_idx, tune_idx, test_
         initial = best
         sel = snapshot()
         before = [float(v) for v in score(test_idx)]
-    optim = torch.optim.AdamW([*wk.parameters(), *wv.parameters()], lr=0.001, weight_decay=0.005)
+    parameters = list(wk.parameters()) if keys_only else [*wk.parameters(), *wv.parameters()]
+    optim = torch.optim.AdamW(parameters, lr=0.001, weight_decay=0.005)
     for _ in range(epochs):
         for batch in train_idx[torch.randperm(len(train_idx), device=train_idx.device)].split(3):
             loss = score(batch)[0]
             assert loss.isfinite()
             optim.zero_grad(set_to_none=True)
             loss.backward()
-            torch.nn.utils.clip_grad_norm_([*wk.parameters(), *wv.parameters()], 1.0)
+            torch.nn.utils.clip_grad_norm_(parameters, 1.0)
             optim.step()
         with torch.no_grad():
             val = float(score(tune_idx)[0])
@@ -110,6 +134,10 @@ def run(args):
     tuning = design["hold"]
     evaluation = sorted(set(docs) - set(training) - set(tuning))
     assert len(training) == 18 and len(tuning) == len(evaluation) == 6
+    assert set(training).isdisjoint(tuning) and set(training + tuning).isdisjoint(evaluation)
+    assert {docs[u][2]["text_sha256"] for u in training + tuning}.isdisjoint(
+        docs[u][2]["text_sha256"] for u in evaluation
+    )
     uids = training + tuning + evaluation
     table = torch.load(args.adapter / "token-table.pt", weights_only=True, mmap=True).to(device)
     seen = {}
@@ -129,8 +157,11 @@ def run(args):
     test_idx = torch.arange(len(training) + len(tuning), len(uids), device=device)
     args.output.mkdir(exist_ok=True, parents=True)
     spec_by = {(s["target_visit"], s["state"], m["manifest_sha256"]): s for m in (train, hold) for s in m["maps"]}
-    for visit in range(args.part, 48, args.parts):
+    for visit in args.visits[args.part :: args.parts]:
         if (args.output / f"visit{visit}.json").exists():
+            previous = read(args.output / f"visit{visit}.json")
+            assert previous.get("keys_only", False) == args.keys_only
+            assert not args.keys_only or previous["key_penalty"] == args.key_penalty
             continue
         data = []
         for state in ("cached_k", "cached_v"):
@@ -181,10 +212,26 @@ def run(args):
         wk, wv = weights(args.rank, device), weights(args.rank, device)
 
         initial, best, before, after, sel = fit_visit(
-            q, bias, sinks, pk, tk, pv, tv, wk, wv, train_idx, tune_idx, test_idx, args.epochs
+            q,
+            bias,
+            sinks,
+            pk,
+            tk,
+            pv,
+            tv,
+            wk,
+            wv,
+            train_idx,
+            tune_idx,
+            test_idx,
+            args.epochs,
+            keys_only=args.keys_only,
+            key_penalty=args.key_penalty,
         )
         records = {}
         for state, values in zip(("cached_k", "cached_v"), sel, strict=True):
+            if args.keys_only and state == "cached_v":
+                continue
             key = f"{visit}.{state}"
             path = args.output / (key + ".pt")
             atomic_save(path, values, tensor=True)
@@ -192,7 +239,14 @@ def run(args):
         atomic_save(
             args.output / f"visit{visit}.json",
             dict(
-                visit=visit, initial_tune=initial, tuned=best, unseen_before=before, unseen_after=after, weights=records
+                visit=visit,
+                initial_tune=initial,
+                tuned=best,
+                unseen_before=before,
+                unseen_after=after,
+                weights=records,
+                keys_only=args.keys_only,
+                key_penalty=args.key_penalty,
             ),
         )
         print(visit, before, after, flush=True)
@@ -208,11 +262,18 @@ def main():
     p.add_argument("--rank", type=int, default=8)
     p.add_argument("--epochs", type=int, default=12)
     p.add_argument("--device", default="cuda")
+    p.add_argument("--visits", type=int, nargs="+", default=list(range(48)))
+    p.add_argument("--keys-only", action="store_true", help="Fit keys against attention KL and normalized key MSE")
+    p.add_argument("--key-penalty", type=float, default=0.02)
     a = p.parse_args()
+    assert len(set(a.visits)) == len(a.visits) and all(0 <= v < 48 for v in a.visits)
+    assert a.key_penalty >= 0 and a.parts > 0 and 0 <= a.part < a.parts
     if a.mode == "fit":
         run(a)
         return
-    rows = [read(a.output / f"visit{i}.json") for i in range(48)]
+    rows = [read(a.output / f"visit{i}.json") for i in a.visits]
+    assert all(row.get("keys_only", False) == a.keys_only for row in rows)
+    assert not a.keys_only or all(row["key_penalty"] == a.key_penalty for row in rows)
     atomic_save(
         a.output / "index.json",
         dict(
@@ -223,6 +284,11 @@ def main():
             heldout_manifest=file_digest(a.holdout),
             rank=a.rank,
             epochs=a.epochs,
+            objective="attention_kl_plus_key_mse" if a.keys_only else "attention_kl_plus_value_readout",
+            keys_only=a.keys_only,
+            key_penalty=a.key_penalty if a.keys_only else None,
+            fit_documents=read(a.adapter / "index.json")["design"]["fit"],
+            calibration_documents=read(a.adapter / "index.json")["design"]["hold"],
             weights={k: r for row in rows for k, r in row["weights"].items()},
             visits=rows,
         ),
