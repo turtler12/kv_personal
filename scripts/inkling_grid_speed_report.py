@@ -37,6 +37,11 @@ def load(root):
     audits = []
     errors = []
     sources = []
+    for path in sorted(root.glob("*-status.json")):
+        status = read(path)
+        if status.get("returncode", 0):
+            errors.append(dict(run=path.name.removesuffix("-status.json"), launch_status=status,
+                               path=str(path), sha256=file_sha(path)))
     for path in sorted((root / "results").glob("*/summary.json")):
         summary = read(path)
         run = path.parent.name
@@ -156,10 +161,16 @@ def render(data, output):
         ylabel="Time to first token (seconds)",
         title="Measured latency · identical original prompts · fixed 1024-token document tail",
     )
+    lengths = sorted({c["prompt_tokens"] / 1024 for c in data["cells"]})
+    ax.set_xticks(lengths, [f"{n:g}" for n in lengths])
+    ax.set_ylim(bottom=0)
     ax.grid(axis="y", color="#e8e6e1")
     ax.legend(fontsize=9, ncol=2)
     phase_colors = ["#d8d3c8", "#bcb7ac", "#e3ddcf", "#9ecadd", "#7d9eae", "#b4caaf", "#5e896d", "#17587d", "#eeeeee"]
-    phase_cells = [c for c in cells if c["arm"].startswith("grid-")]
+    phase_cells = sorted(
+        [c for c in cells if c["arm"].startswith("grid-")],
+        key=lambda c: (c["prompt_tokens"], list(LABELS).index(c["arm"])),
+    )
     if not phase_cells:
         phase_cells = [c for c in data["cells"] if c["arm"].startswith("grid-")]
     for i, c in enumerate(phase_cells):
@@ -196,7 +207,7 @@ def render(data, output):
                     c["n"],
                     f"{c['median_seconds']:.4f}",
                     f"{speed:.2f}×" if speed is not None else "unmatched",
-                    "first use; excluded from curve" if c["first_use_feasibility"] else "measured",
+                    "n=1 feasibility; separate from repeated curve" if c["first_use_feasibility"] else "measured",
                 )
             )
             + "</tr>"
