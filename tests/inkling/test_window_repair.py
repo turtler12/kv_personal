@@ -1,7 +1,7 @@
 from test_compact_memory import make_job
 
 from kvt_vllm.inkling_pilot import freeze_plan
-from kvt_vllm.inkling_replay_batch import batches
+from kvt_vllm.inkling_replay_batch import batches, completed_batch, fixed_batches
 from scripts.inkling_window_repair import window_plan
 
 
@@ -38,3 +38,23 @@ def test_concurrent_replays_never_overwrite_a_shared_artifact_receipt():
     for group in groups:
         keys = [j["artifact"] for j in group if j["artifact"]]
         assert len(set(keys)) == len(keys)
+
+
+def test_fixed_groups_preserve_native_membership_and_expose_collisions():
+    rows = [dict(artifact=k, job=dict(uid=str(i))) for i, k in enumerate(["a", "a", "b", "c", "d"])]
+    groups = list(fixed_batches(rows, 4))
+    assert [[r["job"]["uid"] for r in g] for g in groups] == [["0", "2", "3"], ["1"], ["4"]]
+    assert groups[0][0]["native_batch_uids"] == ["0", "1", "2", "3"]
+    assert groups[2][0]["native_batch_uids"] == ["4"]
+
+
+def test_partial_frozen_batch_cannot_silently_regroup_on_resume(tmp_path):
+    import pytest
+
+    group = [dict(path=tmp_path / str(i)) for i in range(2)]
+    assert not completed_batch(group)
+    group[0]["path"].touch()
+    with pytest.raises(ValueError, match="partial frozen batch"):
+        completed_batch(group)
+    group[1]["path"].touch()
+    assert completed_batch(group)
