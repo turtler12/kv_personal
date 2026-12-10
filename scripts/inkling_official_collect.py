@@ -185,6 +185,27 @@ def collect(roots, suite, index_path, output, candidate_id, aux_index_path=None,
                 if job != window_jobs[task][uid]:
                     raise ValueError("actual transfer boundary differs from frozen deterministic policy")
                 entry = mapping["items"][uid]
+                execution = mapping.get("artifact_identity_execution")
+                if execution is not None:
+                    from scripts.inkling_official_uid_artifacts import file_sha
+
+                    if (execution.get("format") != "inkling-uid-artifact-identity-v1"
+                            or execution.get("wrapper_sha256") != file_sha(
+                                Path(__file__).with_name("inkling_official_uid_artifacts.py"))
+                            or execution.get("frozen_base_sha256") != prepared["code_pins"][
+                                "kvt_vllm/inkling_official_auxiliary.py"]
+                            or entry["translation"].get("artifact_identity_execution") != execution):
+                        raise ValueError("unverified artifact-name execution patch")
+                    target_identity = read(folder / "small/engine.json")["identity"]
+                    expected_artifact = "mapped-" + plan_digest([
+                        composition["recipe_digest"],
+                        job["boundary"]["input_ids"][:job["prefix_length"]],
+                        target_identity, {"item_uid": uid},
+                    ])
+                    if entry["artifact"] != expected_artifact:
+                        raise ValueError("per-question artifact identity differs")
+                elif entry["translation"].get("artifact_identity_execution") is not None:
+                    raise ValueError("missing chunk artifact-name execution provenance")
                 verify_mapping(entry, expected, fixed, mapper, index)
                 if composition:
                     from kvt_vllm.inkling_official_auxiliary import check_capture
@@ -250,6 +271,7 @@ def collect(roots, suite, index_path, output, candidate_id, aux_index_path=None,
                     if composition
                     else "disk-staged-full48-donor-capture-batched8",
                     mapping_receipt=entry,
+                    artifact_identity_execution=execution,
                     source=dict(path=str(source), sha256=source_sha, line=line_number, archive=read(receipt_path)),
                 )
                 chunk.append(normalized)
