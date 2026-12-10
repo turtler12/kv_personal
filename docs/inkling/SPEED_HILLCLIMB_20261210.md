@@ -53,3 +53,30 @@ At 64K, trained depth12 with actual native suffix lengths 65/9/1 measured median
 The independent disk mapper also reproduced all 2,304 target tensors exactly for each of two fresh development prompts, including positions. The audit used the same BF16 weights and 8,192-row GEMM shapes. Those exports include frozen prompt, deployment, checkpoint index, and capped diagnostic continuations; capped continuations are not official quality scores.
 
 The native Small auxiliary floor (five local blocks and first global K/V prologue, without its global attention) measured 0.314 s at 32K and 0.615 s at 64K using 2K chunks. It excludes Mini, mapping, and final Small decoding. An 8K-chunk Small startup with 3.5 GiB KV was rejected: the planner requires 12.44 GiB at a 65,537 maximum context. This is a deployment constraint, not a measured latency result.
+
+## Single-pass embeddings and native auxiliary floors
+
+`inkling_capture_embeddings.py` captures the normalized native Mini input embeddings during the same prefill that creates its states. At 16,385 tokens, both current/previous-token embedding features matched the original separate embedding pass exactly. Retained source states and all eight mapped target buffers also matched the full-depth reference. Evidence: `singlepass-depth6-parity-v3`.
+
+The complete trained Mini6 path with terminal-cache optimization, single-pass embeddings, and direct peer writes measured the following at 65,536 original tokens. Mini uses 8K chunks and co-resident Small uses 4K chunks. Every sample is retained, including the first new-shape compilation in the 65- and 9-token suffix cases.
+
+| Actual native suffix | Three transfer trials | Median | Versus strongest measured native (1.8813 s) |
+|---:|---|---:|---:|
+| 65 | 3.0916, 0.8502, 0.9299 s | 0.9299 s | 2.02× |
+| 9 | 3.1738, 0.7951, 0.9109 s | 0.9109 s | 2.07× |
+| 1 | 0.8451, 0.8014, 0.7812 s | 0.8014 s | 2.35× |
+
+The one-token case's median stage times were approximately 38 ms allocation, 383 ms concurrent Mini/opening, 82 ms mapping/handoff, and 268 ms receiver-to-first-token. Stage medians need not sum to the median total. These are **latency-only results**; they do not inherit the quality scores of the separate native-auxiliary candidate. All 18 paired rows and the backup read-back receipt are in `singlepass-depth6-tails-64k-v4`.
+
+Native auxiliary floors, with all original positions processed and no capture/map/receiver decode:
+
+| Last native K/V bank (zero-based) | Small chunks | 32K median | 64K median |
+|---:|---:|---:|---:|
+| 5 | 8K | 0.1664 s | 0.3230 s |
+| 11 | 8K | 0.2666 s | 0.5456 s |
+| 5 | 4K | 0.1933 s | 0.3736 s |
+| 11 | 4K | 0.3169 s | 0.6470 s |
+
+Each cell has three fixed real-text prompts. The 8K deployment fits both models with 12.5 GiB Small KV and 6.5 GiB Mini KV, but loading the original full mapper then ran out of GPU4 memory. The auxiliary-specific mapper therefore needs separate memory and complete-target parity gates before its timing can be linked to the stronger quality candidate.
+
+At 09:54:56 UTC, the speed queue was paused and both owned DeepSeek services stopped. All eight GPUs were verified empty and handed to the official evaluation lane. The independent 17:44 UTC guard remains active. Receipt: `official-handoff-0955.json`.
