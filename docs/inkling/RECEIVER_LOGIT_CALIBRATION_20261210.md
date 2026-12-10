@@ -1,0 +1,64 @@
+# Fixed-grid receiver-logit calibration
+
+The native-query losses used so far measure a teacher attention block in isolation.
+The receiver's actual queries change after translated memory is injected. This
+experiment therefore scores the **real frozen Small model's next-token output**
+after loading a complete compact cache.
+
+The frozen base is `compact-grid-query-true`: all original Mini features, CPU FP32
+correction products, then BF16 cache storage. Stored correction matrices themselves
+are BF16. Context membership is fixed before fitting: the opening and the last eight
+positions of every 64-token block. The original remaining suffix is unchanged.
+This is a compact receiver sequence; its token IDs and positions are recorded
+separately from the complete original teacher input. There is no learned selector.
+
+Only 16 serving parameters are fitted: one K correction gain and one V correction
+gain for each of eight global banks. Each gain is shared across documents, positions
+and TP ranks, bounded to `[0, 2]`. Native opening, local caches and convolution states
+remain unchanged. Gain zero is the native compressed control; gain one reproduces
+the frozen map exactly. Gains multiply the FP32 correction **after** its matrix
+product, before adding native compressed K/V and rounding to BF16. Folding gains
+into the matrices is not assumed numerically identical.
+
+## Data and objective
+
+Use the frozen v4 training corpus only: 128 fitting documents and 32 calibration
+documents. No development or official benchmark answers enter fitting. For every
+document, score the original question-conditioned terminal; where a teacher-forced
+continuation exists, also score one deterministic terminal partway through it.
+Every terminal retains its exact original prefix and known continuation history.
+Report these two terminal types separately, averaging terminals within a document
+before averaging documents.
+
+The native full-prompt teacher supplies its top 128 token IDs and raw log probabilities.
+Every student request explicitly requests the probabilities of **those same IDs**.
+The objective is categorical KL on the top128 plus remaining-probability partition;
+it is not full-vocabulary KL. Sampling is unmodified temperature 1. The sampled
+token does not determine the loss or the context membership.
+
+Run 32 fixed-seed projected SPSA updates, each with four fitting documents and two
+opposite perturbations. Use perturbation 0.1, Adam-style moments, learning rate 0.03,
+and a 0.001 mean-squared penalty toward gain one. The final fitting iterate is frozen
+before calibration. Evaluate all 32 held-out documents with gains zero, gains one
+and the fitted gains. Calibration never changes the gains. A deadline-shortened fit
+must report its actual steps and document count; it cannot claim the full budget.
+
+## Validation and execution
+
+CPU preparation checks every frozen gain-one BF16 result against the original
+per-cell, head-excluded matrix multiplication. Changing GEMM row counts was observed
+to change rounding at some BF16 ties, so the exact original operation is retained.
+The GPU stage freshly captures each compressed Small prefix and requires exact
+agreement with the precomputed native global features. A native compressed reload
+canary must preserve the receiver distribution (top128 partition KL below `1e-4`)
+before optimization. Each injected terminal records all eight physical-load receipts,
+original and physical input hashes, gains and the actual predicted global-cache hash.
+
+The isolated service/client use a maximum 15-minute TP8 lease, including startup
+and shutdown. No GPU is acquired before an explicit archived-work handoff receipt.
+An independent server-side deadline guard stops only this experiment's containers.
+The release receipt records remaining containers and actual GPU processes; the
+official evaluation owner resumes their own work afterward.
+
+This stage produces training diagnostics and frozen gains. Promotion still requires
+actual generated-answer evaluation and the same-path serving latency measurement.
