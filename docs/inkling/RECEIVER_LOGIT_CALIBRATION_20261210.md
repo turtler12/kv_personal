@@ -62,3 +62,21 @@ official evaluation owner resumes their own work afterward.
 
 This stage produces training diagnostics and frozen gains. Promotion still requires
 actual generated-answer evaluation and the same-path serving latency measurement.
+
+### First live attempt and bounded recovery
+
+The first lease started at 13:57:55 UTC. Small loaded and answered the first raw
+logit request, but the client failed before persisting that response because
+`fit/calls` did not exist. No fit update or completed calibration resulted. The
+controller stopped its own containers and verified all eight GPUs empty at
+13:59:17 UTC; the failure, logs and runtime were archived with download verification.
+This is an operational failure, not evidence about the mapper's quality.
+
+Commit `0214f9305` creates the receipt directory before any request. A regression
+test constructs a fresh experiment and verifies first-response serialization and
+reload. The version-two frozen runtime also passed that simulation inside the
+actual pinned container image with the real host mounts and ownership. Its new
+coordination root is `receiver-logit-v2-window`, owner
+`receiver-logit-v2-20261210`, with a hard ceiling of 14:22:55 UTC. The prepared
+160-document tensors and the held-out promotion criterion are unchanged. A fresh
+coordinator grant is required; the first attempt is retained separately.
