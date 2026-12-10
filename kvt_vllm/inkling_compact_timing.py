@@ -158,6 +158,7 @@ def implementation_sha():
 
 
 class Service:
+    max_chunk_tokens = 1024
     scope = SCOPE
 
     def configure_settings(self, settings, role):
@@ -177,7 +178,7 @@ class Service:
         self.role, self.root, self.maximum = args.role, args.directory / args.role, args.max_model_len
         self.root.mkdir(parents=True, exist_ok=True)
         capacity = pilot.prepare_raw([{"id": "capacity", "input_ids": [1, 2]}], kind="latency")
-        settings = pilot.engine_kwargs(args, self.root, capacity)
+        settings = pilot.engine_kwargs(args, self.root, capacity, max_chunk_tokens=self.max_chunk_tokens)
         settings["kv_cache_memory_bytes"] = args.kv_bytes
         settings["language_model_only"] = True
         self.configure_settings(settings, args.role)

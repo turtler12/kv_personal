@@ -107,8 +107,9 @@ def _sync(device):
 class ResidentRidge:
     """Verified checkpoint residency for repeated single-device applications."""
 
-    def __init__(self, directory, provenance, *, device="cpu"):
+    def __init__(self, directory, provenance, *, device="cpu", dtype=torch.float32, map_device=None):
         started = time.perf_counter()
+        require(dtype in (torch.float32, torch.bfloat16), "unsupported resident map precision")
         self.device = torch.device(device)
         require(self.device.type in {"cpu", "cuda"}, "mapper device must be cpu or cuda")
         if self.device.type == "cuda" and self.device.index is None:
@@ -122,7 +123,8 @@ class ResidentRidge:
         for map_id, ref in self.index["maps"].items():
             checkpoint = _load_map(directory, self.index, map_id, ref)
             # copy=True also detaches CPU residency from mmap-backed files.
-            weights = checkpoint["W"].detach().to(self.device, copy=True)
+            destination = map_device(checkpoint["metadata"]["map"]) if map_device is not None else self.device
+            weights = checkpoint["W"].detach().to(destination, dtype=dtype, copy=True)
             self._entries.append((map_id, copy.deepcopy(ref), checkpoint["metadata"], weights))
             self.resident_bytes += weights.numel() * weights.element_size()
         _sync(self.device)

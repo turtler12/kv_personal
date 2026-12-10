@@ -9,6 +9,8 @@ from kvt_vllm.inkling_worker import _require, tables_from_groups
 
 
 class InklingLiveConnector(InklingNativeConnector):
+    transport_name = "shared-memory"
+
     def __init__(self, vllm_config, role, kv_cache_config):
         super().__init__(vllm_config, role, kv_cache_config)
         self.plans = LivePlans(self.root, self.identity, self.world)
@@ -28,7 +30,7 @@ class InklingLiveConnector(InklingNativeConnector):
                 tables = tables_from_groups(self._kv_cache_config, plan.block_ids)
                 with gpu_sync_allowed():
                     self.bridge.restore_request(snapshot, tables)
-            trace.update(identity=self.identity, rank=self.bridge.rank, transport="shared-memory",
+            trace.update(identity=self.identity, rank=self.bridge.rank, transport=getattr(self, "transport_name", "shared-memory"),
                          generation=arena.config["generation"], rank_digest_scope=receipt["digest_scope"])
             atomic_write(self.root / f"{plan.artifact}.loaded.rank{self.bridge.rank}.json", trace)
             self.loaded_progress[plan.request_id] = trace

@@ -57,8 +57,9 @@ def _slots(config):
     length = config["length"]
     for role in ("source", "target"):
         entry = config[role]
+        retained = config.get("source_visit_limit", len(entry["signature"])) if role == "source" else len(entry["signature"])
         for rank in range(entry["identity"]["world"]):
-            for spec in entry["signature"]:
+            for spec in entry["signature"][:retained]:
                 for state in STATES:
                     shape = (length - _start(spec, state, length), _width(spec, state))
                     if state in STATES[:2]:
@@ -149,11 +150,12 @@ class Arena:
         entry, length = self.config[role], self.config["length"]
         self._entry(role, rank)
         signature = _signature(entry["signature"])
+        kept = self.config.get("source_visit_limit", len(signature)) if role == "source" else len(signature)
         return {"format": FORMAT, "runtime": VERSION, "rank": rank, "world": entry["identity"]["world"],
                 "request_id": request_id, "prefix_length": length, "signature": signature,
                 "states": [{"kv_start": _start(s, "cached_k", length), "conv_start": _start(s, "conv_k", length),
                             "groups": {name: self.tensor(f"{role}/{rank}/{s['visit']}/{name}") for name in STATES}}
-                           for s in signature]}
+                           for s in signature[:kept]]}
 
     def envelopes(self, role):
         entries = []
@@ -176,9 +178,11 @@ def capture_into(bridge, tables, arena, request_id):
     length = arena.config["length"]
     snapshot = arena.snapshot("source", bridge.rank, request_id)
     bridge._synchronize()
-    for visit, state in zip(bridge.visits, snapshot["states"], strict=True):
-        kb, ko = bridge._slots(visit.kv, tables[visit.attention_name], state["kv_start"], length)
-        cb, co = bridge._slots(visit.conv, tables[visit.convolution_name], state["conv_start"], length)
+    kept = arena.config.get("source_visit_limit", len(bridge.visits))
+    slots = bridge.request_slots()
+    for visit, state in zip(bridge.visits[:kept], snapshot["states"], strict=True):
+        kb, ko = slots(visit.kv, tables[visit.attention_name], state["kv_start"], length)
+        cb, co = slots(visit.conv, tables[visit.convolution_name], state["conv_start"], length)
         rows = visit.kv[kb, :, ko, :]
         state["groups"]["cached_k"].copy_(rows[..., :visit.head_dim])
         state["groups"]["cached_v"].copy_(rows[..., visit.head_dim:])
@@ -196,6 +200,9 @@ class LiveMapper:
     all map/provenance/shape metadata. Each request still checks finite features
     and predictions and exact hidden replicas; it never hashes tensor bytes.
     """
+    weight_dtypes = (torch.float32,)
+    expected_neighbors = staticmethod(source_visits)
+
     def __init__(self, resident, arena, *, provenance, batch_rows=512):
         _require(isinstance(resident, ResidentRidge) and not resident.closed, "open resident checkpoint required")
         _require(type(batch_rows) is int and batch_rows > 0, "positive map batch required")
@@ -215,13 +222,13 @@ class LiveMapper:
             visit, name, neighbors = spec["target_visit"], spec["state"], spec["source_visits"]
             _require((visit, name) not in seen and name in STATES and 0 <= visit < len(tl), "invalid live map")
             seen.add((visit, name))
-            _require(neighbors == source_visits(sl, tl, visit), "incorrect compatible source visits")
+            _require(neighbors == self.expected_neighbors(sl, tl, visit), "incorrect compatible source visits")
             width = _width(target["signature"][visit], name)
             input_width = sum(_width(source["signature"][v], name) *
                               (1 if name in REPLICAS else source["identity"]["world"]) for v in neighbors)
             input_width += 2 * source["signature"][0]["hidden_size"]
             output_width = width * (1 if name in REPLICAS else target["identity"]["world"])
-            _require(weights.dtype == torch.float32 and tuple(weights.shape) == (input_width, output_width),
+            _require(weights.dtype in self.weight_dtypes and tuple(weights.shape) == (input_width, output_width),
                      "live ridge geometry/precision mismatch")
             begin = _start(target["signature"][visit], name, arena.config["length"])
             _require(all(_start(source["signature"][v], name, arena.config["length"]) <= begin for v in neighbors),

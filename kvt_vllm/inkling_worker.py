@@ -148,9 +148,10 @@ def tables_from_groups(kv_cache_config, request_block_ids):
     _require(len(kv_cache_config.kv_cache_groups) == len(request_block_ids), "missing request cache groups")
     tables = {}
     for group, ids in zip(kv_cache_config.kv_cache_groups, request_block_ids, strict=True):
+        table = torch.as_tensor(ids, dtype=torch.long)
         for name in group.kv_cache_specs:
             _require(name not in tables, "duplicate cache owner group")
-            tables[name] = torch.as_tensor(ids, dtype=torch.long)
+            tables[name] = table
     return tables
 
 
@@ -200,6 +201,18 @@ class InklingWorkerState:
         _require(slots.unique().numel() == slots.numel(), "request physical slots alias")
         return (blocks.to(cache.device), (positions % cache.shape[2]).to(cache.device))
 
+    def request_slots(self):
+        """Reuse validated physical indices across owners in the same KV cache group."""
+        checked = {}
+
+        def slots(cache, table, start, stop):
+            key = (id(table), start, stop, cache.shape[0], cache.shape[2], cache.device)
+            if key not in checked:
+                checked[key] = self._slots(cache, table, start, stop)
+            return checked[key]
+
+        return slots
+
     def _ranges(self, visit, prefix_length):
         return (0 if visit.window is None else max(0, prefix_length - visit.window + 1),
                 max(0, prefix_length - visit.kernel_size + 1))
@@ -243,6 +256,8 @@ class InklingWorkerState:
         length = snapshot["prefix_length"]
         _require(type(length) is int and length > 0 and len(snapshot["states"]) == len(self.visits), "invalid snapshot extent")
         plan = []
+        slots = self.request_slots()
+        finite = {}
         for v, state in zip(self.visits, snapshot["states"], strict=True):
             ks, cs = self._ranges(v, length)
             _require((state["kv_start"], state["conv_start"]) == (ks, cs), "snapshot position metadata mismatch")
@@ -254,11 +269,21 @@ class InklingWorkerState:
             _require(set(groups) == set(expected), "missing native state groups")
             for name, shape in expected.items():
                 tensor = groups[name]
-                _require(tensor.shape == shape and tensor.dtype == torch.bfloat16 and bool(torch.isfinite(tensor).all()),
+                _require(tensor.shape == shape and tensor.dtype == torch.bfloat16,
                          f"invalid {name} snapshot tensor")
-            kv_slots = self._slots(v.kv, block_tables[v.attention_name], ks, length)
-            conv_slots = self._slots(v.conv, block_tables[v.convolution_name], cs, length)
+                good = torch.isfinite(tensor).all()
+                if tensor.device in finite:
+                    finite[tensor.device].logical_and_(good)
+                else:
+                    finite[tensor.device] = good
+            kv_slots = slots(v.kv, block_tables[v.attention_name], ks, length)
+            conv_slots = slots(v.conv, block_tables[v.convolution_name], cs, length)
             plan.append((v, groups, kv_slots, conv_slots))
+        if not all(bool(ok) for ok in finite.values()):
+            for _, groups, _, _ in plan:
+                for name, value in groups.items():
+                    _require(bool(torch.isfinite(value).all()), f"invalid {name} snapshot tensor")
+            raise ValueError("nonfinite snapshot tensor")
         self._synchronize()
         for v, groups, (kb, ko), (cb, co) in plan:
             v.kv[kb, :, ko, :] = torch.cat((groups["cached_k"], groups["cached_v"]), -1).to(v.kv.device)

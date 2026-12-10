@@ -142,8 +142,9 @@ def worker_geometry(worker, revision):
     return {"identity": identity, "signature": bridge._signature(), "rank": bridge.rank}
 
 
-def engine_kwargs(args, root, plan):
-    _require(args.tp > 0 and 0 < args.batch_tokens <= 1024, "require positive TP and <=1024 prefill chunks")
+def engine_kwargs(args, root, plan, *, max_chunk_tokens=1024):
+    _require(args.tp > 0 and 0 < args.batch_tokens <= max_chunk_tokens,
+             f"require positive TP and <={max_chunk_tokens} prefill chunks")
     needed = max(len(j["boundary"]["input_ids"]) + j["generation"]["max_tokens"] for j in plan["items"])
     maximum = args.max_model_len or needed
     _require(maximum >= needed, "engine context limit truncates a frozen request or its output budget")
