@@ -95,3 +95,19 @@ def test_readout_loss_preserves_native_head_and_suffix_and_backpropagates(monkey
     assert loss > 0 and torch.isfinite(metrics).all()
     loss.backward()
     assert model.delta.grad.abs().sum() > 0 and torch.isfinite(model.delta.grad).all()
+
+
+def test_progressive_identity_initialization_matches_nonzero_single_stage_predictions():
+    torch.manual_seed(19)
+    args = (6, 16, torch.zeros(6), torch.ones(6), torch.ones(8, 8, 2))
+    single = PooledProgressiveAux(*args, block_size=8, progressive=False)
+    deep = PooledProgressiveAux(*args, block_size=8, progressive=True)
+    with torch.no_grad():
+        single.output.normal_(0, 0.01)
+    missing, unexpected = deep.load_state_dict(single.state_dict(), strict=False)
+    assert not unexpected and set(missing) == {"stages." + key for key in deep.stages.state_dict()}
+    x = torch.randn(27, 6)
+    with torch.no_grad(), torch.autocast("cpu", dtype=torch.bfloat16):
+        h1, h7 = single.encode(x), deep.encode(x)
+        for group in range(1, 8):
+            assert torch.equal(single.correction(h1, group, 0), deep.correction(h7, group, 0))
