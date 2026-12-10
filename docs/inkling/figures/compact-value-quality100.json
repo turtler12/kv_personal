@@ -1,0 +1,449 @@
+{
+  "actual_questions": 100,
+  "requested_questions": 100,
+  "paired_sha256": "f923c6ec1962a57772c2dcaec4dfe824eba16956ccaf1bba922135d2729e7998",
+  "routes": {
+    "overall_system": {
+      "n": 100,
+      "benchmarks": {
+        "arc_chat@off": {
+          "label": "ARC-Challenge",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "hellaswag@off": {
+          "label": "HellaSwag",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "piqa@off": {
+          "label": "PIQA",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "zebralogic@off": {
+          "label": "ZebraLogic",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "quality_chat@off": {
+          "label": "QuALITY",
+          "n": 100,
+          "documents": 41,
+          "arms": {
+            "small": {
+              "mean": 0.86,
+              "ci95": [
+                0.79,
+                0.9271205357142855
+              ]
+            },
+            "mapped": {
+              "mean": 0.57,
+              "ci95": [
+                0.4583207831325301,
+                0.6827302631578945
+              ]
+            },
+            "big": {
+              "mean": 0.82,
+              "ci95": [
+                0.7173542490118576,
+                0.9074074074074074
+              ]
+            }
+          },
+          "delta": {
+            "mean": -0.25,
+            "ci95": [
+              -0.35295603089720745,
+              -0.14282106782106807
+            ]
+          }
+        },
+        "contractnli@off": {
+          "label": "ContractNLI",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "bamboo@off": {
+          "label": "BAMBOO PaperQA",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "longbench2_chat@off": {
+          "label": "LongBench v2",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "ruler@off": {
+          "label": "RULER",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "mrcr@off": {
+          "label": "MRCR",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "locomo@off": {
+          "label": "LoCoMo",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "math500@off": {
+          "label": "MATH-500",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "deveval@off": {
+          "label": "DevEval",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        }
+      }
+    },
+    "compact_transfer": {
+      "n": 100,
+      "benchmarks": {
+        "arc_chat@off": {
+          "label": "ARC-Challenge",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "hellaswag@off": {
+          "label": "HellaSwag",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "piqa@off": {
+          "label": "PIQA",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "zebralogic@off": {
+          "label": "ZebraLogic",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "quality_chat@off": {
+          "label": "QuALITY",
+          "n": 100,
+          "documents": 41,
+          "arms": {
+            "small": {
+              "mean": 0.86,
+              "ci95": [
+                0.79,
+                0.9271205357142855
+              ]
+            },
+            "mapped": {
+              "mean": 0.57,
+              "ci95": [
+                0.4583207831325301,
+                0.6827302631578945
+              ]
+            },
+            "big": {
+              "mean": 0.82,
+              "ci95": [
+                0.7173542490118576,
+                0.9074074074074074
+              ]
+            }
+          },
+          "delta": {
+            "mean": -0.25,
+            "ci95": [
+              -0.35295603089720745,
+              -0.14282106782106807
+            ]
+          }
+        },
+        "contractnli@off": {
+          "label": "ContractNLI",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "bamboo@off": {
+          "label": "BAMBOO PaperQA",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "longbench2_chat@off": {
+          "label": "LongBench v2",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "ruler@off": {
+          "label": "RULER",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "mrcr@off": {
+          "label": "MRCR",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "locomo@off": {
+          "label": "LoCoMo",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "math500@off": {
+          "label": "MATH-500",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "deveval@off": {
+          "label": "DevEval",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        }
+      }
+    },
+    "compact_native_control": {
+      "n": 0,
+      "benchmarks": {
+        "arc_chat@off": {
+          "label": "ARC-Challenge",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "hellaswag@off": {
+          "label": "HellaSwag",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "piqa@off": {
+          "label": "PIQA",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "zebralogic@off": {
+          "label": "ZebraLogic",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "quality_chat@off": {
+          "label": "QuALITY",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "contractnli@off": {
+          "label": "ContractNLI",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "bamboo@off": {
+          "label": "BAMBOO PaperQA",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "longbench2_chat@off": {
+          "label": "LongBench v2",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "ruler@off": {
+          "label": "RULER",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "mrcr@off": {
+          "label": "MRCR",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "locomo@off": {
+          "label": "LoCoMo",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "math500@off": {
+          "label": "MATH-500",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "deveval@off": {
+          "label": "DevEval",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        }
+      }
+    },
+    "native_small": {
+      "n": 0,
+      "benchmarks": {
+        "arc_chat@off": {
+          "label": "ARC-Challenge",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "hellaswag@off": {
+          "label": "HellaSwag",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "piqa@off": {
+          "label": "PIQA",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "zebralogic@off": {
+          "label": "ZebraLogic",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "quality_chat@off": {
+          "label": "QuALITY",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "contractnli@off": {
+          "label": "ContractNLI",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "bamboo@off": {
+          "label": "BAMBOO PaperQA",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "longbench2_chat@off": {
+          "label": "LongBench v2",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "ruler@off": {
+          "label": "RULER",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "mrcr@off": {
+          "label": "MRCR",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "locomo@off": {
+          "label": "LoCoMo",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "math500@off": {
+          "label": "MATH-500",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        },
+        "deveval@off": {
+          "label": "DevEval",
+          "n": 0,
+          "documents": 0,
+          "arms": {},
+          "delta": null
+        }
+      }
+    }
+  },
+  "uncertainty": "95% document-cluster bootstrap; n=100/task target is not a power guarantee",
+  "timing": "No latency inferred from batched quality decoding"
+}
