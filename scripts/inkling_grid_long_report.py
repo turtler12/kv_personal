@@ -140,11 +140,12 @@ def render(data, output):
     output.parent.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11,
                          "axes.spines.top": False, "axes.spines.right": False})
-    fig, ax = plt.subplots(figsize=(13, 7))
+    fig, ax = plt.subplots(figsize=(13, 8))
     series = defaultdict(list)
     for cell in data["cells"]:
         series[(cell["host"], label(cell))].append(cell)
     palette = ["#171717", "#77736b", "#9fcbdc", "#17577d", "#5f896d", "#bd813f"]
+    multiple_hosts = len({c["host"] for c in data["cells"]}) > 1
     for index, ((host, name), cells) in enumerate(series.items()):
         ordered = sorted(cells, key=lambda c: c["original_tokens"])
         color = palette[index % len(palette)]
@@ -152,7 +153,8 @@ def render(data, output):
         # runtime histories. Do not silently pick a favorable duplicate.
         unique = len({c["original_tokens"] for c in ordered}) == len(ordered)
         ax.plot([c["original_tokens"] / 1024 for c in ordered], [c["median_seconds"] for c in ordered],
-                color=color, linewidth=1.8, linestyle="-" if unique else "none", label=f"{name} · {host}")
+                color=color, linewidth=1.8, linestyle="-" if unique else "none",
+                label=f"{name} · {host}" if multiple_hosts else name)
         for c in ordered:
             ax.scatter(c["original_tokens"] / 1024, c["median_seconds"], edgecolors=color,
                        facecolors="white" if c["n"] == 1 else color, s=55, zorder=3)
@@ -163,10 +165,10 @@ def render(data, output):
     ax.set(xlabel="Original input length (tokens; K=1024)", ylabel="Measured time to first token (seconds, log scale)",
            title="Full native and in-place transfer · identical original prompts for speed ratios")
     ax.grid(axis="y", color="#e5e3df")
-    ax.legend(fontsize=8, ncol=2, loc="best")
+    ax.legend(fontsize=9, ncol=2, loc="upper center", bbox_to_anchor=(.5, -.16), frameon=False)
     fig.text(.01, .01, "Open points: n=1. Model startup excluded; each native warmup/scope listed separately. No quality inference.",
              fontsize=9, color="#555555")
-    fig.tight_layout(rect=(0, .035, 1, 1))
+    fig.tight_layout(rect=(0, .14, 1, 1))
     fig.savefig(output.with_suffix(".png"), dpi=170)
     fig.savefig(output.with_suffix(".svg"))
     plt.close(fig)
