@@ -23,7 +23,7 @@ def match_previous(anchors, original):
 
 
 @torch.inference_mode()
-def capture(small, directory, job, destination, purpose):
+def capture(small, directory, job, destination, purpose, *, save_native=False):
     head = job["boundary"]["native_head_tokens"]
     original = job["boundary"]["input_ids"][: job["prefix_length"]]
     pos = positions(len(original), head)
@@ -38,6 +38,15 @@ def capture(small, directory, job, destination, purpose):
         idx = torch.arange(len(ids))
         glob = torch.stack([gather(arena, int(k.split(".")[0]), k.split(".")[1], idx) for k in ORDER], 1)
         assert glob.shape == (len(ids), 16, 1024)
+        native_ranks = []
+        if save_native:
+            from kvt_vllm.inkling_retrieval_run import cpu_snapshot
+
+            for rank, envelope in enumerate(arena.envelopes("source")):
+                assert envelope["prefix_sha256"] == digest(ids) and envelope["snapshot"]["rank"] == rank
+                file = destination.with_name(f"periodic-native.rank{rank}.pt")
+                atomic_write(file, cpu_snapshot(envelope), tensor=True)
+                native_ranks.append(dict(rank=rank, file=file.name, sha256=file_digest(file)))
         atomic_write(
             destination,
             dict(
@@ -63,6 +72,7 @@ def capture(small, directory, job, destination, purpose):
         sampled_tokens=len(ids),
         compressed_sha256=digest(ids),
         capture=receipt,
+        native_ranks=native_ranks,
         positions="opening then last eight positions of every 64-token block",
         native_position_ids="consecutive positions on compressed input",
     )

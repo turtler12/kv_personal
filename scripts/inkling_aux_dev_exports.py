@@ -85,7 +85,7 @@ def run(a):
             if a.periodic_aux:
                 from kvt_vllm.inkling_periodic_aux import capture
 
-                periodic = capture(small, a.directory, job, folder / "periodic.pt", "oracle")
+                periodic = capture(small, a.directory, job, folder / "periodic.pt", "oracle", save_native=True)
             result.append(
                 dict(
                     uid=job["uid"],
