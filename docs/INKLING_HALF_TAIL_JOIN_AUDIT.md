@@ -1,18 +1,18 @@
 # Half-tail quality / timing linkage audit
 
-The December10 `tail-2-value` development case and the measured genuine Mini
+The December 10 `tail-2-value` development case and the measured genuine Mini
 64K half-tail route use the same V-only checkpoint index:
 `72412f99919bd610d1e2ad0d932de7076c72f04d131a27617b92747e1fe7f4a5`.
 Both use deterministic periodic8 memory, original Mini contextual features, a
-half-document native suffix, CPU correction, and TP8 Small with2K chunks.
-The measured timing median is2.241336s versus1.884750s native (0.84×).
+half-document native suffix, CPU correction, and TP8 Small with 2K chunks.
+The measured timing median is 2.241336s versus 1.884750s native (0.84×).
 
 This is not yet a strict numerical quality-speed join. The development producer
 projects the longer frozen Mini capture, then slices the projected rows to the
-half-prefix. The live timer projects only that half-prefix. The final512-row
+half-prefix. The live timer projects only that half-prefix. The final 512-row
 CPU BF16 GEMM can therefore have a different row count. Existing full target
-cache gates covered fixed1024-tail prompts, not the half-tail policy. Development
-decoding is also batch8, while the timed request is batch1.
+cache gates covered fixed 1024-tail prompts, not the half-tail policy. Development
+decoding is also batch 8, while the timed request is batch 1.
 
 Report these as the same checkpoint and architecture, with fraction-specific
 state/continuation parity still pending. Do not attach the development score to
