@@ -145,3 +145,22 @@ def test_release_is_bound_to_the_granted_lease(monkeypatch, tmp_path):
     result = json.loads((tmp_path / "RELEASED.json").read_text())
     assert result["lease_sha256"] == hashlib.sha256(raw).hexdigest() and result["lease"] == json.loads(raw)
     assert result["gpu_empty"] and result["owned_containers_remaining"] == []
+
+
+def test_runtime_scales_unrounded_correction_and_preserves_control():
+    from kvt_vllm.inkling_receiver_logit_map import apply_gains
+
+    torch.manual_seed(12)
+    tokens = torch.randn(41, 128)
+    kv = torch.randn(41, 2, 128).bfloat16()
+    key, value = torch.randn(2, 385, 128).bfloat16()
+    assert torch.equal(
+        apply_gains(tokens, kv, 12, key, value, torch.ones(2)), apply_weights(tokens, kv, 12, key, value)
+    )
+    assert torch.equal(apply_gains(tokens, kv, 12, key, value, torch.zeros(2)), kv)
+    gain = torch.tensor([0.7, 1.2])
+    expected = kv.float().clone()
+    x = features(tokens, kv)
+    expected[12:, 0] += (x[12:] @ key.float()) * 0.7
+    expected[12:, 1] += (x[12:] @ value.float()) * 1.2
+    assert torch.equal(apply_gains(tokens, kv, 12, key, value, gain), expected.bfloat16())
