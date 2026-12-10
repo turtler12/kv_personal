@@ -31,7 +31,9 @@ def transform(args):
     assert ident["world"] == 8
     index = read(args.adapter / "index.json")
     corrected = file_digest(args.adapter / "index.json")
-    assert index["complete"] and len(index["weights"]) == 96
+    allowed = {f"{visit}.cached_{state}" for visit in range(48) for state in ("k", "v")}
+    assert index["complete"] and index["format"] == "inkling-attention-distilled-v1"
+    assert index["weights"] and set(index["weights"]) <= allowed
     weights = {}
     for key, ref in index["weights"].items():
         path = args.adapter / ref["path"]
@@ -70,6 +72,8 @@ def transform(args):
                     offset = max(0, h - st["kv_start"])
                     for state in ("cached_k", "cached_v"):
                         key = f"{visit}.{state}"
+                        if key not in weights:
+                            continue
                         live = st["groups"][state][offset:]
                         assert live.shape[1:] == (1, 128)
                         w = {k: v[rank : rank + 1] for k, v in weights[key].items()}
