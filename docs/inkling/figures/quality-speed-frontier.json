@@ -1,6 +1,8 @@
 {
   "development": "4 each of QuALITY, RULER and LongBench v2; greedy original 2,048-token budget",
   "timing": "different held timing prompts; paired original IDs within each comparison; ratio of medians; n denotes distinct prompts",
+  "limitation": "Short-panel quality is not evidence of long-context answer quality. Exact target-state gates do not establish full-answer batch invariance.",
+  "x_axis_max": 7.017309108753328,
   "rows": [
     {
       "name": "Distilled Mini with fixed compression",
@@ -57,26 +59,272 @@
       "speedup": 5.751892712092892
     },
     {
+      "checkpoint": "72412f99919bd610d1e2ad0d932de7076c72f04d131a27617b92747e1fe7f4a5",
+      "quality": {
+        "mini": 0.86,
+        "small": 0.82,
+        "mapped": 0.57
+      },
+      "quality_n": 100,
+      "quality_panel": "Official QuALITY · 100 questions",
+      "quality_prompt_tokens": [
+        2747,
+        9556
+      ],
+      "quality_ledger_sha256": "f923c6ec1962a57772c2dcaec4dfe824eba16956ccaf1bba922135d2729e7998",
+      "quality_answers": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-official/candidates/compact-value-quality100/paired.jsonl",
+      "nomination_sha256": "3daedd5b7aaac9cab86393b357a7917738ba1c837c25282f34ccbed942a41918",
+      "streamed_ticket_sha256": "e0d188b697d0071bbc933333a1ef509c3b2bd017fae2f01958f0e68ec051ca32",
+      "source_projection_index_sha256": "1a483ad97a93ea297d6b5a8a22eaba21b83370daf3130b7c8bfdba9500389bfe",
+      "dev2_equivalence_sha256": "5b802651e20df7b47a548bba9d2c552cb3155728e8245f14d3009680814ba8ca",
+      "receiver_identity": {
+        "runtime": "0.35.0rc1.dev376+g899943466",
+        "model": "/models/Small",
+        "model_revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
+        "world": 8,
+        "config_sha256": "091eb3fbf05dabe6560d6e36870c668a4a99393e67a561a524049b07e7936a0a",
+        "precision": "torch.bfloat16"
+      },
+      "receiver_ready_sha256": "60dd2dcb27cb95c7d62f364251cf5fa6d57913f4605152763a2dec7324bc9db5",
+      "policy": {
+        "source_mini_visits": 6,
+        "source_positions": "all original prefix positions",
+        "small_compact_prefix": "opening plus last8 tokens in each64-token older-document block",
+        "small_native_tail_document_tokens": 1024,
+        "tail_capped_at_half_document": false,
+        "short_native_policy": "native full if older_document_tokens<=56; zero such QuALITY rows"
+      },
+      "decode_equivalence": "Cache-state equality on two prompts; full-answer batch invariance is not established.",
+      "name": "Genuine Mini with fixed compression",
+      "tokens": 65536,
+      "n": 3,
+      "native": 1.8847502302378416,
+      "transfer": 1.4315988030284643,
+      "source": "326371e634364eecb38d65ed56ef46b575452c32f645b30e685c559b2d7da18d",
+      "source_files": [
+        {
+          "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-true-streamed/results/length-65536/summary.json",
+          "sha256": "2372766331e4856e45e368858a65f26e52aad3e96fe3376cca9648d14dcd0da0",
+          "complete": true
+        },
+        {
+          "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-grid/results/native-floor-65536-c16384/summary.json",
+          "sha256": "238a0611f7ae7d00d97f8ee1200f561676c20d0d13a6097df8223f41b864e49b",
+          "complete": null
+        },
+        {
+          "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-true-streamed/results/gate/summary.json",
+          "sha256": "23e7751df8b090dc01a3d232799fa661b651fcf4be47d16d956b707600d8d7d0",
+          "complete": true
+        }
+      ],
+      "control": "compact-grid/native-floor-65536-c16384",
+      "prompt_hashes": [
+        "0461e5d3547f5cd8fea8edaa0e0157a87a3b841bd1e04d454ef25cedb00a40c2",
+        "72ba76a1da077bc78c8b1af428c8de1e01c257ae5be63ad8ed6b31e8519e08f0",
+        "d48a5b5f14bedff0a94ebb491951ba67a3e652edc275ded4cae60c33bbbabcc9"
+      ],
+      "timing_recipe": {
+        "arm": "cpu",
+        "projection": "cpu-streamed",
+        "recipe": "2c1d6b291b4d7d4dfa4fed6ad049fb3dd23dc4a4c753e18fecc05f27f34a2bd0",
+        "source": "mini6",
+        "weight_index_sha256": "72412f99919bd610d1e2ad0d932de7076c72f04d131a27617b92747e1fe7f4a5"
+      },
+      "cache_gate": [
+        2304,
+        2304
+      ],
+      "timing_native_suffix": 1025,
+      "quality_at_timing_length": false,
+      "speedup": 1.3165352096207135
+    },
+    {
+      "checkpoint": "72412f99919bd610d1e2ad0d932de7076c72f04d131a27617b92747e1fe7f4a5",
+      "quality": {
+        "mini": 0.86,
+        "small": 0.82,
+        "mapped": 0.57
+      },
+      "quality_n": 100,
+      "quality_panel": "Official QuALITY · 100 questions",
+      "quality_prompt_tokens": [
+        2747,
+        9556
+      ],
+      "quality_ledger_sha256": "f923c6ec1962a57772c2dcaec4dfe824eba16956ccaf1bba922135d2729e7998",
+      "quality_answers": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-official/candidates/compact-value-quality100/paired.jsonl",
+      "nomination_sha256": "3daedd5b7aaac9cab86393b357a7917738ba1c837c25282f34ccbed942a41918",
+      "streamed_ticket_sha256": "e0d188b697d0071bbc933333a1ef509c3b2bd017fae2f01958f0e68ec051ca32",
+      "source_projection_index_sha256": "1a483ad97a93ea297d6b5a8a22eaba21b83370daf3130b7c8bfdba9500389bfe",
+      "dev2_equivalence_sha256": "5b802651e20df7b47a548bba9d2c552cb3155728e8245f14d3009680814ba8ca",
+      "receiver_identity": {
+        "runtime": "0.35.0rc1.dev376+g899943466",
+        "model": "/models/Small",
+        "model_revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
+        "world": 8,
+        "config_sha256": "091eb3fbf05dabe6560d6e36870c668a4a99393e67a561a524049b07e7936a0a",
+        "precision": "torch.bfloat16"
+      },
+      "receiver_ready_sha256": "60dd2dcb27cb95c7d62f364251cf5fa6d57913f4605152763a2dec7324bc9db5",
+      "policy": {
+        "source_mini_visits": 6,
+        "source_positions": "all original prefix positions",
+        "small_compact_prefix": "opening plus last8 tokens in each64-token older-document block",
+        "small_native_tail_document_tokens": 1024,
+        "tail_capped_at_half_document": false,
+        "short_native_policy": "native full if older_document_tokens<=56; zero such QuALITY rows"
+      },
+      "decode_equivalence": "Cache-state equality on two prompts; full-answer batch invariance is not established.",
+      "name": "Genuine Mini with fixed compression",
+      "tokens": 131072,
+      "n": 3,
+      "native": 4.6682753674685955,
+      "transfer": 2.6005493234843016,
+      "source": "326371e634364eecb38d65ed56ef46b575452c32f645b30e685c559b2d7da18d",
+      "source_files": [
+        {
+          "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-true-streamed/results/length-131072/summary.json",
+          "sha256": "44fdbee254621f361c54ee04c1ebeda51f1b84777a341abbb5a094de115e7980",
+          "complete": true
+        },
+        {
+          "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-grid/results/native-floor-131072-c8192/summary.json",
+          "sha256": "46450156838cb39c3575c0d26aaa87dc8789da48b00b45ae463cb2a75edc5b41",
+          "complete": null
+        },
+        {
+          "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-true-streamed/results/gate/summary.json",
+          "sha256": "23e7751df8b090dc01a3d232799fa661b651fcf4be47d16d956b707600d8d7d0",
+          "complete": true
+        }
+      ],
+      "control": "compact-grid/native-floor-131072-c8192",
+      "prompt_hashes": [
+        "2927b6883c4c465f5cc70bc19d95b8b5b4dcf9393be658c17f418bac6c97e966",
+        "ea2325593743e9be5acce9068e5b846db67794ef13c19554b5dd4de46669f82e",
+        "f42ef5e18ac6919d239f58aca842bd24533afc4f10a882248958db1556832d10"
+      ],
+      "timing_recipe": {
+        "arm": "cpu",
+        "projection": "cpu-streamed",
+        "recipe": "2c1d6b291b4d7d4dfa4fed6ad049fb3dd23dc4a4c753e18fecc05f27f34a2bd0",
+        "source": "mini6",
+        "weight_index_sha256": "72412f99919bd610d1e2ad0d932de7076c72f04d131a27617b92747e1fe7f4a5"
+      },
+      "cache_gate": [
+        2304,
+        2304
+      ],
+      "timing_native_suffix": 1025,
+      "quality_at_timing_length": false,
+      "speedup": 1.7951112579606399
+    },
+    {
+      "checkpoint": "72412f99919bd610d1e2ad0d932de7076c72f04d131a27617b92747e1fe7f4a5",
+      "quality": {
+        "mini": 0.86,
+        "small": 0.82,
+        "mapped": 0.57
+      },
+      "quality_n": 100,
+      "quality_panel": "Official QuALITY · 100 questions",
+      "quality_prompt_tokens": [
+        2747,
+        9556
+      ],
+      "quality_ledger_sha256": "f923c6ec1962a57772c2dcaec4dfe824eba16956ccaf1bba922135d2729e7998",
+      "quality_answers": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-official/candidates/compact-value-quality100/paired.jsonl",
+      "nomination_sha256": "3daedd5b7aaac9cab86393b357a7917738ba1c837c25282f34ccbed942a41918",
+      "streamed_ticket_sha256": "e0d188b697d0071bbc933333a1ef509c3b2bd017fae2f01958f0e68ec051ca32",
+      "source_projection_index_sha256": "1a483ad97a93ea297d6b5a8a22eaba21b83370daf3130b7c8bfdba9500389bfe",
+      "dev2_equivalence_sha256": "5b802651e20df7b47a548bba9d2c552cb3155728e8245f14d3009680814ba8ca",
+      "receiver_identity": {
+        "runtime": "0.35.0rc1.dev376+g899943466",
+        "model": "/models/Small",
+        "model_revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
+        "world": 8,
+        "config_sha256": "091eb3fbf05dabe6560d6e36870c668a4a99393e67a561a524049b07e7936a0a",
+        "precision": "torch.bfloat16"
+      },
+      "receiver_ready_sha256": "60dd2dcb27cb95c7d62f364251cf5fa6d57913f4605152763a2dec7324bc9db5",
+      "policy": {
+        "source_mini_visits": 6,
+        "source_positions": "all original prefix positions",
+        "small_compact_prefix": "opening plus last8 tokens in each64-token older-document block",
+        "small_native_tail_document_tokens": 1024,
+        "tail_capped_at_half_document": false,
+        "short_native_policy": "native full if older_document_tokens<=56; zero such QuALITY rows"
+      },
+      "decode_equivalence": "Cache-state equality on two prompts; full-answer batch invariance is not established.",
+      "name": "Genuine Mini with fixed compression",
+      "tokens": 262144,
+      "n": 1,
+      "native": 12.069162756204605,
+      "transfer": 6.030404387041926,
+      "source": "326371e634364eecb38d65ed56ef46b575452c32f645b30e685c559b2d7da18d",
+      "source_files": [
+        {
+          "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-true-streamed/results/length-262144/summary.json",
+          "sha256": "12005a74a64af7c37611e1fc4da450b1c756da00c4d4146121136e762ae218f3",
+          "complete": true
+        },
+        {
+          "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-long/results/native-262144-c8192/summary.json",
+          "sha256": "478453ad78bb1977c392f965076caa0d161fe8ac39dfd88f73dcd55477087405",
+          "complete": null
+        },
+        {
+          "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/compact-true-streamed/results/gate/summary.json",
+          "sha256": "23e7751df8b090dc01a3d232799fa661b651fcf4be47d16d956b707600d8d7d0",
+          "complete": true
+        }
+      ],
+      "control": "compact-long/native-262144-c8192",
+      "prompt_hashes": [
+        "c0cb2cb08b10bc44b34f3ec6e2dfa05d579144ea09ffe1b75b9bbc2423074681"
+      ],
+      "timing_recipe": {
+        "arm": "cpu",
+        "projection": "cpu-streamed",
+        "recipe": "2c1d6b291b4d7d4dfa4fed6ad049fb3dd23dc4a4c753e18fecc05f27f34a2bd0",
+        "source": "mini6",
+        "weight_index_sha256": "72412f99919bd610d1e2ad0d932de7076c72f04d131a27617b92747e1fe7f4a5"
+      },
+      "cache_gate": [
+        2304,
+        2304
+      ],
+      "timing_native_suffix": 1025,
+      "quality_at_timing_length": false,
+      "speedup": 2.0013853104343555
+    },
+    {
       "name": "Small-assisted transfer (17 layers)",
       "tokens": 65536,
       "n": 3,
       "native": 1.881283201277256,
       "transfer": 2.227124907076359,
       "quality": {
-        "mini": 0.6770640566209285,
-        "small": 0.7613146741450482,
-        "mapped": 0.3667981527857798
+        "mini": 0.7555320283104643,
+        "small": 0.8056573370725241,
+        "mapped": 0.5663990763928899
       },
-      "quality_panel": "Official results · 5 panels × 100 questions",
-      "quality_n": 500,
+      "quality_panel": "Official results · 10 panels × 100 questions",
+      "quality_n": 1000,
       "quality_datasets": {
+        "arc_chat@off": "ARC-Challenge",
+        "hellaswag@off": "HellaSwag",
         "zebralogic@off": "ZebraLogic",
+        "quality_chat@off": "QuALITY",
+        "contractnli@off": "ContractNLI",
+        "bamboo@off": "BAMBOO PaperQA",
         "longbench2_chat@off": "LongBench v2",
         "ruler@off": "RULER",
         "mrcr@off": "MRCR",
         "locomo@off": "LoCoMo"
       },
-      "quality_ledger_sha256": "6cd03fbed788bbf054f750a7c2528f4e167dd2b709585428fb86d0b8d194d8ef",
+      "quality_ledger_sha256": "07dccc361b21c3c3202764f53fba9c0085af5bbc4cf7582dca7975a2a93e58b3",
       "source": "57775ee35c39109fbc2f0e5e8410efb33b81cf6b5cd4035c37da1a1bd38f3a81",
       "checkpoint": "1b1dee999d78886322f922344b1de3ebb23c6eecbbdcfe8284f1a2bc7d59c10f",
       "control": "prior-native-floor-c16384-text-only",
@@ -89,20 +337,25 @@
       "native": 4.644750596955419,
       "transfer": 4.132543968036771,
       "quality": {
-        "mini": 0.6770640566209285,
-        "small": 0.7613146741450482,
-        "mapped": 0.3667981527857798
+        "mini": 0.7555320283104643,
+        "small": 0.8056573370725241,
+        "mapped": 0.5663990763928899
       },
-      "quality_panel": "Official results · 5 panels × 100 questions",
-      "quality_n": 500,
+      "quality_panel": "Official results · 10 panels × 100 questions",
+      "quality_n": 1000,
       "quality_datasets": {
+        "arc_chat@off": "ARC-Challenge",
+        "hellaswag@off": "HellaSwag",
         "zebralogic@off": "ZebraLogic",
+        "quality_chat@off": "QuALITY",
+        "contractnli@off": "ContractNLI",
+        "bamboo@off": "BAMBOO PaperQA",
         "longbench2_chat@off": "LongBench v2",
         "ruler@off": "RULER",
         "mrcr@off": "MRCR",
         "locomo@off": "LoCoMo"
       },
-      "quality_ledger_sha256": "6cd03fbed788bbf054f750a7c2528f4e167dd2b709585428fb86d0b8d194d8ef",
+      "quality_ledger_sha256": "07dccc361b21c3c3202764f53fba9c0085af5bbc4cf7582dca7975a2a93e58b3",
       "source": "7b9b826f694bc873c882f2e508d0dd34d85033fb878783a0911ecf8452f23b21",
       "checkpoint": "1b1dee999d78886322f922344b1de3ebb23c6eecbbdcfe8284f1a2bc7d59c10f",
       "control": "prior-native-floor-c8192-text-only",
