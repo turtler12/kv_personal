@@ -194,7 +194,7 @@ The historical 11-task sample has already been exposed and is a regression panel
 <table><thead><tr><th>Benchmark</th><th>Paired count</th><th>Documents</th><th>Native Mini</th><th>Transfer</th><th>Native Small</th><th>Transfer − Small</th></tr></thead><tbody>{"".join(table)}</tbody></table>
 <p>All raw questions, answers, output token IDs, scores, provenance and interesting flags: <code>{html.escape(str(paired))}</code>.</p>
 <p>Snapshot SHA-256: <code>{payload["source_sha256"]}</code><br>Partition: <code>{html.escape(partitions)}</code></p>
-<p><a href="fixed-tail-speed.html">Measured latency report</a> · <a href="{output.with_suffix(".json").name}">Figure data</a> · <a href="{output.with_suffix(".svg").name}">Export SVG</a></p></html>'''
+<p><a href="fixed-tail-window2-speed.html">Measured latency · exact current checkpoint</a> · <a href="official-hillclimb-by-context.html">Quality by original context length</a> · <a href="{output.with_suffix(".json").name}">Figure data</a> · <a href="{output.with_suffix(".svg").name}">Export SVG</a></p></html>'''
     output.write_text(page)
     return payload
 
