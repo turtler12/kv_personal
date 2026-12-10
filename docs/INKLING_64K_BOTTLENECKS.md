@@ -1,6 +1,6 @@
 # Why transfer was slower at 64K
 
-The exact Small17-assisted path is dominated by native Small prefix computation, not the mapper. The genuine Mini compact reference path additionally spends substantial time exporting features and moving the corrected cache. These are different recipes; the newer in-place route removes much of that transport, but its genuine-Mini GPU arithmetic has not passed the exact reference gate.
+The 17-layer route spends most of its critical path running early Small layers over the prefix. The compact route replaces that work with a shorter native Small prefix and a value correction from Mini. CPU-streamed projection passed the reference cache check and brought the genuine Mini route below native Small latency at every measured length.
 
 All figures below come from three measured 65,536-token requests on DeepSeek's eight H100s, matched to native controls by the complete original token hash. The suffix is 1,024 document tokens plus the final boundary token. Native controls use tuned 16K chunks; the quality-bound Small service uses 2K chunks. Model startup is excluded. No new GPU work was run for this analysis.
 
@@ -49,8 +49,20 @@ Optimistically deleting **both** projection and the entire correction/transport 
 
 Actual genuine-Mini in-place GPU trials are 2.816 / 1.236 / 1.176 s. The median has a 1.102 s feature producer and only 5.27 ms maximum receiver-rank patch time. Deleting that final patch alone leaves approximately 1.230 s; 3× still needs about 0.602 s additional reduction. The producer includes Mini capture, projection and publication, so the receipts do **not** isolate the full mapping cost or exact Small-prefill overlap. Rank wait/setup is not a native-prefill timer.
 
-This genuine GPU route matched 2,240/2,304 target tensors on each short canary; it cannot inherit the CPU-reference quality result. The booked CPU-streamed projection trial tests the corrected arithmetic. The 0.485 s in-place CPU **distilled** route uses a vocabulary student and zero live Mini layers; its 3.89× timing is not a speed claim for genuine Mini.
+This genuine GPU route matched 2,240/2,304 target tensors on each short canary; it cannot inherit the CPU-reference quality result. The CPU-streamed projection below passed the same check. The 0.485 s in-place CPU **distilled** route uses a vocabulary student and zero live Mini layers; its 3.89× timing is not a speed claim for genuine Mini.
 
 The zero-bracket calculations hold all other measured intervals fixed and remove more than pure matrix arithmetic. They are optimistic diagnostic bounds, **not measured optimized runs**. Actual changes to concurrency, kernels or features require new paired timing and quality.
 
 Raw per-trial calculations, original hashes and source-file SHA-256 values: `/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/bottleneck-analysis/bottlenecks.json`. Reproduce with adjacent `analysis.py`; it asserts exact prompt-set matching, phase closure within 1 ms, and overlap bounds. Existing plots: `docs/inkling/figures/fixed-tail-window2-speed.html` and `docs/inkling/figures/compact-grid-speed.html`.
+
+## Genuine Mini with verified CPU-streamed projection
+
+Mini reads the full older prefix through five local blocks and the sixth block's K/V projections. Small reads the opening, eight of each 64 older tokens, and the final 1,024 document tokens plus the boundary token. The V-only checkpoint is the same one scored on 100 QuALITY questions. On two verification prompts, all 2,304 target tensors per prompt were numerically equal to their reference. The latency prompts are separate from the quality prompts.
+
+| Original input | Requests | Tuned native Small | Mini → Small | Speedup | Feature producer on representative trial | Maximum rank patch |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 65,536 | 3 | 1.885 s | 1.432 s | 1.32× | 1.178 s | 0.128 s |
+| 131,072 | 3 | 4.668 s | 2.601 s | 1.80× | 2.191 s | 0.279 s |
+| 262,144 | 1 | 12.069 s | 6.030 s | 2.00× | 5.200 s | 0.661 s |
+
+Each total includes the first Small token. The producer includes Mini execution, feature projection and publication. The producer and receiver operations overlap, so the diagnostic columns cannot be added to obtain a time breakdown. At 64K the entire 3× budget was 0.628 s. Even if all other wall time disappeared, the feature producer alone would have to fall from 1.178 s to at most 0.628 s. The same method answered 57/100 QuALITY questions correctly, versus 82 for native Small and 86 for native Mini. [Per-trial timings and observed long-context controls](inkling/figures/compact-long-speed.html) · [Three-arm quality and output lengths](inkling/figures/compact-value-quality100.html)
