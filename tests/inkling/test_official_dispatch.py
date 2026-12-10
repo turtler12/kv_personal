@@ -29,3 +29,27 @@ def test_lease_requires_owner_config_time_and_clean_gpu_window(tmp_path):
             check_gpu_lease(config, tmp_path, now=10)
     save(tmp_path / "lease.json", good)
     assert check_gpu_lease(config, tmp_path, now=10) == good
+
+
+def test_official_prefill_chunks_reach_engine_without_changing_default(tmp_path):
+    from types import SimpleNamespace
+
+    from kvt_vllm.inkling_pilot import engine_kwargs
+
+    args = SimpleNamespace(
+        tp=8,
+        batch_tokens=1024,
+        max_model_len=None,
+        model=str(tmp_path),
+        revision="frozen",
+        gpu_memory_utilization=0.96,
+        engine_config=None,
+    )
+    plan = dict(items=[dict(boundary=dict(input_ids=list(range(10))), generation=dict(max_tokens=32))])
+    assert engine_kwargs(args, tmp_path, plan)["max_num_batched_tokens"] == 1024
+    for chunk in (2048, 8192):
+        args.batch_tokens = chunk
+        assert engine_kwargs(args, tmp_path, plan)["max_num_batched_tokens"] == chunk
+    args.batch_tokens = 8193
+    with pytest.raises(ValueError, match="prefill chunks"):
+        engine_kwargs(args, tmp_path, plan)
