@@ -142,8 +142,8 @@ def run(a):
                 continue
             native_env = read_envelopes(a.native_root, parent["artifact"], identity, ids[:n])
             donor_env = read_envelopes(a.donor_root, learned["artifact"], identity, ids[:n])
-            _checked(native_env, ids[:n], identity)
-            _checked(donor_env, ids[:n], identity)
+            _checked(native_env, ids[:n], expected_identity=identity)
+            _checked(donor_env, ids[:n], expected_identity=identity)
             targets, proof = combine(native_env, donor_env, n, head)
             artifact = "quarter-readout-" + digest([digest(recipe), uid])
             artifact, existing = available(a.output / "small", artifact, identity, ids[:n])
