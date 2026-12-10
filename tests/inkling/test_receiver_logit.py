@@ -164,3 +164,45 @@ def test_runtime_scales_unrounded_correction_and_preserves_control():
     expected[12:, 0] += (x[12:] @ key.float()) * 0.7
     expected[12:, 1] += (x[12:] @ value.float()) * 1.2
     assert torch.equal(apply_gains(tokens, kv, 12, key, value, gain), expected.bfloat16())
+
+
+def test_terminal_audit_requires_original_teacher_support_and_all_physical_loads():
+    from copy import deepcopy
+
+    from kvt_vllm.inkling_transfer import digest
+    from scripts.inkling_receiver_logit_report import audit_terminal
+
+    ids = [1, 2, 3]
+    teacher = dict(support_ids=list(range(128)), logprobs=[-10.0] * 128)
+    result = dict(
+        input_ids_sha256=digest(ids),
+        prompt_tokens=3,
+        prefix_length=2,
+        logprobs_mode="raw_logprobs",
+        sampled_ids=[1],
+        **teacher,
+    )
+    result["load_receipts"] = [
+        dict(
+            rank=i,
+            prefill_complete=True,
+            prefix_length=2,
+            prompt_length=3,
+            prefix_sha256=digest(ids[:2]),
+            native_tokens_expected=1,
+            native_tokens_scheduled=1,
+            native_tokens_observed=1,
+        )
+        for i in range(8)
+    ]
+    assert audit_terminal(result, ids, teacher, 2) == 0
+    for bad in ("support", "rank", "tokens"):
+        changed = deepcopy(result)
+        if bad == "support":
+            changed["support_ids"].reverse()
+        elif bad == "rank":
+            changed["load_receipts"].pop()
+        else:
+            changed["load_receipts"][0]["native_tokens_observed"] = 2
+        with pytest.raises(AssertionError):
+            audit_terminal(changed, ids, teacher, 2)
