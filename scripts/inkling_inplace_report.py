@@ -64,7 +64,7 @@ def compile_results(root, native_root, dev):
                 ):
                     candidates.append((median(r["call_seconds"] for r in raw), raw))
             if not candidates:
-                raise ValueError(f"Missing matched unquantized Small baseline for {directory}")
+                raise ValueError(f"Missing matched native Small baseline for {directory}")
             native_s, native_rows = min(candidates, key=lambda v: v[0])
             route = group[0]["source"] + "-" + arm
             t = median(r["ttft_ms"] for r in group) / 1000
