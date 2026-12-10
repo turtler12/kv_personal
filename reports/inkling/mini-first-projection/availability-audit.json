@@ -1,0 +1,289 @@
+{
+  "manifest_sha256": "8dbbc86b374f236f5274a5f564de39933d6963e46279757c32a5b3290468c6c9",
+  "fit": 128,
+  "calibration": 32,
+  "dense_examples": [
+    {
+      "uid": "inkling-reading-v4/fit/wiki-7f2b179f2955f401f1c869",
+      "split": "fit",
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/2e6d7c1b7bd651fa67cdf05ecf8ece6fd4f72c9183f33380e59266aacc0f783b.all-global.pt",
+      "sha256": "117d23387e1776f5c5de2ed4dc8c8b6a44454243180df128cb6ee48a90e51280",
+      "fields": [
+        "x",
+        "y",
+        "uid",
+        "token_ids",
+        "prefix_length",
+        "head_length",
+        "prompt_sha256",
+        "output_order"
+      ],
+      "x_shape": [
+        1912,
+        8704
+      ],
+      "y_shape": [
+        2010,
+        16,
+        1024
+      ],
+      "global_output_order": [
+        "5.cached_k",
+        "5.cached_v",
+        "11.cached_k",
+        "11.cached_v",
+        "17.cached_k",
+        "17.cached_v",
+        "23.cached_k",
+        "23.cached_v",
+        "29.cached_k",
+        "29.cached_v",
+        "35.cached_k",
+        "35.cached_v",
+        "41.cached_k",
+        "41.cached_v",
+        "47.cached_k",
+        "47.cached_v"
+      ],
+      "query_shards": 8,
+      "hidden_shape": [
+        2010,
+        3,
+        4608
+      ]
+    },
+    {
+      "uid": "inkling-reading-v4/calibration/wiki-999a1390de0dbb90e6ab6e",
+      "split": "calibration",
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/a5d9d42f414ad4353d8a03bd2c633ac3ce9c547f2accfb8cedd9fad6e248ecc7.all-global.pt",
+      "sha256": "502aa0551eae69cf7f56003acfa3c3022eb23f96d0e1bcf9aff39729ae3ae85f",
+      "fields": [
+        "x",
+        "y",
+        "uid",
+        "token_ids",
+        "prefix_length",
+        "head_length",
+        "prompt_sha256",
+        "output_order"
+      ],
+      "x_shape": [
+        8141,
+        8704
+      ],
+      "y_shape": [
+        8238,
+        16,
+        1024
+      ],
+      "global_output_order": [
+        "5.cached_k",
+        "5.cached_v",
+        "11.cached_k",
+        "11.cached_v",
+        "17.cached_k",
+        "17.cached_v",
+        "23.cached_k",
+        "23.cached_v",
+        "29.cached_k",
+        "29.cached_v",
+        "35.cached_k",
+        "35.cached_v",
+        "41.cached_k",
+        "41.cached_v",
+        "47.cached_k",
+        "47.cached_v"
+      ],
+      "query_shards": 8,
+      "hidden_shape": [
+        8238,
+        3,
+        4608
+      ]
+    }
+  ],
+  "existing_baselines": {
+    "projection-student-v4": {
+      "index_sha256": "33d10fd8a0424482acda337e50ba1600170c33881e3b66d7d734a92afbad3fc4",
+      "weights_sha256": "4b0b67af37b93214e30d87423f69f841db9341a4f10e81739d5e7da17b4a94b2",
+      "metrics": {
+        "contextual_nmse": 0.4222071645781398,
+        "full_nmse": 0.21229570731520653,
+        "lexical_only_full_nmse": 0.5031645437702537
+      },
+      "inference": "three 64-dimensional Mini vocabulary table lookups; fixed earlier 4,16,64,256-token means; no live Mini transformer blocks",
+      "fit": 128,
+      "calibration": 32
+    },
+    "compact-grid-v4": {
+      "index_sha256": "72412f99919bd610d1e2ad0d932de7076c72f04d131a27617b92747e1fe7f4a5",
+      "weights_sha256": "ee0ce5fe1326b23443146de20b5c846c9c0a45b10d59dec675b92578f549dbaa",
+      "metrics": {
+        "k": 0,
+        "key_fraction": 0.0,
+        "kl": 1.6335537205741275,
+        "readout_nmse": 0.2077014245475084,
+        "v": 2,
+        "value_fraction": 1.0
+      },
+      "inference": null,
+      "fit": 128,
+      "calibration": 32
+    },
+    "compact-grid-distilled-v4": {
+      "index_sha256": "1e2b69f821a66ee16266a33f5f981ad099d3b141f6ebe9ce408f03b294ba55ff",
+      "weights_sha256": "11b30accac9c9008248d84f236975a597a0d156b794183cab06a0cce30e1b418",
+      "metrics": {
+        "k": 0,
+        "key_fraction": 0.0,
+        "kl": 1.6335537205741275,
+        "readout_nmse": 0.20713685211489974,
+        "v": 2,
+        "value_fraction": 1.0
+      },
+      "inference": null,
+      "fit": 128,
+      "calibration": 32
+    },
+    "compact-grid-query-true": {
+      "index_sha256": "1a483ad97a93ea297d6b5a8a22eaba21b83370daf3130b7c8bfdba9500389bfe",
+      "weights_sha256": "e56ae69ff5f6b76fa0b4f823a55e552458648b2ddc09f5eea03ca18b7191c003",
+      "metrics": {
+        "kl": 1.0704355239868164,
+        "objective": 0.36972759902477265,
+        "readout": 0.1770492047071457,
+        "step": 384
+      },
+      "inference": null,
+      "fit": 128,
+      "calibration": 32
+    },
+    "compact-grid-query-distilled": {
+      "index_sha256": "c1a647f5608344bc45807eb779d6ec656e12ffa08c2ebabb863e6667bbffa6d1",
+      "weights_sha256": "71aac2b104c957c6f80fbb37b142f09ccc5aeed00933904b1eddde53f37ce66d",
+      "metrics": {
+        "kl": 1.0597079992294312,
+        "objective": 0.3698706030845642,
+        "readout": 0.1791231632232666,
+        "step": 384
+      },
+      "inference": null,
+      "fit": 128,
+      "calibration": 32
+    }
+  },
+  "gpu_used": false,
+  "heldout_dev_shape_example_only_not_fit": {
+    "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/source.rank0.pt",
+    "sha256": "d688139b55296f5a88ed90ba23d4c75cd591be6bb45dfbb8633f5feee63d6c45",
+    "prefix_length": 14499,
+    "visits": [
+      {
+        "visit": 0,
+        "kv_start": 13476,
+        "groups": {
+          "cached_k": [
+            1023,
+            1,
+            128
+          ],
+          "cached_v": [
+            1023,
+            1,
+            128
+          ],
+          "conv_k": [
+            3,
+            128
+          ],
+          "conv_v": [
+            3,
+            128
+          ],
+          "conv_attn": [
+            3,
+            2304
+          ],
+          "conv_mlp": [
+            3,
+            2304
+          ]
+        }
+      },
+      {
+        "visit": 1,
+        "kv_start": 13476,
+        "groups": {
+          "cached_k": [
+            1023,
+            1,
+            128
+          ],
+          "cached_v": [
+            1023,
+            1,
+            128
+          ],
+          "conv_k": [
+            3,
+            128
+          ],
+          "conv_v": [
+            3,
+            128
+          ],
+          "conv_attn": [
+            3,
+            2304
+          ],
+          "conv_mlp": [
+            3,
+            2304
+          ]
+        }
+      },
+      {
+        "visit": 5,
+        "kv_start": 0,
+        "groups": {
+          "cached_k": [
+            14499,
+            1,
+            128
+          ],
+          "cached_v": [
+            14499,
+            1,
+            128
+          ],
+          "conv_k": [
+            3,
+            128
+          ],
+          "conv_v": [
+            3,
+            128
+          ],
+          "conv_attn": [
+            3,
+            2304
+          ],
+          "conv_mlp": [
+            3,
+            2304
+          ]
+        }
+      }
+    ]
+  },
+  "remaining_temporary_arenas": {
+    "mini": [
+      "ready.json"
+    ],
+    "small": [
+      "ready.json"
+    ]
+  },
+  "collector_source_sha256": "7de08c0bc5005c55a976be5af28e82f22c57eabd772cff2cfb3e142018be6ea5",
+  "decision": "Skip exact Mini1 fit: no full-position first-local output or visit0/1 QKV in frozen128/32 captures. Existing context-free/causal-average projection comparisons already measured; do not substitute Small5 hidden or calibration-tail slices."
+}

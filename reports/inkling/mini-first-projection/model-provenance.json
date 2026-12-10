@@ -1,0 +1,59 @@
+{
+  "model_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+  "safetensors_header_sha256": "4b1fa8297cb1a0f6484c707bef69e7f0f81d08325ccf2c5b25b86d528f64acf2",
+  "selected_weights": {
+    "model.llm.layers.0.attn.k_sconv.weight": {
+      "dtype": "BF16",
+      "shape": [
+        1024,
+        1,
+        4
+      ],
+      "sha256": "d0f7b0d4f6880bbf8529ebc663594df5e0cd53154211b57d90fddd96f67a3e87"
+    },
+    "model.llm.layers.0.attn.v_sconv.weight": {
+      "dtype": "BF16",
+      "shape": [
+        1024,
+        1,
+        4
+      ],
+      "sha256": "918ad752008b07c48b6f79e291627c262c62c866d0124496eecb6f0865c69bd1"
+    },
+    "model.llm.layers.0.attn.wk_dv.weight": {
+      "dtype": "BF16",
+      "shape": [
+        1024,
+        2304
+      ],
+      "sha256": "59e34cb6cff63aa82c51165bf9f8d65dd8cb60cd5b1339045c389e13834b3f0c"
+    },
+    "model.llm.layers.0.attn.wv_dv.weight": {
+      "dtype": "BF16",
+      "shape": [
+        1024,
+        2304
+      ],
+      "sha256": "5334f673066ba0f6806184200a9f7fa58b199035d55073ff83468af5007983ff"
+    },
+    "model.llm.layers.0.attn_norm.weight": {
+      "dtype": "BF16",
+      "shape": [
+        2304
+      ],
+      "sha256": "2890b856c793e662770c73e99efc2334a0fb704c1d9549a014c4b154619d98d4"
+    }
+  },
+  "config_sha256": "a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2",
+  "quantization_sha256": "7c656207d3ce37879c7be209a036b0dde43bf01f78159bff06880b868ed57143",
+  "semantics": "Only first projection + static4tap convolution + Kclip/Vnorm; not first attention/MLP output",
+  "native_source_files": {
+    "mini1-native-model.py": "b4d2bc025ea9fc1177f374c73b145268bf84924209f29b80645b0d50fa778948",
+    "mini1-native-norm.py": "d33252d3d8da0cad09e599c162fe9d1fadd569005bfc34dc39cd77a6df5ed370",
+    "mini1-native-linear.py": "eb4853e92586591f8a0dd3c7d7606c74502e06073a682bee0988758fd70998c5",
+    "mini1-native-sconv.py": "d5e6280d98887860b5ab160069cfb0ef23df9e77bf262e0428bfb5282a6081d9",
+    "mini1-native-attention.py": "e9ef75a3cb380982d6ab15f921e38d506caa11f389b1fd184d6439216ab73e12",
+    "mini1-native-loop.py": "56ee5d67f7db0a585566eb508633756d2842fa6fb575ecc3c90c3b5acc040ae6",
+    "mini1-native-prologue.py": "008545d86582ec0b6b1683b41e62e9fa53f9c7452cab5ff99a87d8101c18e284"
+  }
+}
