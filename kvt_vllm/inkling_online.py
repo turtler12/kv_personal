@@ -182,7 +182,7 @@ class NativeService:
         self.metadata["deployment_sha256"] = digest(self.metadata)
         atomic_write(self.stage / "online-ready.json", self.metadata)
 
-    def start_prefill(self, nonce, computed_prompt_tokens, expected_projection_calls):
+    def start_prefill(self, nonce, computed_prompt_tokens, expected_projection_calls, *, defer_hook=False):
         _require(isinstance(nonce, str) and re.fullmatch(r"[a-f0-9]{32}", nonce) is not None, "invalid prefill request nonce")
         plan = projection_plan(computed_prompt_tokens, self.metadata["prefill_clock_batch_tokens"])
         _require(computed_prompt_tokens < self.maximum and type(expected_projection_calls) is int
@@ -192,6 +192,9 @@ class NativeService:
         state = {"nonce": nonce, "domain": clock_domain(), "start_ns": time.monotonic_ns(), "plan": plan,
                  "arm_records": [], "arm_error": None}
         self.prefill_attempts[nonce] = state
+        if defer_hook:
+            state["deferred_hook"] = True
+            return {**state, "deployment_sha256": self.metadata["deployment_sha256"]}
         try:
             state["arm_records"] = self.llm.collective_rpc("inkling_arm_prefill_clock",
                                                          args=(nonce, computed_prompt_tokens, expected_projection_calls))
@@ -218,15 +221,16 @@ class NativeService:
                 "scope": "terminal receiver clock armed before all pipeline work to CUDA-synchronized next-token logits, before sampling; includes donor/map/hash/transport, not kernel-only prefill"}
 
     def export_manifest(self, artifact):
-        _require(self.role == "mini", "only source Mini artifacts may cross the transport")
+        _require(self.role in {"mini", "small"}, "invalid native artifact role")
         _artifact(artifact)
         files = []
         for rank in range(self.info["identity"]["world"]):
             for extension in ("pt", "json"):
                 path = self.stage / f"{artifact}.rank{rank}.{extension}"
                 files.append({"name": path.name, "bytes": path.stat().st_size, "sha256": file_digest(path)})
-        path = self.stage / f"{artifact}.embeddings.pt"
-        files.append({"name": path.name, "bytes": path.stat().st_size, "sha256": file_digest(path)})
+        if self.role == "mini":
+            path = self.stage / f"{artifact}.embeddings.pt"
+            files.append({"name": path.name, "bytes": path.stat().st_size, "sha256": file_digest(path)})
         value = {"format": "inkling-online-source-files-v1", "artifact": artifact, "files": files,
                  "deployment_sha256": self.metadata["deployment_sha256"], "compression": "none"}
         self.exports = getattr(self, "exports", {})
@@ -259,7 +263,9 @@ class NativeService:
         _require(not any(self.stage.glob(artifact + ".*")), "receiver artifact already exists")
         incoming = self.stage / ".incoming" / artifact
         incoming.mkdir(parents=True, exist_ok=False)
-        value = {"artifact": artifact, "prefix_length": len(ids) - 1, "prefix_sha256": digest(ids[:-1]), "files": files}
+        prefix = body.get("prefix_length", len(ids) - 1)
+        _require(type(prefix) is int and 0 < prefix < len(ids), "invalid uploaded prefix boundary")
+        value = {"artifact": artifact, "prefix_length": prefix, "prefix_sha256": digest(ids[:prefix]), "files": files}
         atomic_write(incoming / "upload.json", value)
         self.pending = getattr(self, "pending", {})
         self.pending[artifact] = value
@@ -305,22 +311,26 @@ class NativeService:
     def request(self, route, body):
         _require(body["deployment_sha256"] == self.metadata["deployment_sha256"], "native deployment changed")
         if route == "/prefill-start":
-            return self.start_prefill(body["request_nonce"], body["computed_prompt_tokens"], body["expected_projection_calls"])
+            return self.start_prefill(body["request_nonce"], body["computed_prompt_tokens"], body["expected_projection_calls"],
+                                      defer_hook=body.get("defer_hook", False))
         if route == "/export":
             return self.export_manifest(body["artifact"])
         if route == "/receive":
             return self.prepare_receive(body)
         if route == "/publish":
             return self.publish_received(body["artifact"])
-        ids = _ids(body["input_ids"], self.maximum, minimum=1 if route == "/capture" else 2)
-        if route == "/capture":
-            _require(self.role == "mini", "only Mini accepts source capture")
+        ids = _ids(body["input_ids"], self.maximum, minimum=1 if route in {"/capture", "/head-capture"} else 2)
+        if route in {"/capture", "/head-capture"}:
+            _require(self.role == ("mini" if route == "/capture" else "small"), "native capture role differs")
             artifact = _artifact(body["artifact"])
             _require(not any(self.stage.glob(artifact + ".*")), "cold source artifact already exists")
             pilot.native_generate(self.llm, ids, {}, capture=True,
                                   transfer={"inkling_action": "capture", "inkling_artifact": artifact})
             wait_capture_receipts(self.stage, artifact, self.info["identity"]["world"])
             ranks = verify_ranks(self.stage, artifact, self.info["identity"], len(ids), digest(ids), self.info["identity"]["world"])
+            if route == "/head-capture":
+                return {"artifact": artifact, "rank_receipts": ranks, "native_head_tokens": len(ids),
+                        "deployment_sha256": self.metadata["deployment_sha256"], "input_ids_sha256": digest(ids)}
             replies = self.llm.collective_rpc("inkling_embeddings", args=(ids, 1, str(self.stage), artifact))
             _require(sorted(r["rank"] for r in replies) == list(range(self.info["identity"]["world"]))
                      and len({digest({k: v for k, v in r.items() if k != "rank"}) for r in replies}) == 1,
@@ -329,20 +339,28 @@ class NativeService:
                     "deployment_sha256": self.metadata["deployment_sha256"], "input_ids_sha256": digest(ids)}
         _require(route == "/generate", "unsupported native operation")
         artifact = body.get("artifact")
+        prefix = body.get("prefix_length", len(ids) - 1) if artifact else 0
+        _require(type(prefix) is int and 0 <= prefix < len(ids), "invalid receiver prefix boundary")
         clock_state = getattr(self, "prefill_attempts", {}).get(body.get("request_nonce"))
         if clock_state is not None:
-            computed = 1 if artifact else len(ids)
+            computed = len(ids) - prefix
             _require(not clock_state.get("finished") and clock_state["plan"] ==
                      projection_plan(computed, self.metadata["prefill_clock_batch_tokens"]),
                      "generate request differs from armed prefill work")
+            if clock_state.pop("deferred_hook", False):
+                try:
+                    clock_state["arm_records"] = self.llm.collective_rpc("inkling_arm_prefill_clock", args=(
+                        body["request_nonce"], computed, clock_state["plan"]["expected_projection_calls"]))
+                except Exception as exc:
+                    clock_state["arm_error"] = f"{type(exc).__name__}: {exc}"
         transfer, ranks = None, None
         began = time.time_ns()
         if artifact:
             _require(self.role == "small", "only Small accepts translated states")
             artifact = _artifact(artifact)
-            ranks = verify_ranks(self.stage, artifact, self.info["identity"], len(ids) - 1, digest(ids[:-1]),
+            ranks = verify_ranks(self.stage, artifact, self.info["identity"], prefix, digest(ids[:prefix]),
                                  self.info["identity"]["world"])
-            transfer = {"inkling_action": "load", "inkling_artifact": artifact, "inkling_prefix_length": len(ids) - 1}
+            transfer = {"inkling_action": "load", "inkling_artifact": artifact, "inkling_prefix_length": prefix}
         generate_began = time.perf_counter()
         result = pilot.native_generate(self.llm, ids, {"temperature": 0, "seed": 42, "max_tokens": 1}, transfer=transfer)
         timing = engine_timing(result, time.perf_counter() - generate_began)
@@ -351,8 +369,8 @@ class NativeService:
         _require(len(output.token_ids) == 1, "native engine did not produce exactly one real token")
         receipts = None
         if artifact:
-            job = {"boundary": {"input_ids": ids}, "prefix_length": len(ids) - 1}
-            internal_id = pilot.loaded_request_id(result, artifact, len(ids) - 1, len(ids))
+            job = {"boundary": {"input_ids": ids}, "prefix_length": prefix}
+            internal_id = pilot.loaded_request_id(result, artifact, prefix, len(ids))
             receipts = pilot.verify_loaded(self.stage, artifact, ranks, job, internal_id, began)
         return {"request_id": result.request_id, "token_ids": list(output.token_ids), "text": output.text,
                 "finish_reason": output.finish_reason, "load_receipts": receipts, "timing": timing,
@@ -392,7 +410,9 @@ class NativeClient:
         _require(manifest["format"] == "inkling-online-source-files-v1" and manifest["artifact"] == artifact
                  and manifest["compression"] == "none", "source export manifest mismatch")
         expected = {f"{artifact}.rank{rank}.{extension}" for rank in range(self.metadata["identity"]["world"])
-                    for extension in ("pt", "json")} | {f"{artifact}.embeddings.pt"}
+                    for extension in ("pt", "json")}
+        if self.metadata.get("role", "mini") == "mini":
+            expected.add(f"{artifact}.embeddings.pt")
         _require(len(manifest["files"]) == len(expected) and {f["name"] for f in manifest["files"]} == expected,
                  "source export contains missing, duplicate or unexpected paths")
         exchange = dict(self.last_exchange)
@@ -423,7 +443,7 @@ class NativeClient:
                 "manifest_exchange": exchange, "encrypted_wire_bytes": None, "files": manifest["files"],
                 "export_transfer_hash_and_persist_wall_seconds": time.perf_counter() - began}
 
-    def push_target(self, artifact, source, ids, ranks):
+    def push_target(self, artifact, source, ids, ranks, *, prefix_length=None):
         """Send only translated retained Small rows; no donor states/embeddings."""
         began, source = time.perf_counter(), Path(source)
         files = []
@@ -432,7 +452,8 @@ class NativeClient:
                 path = source / f"{artifact}.rank{rank['rank']}.{extension}"
                 files.append({"name": path.name, "bytes": path.stat().st_size,
                               "sha256": rank["sha256"] if extension == "pt" else file_digest(path)})
-        self.request("/receive", {"artifact": artifact, "input_ids": ids, "identity": self.metadata["identity"], "files": files})
+        self.request("/receive", {"artifact": artifact, "input_ids": ids, "identity": self.metadata["identity"],
+                                  "files": files, "prefix_length": len(ids) - 1 if prefix_length is None else prefix_length})
         manifest_exchange = dict(self.last_exchange)
         parsed = urllib.parse.urlparse(self.url)
         uploaded = 0
@@ -465,6 +486,7 @@ class MappedService:
         validate_window_run(self.window)
         self.root, store = store_root(args.directory)
         self.mini, self.small = NativeClient(args.mini_url), NativeClient(args.small_url)
+        self.mini.timeout = self.small.timeout = getattr(args, "request_timeout", 1800)
         self.donor_transport = getattr(args, "donor_transport", "shared")
         self.target_transport = getattr(args, "target_transport", "shared")
         self.profile_next_smoke = getattr(args, "profile_next_smoke", False)
@@ -508,6 +530,9 @@ class MappedService:
         _require(route == "/generate" and body["arm"] in ARMS, "unsupported online route/arm")
         window = getattr(self, "window", "daytime")
         ids = _ids(body["input_ids"], min(self.maximum, validate_window_run(window)))
+        prefix, head = body.get("prefix_length", len(ids) - 1), body.get("native_head_tokens", 0)
+        _require(type(prefix) is int and type(head) is int and 0 <= head < prefix < len(ids),
+                 "invalid mapped opening/prefix boundary")
         if window == "overnight" and not body.get("infrastructure_smoke", False):
             _require(len(ids) in {524288, 1048575}, "overnight accepts only the frozen exact long lengths")
         _require(body["deployment_sha256"] == self.metadata["deployment_sha256"], "coordinator deployment changed")
@@ -526,33 +551,42 @@ class MappedService:
         began = time.perf_counter_ns()
         record = {"format": "inkling-online-attempt-v1", "request_nonce": nonce, "arm": body["arm"],
                   "input_ids": ids, "input_ids_sha256": digest(ids), "scope": SCOPE,
+                  "native_head_tokens": head, "prefix_length": prefix, "native_suffix_tokens": len(ids) - prefix,
                   "deployment_sha256": self.metadata["deployment_sha256"], "status": "error"}
         record["infrastructure_smoke"] = bool(body.get("infrastructure_smoke", False))
         try:
             terminal = self.mini if body["arm"] == "native-mini" else self.small
             if terminal.metadata.get("prefill_clock_protocol") == PREFILL_CLOCK_PROTOCOL:
-                plan = projection_plan(1 if body["arm"] == "mapped" else len(ids), terminal.metadata["prefill_clock_batch_tokens"])
+                plan = projection_plan(len(ids) - prefix if body["arm"] == "mapped" else len(ids), terminal.metadata["prefill_clock_batch_tokens"])
                 record["prefill_start"] = terminal.request("/prefill-start", {"request_nonce": nonce,
                     "computed_prompt_tokens": plan["computed_prompt_tokens"],
-                    "expected_projection_calls": plan["expected_projection_calls"]})
+                    "expected_projection_calls": plan["expected_projection_calls"],
+                    **({"defer_hook": True} if body["arm"] == "mapped" and head else {})})
             else:
                 record["prefill_start"] = {"supported": False, "reason": "terminal does not advertise prefill clock protocol v2"}
             if body["arm"] == "mapped":
                 source_artifact, target_artifact = digest([nonce, "mini"]), digest([nonce, "small"])
-                record["capture"] = self.mini.request("/capture", {"input_ids": ids[:-1], "artifact": source_artifact})
+                heads = None
+                if head:
+                    head_artifact = digest([nonce, "head"])
+                    record["native_opening_capture"] = self.small.request("/head-capture", {"input_ids": ids[:head], "artifact": head_artifact})
+                    if self.target_transport == "http-files":
+                        record["native_opening_transport"] = self.small.pull_source(head_artifact, self.root / "small")
+                    heads = read_envelopes(self.root / "small", head_artifact, self.small.metadata["identity"], ids[:head])
+                record["capture"] = self.mini.request("/capture", {"input_ids": ids[:prefix], "artifact": source_artifact})
                 record["capture_rpc_transport"] = getattr(self.mini, "last_exchange", None)
                 if getattr(self, "donor_transport", "shared") == "http-files":
                     record["source_transport"] = self.mini.pull_source(source_artifact, self.root / "mini")
-                sources = read_envelopes(self.root / "mini", source_artifact, self.mini.metadata["identity"], ids[:-1])
+                sources = read_envelopes(self.root / "mini", source_artifact, self.mini.metadata["identity"], ids[:prefix])
                 embedding_path = self.root / "mini" / (source_artifact + ".embeddings.pt")
                 bundle = torch.load(embedding_path, weights_only=True, map_location="cpu", mmap=True)
                 _require(tensor_digest(bundle["embeddings"]) == bundle["info"]["sha256"], "native embeddings changed")
                 bundle["identity"] = self.mini.metadata["identity"]
                 def mapping():
                     return translate(self.mapper, sources, provenance=self.provenance,
-                        source_input_ids=ids[:-1], target_input_ids=ids[:-1], embedding_bundle=bundle,
+                        source_input_ids=ids[:prefix], target_input_ids=ids[:prefix], embedding_bundle=bundle,
                         target_identity=self.small.metadata["identity"], target_signature=signature(self.small.metadata),
-                        batch_rows=self.batch_rows, output_device="cpu")
+                        head_input_ids=ids[:head], heads=heads, batch_rows=self.batch_rows, output_device="cpu")
 
                 if profile:
                     self.profile_next_smoke = False
@@ -575,8 +609,9 @@ class MappedService:
                 del envelopes, sources, bundle
                 if getattr(self, "target_transport", "shared") == "http-files":
                     record["target_transport"] = self.small.push_target(target_artifact, self.root / "small", ids,
-                                                                        record["target_save"]["rank_receipts"])
-                result = self.small.request("/generate", {"input_ids": ids, "artifact": target_artifact, "request_nonce": nonce})
+                                                                        record["target_save"]["rank_receipts"], prefix_length=prefix)
+                result = self.small.request("/generate", {"input_ids": ids, "artifact": target_artifact,
+                                                          "prefix_length": prefix, "request_nonce": nonce})
                 _require(result["load_receipts"] and len(result["load_receipts"]) == self.small.metadata["identity"]["world"],
                          "receiver did not prove every translated TP rank")
             else:
@@ -717,6 +752,7 @@ def measure(args):
     _require(plan["kind"] == "latency", "online timing accepts raw latency plans only")
     validate_window_run(plan.get("window", "daytime"))
     client = NativeClient(args.url)
+    client.timeout = getattr(args, "request_timeout", 1800)
     _require(plan.get("window", "daytime") == client.metadata.get("window", "daytime")
              or getattr(args, "infrastructure_smoke", False), "plan and deployed timing window differ")
     _require(args.arms and len(set(args.arms)) == len(args.arms), "measurement arms must be distinct")
@@ -726,8 +762,12 @@ def measure(args):
                  and len(plan["items"][0]["boundary"]["input_ids"]) <= 1024, "nonpublic smoke must be one short mapped-only request")
     for job in plan["items"]:
         _ids(job["boundary"]["input_ids"], min(client.metadata["max_model_len"], window_limit(plan.get("window", "daytime"))))
-        _require(job["boundary"]["native_head_tokens"] == 0 and job["boundary"]["native_suffix_tokens"] == 1
-                 and job["generation"]["max_tokens"] == 1, "raw latency must use zero head, one native tail and one output")
+        boundary = job["boundary"]
+        head, suffix = boundary["native_head_tokens"], boundary["native_suffix_tokens"]
+        _require(type(head) is int and type(suffix) is int and 0 <= head < job["prefix_length"]
+                 and suffix >= 1 and job["prefix_length"] + suffix == len(boundary["input_ids"])
+                 and boundary["mapped_context_tokens"] + head == job["prefix_length"]
+                 and job["generation"]["max_tokens"] == 1, "invalid fixed-boundary one-token latency plan")
     _require(not args.output.exists(), "measurement output must be fresh; no silent retries")
     args.output.mkdir(parents=True)
     atomic_write(args.output / "plan.json", plan)
@@ -738,8 +778,10 @@ def measure(args):
         _ids(ids, client.metadata["max_model_len"])
         for arm in args.arms:
             body = {"request_nonce": uuid.uuid4().hex, "input_ids": ids, "arm": arm,
-                    "deployment_sha256": client.metadata["deployment_sha256"], "infrastructure_smoke": smoke}
-            result = first_token_request(args.url, body)
+                    "deployment_sha256": client.metadata["deployment_sha256"], "infrastructure_smoke": smoke,
+                    "prefix_length": job["prefix_length"], "native_head_tokens": job["boundary"]["native_head_tokens"]}
+            result = first_token_request(args.url, body, **(
+                {"timeout": args.request_timeout} if hasattr(args, "request_timeout") else {}))
             result.update(uid=job["uid"], arm=arm, input_ids_sha256=digest(ids), prompt_tokens=len(ids))
             atomic_write(args.output / (body["request_nonce"] + ".json"), result)
             rows.append(result)
@@ -818,6 +860,8 @@ def main():
     bench.add_argument("--output", type=Path, required=True)
     bench.add_argument("--arm", choices=ARMS, action="append", dest="arms", required=True)
     bench.add_argument("--infrastructure-smoke", action="store_true")
+    for command in (mapped, bench):
+        command.add_argument("--request-timeout", type=float, default=1800)
     args = parser.parse_args()
     if args.command == "measure":
         measure(args)
