@@ -30,6 +30,23 @@ def batches(items, width):
         remaining = deferred
 
 
+def fixed_batches(items, width):
+    """Preserve native groups; split shared-artifact collisions within a group."""
+    for start in range(0, len(items), width):
+        native = items[start : start + width]
+        uids = [item["job"]["uid"] for item in native]
+        for group in batches(native, width):
+            for item in group:
+                item["native_batch_uids"] = uids
+            yield group
+
+
+def completed_batch(group):
+    existing = [item["path"].exists() for item in group]
+    _require(not any(existing) or all(existing), "partial frozen batch needs audit; no automatic regrouping")
+    return all(existing)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("plan", "directory", "engine-config"):
@@ -41,6 +58,7 @@ def main():
     p.add_argument("--batch-tokens", type=int, default=1024)
     p.add_argument("--gpu-memory-utilization", type=float, default=0.96)
     p.add_argument("--quality-batch", type=int, default=8)
+    p.add_argument("--preserve-batches", action="store_true")
     p.add_argument("--max-model-len", type=int)
     run(p.parse_args())
 
@@ -71,7 +89,8 @@ def run(args, engine=None, receiver_root=None):
                     old["plan_sha256"] == plan["plan_sha256"] and old["status"] == "ok",
                     "incomplete/foreign existing attempt",
                 )
-                continue
+                if not getattr(args, "preserve_batches", False):
+                    continue
             current = job if arm == "mapped" else generation_job(job, arm)
             ids = current["boundary"]["input_ids"]
             entry = mapping["items"][job["uid"]] if arm in ("mapped", "mapped_replay") else None
@@ -115,7 +134,11 @@ def run(args, engine=None, receiver_root=None):
                     artifact=artifact,
                 )
             )
-        for group in batches(jobs, getattr(args,"mapped_batch",args.quality_batch) if arm!="evidence_only" else args.quality_batch):
+        width = getattr(args, "mapped_batch", args.quality_batch) if arm != "evidence_only" else args.quality_batch
+        grouping = fixed_batches if getattr(args, "preserve_batches", False) else batches
+        for group in grouping(jobs, width):
+            if getattr(args, "preserve_batches", False) and completed_batch(group):
+                continue
             started = time.perf_counter()
             started_ns = time.time_ns()
             for trial in group:
@@ -135,6 +158,13 @@ def run(args, engine=None, receiver_root=None):
                     status="attempting",
                     scope="batched quality, throughput only",
                     batch_size=len(group),
+                    batch_uids=[item["job"]["uid"] for item in group],
+                    native_batch_uids=trial.get("native_batch_uids"),
+                    batching_exception=(
+                        "shared artifact receipt collision"
+                        if trial.get("native_batch_uids") and len(trial["native_batch_uids"]) != len(group)
+                        else None
+                    ),
                 )
                 with trial["path"].open("x") as stream:
                     json.dump(trial["record"], stream)

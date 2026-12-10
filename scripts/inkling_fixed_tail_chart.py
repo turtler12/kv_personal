@@ -20,17 +20,18 @@ from scripts.inkling_confirmation_run import IMAGE, read, save, sha
 from scripts.inkling_score_candidate import plan_digest as digest
 
 
-def chunks(jobs, token_budget):
+def chunks(jobs, token_budget, batch_width=1):
     """Bound simultaneous full-prefix artifacts without truncating a question."""
     group, tokens = [], 0
-    for job in jobs:
-        size = job["prefix_length"]
+    for start in range(0, len(jobs), batch_width):
+        batch = jobs[start : start + batch_width]
+        size = sum(job["prefix_length"] for job in batch)
         if size > token_budget:
-            raise ValueError("one prefix exceeds the configured chunk token budget")
+            raise ValueError("one prefix or native batch exceeds the configured chunk token budget")
         if group and tokens + size > token_budget:
             yield group
             group, tokens = [], 0
-        group.append(job)
+        group.extend(batch)
         tokens += size
     if group:
         yield group
@@ -117,8 +118,18 @@ def prepare_internal(root):
         if options:
             save(target / "options.json", options)
         save(target / "native-answers.json", native_rows(source, native, options))
+        if not options:
+            groups = []
+            for start in range(0, len(native["items"]), 8):
+                expected = [j["uid"] for j in native["items"][start : start + 8]]
+                for arm, folder in (("small", "native-mini"), ("big", "native-small")):
+                    intent = read(source / folder / "batch-intents" / f"{arm}-{start:03d}.json")
+                    if intent["uids"] != expected or intent["plan_sha256"] != native["plan_sha256"]:
+                        raise ValueError("native batch grouping differs from frozen plan order")
+                groups.append(expected)
+            save(target / "native-batches.json", groups)
         parts = []
-        for number, jobs in enumerate(chunks(plan["items"], config["chunk_tokens"])):
+        for number, jobs in enumerate(chunks(plan["items"], config["chunk_tokens"], 1 if options else 8)):
             rel = f"tasks/{name}/chunks/{number:03d}"
             chunk_root = root / rel
             part = freeze_plan({**{k: v for k, v in plan.items() if k != "plan_sha256"}, "items": jobs})
@@ -232,6 +243,11 @@ def score_internal(root, relative):
         else:
             if record["mapping_receipt"] != entry:
                 raise ValueError("generated answer used a different mapping")
+            native_group = next(group for group in read(task / "native-batches.json") if j["uid"] in group)
+            if record.get("native_batch_uids") != native_group:
+                raise ValueError("generated answer changed frozen native batch membership")
+            if not record.get("batching_exception") and record["batch_uids"] != native_group:
+                raise ValueError("generated answer changed native batch without an explicit collision")
             check_loads(record["load_receipts"], refs, n, len(ids) - n)
     mapped = choice_rows(plan, records, options, "mapped") if options else export_records(plan, records, "mapped")
     native = read(task / "native-answers.json")
@@ -368,7 +384,16 @@ def run(root, config):
                             *common,
                         ]
                     else:
-                        command = ["-m", "kvt_vllm.inkling_pilot", "generate", *args, "--arm", "mapped", *common]
+                        native_plan = read(folder.parent.parent / "native-plan.json")
+                        maximum = max(
+                            len(j["boundary"]["input_ids"]) + j["generation"]["max_tokens"]
+                            for j in native_plan["items"]
+                        )
+                        command = [
+                            "-m", "kvt_vllm.inkling_replay_batch", *args,
+                            "--arms", "mapped", "--quality-batch", "8", "--preserve-batches",
+                            "--max-model-len", str(maximum), *common,
+                        ]
                     gpu = "all"
                 else:
                     command = [

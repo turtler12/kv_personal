@@ -15,6 +15,15 @@ def test_chunks_preserve_every_question_and_reject_truncation():
         list(chunks(jobs, 6))
 
 
+def test_chunks_never_split_native_batches():
+    jobs = [dict(uid=str(i), prefix_length=1) for i in range(20)]
+    groups = list(chunks(jobs, 12, batch_width=8))
+    assert [len(group) for group in groups] == [8, 12]
+    assert [j for group in groups for j in group] == jobs
+    with pytest.raises(ValueError, match="native batch"):
+        list(chunks(jobs, 7, batch_width=8))
+
+
 def prepared(root):
     save(root / "checkpoint/index.json", {"complete": True})
     save(root / "plan.json", {"frozen": True})
