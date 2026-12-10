@@ -38,6 +38,13 @@ def load(roots):
             ticket = root / "compact-ticket.json"
         host = read(ticket)["host"]
         sources.append(dict(path=str(ticket), sha256=file_sha(ticket), host=host))
+        for name in ("failure.json", "archive-failure.json"):
+            path = root / name
+            if path.exists():
+                errors.append(dict(path=str(path), sha256=file_sha(path), status=read(path)))
+        release = root / "gpu-released.json"
+        if release.exists():
+            sources.append(dict(path=str(release), sha256=file_sha(release), release=read(release)))
         for path in sorted(root.glob("*-status.json")):
             status = read(path)
             if status.get("returncode", 0) or status.get("status") == "not_attempted_budget":

@@ -13,6 +13,14 @@ from scripts.inkling_window2_speed_report import aggregate, file_sha, read
 def load(root, audit_root=None):
     ticket = read(root / "ticket.json")
     groups, sources, errors, audits, warmups = defaultdict(list), [], [], [], []
+    for path in [root / "failure.json", root / "archive-failure.json", *sorted(root.glob("*-status.json"))]:
+        if path.exists():
+            status = read(path)
+            if "error" in status or status.get("returncode", 0) or status.get("status") == "not_attempted_budget":
+                errors.append(dict(path=str(path), sha256=file_sha(path), status=status))
+    release = root / "gpu-released.json"
+    if release.exists():
+        sources.append(dict(path=str(release), sha256=file_sha(release), release=read(release)))
     for path in sorted((root / "results").glob("*/summary.json")):
         summary, run = read(path), path.parent.name
         source_sha = file_sha(path)

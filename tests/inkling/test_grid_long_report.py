@@ -97,3 +97,13 @@ def test_render_measured_rows_and_reject_empty_artifact(tmp_path):
     assert "Diagnostic intervals overlap" in page and "3.00×" in page
     with pytest.raises(ValueError, match="no completed"):
         render(dict(cells=[]), tmp_path / "empty")
+
+
+def test_controller_failure_and_release_preserved_without_measurements(tmp_path):
+    write(tmp_path / "ticket.json", dict(host="host"))
+    write(tmp_path / "failure.json", dict(error="target gate failed"))
+    write(tmp_path / "gpu-released.json", dict(reason="failed", gpu_pids=[]))
+    result = load([tmp_path])
+    assert not result["cells"]
+    assert result["errors"][0]["status"]["error"] == "target gate failed"
+    assert result["sources"][-1]["release"]["gpu_pids"] == []

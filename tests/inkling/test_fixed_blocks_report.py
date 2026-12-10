@@ -76,3 +76,13 @@ def test_canary_kept_separate(tmp_path):
     candidate = next(c for c in load(root)["cells"] if c["mode"] == "half")
     assert candidate["canary"]
     assert not candidate["rows"][0]["strict_saved_target_equal"]
+
+
+def test_explicit_failures_and_budget_skips_preserved(tmp_path):
+    root, _, _ = fixture(tmp_path)
+    put(root / "failure.json", {"error": "mandatory gate failed"})
+    put(root / "optional-status.json", {"status": "not_attempted_budget"})
+    put(root / "gpu-released.json", {"reason": "failed", "gpu_pids": []})
+    data = load(root)
+    assert len(data["errors"]) == 2
+    assert data["sources"][0]["release"]["gpu_pids"] == []
