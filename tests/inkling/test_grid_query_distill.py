@@ -29,3 +29,31 @@ def test_both_banks_receive_finite_gradients_with_masked_future_suffix():
     assert torch.equal(row["base"], original)
     for grad in (key.grad, value.grad):
         assert grad.isfinite().all() and grad.abs().max() > 0
+
+
+def test_conditional_loss_tracks_the_older_prefix_separately():
+    q = torch.zeros(1, 2, 128, dtype=torch.bfloat16)
+    prefix_values = torch.full((1, 2, 128), 2.0, dtype=torch.bfloat16)
+    values = torch.cat(
+        [torch.zeros_like(prefix_values[:, :1]), prefix_values, torch.zeros_like(prefix_values[:, :1])], 1
+    )
+    base = torch.zeros(1, 2, 5, dtype=torch.bfloat16)
+    p = base.float().softmax(-1).bfloat16()
+    original = (base.float().softmax(-1)[..., :-1] @ values.float()).bfloat16()
+    row = dict(
+        h=1,
+        m=3,
+        q=q,
+        x=torch.ones(1, 2, 2, dtype=torch.bfloat16),
+        v=values,
+        base=base,
+        p=p,
+        truth=original,
+        memory_truth=prefix_values,
+    )
+    k = torch.zeros(1, 2, 128)
+    v = torch.zeros_like(k)
+    before = losses(row, k, v)
+    assert before.shape == (1, 4) and before[0, 2:].abs().max() < 1e-6
+    v.fill_(0.5)
+    assert losses(row, k, v)[0, 2] > 0.2

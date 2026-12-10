@@ -23,7 +23,9 @@ def grouped_mass(native, groups, slots):
     return out
 
 
-def example(root, doc, proj, checked, student, count, compact_only, original_positions=False, slot_factor=1):
+def example(
+    root, doc, proj, checked, student, count, compact_only, original_positions=False, slot_factor=1, conditional=False
+):
     dense, pos, groups, phi, source = prepare(root, doc, proj, checked, student)
     m, n, h = len(pos), dense["prefix_length"], dense["head_length"]
     assert m > h
@@ -68,6 +70,11 @@ def example(root, doc, proj, checked, student, count, compact_only, original_pos
             base = torch.einsum("qhd,td->qht", q, initial[:, 0]) / 128**0.5 + bias
             logits = torch.cat([base, sinks[..., None]], -1)
             cells[c] = (q.flatten(0, 1), logits.flatten(0, 1), target.flatten(0, 1), truth.flatten(0, 1), initial[:, 1])
+            if conditional:
+                older_mass = teacher[..., h:n].exp()
+                normalized = older_mass / older_mass.sum(-1, keepdim=True).clamp_min(1e-20)
+                memory_readout = normalized @ real[h:n, 1]
+                cells[c] += (memory_readout.flatten(0, 1),)
     values = [torch.stack(items).bfloat16() for items in zip(*cells, strict=True)]
     return dict(
         uid=doc["id"],
@@ -79,6 +86,7 @@ def example(root, doc, proj, checked, student, count, compact_only, original_pos
         p=values[2],
         truth=values[3],
         v=values[4],
+        memory_truth=values[5] if conditional else None,
     )
 
 
@@ -97,14 +105,28 @@ def losses(row, key, value):
     predicted = logp[:, :, :-1].exp() @ v
     target = row["truth"].float()
     error = (target - predicted).square().sum(-1) / target.square().sum(-1).clamp_min(1e-4)
-    return torch.stack([error.mean(1), kl], dim=1)
+    metrics = [error.mean(1), kl]
+    if row.get("memory_truth") is not None:
+        p = probability[:, :, h:m]
+        total = p.sum(-1)
+        teacher = p / total[..., None].clamp_min(1e-20)
+        log_cond = base[:, :, h:m].log_softmax(-1)
+        pred = log_cond.exp() @ v[:, h:m]
+        actual = row["memory_truth"].float()
+        detail = (actual - pred).square().sum(-1) / actual.square().sum(-1).clamp_min(1e-4)
+        delta = (teacher * (teacher.clamp_min(1e-30).log() - log_cond.masked_fill(teacher == 0, 0))).sum(-1)
+        confidence = total / (total + 0.025)
+        weights = confidence / confidence.sum(1, keepdim=True).clamp_min(1e-8)
+        metrics.extend([(detail * weights).sum(1), (delta * weights).sum(1)])
+    return torch.stack(metrics, dim=1)
 
 
 @torch.no_grad()
 def validate(rows, key, value):
     metrics = torch.stack([losses(d, key, value) for d in rows]).mean(0)
     assert torch.isfinite(metrics).all()
-    return dict(readout=float(metrics[:, 0].mean()), kl=float(metrics[:, 1].mean()), by_cell=metrics.tolist())
+    labels = ("readout", "kl", "memory_readout", "memory_kl")[: metrics.shape[1]]
+    return {**{k: float(col.mean()) for k, col in zip(labels, metrics.T, strict=True)}, "by_cell": metrics.tolist()}
 
 
 def run(a):
@@ -123,7 +145,16 @@ def run(a):
     checked = set()
     for j, doc in enumerate(meta["docs"]):
         example_data = example(
-            a.data, doc, w["projection"], checked, st, a.queries, a.compact_only, a.original_positions, a.slot_factor
+            a.data,
+            doc,
+            w["projection"],
+            checked,
+            st,
+            a.queries,
+            a.compact_only,
+            a.original_positions,
+            a.slot_factor,
+            a.memory_weight > 0,
         )
         (fit if doc["split"] == "fit" else cal).append(example_data)
         if (j + 1) % 16 == 0:
@@ -152,6 +183,8 @@ def run(a):
             key, value = (v.bfloat16().float() for v in pack())
             m = validate(cal, key, value)
             score = m["readout"] + a.kl_weight * m["kl"]
+            if a.memory_weight:
+                score += a.memory_weight * (m["memory_readout"] + a.kl_weight * m["memory_kl"])
             scores.append(dict(step=step, objective=score, **m))
             if score < best:
                 best = score
@@ -170,6 +203,8 @@ def run(a):
             key, val = pack()
             metric = losses(fit[idx], key, val).mean(0)
             loss = metric[0] + a.kl_weight * metric[1]
+            if a.memory_weight:
+                loss += a.memory_weight * (metric[2] + a.kl_weight * metric[3])
             assert torch.isfinite(loss)
             opt.zero_grad(set_to_none=True)
             loss.backward()
@@ -204,6 +239,7 @@ def run(a):
             seed=9013,
             lr=a.lr,
             kl_weight=a.kl_weight,
+            memory_weight=a.memory_weight,
         ),
     )
 
@@ -220,5 +256,6 @@ if __name__ == "__main__":
     p.add_argument("--epochs", type=int, default=3)
     p.add_argument("--queries", type=int, default=6)
     p.add_argument("--lr", type=float, default=0.004)
+    p.add_argument("--memory-weight", type=float, default=0)
     p.add_argument("--kl-weight", type=float, default=0.18)
     run(p.parse_args())
