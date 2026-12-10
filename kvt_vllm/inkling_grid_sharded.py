@@ -34,6 +34,62 @@ def project_source(source, projection, *, device="cuda:0", rows=512):
 
 
 @torch.inference_mode()
+def project_source_cpu_streamed(source, projection):
+    """Preserve CPU BF16 GEMM exactly, overlap pinned copies of the next512 rows.
+
+    Only the data movement changes. Each matrix has the original512-row shape,
+    column order and CPU BF16 dtype, including the shorter final chunk. Two
+    bounded host staging slots replace whole-document CPU copies.
+    """
+    _require(projection.device.type == "cpu" and projection.dtype == torch.bfloat16
+             and projection.shape == (6656, 64), "exact CPU projection weight differs")
+    for rank in range(8):
+        source.ready("source", rank)
+    source.ready("embeddings")
+    columns = [source.tensor(f"source/{rank}/5/{name}").flatten(1)
+               for name in ("cached_k", "cached_v") for rank in range(8)]
+    columns.append(source.tensor("embeddings").flatten(1))
+    n = len(columns[0])
+    _require(all(len(c) == n and c.dtype == torch.bfloat16 and c.is_cuda for c in columns),
+             "raw CUDA source geometry differs")
+    _require(sum(c.shape[1] for c in columns) == 6656, "raw source width differs")
+    devices = sorted({c.device for c in columns}, key=str)
+    streams = {d: torch.cuda.Stream(device=d) for d in devices}
+    buffers = [[torch.empty((512, c.shape[1]), dtype=torch.bfloat16, pin_memory=True)
+                for c in columns] for _ in range(2)]
+    output = torch.empty((n, 64), dtype=torch.bfloat16)
+
+    def enqueue(start, slot):
+        count = min(512, n - start)
+        for column, destination in zip(columns, buffers[slot], strict=True):
+            with torch.cuda.device(column.device), torch.cuda.stream(streams[column.device]):
+                destination[:count].copy_(column[start:start + count], non_blocking=True)
+        events = []
+        for device in devices:
+            with torch.cuda.device(device):
+                event = torch.cuda.Event()
+                event.record(streams[device])
+                events.append(event)
+        return count, events
+
+    count, events = enqueue(0, 0)
+    try:
+        for index, start in enumerate(range(0, n, 512)):
+            for event in events:
+                event.synchronize()
+            current_count = count
+            if start + 512 < n:
+                count, events = enqueue(start + 512, (index + 1) % 2)
+            block = torch.cat([c[:current_count] for c in buffers[index % 2]], 1)
+            output[start:start + current_count].copy_(block @ projection)
+        return output
+    finally:
+        # Never free source IPC mappings or pinned staging while copies remain.
+        for stream in streams.values():
+            stream.synchronize()
+
+
+@torch.inference_mode()
 def patch_bank(k, v, phi, head, key_weight, value_weight):
     """Patch one global bank, preserving original opening and BF16 output ABI."""
     _require(k.shape == v.shape and k.flatten(1).shape == (len(phi), 128), "bank geometry differs")
