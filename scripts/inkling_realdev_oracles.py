@@ -103,7 +103,14 @@ def prepare(a):
             assert file_digest(path) == r["sha256"]
             native.append(torch.load(path, weights_only=True, map_location="cpu", mmap=True))
         ranks = verify_ranks(a.receiver_root, entry["artifact"], native[0]["identity"], end, digest(ids[:end]), 8)
-        mapped = [load_rank(a.receiver_root, entry["artifact"], r) for r in ranks]
+        mapped = [
+            dict(
+                identity=r["identity"],
+                prefix_sha256=r["prefix_sha256"],
+                snapshot=load_rank(a.receiver_root, entry["artifact"], r),
+            )
+            for r in ranks
+        ]
         for variant in a.variants:
             targets = []
             for before, truth in zip(mapped, native, strict=True):
