@@ -110,6 +110,8 @@ class Window:
             return False
         command = [*self.common(name, gpu=gpu), "--entrypoint", "python3", IMAGE, "-um", module, *args,
                    "--output", str(self.root / "results" / name)]
+        if name == "projection-audit":
+            command = replace_flag(command, "--gpus", "device=0")
         write(self.root / f"{name}-command.json", command)
         began, code = time.time(), 125
         try:
@@ -168,10 +170,13 @@ class Window:
         controls = []
         for chunk in (8192, 16384):
             name = f"native-262144-c{chunk}"
-            if self.remaining() > 420 and self.job(name, "scripts.inkling_native_floor",
+            reserve = 240 if chunk == 8192 else 900
+            if self.remaining() > reserve and self.job(name, "scripts.inkling_native_floor",
                                                    native_args(self.root, 262144, chunk), 420):
                 measured = read(self.root / "results" / name / "summary.json")
                 controls.append((measured["cells"][0]["median_seconds"], chunk))
+            elif not (self.root / f"{name}-status.json").exists():
+                write(self.root / f"{name}-status.json", dict(status="not_attempted_budget"))
         chosen = min(controls)[1] if controls else 8192
         write(self.root / "native-scheduling-selection.json", dict(controls=controls, chosen=chosen,
               scope="best measured 256K scheduling; higher lengths validate this configuration independently"))
