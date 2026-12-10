@@ -28,6 +28,7 @@ def content(a, doc, checked):
 
 
 def error(y, target):
+    target = target.reshape(len(y), -1)
     e = (y.float() - target.float()).reshape(len(y), 8, 2, 1024).square().sum((0, 3))
     energy = target.float().reshape(len(y), 8, 2, 1024).square().sum((0, 3)).clamp_min(1e-7)
     return (e / energy).mean(0)
@@ -85,6 +86,7 @@ def run(a):
     w = torch.stack(solved)
     # Quantize once for both held-document scoring and deployment.
     w = w.bfloat16().float()
+    assert torch.isfinite(w).all()
     options = frozen["gain_options"]
     tune_error = []
     for doc in tune:
