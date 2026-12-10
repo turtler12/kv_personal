@@ -47,6 +47,34 @@ def completed_batch(group):
     return all(existing)
 
 
+def validate_route_policy(plan, mapping, policy):
+    """An explicit second-candidate policy; never alter the capped primary."""
+    if policy is None:
+        return set()
+    _require(policy == {"format": "uncapped-final-document-tail-v1", "document_tail": 1024},
+             "unsupported declared native-route policy")
+    originals = {row["uid"]: row for row in plan["quality"]["ledger"]["items"]}
+    native = set()
+    for job in plan["items"]:
+        uid = job["uid"]
+        original, boundary = originals[uid], job["boundary"]
+        _require(boundary["input_ids_sha256"] == original["input_ids_sha256"], "native routing changed original input")
+        entry = mapping["items"][uid]
+        if original["mapped_context_tokens"] <= policy["document_tail"]:
+            _require(entry.get("route") == "native_small" and not entry.get("artifact")
+                     and entry.get("original_input_ids_sha256") == original["input_ids_sha256"],
+                     "native-only route must explicitly prohibit cache injection")
+            native.add(uid)
+        else:
+            _require(entry.get("route", "translated") == "translated" and bool(entry.get("artifact")),
+                     "long document must retain an actual translated cache")
+            _require(boundary["native_head_tokens"] == original["native_head_tokens"]
+                     and boundary["mapped_context_tokens"] == original["mapped_context_tokens"] - 1024
+                     and boundary["native_suffix_tokens"] == original["native_suffix_tokens"] + 1024,
+                     "translated route is not the declared uncapped fixed tail")
+    return native
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("plan", "directory", "engine-config"):
@@ -63,7 +91,7 @@ def main():
     run(p.parse_args())
 
 
-def run(args, engine=None, receiver_root=None):
+def run(args, engine=None, receiver_root=None, route_policy=None):
     from vllm import SamplingParams
     from vllm.inputs import TokensPrompt
 
@@ -73,6 +101,8 @@ def run(args, engine=None, receiver_root=None):
     root = pilot.bind_root(args.directory, plan)
     mapping = json.loads((root / "mapping.json").read_text())
     _require(mapping["plan_sha256"] == plan["plan_sha256"], "foreign mapped artifacts")
+    native_only = validate_route_policy(plan, mapping, route_policy)
+    _require(route_policy is None or args.arms == ["mapped"], "native routing is an explicit candidate-only path")
     receiver_root = root / "small" if receiver_root is None else receiver_root
     llm, info = engine or pilot.open_engine(args, receiver_root, plan)
     originals = {b["uid"]: b for b in plan["quality"]["ledger"]["items"]}
@@ -89,12 +119,18 @@ def run(args, engine=None, receiver_root=None):
                     old["plan_sha256"] == plan["plan_sha256"] and old["status"] == "ok",
                     "incomplete/foreign existing attempt",
                 )
+                if route_policy is not None:
+                    _require(old.get("route_policy") == route_policy
+                             and old.get("execution_route") == (
+                                 "native_small" if job["uid"] in native_only else "translated"),
+                             "existing answer belongs to another route policy")
                 if not getattr(args, "preserve_batches", False):
                     continue
             current = job if arm == "mapped" else generation_job(job, arm)
             ids = current["boundary"]["input_ids"]
             entry = mapping["items"][job["uid"]] if arm in ("mapped", "mapped_replay") else None
-            artifact = entry["artifact"] if entry else None
+            artifact = entry.get("artifact") if entry else None
+            _require(not entry or artifact or job["uid"] in native_only, "mapped artifact is missing")
             transfer = None
             ranks = None
             if artifact:
@@ -166,6 +202,15 @@ def run(args, engine=None, receiver_root=None):
                         else None
                     ),
                 )
+                if route_policy is not None:
+                    trial["record"].update(
+                        route_policy=route_policy,
+                        route_policy_sha256=digest(route_policy),
+                        execution_route="native_small" if job["uid"] in native_only else "translated",
+                        actual_translated_document_tokens=0 if job["uid"] in native_only
+                        else job["boundary"]["mapped_context_tokens"],
+                        cache_injection_requested=trial["artifact"] is not None,
+                    )
                 with trial["path"].open("x") as stream:
                     json.dump(trial["record"], stream)
             results = llm.generate(

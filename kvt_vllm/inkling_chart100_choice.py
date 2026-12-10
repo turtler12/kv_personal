@@ -106,7 +106,7 @@ def score_mapped_group(args, llm, identity, mapping, group):
             )
 
 
-def run(args):
+def run(args, engine=None):
     from vllm import SamplingParams
     from vllm.inputs import TokensPrompt
 
@@ -133,11 +133,17 @@ def run(args):
         if spec["format"] not in ("letters", "option_nll"):
             raise ValueError("unsupported choice protocol")
         records.append((j, ids, spec, []))
-    args.max_model_len = max(
+    required_model_len = max(
         max(len(p) + max(map(len, s["option_ids"])) + 1, len(p) + j["generation"]["max_tokens"])
         for j, p, s, _ in records
     )
-    llm, info = pilot.open_engine(args, args.engine_root, plan)
+    if engine is None:
+        args.max_model_len = required_model_len
+        llm, info = pilot.open_engine(args, args.engine_root, plan)
+    else:
+        if not getattr(args, "max_model_len", None) or args.max_model_len < required_model_len:
+            raise ValueError("shared receiver would truncate an option or original answer budget")
+        llm, info = engine
     args.output.mkdir(exist_ok=True, parents=True)
     for offset in range(0, len(records), args.quality_batch):
         group = records[offset : offset + args.quality_batch]
