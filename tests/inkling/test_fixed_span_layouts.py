@@ -83,3 +83,55 @@ def test_timing_tail_uses_same_original_ids_names_and_native_control():
         assert j["uid"] == "same-fixture" and j["boundary"]["input_ids"] == ids
         assert j["prefix_length"] == len(ids) - 1 - (len(ids) - 13) // d
         assert j["boundary"]["mapped_context_tokens"] + 12 + j["boundary"]["native_suffix_tokens"] == len(ids)
+
+
+def test_fractional_routes_decode_the_published_arm_directories(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from scripts import inkling_fixed_span_development as experiment
+    from scripts.inkling_official_inventory import save, sha
+
+    orig = dict(plan_sha256="unchanged", items=[{}])
+    save(tmp_path / "plan.json", orig)
+    torch.save({"key": torch.zeros(1)}, tmp_path / "weights.pt")
+    save(tmp_path / "index.json", {"weights_sha256": sha(tmp_path / "weights.pt")})
+    save(
+        tmp_path / "manifest.json",
+        dict(complete=True, plan_sha256="unchanged", weight_index=sha(tmp_path / "index.json")),
+    )
+    monkeypatch.setattr(experiment.pilot, "check_plan", lambda p: None)
+    monkeypatch.setattr(experiment.pilot, "open_engine", lambda *args: object())
+    monkeypatch.setattr(experiment, "fractional_tail", lambda *args: orig)
+
+    def prepare(*args, label, **kwargs):
+        assert args[3] == "periodic8"
+        roots = [tmp_path / (label + "-" + arm) for arm in ("native", "value")]
+        for r in roots:
+            save(r / "plan.json", orig)
+        return roots
+
+    got = []
+
+    def decode(args, engine):
+        assert (args.root / "plan.json").is_file()
+        got.append(args.root.name)
+        save(args.root / "summary.json", dict(complete=True, rows=[{"scoring": {"score": 1}}]))
+
+    monkeypatch.setattr(experiment, "prepare", prepare)
+    monkeypatch.setattr(experiment, "decode", decode)
+    experiment.run(
+        SimpleNamespace(
+            plan=tmp_path / "plan.json",
+            features=tmp_path,
+            weights=tmp_path,
+            output=tmp_path,
+            fractional=True,
+            combined=False,
+            model="/models/Small",
+            revision="test",
+            engine_config=None,
+            minimum=0,
+            deadline=float("inf"),
+        )
+    )
+    assert got == ["tail-2-native", "tail-2-value", "tail-4-native", "tail-4-value"]

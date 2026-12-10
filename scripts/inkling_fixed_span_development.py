@@ -15,6 +15,7 @@ from kvt_vllm.inkling_map import read_envelopes, save_translated
 from kvt_vllm.inkling_transfer import digest
 from scripts.inkling_dev_decoder_queue import matched_evaluation
 from scripts.inkling_dev_grid_memory import compact_plan, full_mini_projection
+from scripts.inkling_fixed_block_resume import available
 from scripts.inkling_official_dev_screen import checked_load, decode
 from scripts.inkling_official_inventory import read, save, sha
 
@@ -152,8 +153,12 @@ def prepare(engine, a, orig, layout, w, source, *, source_plan=None, label=None)
         groups = group_indices(n, h, pos) if layout == "periodic8" else span_groups(n, h, pos, layout)
         phi = token_features(z[:n], pos, groups)
         raw = "span-" + digest([label, uid, ids])
-        pilot.native_generate(llm, ids, {}, transfer=dict(inkling_action="capture", inkling_artifact=raw), capture=True)
-        pilot.wait_capture_receipts(root, raw, 8)
+        raw, existing = available(root, raw, info["identity"], ids)
+        if existing is None:
+            pilot.native_generate(
+                llm, ids, {}, transfer=dict(inkling_action="capture", inkling_artifact=raw), capture=True
+            )
+            pilot.wait_capture_receipts(root, raw, 8)
         envs = read_envelopes(root, raw, info["identity"], ids)
         for mode in ("native", "value"):
             art = raw if mode == "native" else "val-" + digest([label, uid, ids, source["weight_index"]])
@@ -167,7 +172,9 @@ def prepare(engine, a, orig, layout, w, source, *, source_plan=None, label=None)
                         fit = apply_weights(phi, init, h, w["key"][cell], w["value"][cell])
                         assert torch.equal(fit[:, 0], k) and torch.equal(fit[:h, 1], v[:h])
                         v.copy_(fit[:, 1])
-                receipts = save_translated(root, art, envs)["rank_receipts"]
+                art, receipts = available(root, art, info["identity"], ids)
+                if receipts is None:
+                    receipts = save_translated(root, art, envs)["rank_receipts"]
             else:
                 receipts = [env["rank_receipt"] for env in envs]
             variants[mode]["items"][uid] = dict(
@@ -186,10 +193,14 @@ def prepare(engine, a, orig, layout, w, source, *, source_plan=None, label=None)
         name = f"{label}-{mode}"
         save(dest / name / "mapping.json", obj)
         case = a.output / name
-        case.mkdir()
-        (case / name).symlink_to(dest / name, target_is_directory=True)
+        case.mkdir(exist_ok=True)
+        link = case / name
+        if not link.exists():
+            link.symlink_to(dest / name, target_is_directory=True)
+        assert link.resolve() == (dest / name).resolve()
         save(case / "plan.json", physical)
         save(case / "mapping-complete.json", dict(n=len(physical["items"]), variants=[name]))
+    return [a.output / f"{label}-{mode}" for mode in variants]
 
 
 def run(a):
@@ -224,24 +235,24 @@ def run(a):
     for label, layout, plan in layouts:
         if time.time() + a.minimum > a.deadline:
             break
-        prepare(engine, a, plan, layout, w, source, source_plan=orig, label=label)
-        for mode in ("native", "value"):
-            name = layout + "-" + mode
+        prepared = prepare(engine, a, plan, layout, w, source, source_plan=orig, label=label)
+        for case in prepared:
+            name = case.name
             if time.time() + a.minimum > a.deadline:
                 return
-            case = a.output / name
-            decode(
-                SimpleNamespace(
-                    root=case,
-                    receiver_root=a.output / "small",
-                    model=a.model,
-                    revision=a.revision,
-                    engine_config=a.engine_config,
-                    quality_batch=8,
-                    followup_root=None,
-                ),
-                engine,
-            )
+            if not (case / "summary.json").exists():
+                decode(
+                    SimpleNamespace(
+                        root=case,
+                        receiver_root=a.output / "small",
+                        model=a.model,
+                        revision=a.revision,
+                        engine_config=a.engine_config,
+                        quality_batch=8,
+                        followup_root=None,
+                    ),
+                    engine,
+                )
             output = read(case / "summary.json")
             assert output["complete"] and len(output["rows"]) == len(orig["items"])
             cases.append(
