@@ -1,0 +1,33 @@
+import pytest
+import torch
+
+from kvt_vllm.inkling_grid_memory import apply_weights
+from kvt_vllm.inkling_grid_value_only import ValueOnlyMap
+
+
+@pytest.mark.parametrize("length,head", [(1, 0), (12, 12), (513, 12), (8192, 12)])
+def test_value_specialization_preserves_every_output_bit(length, head):
+    torch.manual_seed(22)
+    tokens = torch.randn(length, 128)
+    kv = torch.randn(length, 2, 128).bfloat16()
+    kv[::3, 0, :7] = -0.0
+    key = torch.zeros(385, 128)
+    value = torch.randn(385, 128) / 32
+    expected = apply_weights(tokens, kv, head, key, value)
+    actual = ValueOnlyMap(key, value).apply(tokens, kv, head)
+    assert torch.equal(actual.view(torch.int16), expected.view(torch.int16))
+    assert torch.equal(actual[:head].view(torch.int16), kv[:head].view(torch.int16))
+
+
+def test_reject_nonzero_keys_and_nonfinite_inputs():
+    key = torch.zeros(385, 128)
+    value = torch.zeros_like(key)
+    key[0, 0] = 1
+    with pytest.raises(ValueError):
+        ValueOnlyMap(key, value)
+    key.zero_()
+    mapper = ValueOnlyMap(key, value)
+    tokens = torch.zeros(2, 128)
+    tokens[0, 0] = float("inf")
+    with pytest.raises(ValueError):
+        mapper.apply(tokens, torch.zeros(2, 2, 128, dtype=torch.bfloat16), 0)
