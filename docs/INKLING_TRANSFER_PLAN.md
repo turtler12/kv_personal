@@ -12,7 +12,19 @@ Small keeps its native prompt opening. Mini processes the opening and every docu
 
 The original frozen mapper improved from 2.674 to 0.494 nats when Small processed the final 64 prompt tokens in a six-document next-token diagnostic. A separate three-question tail repair scored 1/3 on complete answers. Those earlier tests counted the **whole prompt suffix**. The new budgets above count **extra document tokens**, keeping the question and generation protocol fixed. [Baseline evidence](INKLING_BASELINE.md) · [Deterministic plan builder](../scripts/inkling_window_repair.py) · [Full-state handoff](../kvt_vllm/inkling_map.py)
 
-**Frozen artifacts.** Under `r2://onetriangle-research/inkling-2/mini-to-small/full-prefix-fixed-tail/`, `inputs/index.json` lists the input plans, split sizes and hashes. The three boundaries use identical prompt IDs and decoding settings. `local-attention.tar.gz` contains the local-only update for the existing joint checkpoint. The CPU verification matched the parent correction at all 80 local K/V maps and the joint baseline at all 16 global K/V maps. Answer quality and latency require a Small generation run. [Checkpoint builder](../scripts/inkling_local_attention_checkpoint.py)
+**Frozen artifacts.** Under `r2://onetriangle-research/inkling-2/mini-to-small/full-prefix-fixed-tail/`, `inputs/index.json` lists the input plans, split sizes and hashes. The three boundaries use identical prompt IDs and decoding settings. `local-attention.tar.gz` contains the local-only update for the existing joint checkpoint. The CPU verification matched the parent correction at all 80 local K/V maps and the joint baseline at all 16 global K/V maps. The development results below come from separate GPU runs. [Checkpoint builder](../scripts/inkling_local_attention_checkpoint.py)
+
+### First fixed-tail results
+
+Each cell is the mean benchmark score on the same eight development questions, one per task. Native Mini scored **83.3%** and native Small **95.8%**. All 72 translated answers used each question's original token sequence and had verified loads on all eight Small ranks.
+
+| Mapper | 0 native document tokens | Up to 64 | Up to 1,024 |
+| --- | ---: | ---: | ---: |
+| Full-state ridge | 25.0% | 12.5% | 50.0% |
+| Joint K/V fit | 0.0% | 37.5% | 50.0% |
+| Joint fit + local attention correction | 12.5% | 12.5% | 50.0% |
+
+At the longest tail, all three maps answered the same four questions correctly and kept four of the seven answers on which native Small earned full credit. The RULER prompt still failed with 7,075 document tokens translated and 1,024 read by Small. At 64 tokens, the local correction lost the MATH and QuALITY answers that the joint mapper got right. These results favor testing the simpler ridge checkpoint with the 1,024-token cap as the reference on 100 questions per benchmark. The zero-tail arm remains the direct test of any new mapper. The paired answers and flags are in `scoring/comparison/questions-and-answers.jsonl` under the same R2 prefix.
 
 The separate [1,100-question passage-selection evaluation](inkling/chart100.md) measured pooled global memory plus retrieved passages. Its accuracy and timing belong to that serving policy.
 
