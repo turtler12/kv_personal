@@ -22,6 +22,32 @@ def test_terminal_histories_preserve_full_question_and_known_answer_history():
         terminals(ids, dict(continuation_positions=[20]), 20)
 
 
+def test_actual_logit_nomination_requires_audited_improvement_over_both_controls():
+    from copy import deepcopy
+
+    from scripts.inkling_receiver_logit_overlay import nomination
+
+    audit = dict(
+        verified=True,
+        all_eight_load_receipts_verified=True,
+        all_original_and_physical_histories_verified=True,
+        calibration_untouched_during_fitting=True,
+        calibration={
+            "compressed-control": dict(documents=32, document_mean_kl=1.0),
+            "frozen-map": dict(documents=32, document_mean_kl=0.8),
+            "calibrated": dict(documents=32, document_mean_kl=0.7),
+        },
+    )
+    assert nomination(audit)
+    changed = deepcopy(audit)
+    changed["calibration"]["compressed-control"]["document_mean_kl"] = 0.6
+    assert not nomination(changed)
+    changed = deepcopy(audit)
+    changed["all_eight_load_receipts_verified"] = False
+    with pytest.raises(AssertionError):
+        nomination(changed)
+
+
 def test_gains_zero_and_one_reproduce_native_and_frozen_exact_arithmetic():
     torch.manual_seed(5)
     tokens = torch.randn(7, 128)
