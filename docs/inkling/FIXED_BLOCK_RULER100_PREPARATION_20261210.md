@@ -93,3 +93,33 @@ The final host root is
 `/home/ubuntu/quality-hillclimb-20261210/fixed-block-ruler100-prepared`.
 Its `global-base-complete.json` and subsequent `ARCHIVE_VERIFIED` are the CPU and
 read-back-backup milestones. Neither authorizes decoding before native completion.
+
+## Completed CPU result
+
+All 100 caches joined successfully at **15:15:37 UTC**, 1,498.32 seconds after the
+four-worker supervisor started. All 800 target rank files were rehashed. Total
+cache size is **47,626,049,120 bytes**. The joined mapping SHA256 is
+`0899d0ee5215dfbbf610e7c896dc9108c9cb4894682f6f7b13c96a3a5ee0b886`.
+A second, disjoint 14,499-token development input also passed **128/128 exact
+int16 global-tensor comparisons**, using matrix batches of 8,192 and 6,295 rows.
+Together the actual short/long checks cover both full and remainder row shapes.
+
+The optional promotion reference is frozen from the previous best actual paired
+12-question result, `small11-native-query-k-refit-v`: scores
+`[0,0,1,0,0,0,1,0,0.5,1,1,1]`, exactly `5.5/12`.
+The nominated half/quarter route must strictly exceed that reconstructed mean on
+the same 12 prompts and budgets and pass the complete-state overwrite gate.
+Passing permits consideration for a separate official QA slot only; the
+near-native-quality and 3× speed goals are unchanged.
+
+The RULER100 work plan covers 979,296 original input tokens. Half requires 469
+native block calls (526,936 block tokens including overlap/repeated opening),
+while quarter requires 243 calls (277,155 tokens). Both retain 107,556 original
+native suffix tokens. These are planned native work counts, not measured latency.
+
+Cloudflare prefix:
+`r2:onetriangle-research/inkling-2/mini-to-small/quality-hillclimb-20261210/fixed-block-ruler100-prepared`.
+`ARCHIVE_VERIFIED` is written only after download verification of the full output
+and frozen runtime. The independent four-smoke proof was already read-back
+verified (97 files, zero differences) at 15:00:31 UTC. GPU native-block assembly,
+complete-state gating and all 100 generated answers remain pending.
