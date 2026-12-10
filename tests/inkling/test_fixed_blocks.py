@@ -71,3 +71,18 @@ def test_all_block_control_uses_no_mini_content_even_on_partial_first_block(n):
                     a["groups"][name], a["groups"][name].clone(), exact[0, i, name], parts, h, name, "all-native"
                 )
             assert torch.equal(a["groups"][name], b["groups"][name])
+
+
+def test_canaries_are_prepared_first_without_reordering_decode_plan():
+    from scripts.inkling_fixed_blocks_dev import capture_order
+
+    def job(uid):
+        return dict(uid=uid, prefix_length=4, boundary=dict(input_ids=[1, 2, 3, 4, 5], native_head_tokens=1))
+
+    plan = dict(items=[job(x) for x in "abcd"])
+    assert [j["uid"] for j in capture_order(plan, dict(items=[job("d"), job("b")]))] == list("dbac")
+    assert [j["uid"] for j in plan["items"]] == list("abcd")
+    bad = job("d")
+    bad["boundary"]["input_ids"][-1] = 7
+    with pytest.raises(AssertionError):
+        capture_order(plan, dict(items=[bad, job("b")]))

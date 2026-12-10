@@ -16,6 +16,22 @@ from scripts.inkling_official_dev_screen import decode
 from scripts.inkling_official_inventory import read, save, sha
 
 
+def capture_order(plan, priority):
+    items = plan["items"]
+    if priority is None:
+        return items
+    by_uid = {j["uid"]: j for j in items}
+    chosen = []
+    for candidate in priority["items"]:
+        original = by_uid[candidate["uid"]]
+        assert original["boundary"]["input_ids"] == candidate["boundary"]["input_ids"]
+        assert original["prefix_length"] == candidate["prefix_length"]
+        assert original["boundary"]["native_head_tokens"] == candidate["boundary"]["native_head_tokens"]
+        chosen.append(candidate["uid"])
+    assert len(set(chosen)) == len(chosen) == 2
+    return [by_uid[k] for k in chosen] + [j for j in items if j["uid"] not in chosen]
+
+
 def prepared(a, engine, plan):
     llm, info = engine
     mapping = read(a.base / "base6/mapping.json")
@@ -45,7 +61,9 @@ def prepared(a, engine, plan):
         save(case / label / "variant.json", dict(recipe=recipe))
         save(case / label / "plan.json", plan)
         variants[mode] = dict(plan_sha256=plan["plan_sha256"], mapper_digest=digest(recipe), items={})
-    for j in plan["items"]:
+    priority = read(a.priority_plan) if a.priority_plan else None
+    ordered = capture_order(plan, priority)
+    for j in ordered:
         n, h = j["prefix_length"], j["boundary"]["native_head_tokens"]
         ids = j["boundary"]["input_ids"][:n]
         uid = j["uid"]
@@ -117,6 +135,20 @@ def prepared(a, engine, plan):
             a.output / "captures" / (digest(uid) + ".json"),
             dict(uid=uid, original_prefix_sha256=digest(ids), captures=captures),
         )
+        # The speed canary needs only two complete immutable rank sets. Full answer decoding
+        # still requires the separate all-twelve marker and follows the unmodified plan.
+        for mode, manifest in variants.items():
+            label = "blocks-" + mode
+            save(a.output / label / label / "mapping.json", manifest)
+        save(
+            a.output / "prepared-items.json",
+            dict(
+                items=list(next(iter(variants.values()))["items"]),
+                complete=len(next(iter(variants.values()))["items"]) == len(ordered),
+                plan_sha256=plan["plan_sha256"],
+                expected=len(ordered),
+            ),
+        )
         print("prepared", uid, len(part), flush=True)
     for mode, m in variants.items():
         label = "blocks-" + mode
@@ -181,6 +213,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("plan", "base", "model", "engine-config", "output"):
         p.add_argument("--" + key, type=Path, required=True)
+    p.add_argument("--priority-plan", type=Path)
     p.add_argument("--revision", default="885d78bfca61a7e9a498e33cfa7ad35850533b8c")
     p.add_argument("--deadline", type=float, required=True)
     p.add_argument("--minimum", type=int, default=100)
