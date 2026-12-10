@@ -173,3 +173,23 @@ def test_lexical_neighborhood_keeps_original_positions_and_zeroes_absent_history
     result = lexical_features(table, ids, pos, [0, 1, 3]).reshape(2, 3, 3)
     assert torch.equal(result[0, 0], table[1]) and torch.count_nonzero(result[0, 1:]) == 0
     assert torch.equal(result[1], table[torch.tensor([0, 3, 1])])
+
+
+def test_readout_moments_recover_weighted_residual_after_sink_and_prefix_mask():
+    import torch
+
+    from scripts.inkling_fold_readout_calibration import error_at, fit_residual, moments
+
+    g = torch.Generator().manual_seed(53)
+    p = torch.rand(16, 4, 11, generator=g).softmax(-1)
+    value = torch.randn(11, 5, generator=g)
+    transformed = torch.randn(5, 5, generator=g)
+    bias = torch.randn(5, generator=g)
+    prefix = p[..., 2:7]
+    design = torch.cat([prefix @ value[2:7], prefix.sum(-1, keepdim=True)], -1)
+    target = p @ value + design @ torch.cat([transformed, bias[None]], 0)
+    residual = target - p @ value
+    stats = moments(design, residual, target)
+    delta = fit_residual(*stats[:2], 1e-9)
+    assert abs(error_at(stats, delta)) < 1e-8
+    assert torch.allclose(design.double() @ delta, residual.double(), atol=2e-5)
