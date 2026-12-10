@@ -134,6 +134,8 @@ def fit(a):
             cells=4,
             loss_order=["attention_kl", "relative_readout_error", "state_error"],
             loss_weights=[0.6, 1, 0.12],
+            trainable_parameters=sum(p.numel() for p in model.parameters()),
+            frozen_normalization_scalars=model.loc.numel() + model.inv.numel(),
             source_sha256=file_digest(Path(__file__)),
         ),
     )
