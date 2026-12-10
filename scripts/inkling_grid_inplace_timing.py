@@ -134,6 +134,7 @@ def run(a):
 
                 future = pool.submit(small.generate, dict(nonce=nonce, input_ids=short, inplace=req), first)
                 producer = time.perf_counter()
+                feature_audit = None
                 if mode != "identity":
                     if true_source:
                         from kvt_vllm.inkling_capture_only_arena import create
@@ -155,6 +156,14 @@ def run(a):
                         z = distilled_features(table, ids[:n], student)
                     phi = feature_pool(z, pos, h)
                     publish_features(folder, req, phi)
+                    if a.gate:
+                        projected_file, pooled_file = a.output / f"{nonce}.projected.pt", a.output / f"{nonce}.features.pt"
+                        atomic_write(projected_file, z, tensor=True)
+                        atomic_write(pooled_file, phi, tensor=True)
+                        feature_audit = dict(projected_file=projected_file.name, projected_sha256=file_digest(projected_file),
+                                             features_file=pooled_file.name, features_sha256=file_digest(pooled_file),
+                                             original_prefix_sha256=req["source_prefix_sha256"],
+                                             projection=projection_policy)
                 ready = time.perf_counter()
                 out = future.result(timeout=240)
                 assert len(token) == 1 and out["first_token"] == token[0][1]
@@ -174,6 +183,7 @@ def run(a):
                     arm=mode,
                     source=a.source,
                     projection=projection_policy,
+                    feature_audit=feature_audit,
                     ttft_ms=(token[0][0] - began) * 1000,
                     producer_ms=(ready - producer) * 1000,
                     token=out["first_token"],
