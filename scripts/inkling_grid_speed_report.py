@@ -13,11 +13,12 @@ LABELS = {
     "native-full": "Native Small · original context",
     "native-grid-direct": "Native Small · fixed 8/64 grid",
     "grid-native-cache": "Fixed grid · native cache round trip",
-    "grid-true": "Fixed grid + true Mini features",
+    "grid-true": "Fixed grid + true Mini features · affine V",
+    "grid-query-true": "Fixed grid + true Mini features · query-trained K/V",
     "grid-distilled": "Fixed grid + distilled vocabulary features",
     "native-floor": "Native Small · fastest measured scheduling",
 }
-COLORS = dict(zip(LABELS, ["#444444", "#b6b1a7", "#9aabad", "#5e896d", "#17587d", "#111111"], strict=True))
+COLORS = dict(zip(LABELS, ["#444444", "#b6b1a7", "#9aabad", "#5e896d", "#bd813f", "#17587d", "#111111"], strict=True))
 PHASES = {
     "receiver_clock": "Request setup",
     "allocation": "Buffer allocation",
@@ -69,7 +70,8 @@ def load(root):
             if sum(phases.values()) > seconds + 0.002:
                 raise ValueError("phase sum exceeds measured TTFT")
             phases["unattributed"] = max(0, seconds - sum(phases.values()))
-            groups[(run, r["arm"], r["prompt_tokens"])].append(
+            display_arm = "grid-query-true" if r["arm"] == "grid-true" and run.startswith("query-true-") else r["arm"]
+            groups[(run, display_arm, r["prompt_tokens"])].append(
                 dict(
                     uid=r["uid"],
                     status="ok",
@@ -115,6 +117,8 @@ def render(data, output):
     fig, (ax, bx) = plt.subplots(2, 1, figsize=(14, 10), gridspec_kw={"height_ratios": [1, 1.1]})
     for arm, label in LABELS.items():
         values = sorted([c for c in cells if c["arm"] == arm], key=lambda c: c["prompt_tokens"])
+        if arm in {"native-full", "native-grid-direct"} and any(c["run"].startswith("compact-") for c in values):
+            values = [c for c in values if c["run"].startswith("compact-")]
         if not values:
             continue
         ax.plot(
