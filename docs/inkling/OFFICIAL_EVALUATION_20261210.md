@@ -38,6 +38,7 @@ See the [complete development comparison](figures/official-development-screen.ht
 - [Previous mapper's 1,100-question baseline](figures/official-hillclimb.html): a separate mapper population.
 - Local frozen suite: `/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-official/suite/`.
 - Current paired ledger: `/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-official/candidates/aux17-mixed-tail1024/paired.jsonl`.
+- Complete native control ledger: `/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-official/frozen/native-controls/paired.jsonl` (1,300 questions, 2,600 answers; Cloudflare read-back verified). Its `summary.json` reports all 13 benchmark scores independently of transfer completion. The paired SHA is `89b483d5b8272260e28f52c531f28e32aa122e1b3f49f5bd0d0d5b9548176268`.
 - Development questions, contexts and six actual answer paths: `/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-official/devscreen-final/paired-development.jsonl`.
 - Cloudflare root: `r2:onetriangle-research/inkling-2/mini-to-small/hillclimb-official-20261210/`.
 
@@ -47,6 +48,16 @@ Quality execution uses full Mini captures while selecting exactly the trained fi
 
 ## Durable execution
 
-Inkling owns six tasks/600 questions; DeepSeek owns the complementary seven tasks/700 questions, after generating the missing Math/Dev native controls. The dispatcher checks a config-bound host lease before every GPU phase, keeps successful phase markers, and preserves failures. Bounded experimental windows occur only between completed phases; no in-flight answer batch is interrupted.
+Inkling owns six tasks/600 questions; DeepSeek owns the complementary seven tasks/700 questions. All missing Math/Dev native controls finished and were independently scored before the 700-question transfer run. MATH-500 scored 0.95 for both native models; DevEval scored 0.33 for Mini and 0.61 for Small. These are native controls, not transfer results.
+
+The dispatcher checks a config-bound host lease before every GPU phase, keeps successful phase markers, and preserves failures. Bounded experimental windows occur only between completed phases; no in-flight answer batch is interrupted. After LongBench100, Inkling's remaining500 use seven larger disk-staging chunks; DeepSeek700 use nine. Original question order, native batch groups, answer budgets, mapper identity and GPU runtime are byte-checked against the original preparation. Only disk staging changes.
 
 Implementation: `scripts/inkling_official_dispatch.py`, `scripts/inkling_fixed_tail_chart.py`, `scripts/inkling_official_collect.py`, and `scripts/inkling_official_publish.py`. The collector rejects mixed checkpoint identities, modified prompts/budgets, missing state restores and incomplete chunks. Figures report paired document-bootstrap uncertainty and explicit denominators. Subsequent fitting and checkpoint selection remain separate from the official test answers.
+
+## Preparing a second candidate
+
+The frozen primary still caps its native tail at half the document. A separately proposed **uncapped** final1,024-token policy would route 565 short questions entirely through native Small and genuinely translate 735. Of the latter, 688 retain the primary's prefix boundary; 47 need fresh captures. Preserve original mixed DevEval batches: its 53 native-only rows must be decoded alongside its 47 transferred rows. With the other native controls reused, this requires 788 fresh receiver evaluations. Report native-only and genuinely transferred quality separately.
+
+Evaluation-only retention is capped at240GiB per host, in addition to the existing16GiB allowance. Its manifests prohibit training, calibration and development selection; consumers rehash the genuine retained tensors. No terminal local or convolution state is sliced to pretend it came from another prefix. A proposed compact-grid family needs fresh compact native Small states for all735 transferred rows; full-prefix captures cannot replace them.
+
+`scripts/inkling_official_receiver_queue.py` prepares bounded target queues and reuses one Small engine across unchanged generation groups and choice jobs. It validates recipe identity, original inputs and budgets, rank bytes, host lease and completed answers. Explicit native-only requests have no cache injection. CPU protocol tests pass; actual GPU state/output parity is still required before this new executor is used for an official candidate. The primary's frozen runtime is unchanged.
