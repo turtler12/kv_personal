@@ -74,3 +74,12 @@ def test_compact_report_uses_verified_declared_panel_denominator(tmp_path):
     (tmp_path / "summary.json").write_text(json.dumps(summary))
     with pytest.raises(ValueError, match="does not match"):
         build(paired, output)
+
+
+def test_declared_compact_panel_does_not_mark_unrequested_tasks_pending():
+    from scripts.inkling_official_report import draw, metrics
+
+    svg = draw(metrics([]), "QuALITY confirmation", tasks=["quality_chat@off"])
+    assert "QuALITY" in svg and "LongBench" not in svg and "MATH-500" not in svg
+    with pytest.raises(ValueError, match="benchmark subset"):
+        draw(metrics([]), "Invalid", tasks=["unknown"])

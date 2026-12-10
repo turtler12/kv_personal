@@ -15,6 +15,7 @@ def build(paired, output):
     paired, output = Path(paired), Path(output)
     rows = [json.loads(line) for line in paired.read_text().splitlines()]
     requested = 1300
+    tasks = list(TASKS)
     summary_path = paired.parent / "summary.json"
     if summary_path.exists():
         summary = read(summary_path)
@@ -59,6 +60,7 @@ def build(paired, output):
             "Fixed compact/native policy · includes native-full fallbacks",
             output.with_name(output.name + "-system.png"),
             mapped_label="Fixed compact/native policy",
+            tasks=tasks,
         )
         output.with_name(output.name + "-system.svg").write_text(overall)
         statistics["overall_system"] = dict(n=len(rows), benchmarks=combined)
@@ -83,7 +85,7 @@ def build(paired, output):
             "compact_native_control": "Compressed Small",
             "native_small": "Native-full policy",
         }[route]
-        image = draw(stats, title, output.with_name(output.name + "-" + route + ".png"), mapped_label=label)
+        image = draw(stats, title, output.with_name(output.name + "-" + route + ".png"), mapped_label=label, tasks=tasks)
         output.with_name(output.name + "-" + route + ".svg").write_text(image)
         sections.append(
             f"<section><h2>{html.escape(title)}</h2><p>{len(group)} matched questions. Native controls use the full original prompt.</p>{image}</section>"

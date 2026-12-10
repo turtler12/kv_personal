@@ -58,11 +58,14 @@ def metrics(rows, *, draws=2000, seed=20261210):
     return result
 
 
-def draw(stats, title, png=None, *, mapped_label="Mini → Small"):
+def draw(stats, title, png=None, *, mapped_label="Mini → Small", tasks=None):
     labels = {**LABELS, "mapped": mapped_label}
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11, "svg.fonttype": "none"})
-    fig, ax = plt.subplots(figsize=(19, 6.2))
-    tasks = list(TASKS)
+    selected = list(TASKS) if tasks is None else list(tasks)
+    if not selected or len(selected) != len(set(selected)) or not set(selected) <= set(TASKS):
+        raise ValueError("invalid chart benchmark subset")
+    fig, ax = plt.subplots(figsize=(19 if len(selected) == len(TASKS) else 12, 6.2))
+    tasks = selected
     width = 0.24
     for j, arm in enumerate(ORDER):
         for i, task in enumerate(tasks):
