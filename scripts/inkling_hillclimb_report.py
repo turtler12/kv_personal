@@ -101,7 +101,7 @@ def build(repo, results):
         "mini-key-geometry-joint": "Mini only, calibrated keys with previous values",
         "mini-matched-readout-values": "Mini only, calibrated keys with refitted values",
         "anchor-refresh-matched": "Refitted Mini K/V with learned fixed Small anchor gains",
-        "genuine-uniform": "Genuine Mini, refitted compact value correction",
+        "grid-genuine-uniform": "Genuine Mini, refitted compact value correction",
     }
     dev_table = []
     for name, label in dev_labels.items():
