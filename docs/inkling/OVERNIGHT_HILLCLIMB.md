@@ -51,4 +51,21 @@ On two separate development items per benchmark, the synthetic-trained visit-17 
 
 We trained a second adapter on 24 varied documents and 36 synthetic retrieval documents, with equal training weight for the two domains. It uses the same three native global K/V banks and projection shapes. A separate version adds a causal attention residual with 3.67 million parameters. Their comparison holds prompt IDs, original positions, native opening and 64-token tail policy fixed. Testing a 1,024-token tail requires fresh prefix captures because the stored local and convolution states depend on the prefix boundary.
 
-The fastest measured Mini6 base-ridge setting reached a median 0.801 seconds against 1.881 seconds for tuned native Small at 65,536 tokens, a 2.35× speedup on three prompts. It uses a one-token native suffix. The visit-17 quality configuration also computes the early Small blocks over the translated prefix. Its own end-to-end measurements are required for a joint speed and quality claim. [Development graphs and paired answers](figures/overnight-development.html)
+The four-question comparison used two QuALITY and two RULER development questions, all disjoint from the official suite. QuALITY awards 0 or 1. RULER also awards partial credit for retrieving some of the required values. All arms used the original response budget.
+
+| Deterministic configuration | QuALITY (two scores) | RULER (two scores) | Four-question mean |
+| --- | --- | --- | --- |
+| Native Mini | 1, 0 | 1, 1 | 0.750 |
+| Native Small | 1, 0 | 1, 1 | 0.750 |
+| Synthetic fit, 64-token tail | 0, 0 | 0.25, 0 | 0.0625 |
+| Mixed fit, 64-token tail | 0, 0 | 0.5, 1 | 0.375 |
+| Mixed fit plus attention residual, 64-token tail | 1, 0 | 0.5, 1 | 0.625 |
+| Mixed fit, 1,024-token tail | 1, 1 | 0.5, 1 | 0.875 |
+
+The 1,024-token setting caps the fixed tail at half the document and leaves the question native. Both QuALITY answers finished within budget at 1,195 and 961 tokens. We froze that setting for all 1,300 official questions before examining its first official score. [Official benchmark coverage and scores](figures/official-hillclimb-current.html)
+
+The fastest measured Mini6 base-ridge setting reached a median 0.801 seconds against 1.881 seconds for tuned native Small at 65,536 tokens, a 2.35× speedup on three prompts. It uses a one-token native suffix. The visit-17 quality configuration also computes the early Small blocks over the translated prefix. [Development graphs and paired answers](figures/overnight-development.html)
+
+At 65,536 tokens the visit-17 transfer took **5.474, 2.110 and 2.064 seconds**, including first-use compilation. The median was **0.89×** the speed of tuned native Small. In the median request, concurrent Mini and early Small prefill took 1,559 ms, allocation 92 ms, the native opening 90 ms, mapping and handoff 121 ms, and the receiver 248 ms. The full cache matched the quality implementation on all 4,608 tensor comparisons across two held-out prefixes. A larger Small prefill chunk changed an early convolution state. These timings use the original 2,048-token Small chunk.
+
+Two cheaper architectures are in development. The first uses a four-head, fixed-size causal memory to predict both K and V from one or two native Small global banks. Every prefix position updates the memory. The second adds a correction to pure Mini6 using the static Small vocabulary embedding of the current token and its three predecessors. Its 384-dimensional lookup table is computed once from Small's released weights. On separate calibration data the lexical correction lowered mean global-cache relative squared error from 0.775 to 0.395 on synthetic retrieval and raised it from 0.505 to 0.523 on varied text. These are reconstruction measurements. Both candidates require actual Small decoding to evaluate answer quality.

@@ -99,8 +99,9 @@ class FastMapper(temporal.FastMapper):
             _require(torch.isfinite(delta).all(), "nonfinite full-prefix associative update")
             for (g, r, j), t in dest.items():
                 t[write:hi].add_(delta[:, g, r, j].to(t.device))
-        for r in range(8):
-            torch.cuda.synchronize(a.local_buffer(f"target/{r}").device)
+        for target_device in {t.device for t in dest.values()}:
+            if target_device.type == "cuda":
+                torch.cuda.synchronize(target_device)
         return dict(
             **receipt,
             associative_global_sha256=self.resident.index["associative_global"]["sha256"],

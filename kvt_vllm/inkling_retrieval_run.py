@@ -268,6 +268,7 @@ if __name__ == "__main__":
             "kvt_vllm.inkling_small_aux_map",
             "kvt_vllm.inkling_postglobal_aux",
             "kvt_vllm.inkling_attention_aux_map",
+            "kvt_vllm.inkling_anchor_associative_map",
         ),
         default="kvt_vllm.inkling_small_aux_map",
     )

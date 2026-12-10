@@ -10,9 +10,13 @@ import hashlib
 import json
 import math
 import statistics
+import sys
 from collections import Counter, defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
+
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 TASKS = (
     "arc_chat",
@@ -198,6 +202,28 @@ def timing_observations(run, entry, source):
         "wrong timing checkpoint or clock boundary",
     )
     expect(deploy.get("composite_recipe") == composition, "profiling a different composite")
+    verified_overlay = False
+    if deploy.get("fast_overlay_proof_sha256"):
+        proof = run / source["parity_proof"]
+        expect(sha(proof) == deploy["fast_overlay_proof_sha256"], "different fast overlay proof")
+        gate = read(proof)
+        expect(
+            composition
+            and gate["complete"]
+            and gate["recipe"] == composition
+            and all(
+                gate["deployments"][r]["deployment_sha256"] == deploy[r]["deployment_sha256"] for r in ("mini", "small")
+            )
+            and len({i["prefix_sha256"] for i in gate["items"]}) >= 2
+            and all(
+                i["all_target_tensors_equal"] == 8 * 48 * 6
+                and i["equal_target_bytes"] > 0
+                and i["recipe_digest"] == composition["recipe_digest"]
+                for i in gate["items"]
+            ),
+            "incomplete complete-cache parity proof",
+        )
+        verified_overlay = True
     rx = deploy["small"]
     expect(rx["settings"]["enable_prefix_caching"] is False, "receiver reused a prefix")
     plan = read(run / source["latency_plan"])
@@ -232,7 +258,15 @@ def timing_observations(run, entry, source):
         expect(
             tr.get("positions_preserved")
             and not tr.get("unfitted_early_proxy")
-            and tr["all_six_state_groups"]
+            and (
+                tr.get("all_six_state_groups")
+                or (
+                    verified_overlay
+                    and tr.get("auxiliary_overlay_required_before_publish")
+                    and tr.get("scope") == "auxiliary-retained-base-only"
+                    and tr["recipe_digest"] == composition["recipe_digest"]
+                )
+            )
             and tr["donor_visits"] == entry["donor_visits"]
             and tr["native_head_tokens"] == j["boundary"]["native_head_tokens"]
             and term["injected_tokens"] == j["prefix_length"]
@@ -282,15 +316,18 @@ def timing(run, entry):
         for n, data in observed.items():
             for h, values in data.items():
                 by_length[n][h].extend(values)
+    if revision is None:
+        return {}
     controls = []
     for loc in entry["native_dirs"]:
         d = run / loc
         summary = read(d / "summary.json")
+        identity = summary["identity"].get("identity", summary["identity"])
         expect(
             summary["role"] == "small"
             and summary["tp"] == 8
             and summary["prefix_caching"] is False
-            and summary["identity"]["model_revision"] == revision,
+            and identity["model_revision"] == revision,
             "unmatched native control",
         )
         values = defaultdict(list)
@@ -317,7 +354,6 @@ def timing(run, entry):
             speedup=native / mapped,
             strongest_native=fastest,
         )
-    expect(32768 in curve and 65536 in curve and max(curve) > 65536, "missing 32K/64K/long-context timing cells")
     return curve
 
 
@@ -341,6 +377,12 @@ def evaluate(run):
                 if name == "quality" and not item[name]["complete"]:
                     q = item[name]
                     item["errors"][name] = f"scored only {q['scored']}/{q['expected']} questions"
+                if name == "latency":
+                    curve = item[name]
+                    if not (32768 in curve and 65536 in curve and max(curve, default=0) > 65536):
+                        item["errors"][name] = (
+                            "missing 32K/64K/long-context timing cells" if curve else "awaiting matched timing"
+                        )
             except (OSError, ValueError, KeyError, TypeError) as error:
                 item["errors"][name] = str(error)
         if not item["errors"]:

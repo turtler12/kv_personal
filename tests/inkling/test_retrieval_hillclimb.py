@@ -149,3 +149,27 @@ def test_streamed_associative_encoder_matches_full_and_preserves_temporal_initia
             h, state = model.stream(x[start:hi], lo - start, state)
             chunks.append(h)
         torch.testing.assert_close(torch.cat(chunks), whole, rtol=2e-5, atol=2e-6)
+
+
+def test_sparse_generic_training_treats_each_row_as_an_isolated_position():
+    from scripts.inkling_anchor_associative_fit import AnchorMemory
+
+    torch.manual_seed(16)
+    model = AnchorMemory(7, 9, torch.zeros(7), torch.ones(7), torch.ones(8, 8, 2))
+    with torch.no_grad():
+        model.assoc_out.weight.normal_()
+        rows = torch.randn(13, 7)
+        torch.testing.assert_close(
+            model.isolated(rows), torch.cat([model.encode(x[None]) for x in rows]), rtol=1e-5, atol=3e-6
+        )
+
+
+def test_lexical_neighborhood_keeps_original_positions_and_zeroes_absent_history():
+    from scripts.inkling_lexical_global_fit import lexical_features
+
+    table = torch.arange(18).reshape(6, 3).float()
+    ids = torch.tensor([1, 4, 3, 0, 5])
+    pos = torch.tensor([0, 3])
+    result = lexical_features(table, ids, pos, [0, 1, 3]).reshape(2, 3, 3)
+    assert torch.equal(result[0, 0], table[1]) and torch.count_nonzero(result[0, 1:]) == 0
+    assert torch.equal(result[1], table[torch.tensor([0, 3, 1])])
