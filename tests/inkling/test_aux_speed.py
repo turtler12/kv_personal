@@ -3,8 +3,9 @@ from types import SimpleNamespace
 import pytest
 
 from kvt_vllm.inkling_aux_base_map import overwritten
-from kvt_vllm.inkling_aux_timing import map_then_overlay
+from kvt_vllm.inkling_aux_timing import map_then_overlay, quality_result
 from kvt_vllm.inkling_training import STATES
+from kvt_vllm.inkling_transfer import digest
 
 
 @pytest.mark.parametrize('anchor', [5, 11, 17])
@@ -67,3 +68,17 @@ def test_incomplete_or_duplicate_ranks_do_not_publish(ranks):
     with pytest.raises(ValueError, match='missing or duplicated'):
         map_then_overlay(mapper, 'request', [], 12, lambda: {})
     assert not events
+
+
+def test_quality_rejects_changed_generation_budget_before_scoring():
+    job = dict(boundary={'input_ids': [1, 2]}, generation={'max_tokens': 2048})
+    reply = dict(input_ids_sha256=digest([1, 2]), generation={'max_tokens': 32})
+    with pytest.raises(ValueError, match='full generation budget'):
+        quality_result({}, job, reply)
+
+
+def test_quality_rejects_different_question_before_scoring():
+    job = dict(boundary={'input_ids': [1, 2]}, generation={'max_tokens': 2048})
+    reply = dict(input_ids_sha256=digest([1, 3]), generation=job['generation'])
+    with pytest.raises(ValueError, match='quality prompt'):
+        quality_result({}, job, reply)

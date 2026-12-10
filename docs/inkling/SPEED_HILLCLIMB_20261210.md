@@ -80,3 +80,29 @@ Native auxiliary floors, with all original positions processed and no capture/ma
 Each cell has three fixed real-text prompts. The 8K deployment fits both models with 12.5 GiB Small KV and 6.5 GiB Mini KV, but loading the original full mapper then ran out of GPU4 memory. The auxiliary-specific mapper therefore needs separate memory and complete-target parity gates before its timing can be linked to the stronger quality candidate.
 
 At 09:54:56 UTC, the speed queue was paused and both owned DeepSeek services stopped. All eight GPUs were verified empty and handed to the official evaluation lane. The independent 17:44 UTC guard remains active. Receipt: `official-handoff-0955.json`.
+
+## Quality-linked native auxiliary transfer (10:22 UTC)
+
+The complete aux17 recipe now has a measured CUDA path: Mini6 at every original position, exact Small states before visit17, exact Small global K/V at5/11/17, mapped later global K/V and convolution states, native opening12, fixed document tail64. Its frozen recipe digest is `0834d7e99906ae9739ced6355b2e6a092f7507c1807a23cc95e90dd309997dad`. This is the separate candidate that scored11/12 on synthetic development, not an official benchmark score.
+
+The optimized implementation leaves overwritten base matrices on CPU, computes only retained base states, gathers auxiliary features in512-row GPU blocks, and scatters directly into all receiver ranks. With canonical Small2K/Mini8K execution, **all4,608 complete target tensors matched the frozen quality implementation exactly** across two prompts. Small8K booted with both models and the pruned mapper, but failed exact parity at native visit0 `conv_attn`; this alternate numerical execution requires its own quality validation.
+
+Three original65,536-token prompts measured transfer times **5.4743,2.1101,2.0641seconds**. The first-use compilation sample is retained. Matched co-resident native Small2K took **2.8744,2.8179,2.8731seconds**. Median transfer2.1101seconds is1.36× faster than that matched native deployment, but **slower than the strongest independent native16K-chunk result of1.8813seconds**. This does not satisfy the optimized-native speed target.
+
+The two warm transfer trials spent1.539–1.559seconds in concurrent auxiliary/Mini capture,120–121ms mapping and handoff,85–90ms native opening,242–248ms receiver-to-first-token, and76–92ms allocation. Mini completed in0.666–0.704seconds while Small's auxiliary occupied1.535–1.554seconds: native auxiliary work currently dominates, not mapping.
+
+Inkling GPU work stopped at10:22:39UTC, before its10:23handoff; all eight GPUs were verified empty and released to the quality lane. Cloudflare read-back verified10result files and32control files with zero differences at10:23:43. Evidence root: `r2:onetriangle-research/inkling-2/mini-to-small/inkling-aux-speed-window-20261210/`. Local results: `/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/aux17-window/`. Runtime commit: `881232490`.
+
+## Next candidate and booked validation sequence
+
+The next speed slot prioritizes the newly nominated **aux17-mixed-tail1024** checkpoint, recipe `1b1dee999d78886322f922344b1de3ebb23c6eecbbdcfe8284f1a2bc7d59c10f`. It must receive its own complete target-state gate and timings; the earlier tail64 numbers do not apply to it.
+
+A separate experimental implementation keeps only a deterministic Mini tail aligned to original 8K chunk boundaries, processing at most 16,383 transformer tokens while retaining all-position normalized input embeddings. The first five local blocks have a conservative 6,184-token history requirement for their retained windows. Only their six state groups plus global5 raw key/value convolution histories are declared available. Full global5 K/V and post-attention/MLP convolution states are explicitly unavailable; no mapper may consume them. A dedicated gate compares all 256 available rank tensors and every embedding row against full48 Mini before timing is allowed.
+
+This candidate replaces late global output-convolution states with a separately trained native-Small convolution mapper. Auxiliary11 requires completed native Small5 states; auxiliary17 can use completed Small11. A source at the auxiliary's own K/V stop boundary has not completed attention and is rejected. These are new learned recipes requiring actual answer evaluation, even if bounded Mini source parity passes.
+
+Optional exact 12-token opening reuse has separate caches for native and mapped timing arms. Each arm pays its own first native fill, and every hit records the exact token hash. No timed prompt is precomputed. A separate receiver path omits optional synchronized-logit timing RPCs while preserving native computation, sampling, prompt validation, and all physical cache-load audits. These serving changes are locally tested but have not yet received a GPU speed claim.
+
+The next approved slot is bounded to 35 minutes after the official lane releases DeepSeek. Priorities are nominee64K paired n=3, nominee128K n=1 feasibility then n=3 if feasible, bounded-source parity, original-budget development QA for the cheaper auxiliary11 candidate, its64K/128K timing, and strongest feasible native controls. An altered Small8K schedule is a separate numerical/quality candidate; full tensor max/RMS/relative-L2 drift will be recorded rather than interpreted as exact equivalence. Optional phases yield to the slot deadline.
+
+`inkling_speed_curve_plan.py` freezes matched real-text inputs through128K,256K,512K and1,048,575 input tokens. Both pinned model configs declare a1,048,576-token limit; the final input leaves one token for output. Longer latency-only inputs repeat frozen real-text tokens deterministically and are labeled accordingly. No unmeasured curve point is extrapolated.
