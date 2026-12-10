@@ -1,9 +1,9 @@
 """Render one local entry point for the paired quality, latency, and answer evidence."""
 
 import argparse
-from base64 import b64encode
 import html
 import os
+from base64 import b64encode
 from pathlib import Path
 from statistics import mean
 
