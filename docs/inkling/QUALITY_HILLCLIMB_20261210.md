@@ -402,3 +402,47 @@ all eight actual receiver-load receipts. It retains both full answers and token
 sequences, score, finish reason and token-prefix agreement. Archived native controls
 can differ in chunk/batch execution; the native-all reload remains the mandatory
 boundary control before interpreting individual state-group replacements.
+
+## Native Small5 projection-input experiment
+
+The opt-in `kvt_vllm.inkling_hidden5_service` observes the existing native teacher or
+auxiliary forward. Only `/teacher-capture` and `/aux-capture` requests carrying
+`capture_local_hidden=True` activate it. A temporary hook records the three
+**distinct post-AttnRes, post-normalization inputs** to Small5's Q, K and V
+projections; these are not a single shared residual vector. No additional model
+forward is executed. Unflagged routes retain their original behavior.
+
+Only TP rank zero writes the BF16 `[original_position, 3, hidden_width]` tensor.
+All eight ranks verify the same contiguous original-position trace, including
+scheduler padding and final one-token chunks. Each artifact retains native model
+and attention source hashes, configuration hash, file/tensor/position hashes and
+exact input-ID hash. Missing, repeated or sharded rows fail closed. Hooks are
+removed after success or failure. The collector stores absolute `/result/local-hidden5/`
+references; the training reader hashes them and discards all rows after the
+transferred prefix boundary, so teacher question/answer rows cannot become mapper
+inputs.
+
+The proposed fit compares an identical-data KV-plus-embedding control with joint
+native x_q/x_k/x_v prediction of later global K/V. It fits affine ridge maps, then
+uses a supervised rank-constrained factorization of the whitened cross covariance
+at ranks 256, 512 and 1,024. Selection checks the **actual two-stage BF16 arithmetic**,
+not an unrounded matrix product. The first diagnostic runtime includes CPU hidden
+export and a provisional affine overlay; these costs must be included until a
+separately validated optimized path exists. The Mini6 local/convolution base,
+original positions and deterministic native opening/tail stay fixed. Actual v4
+fit, answer quality and latency gates are pending.
+
+## Real-development oracle outcome so far
+
+On the four fixed64 development items (two QuALITY and two RULER), the native-all
+reload matches all archived Small item scores: `[1, 0, 1, 1]`, mean 0.75. One native
+QuALITY response reaches the original 2,048-token cap in both paths. Only one full
+output sequence is identical; historical chunk/batch differences remain visible.
+
+Replacing only global keys scores `[0, 0, 0.5, 0]` (mean 0.125). Replacing only
+global values scores `[1, 0, 0.5, 1]` (mean 0.625). Replacing both scores
+`[1, 0, 1, 1]` (mean 0.75), with all four terminating normally. This tiny causal
+diagnostic shows that value fidelity repairs two important failures and compatible
+K/V jointly recover all multi-value retrieval answers. It does not establish a
+universal ranking of key versus value importance. Every oracle used native Small
+full-prefix reference work and is ineligible as a deployable speedup result.
