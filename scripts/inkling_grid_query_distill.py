@@ -24,7 +24,17 @@ def grouped_mass(native, groups, slots):
 
 
 def example(
-    root, doc, proj, checked, student, count, compact_only, original_positions=False, slot_factor=1, conditional=False
+    root,
+    doc,
+    proj,
+    checked,
+    student,
+    count,
+    compact_only,
+    original_positions=False,
+    slot_factor=1,
+    conditional=False,
+    memory_transform=None,
 ):
     dense, pos, groups, phi, source = prepare(root, doc, proj, checked, student)
     m, n, h = len(pos), dense["prefix_length"], dense["head_length"]
@@ -38,6 +48,9 @@ def example(
         source = source[:, owners]
         tokens = token_features(z, pos, groups)
         phi = torch.stack([features(tokens, b) for b in source])
+    if memory_transform is not None:
+        assert not compact_only and not original_positions and slot_factor == 1
+        phi, source = memory_transform(dense, pos, groups, phi, source)
     if compact_only:
         phi[..., :128] = 0
     orig = torch.arange(len(dense["y"]))
