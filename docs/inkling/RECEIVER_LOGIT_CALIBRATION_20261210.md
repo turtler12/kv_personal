@@ -133,3 +133,42 @@ one CPU thread, compare the unchanged mapper and compressed control, and include
 K-only, V-only and joint gains on the same actual content positions. This staged
 protocol has **not** yet produced teacher continuations, a trained checkpoint,
 or downstream answer scores.
+
+### Corrected native-content protocol (v3b; staged, not GPU-run)
+
+The unrun v3 protocol above is retained as an abandoned proposal. Inspection of
+only the structural prefixes of eight existing native controls found all eight
+start with `<|content_thinking|>`. Excluding that channel would discard most
+native trajectories. The separately named v3b accepts both actual reasoning and
+answer content, records the channel for each target, and excludes every chat
+marker. It requests 96 greedy native tokens and targets ordinary non-whitespace
+content ordinals **1, 8, 32 and 64**. The first position also covers genuinely
+short answers; missing later positions are counted, never padded or replaced.
+Every teacher-forced history includes the actual preceding native tokens.
+
+Membership remains fixed before new outputs: 32 fit documents (5 legal,
+14 QuALITY, 13 WikiText) and 16 calibration documents (3/7/6). The immutable
+plan is `content-logit-v3b-reference/plan.json`, digest
+`10150fdf04407d0891733bb6b3b0403cdfb7b78b51d34024baca37d510a87e2e`.
+Any unsupported control stream fails eligibility; the fit requires all 48
+predeclared documents to have at least one valid content target.
+
+The fit uses at most 16 two-document SPSA steps with one CPU thread, bounded
+per-global-bank K/V residual gains, and a real native-cache reload gate. Gains
+freeze before any calibration request. The same 16 held documents then compare
+compressed native cache, unchanged mapper, K-only gains, V-only gains and joint
+gains. Scores balance documents rather than rewarding longer generated answers.
+The independent audit reconstructs every content boundary from raw native IDs,
+checks original/physical histories and eight-rank load receipts, and recomputes
+native-top128-plus-other KL. A joint gain candidate advances to disjoint dev12
+only after improving both controls by more than 1%; actual answer quality and
+latency remain separate requirements.
+
+The isolated runtime is `content-logit-v3b-code`; coordination lives in
+`content-logit-v3b-window`, owner `content-logit-v3b-20261210`. It requires a new
+explicit lease, lasts at most 15 minutes including startup/shutdown, and cannot
+extend beyond 17:44 UTC. The independent guard stops only its owned containers.
+CPU auditing, conditional dev-cache preparation, and read-back-verified R2
+archival happen after GPU release. Local targeted tests and an actual-image,
+CPU-only mounted write/reload preflight passed. Native collection, fitting and
+actual answer evaluation remain **pending**; no GPU waiter is armed yet.

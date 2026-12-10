@@ -6,7 +6,8 @@ QUOTAS = {
     "fit": {"legal_train": 5, "quality_train": 14, "wiki_train": 13},
     "calibration": {"legal_train": 3, "quality_train": 7, "wiki_train": 6},
 }
-ORDINALS = (1, 4, 8)
+ORDINALS = (1, 8, 32, 64)
+GENERATION_TOKENS = 96
 
 
 def select_rows(records):
@@ -22,32 +23,31 @@ def select_rows(records):
 
 
 def content_terminals(prompt, generated, tokenizer, special_ids):
-    """Score the 1st/4th/8th non-whitespace answer-text token on native history."""
-    assert prompt and prompt[-1] == 200010  # pinned end_message
-    assert generated and len(generated) <= 64
-    # This experiment is for plain answer text, never a tool/XML/thinking stream.
+    """Use fixed ordinary-token ordinals on the actual native reasoning/answer stream."""
+    assert prompt and prompt[-1] == 200010
+    assert generated and len(generated) <= GENERATION_TOKENS
     if generated[0] != 200001:
         return dict(eligible=False, reason="native response did not begin message_model", terminals=[])
-    try:
-        start = generated.index(200004) + 1  # pinned content_text
-    except ValueError:
-        return dict(eligible=False, reason="no native answer-text header within64 tokens", terminals=[])
-    if 200008 in generated[:start]:
-        return dict(eligible=False, reason="thinking before answer text; excluded by fixed protocol", terminals=[])
     lexical = []
-    for offset in range(start, len(generated)):
-        token = generated[offset]
-        if token in special_ids:
+    channel = None
+    for offset, token in enumerate(generated[1:], start=1):
+        if token in (200008, 200004):
+            channel = "reasoning" if token == 200008 else "answer"
+            continue
+        if token in (200006, 200010, 199999):
             break
+        if token in special_ids or channel is None:
+            return dict(eligible=False, reason="unsupported native channel/control sequence", terminals=[])
         if tokenizer.decode([token], skip_special_tokens=False).strip():
-            lexical.append(offset)
+            lexical.append((offset, channel))
     terminals = []
     for ordinal in ORDINALS:
         if len(lexical) >= ordinal:
-            offset = lexical[ordinal - 1]
+            offset, channel = lexical[ordinal - 1]
             terminals.append(
                 dict(
-                    kind=f"native_content_{ordinal}",
+                    kind=f"native_{channel}_{ordinal}",
+                    channel=channel,
                     length=len(prompt) + offset,
                     next_gold_id=generated[offset],
                     generated_offset=offset,
@@ -59,6 +59,5 @@ def content_terminals(prompt, generated, tokenizer, special_ids):
         terminals=terminals,
         available_content_tokens=len(lexical),
         missing_ordinals=[n for n in ORDINALS if len(lexical) < n],
-        header_ids=generated[:start],
         reason=None if terminals else "no ordinary content token",
     )

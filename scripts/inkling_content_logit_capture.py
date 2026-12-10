@@ -10,10 +10,10 @@ import torch
 from tokenizers import Tokenizer
 
 from kvt_vllm.inkling_compact_timing import Client
-from kvt_vllm.inkling_content_logit import ORDINALS, QUOTAS, content_terminals, select_rows
+from kvt_vllm.inkling_content_logit import GENERATION_TOKENS, ORDINALS, QUOTAS, content_terminals, select_rows
 from kvt_vllm.inkling_transfer import atomic_write, digest, file_digest
 
-FORMAT = "inkling-native-content-logit-reference-v3"
+FORMAT = "inkling-native-content-logit-reference-v3b"
 
 
 def read(path):
@@ -40,7 +40,7 @@ def prepare(a):
         source_sha256=file_digest(Path(__file__)),
         quotas=QUOTAS,
         fixed_ordinals=list(ORDINALS),
-        native_generation=dict(max_tokens=64, temperature=0.0, seed=42, detokenize=False),
+        native_generation=dict(max_tokens=GENERATION_TOKENS, temperature=0.0, seed=42, detokenize=False),
         selection="per split/family UID-SHA256 order; no output or loss filtering",
         missing_policy="report missing content ordinals; never replace docs or extend output budget",
         tokenizer_json_sha256=file_digest(a.tokenizer / "tokenizer.json"),
@@ -56,7 +56,7 @@ def prepare(a):
         obj = torch.load(path, weights_only=True, map_location="cpu", mmap=True)
         terminal = next(t for t in obj["terminals"] if t["kind"] == "question")
         ids = obj["original_ids"][: terminal["length"]]
-        assert ids[-1] == 200010 and obj["prefix_length"] < len(ids) and len(ids) + 64 <= 16385
+        assert ids[-1] == 200010 and obj["prefix_length"] < len(ids) and len(ids) + GENERATION_TOKENS <= 16385
         plan["items"].append(
             dict(
                 uid=row["uid"],

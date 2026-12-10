@@ -18,11 +18,17 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def nomination(audit):
+def nomination(audit, protocol="receiver-v2"):
     assert audit["verified"] and audit["all_eight_load_receipts_verified"]
     assert audit["all_original_and_physical_histories_verified"] and audit["calibration_untouched_during_fitting"]
+    assert protocol in ("receiver-v2", "content-v3b")
+    if protocol == "content-v3b":
+        assert audit["protocol"] == "fixed-native-content-v3b"
+        assert audit["native_content_positions_reconstructed_from_actual_generated_ids"]
+        assert audit["structural_marker_targets"] == 0
+    expected = 16 if protocol == "content-v3b" else 32
     scores = audit["calibration"]
-    assert all(scores[k]["documents"] == 32 for k in ("compressed-control", "frozen-map", "calibrated"))
+    assert all(scores[k]["documents"] == expected for k in ("compressed-control", "frozen-map", "calibrated"))
     return scores["calibrated"]["document_mean_kl"] < 0.99 * min(
         scores[k]["document_mean_kl"] for k in ("compressed-control", "frozen-map")
     )
@@ -46,14 +52,16 @@ def run(a):
     base_meta = read(a.weights / "index.json")
     gain = load_gains(a.fit, file_digest(a.weights / "index.json"))
     assert audit["gains_sha256"] == file_digest(a.fit / "gains.json")
-    selected = nomination(audit)
+    protocol = a.protocol
+    selected = nomination(audit, protocol)
     a.output.mkdir(parents=True, exist_ok=False)
     atomic_write(
         a.output / "nomination.json",
         dict(
             nominated=selected,
             audit_sha256=file_digest(a.audit),
-            criterion="held32 actual top128+other document-mean KL at least1% below both frozen and compressed-native controls",
+            criterion=f"held{16 if protocol == 'content-v3b' else 32} actual top128+other document-mean KL at least1% below both frozen and compressed-native controls",
+            protocol=protocol,
             calibration=audit["calibration"],
         ),
     )
@@ -68,12 +76,13 @@ def run(a):
     assert exports["complete"] and exports["plan_sha256"] == plan["parent_plan_sha256"]
     assert prior["plan_sha256"] == plan["plan_sha256"]
     records = {r["uid"]: r for r in exports["records"]}
-    label = "grid-receiver-logit"
+    label = "grid-content-logit-v3b" if protocol == "content-v3b" else "grid-receiver-logit"
     (a.output / label).mkdir()
     (a.output / "proofs").mkdir()
     atomic_write(a.output / "plan.json", plan)
     atomic_write(a.output / label / "plan.json", plan)
     recipe = dict(
+        protocol=protocol,
         base_mapping_sha256=file_digest(a.base / "grid-learned-memory/mapping.json"),
         base_index_sha256=file_digest(a.weights / "index.json"),
         gains_sha256=file_digest(a.fit / "gains.json"),
@@ -155,4 +164,5 @@ if __name__ == "__main__":
     for name in ("fit", "audit", "weights", "base", "exports", "output"):
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--threads", type=int, default=16)
+    p.add_argument("--protocol", choices=("receiver-v2", "content-v3b"), default="receiver-v2")
     run(p.parse_args())
