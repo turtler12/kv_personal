@@ -40,6 +40,20 @@ def build(paired, output):
     output.parent.mkdir(parents=True, exist_ok=True)
     sections = []
     statistics = {}
+    if rows:
+        combined = metrics(rows)
+        overall = draw(
+            combined,
+            "Fixed compact/native policy · includes native-full fallbacks",
+            output.with_name(output.name + "-system.png"),
+        )
+        overall = overall.replace("Mini → Small", "Fixed compact/native policy")
+        output.with_name(output.name + "-system.svg").write_text(overall)
+        statistics["overall_system"] = dict(n=len(rows), benchmarks=combined)
+        native_n = sum(r["execution_route"] == "native_small" for r in rows)
+        sections.append(
+            f"<section><h2>Overall system · route counts shown separately below</h2><p>{native_n} of {len(rows)} evaluated questions use native Small on the full prompt. Their quality is not evidence of cache-transfer retention.</p>{overall}</section>"
+        )
     titles = {
         "compact_transfer": "Genuine Mini → Small compact transfer",
         "compact_native_control": "Compressed Small-only control · no Mini features",
