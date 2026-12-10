@@ -1,0 +1,2778 @@
+{
+  "plan_sha256": "20bd33395198fba5d1388cc9813713329de51e63c33dbb12448f0088c31e661a",
+  "plan_file_sha256": "e40259d8aa56107897044ed1eeb02a7a3f01121bd0ba30d7028620a12211fb1f",
+  "source_pins": [
+    {
+      "mode": "quarter",
+      "original": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/blocks-quarter/answer-data/blocks-quarter/paired.jsonl",
+      "paired_sha256": "e1f9ec086fa15675f3d042958b89d480048c4a462f04be83157d53a429ef551f",
+      "summary_sha256": "3d3b3760100b961e2dda04ac2c196aeb34a986344407215f8362ee78f790688b",
+      "variant_sha256": "932c5a5144e7271f75e4f82ad26563a168b6f471300b4eb0a5fbaac404010f12",
+      "recipe": {
+        "name": "blocks-quarter",
+        "block_tokens": 1024,
+        "preceding_overlap": 128,
+        "right_aligned": true,
+        "modulus": 4,
+        "kept_residues": [
+          0
+        ],
+        "native_groups": [
+          "cached_k",
+          "cached_v"
+        ],
+        "original_positions": true,
+        "selector": false,
+        "mode": "quarter",
+        "terminal": "native final block local and short-convolution history",
+        "mapped": "cbd5975fb475248b2006a1721594b0636c6b1d78c30fe554ff5b8fe04f47648c",
+        "code_sha256": "474fd01c102a03f4a494ef645ad9e3f1b8a8b2e7bfa4f7ae429543381d6780d5"
+      }
+    },
+    {
+      "mode": "half",
+      "original": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/blocks-half/answer-data/blocks-half/paired.jsonl",
+      "paired_sha256": "ca63f3647fbe1b05ae98d252eb68db39791b4b9e6a0fcc841a7b4aae3b6cc106",
+      "summary_sha256": "36e509f9e9f7cb6bde1cbb8225809cd0b45368528a5e05c57f919749095e9efa",
+      "variant_sha256": "05d3ad6a874a09ad579ec7645278ff7cca05132c0fce658ab55aa989a981a00e",
+      "recipe": {
+        "name": "blocks-half",
+        "block_tokens": 1024,
+        "preceding_overlap": 128,
+        "right_aligned": true,
+        "modulus": 2,
+        "kept_residues": [
+          0
+        ],
+        "native_groups": [
+          "cached_k",
+          "cached_v"
+        ],
+        "original_positions": true,
+        "selector": false,
+        "mode": "half",
+        "terminal": "native final block local and short-convolution history",
+        "mapped": "cbd5975fb475248b2006a1721594b0636c6b1d78c30fe554ff5b8fe04f47648c",
+        "code_sha256": "474fd01c102a03f4a494ef645ad9e3f1b8a8b2e7bfa4f7ae429543381d6780d5"
+      }
+    },
+    {
+      "mode": "three-quarters",
+      "original": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/blocks-three-quarters/answer-data/blocks-three-quarters/paired.jsonl",
+      "paired_sha256": "a291877c3ff8e5cbdc36d66a9f396e7eea2e10cd60c1b93994ee3f7b36a9806f",
+      "summary_sha256": "41625bf6b9696bb4b12b8ef6b2368e3ba6d5b0ac2eb1172093a98fa5dcb84b5b",
+      "variant_sha256": "84fab0ede3b29122d47620660b1a1b730c5cf557ae0955fd905438d3d62814a8",
+      "recipe": {
+        "name": "blocks-three-quarters",
+        "block_tokens": 1024,
+        "preceding_overlap": 128,
+        "right_aligned": true,
+        "modulus": 4,
+        "kept_residues": [
+          0,
+          1,
+          2
+        ],
+        "native_groups": [
+          "cached_k",
+          "cached_v"
+        ],
+        "original_positions": true,
+        "selector": false,
+        "mode": "three-quarters",
+        "terminal": "native final block local and short-convolution history",
+        "mapped": "cbd5975fb475248b2006a1721594b0636c6b1d78c30fe554ff5b8fe04f47648c",
+        "code_sha256": "474fd01c102a03f4a494ef645ad9e3f1b8a8b2e7bfa4f7ae429543381d6780d5"
+      }
+    },
+    {
+      "mode": "all-native",
+      "original": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/blocks-all-native/answer-data/blocks-all-native/paired.jsonl",
+      "paired_sha256": "e587f922bce0718d41b2c3a2ed3d3d48cba36f20f2ccc1848ce6765e229666ea",
+      "summary_sha256": "211f6a6809bb279071075fe128585687ef85fcd631add1309bd9ce43c4ec8924",
+      "variant_sha256": "69b96d267ef7c8c6652428d436885c1d9177544f41595c3212937d0d543a6e9a",
+      "recipe": {
+        "name": "blocks-all-native",
+        "block_tokens": 1024,
+        "preceding_overlap": 128,
+        "right_aligned": true,
+        "modulus": 1,
+        "kept_residues": [
+          0
+        ],
+        "native_groups": [
+          "cached_k",
+          "cached_v"
+        ],
+        "original_positions": true,
+        "selector": false,
+        "mode": "all-native",
+        "terminal": "native final block local and short-convolution history",
+        "mapped": null,
+        "code_sha256": "474fd01c102a03f4a494ef645ad9e3f1b8a8b2e7bfa4f7ae429543381d6780d5"
+      }
+    }
+  ],
+  "rows": [
+    {
+      "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+      "benchmark": "longbench2_chat@off",
+      "mode": "quarter",
+      "original_input_ids_sha256": "a81bc693502e0a36164732e84cf090cf4e193bc7fe2b1714d8b6171bd7166daf",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 15511,
+      "unique_context_tokens": 5632,
+      "context_fraction": 0.36309715685642446,
+      "native_global_context_rows": 5120,
+      "unique_prompt_tokens": 5875,
+      "prompt_tokens": 15754,
+      "unique_prompt_fraction": 0.37292116287926874,
+      "native_input_tokens_with_repeats": 5911,
+      "repeated_prompt_tokens": 36,
+      "native_block_calls": 4,
+      "native_suffix_tokens": 1255,
+      "context_slice": [
+        12,
+        15523
+      ],
+      "prefix_length": 14499,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 628,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 752,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 2048,
+          "capped": true
+        }
+      }
+    },
+    {
+      "uid": "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+      "benchmark": "longbench2_chat@off",
+      "mode": "quarter",
+      "original_input_ids_sha256": "670d74c2cb268dcbe577b2ceda3b2fc858ae79ed9083c4ad17a6de7c5ae69078",
+      "generation": {
+        "max_tokens": 2048,
+        "seed": 42,
+        "temperature": 0
+      },
+      "context_tokens": 16122,
+      "unique_context_tokens": 5632,
+      "context_fraction": 0.34933631063143533,
+      "native_global_context_rows": 5120,
+      "unique_prompt_tokens": 5803,
+      "prompt_tokens": 16293,
+      "unique_prompt_fraction": 0.3561652243294666,
+      "native_input_tokens_with_repeats": 5839,
+      "repeated_prompt_tokens": 36,
+      "native_block_calls": 4,
+      "native_suffix_tokens": 1183,
+      "context_slice": [
+        12,
+        16134
+      ],
+      "prefix_length": 15110,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 1915,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 1333,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 2048,
+          "capped": true
+        }
+      }
+    },
+    {
+      "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+      "benchmark": "longbench2_chat@off",
+      "mode": "quarter",
+      "original_input_ids_sha256": "d8a740a3e7429b4e9eb2044083f0c5c44d46bd4b73fff56335ce9c1d80189f72",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 23992,
+      "unique_context_tokens": 7936,
+      "context_fraction": 0.3307769256418806,
+      "native_global_context_rows": 7168,
+      "unique_prompt_tokens": 8331,
+      "prompt_tokens": 24387,
+      "unique_prompt_fraction": 0.34161643498585315,
+      "native_input_tokens_with_repeats": 8391,
+      "repeated_prompt_tokens": 60,
+      "native_block_calls": 6,
+      "native_suffix_tokens": 1407,
+      "context_slice": [
+        12,
+        24004
+      ],
+      "prefix_length": 22980,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 0.0,
+          "tokens": 2048,
+          "capped": true
+        },
+        "small": {
+          "score": 0.0,
+          "tokens": 2048,
+          "capped": true
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 7,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "longbench2_chat@off:66ec0f3c821e116aacb19d70",
+      "benchmark": "longbench2_chat@off",
+      "mode": "quarter",
+      "original_input_ids_sha256": "40eda7844e8487a4725e04c69801ef14aba90aa8d3978d2813c63040e67f8897",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 26983,
+      "unique_context_tokens": 9088,
+      "context_fraction": 0.33680465478264093,
+      "native_global_context_rows": 8192,
+      "unique_prompt_tokens": 9208,
+      "prompt_tokens": 27103,
+      "unique_prompt_fraction": 0.3397409880825001,
+      "native_input_tokens_with_repeats": 9280,
+      "repeated_prompt_tokens": 72,
+      "native_block_calls": 7,
+      "native_suffix_tokens": 1132,
+      "context_slice": [
+        12,
+        26995
+      ],
+      "prefix_length": 25971,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 594,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 527,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 899,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "quality_chat@off:20073_3CP51ZI3_8",
+      "benchmark": "quality_chat@off",
+      "mode": "quarter",
+      "original_input_ids_sha256": "464330a7b3daf7ec9a4e1f8511fbc8ef49f8741ad3fb97257a5c73053b3c8a41",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 2736,
+      "unique_context_tokens": 2176,
+      "context_fraction": 0.7953216374269005,
+      "native_global_context_rows": 2048,
+      "unique_prompt_tokens": 2270,
+      "prompt_tokens": 2830,
+      "unique_prompt_fraction": 0.8021201413427562,
+      "native_input_tokens_with_repeats": 2270,
+      "repeated_prompt_tokens": 0,
+      "native_block_calls": 1,
+      "native_suffix_tokens": 1106,
+      "context_slice": [
+        12,
+        2748
+      ],
+      "prefix_length": 1724,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 167,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 353,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 359,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "quality_chat@off:99922_ELKW21SF_7",
+      "benchmark": "quality_chat@off",
+      "mode": "quarter",
+      "original_input_ids_sha256": "0005a86c5b766bcd49cc65788c6ae86635b7f6b6925c13e38135e9cdc668a928",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 3420,
+      "unique_context_tokens": 2176,
+      "context_fraction": 0.6362573099415205,
+      "native_global_context_rows": 2048,
+      "unique_prompt_tokens": 2248,
+      "prompt_tokens": 3492,
+      "unique_prompt_fraction": 0.6437571592210768,
+      "native_input_tokens_with_repeats": 2248,
+      "repeated_prompt_tokens": 0,
+      "native_block_calls": 1,
+      "native_suffix_tokens": 1084,
+      "context_slice": [
+        12,
+        3432
+      ],
+      "prefix_length": 2408,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 0.0,
+          "tokens": 393,
+          "capped": false
+        },
+        "small": {
+          "score": 0.0,
+          "tokens": 7,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 7,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "quality_chat@off:32665_BFH6JK2Z_3",
+      "benchmark": "quality_chat@off",
+      "mode": "quarter",
+      "original_input_ids_sha256": "dc29632d59b86b39870aafa46ec2503361bba053f2635e484cdedb40ccb2f28b",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 4962,
+      "unique_context_tokens": 2176,
+      "context_fraction": 0.4385328496573962,
+      "native_global_context_rows": 2048,
+      "unique_prompt_tokens": 2258,
+      "prompt_tokens": 5044,
+      "unique_prompt_fraction": 0.4476605868358446,
+      "native_input_tokens_with_repeats": 2258,
+      "repeated_prompt_tokens": 0,
+      "native_block_calls": 1,
+      "native_suffix_tokens": 1094,
+      "context_slice": [
+        12,
+        4974
+      ],
+      "prefix_length": 3950,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 114,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 186,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 194,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "quality_chat@off:51320_4G14XR5O_3",
+      "benchmark": "quality_chat@off",
+      "mode": "quarter",
+      "original_input_ids_sha256": "dc456ed0c21db3a461a8691b85b0f6797429bdc382cba9f860a27d31c9d4c3f2",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 7471,
+      "unique_context_tokens": 3328,
+      "context_fraction": 0.4454557622808192,
+      "native_global_context_rows": 3072,
+      "unique_prompt_tokens": 3397,
+      "prompt_tokens": 7540,
+      "unique_prompt_fraction": 0.45053050397877986,
+      "native_input_tokens_with_repeats": 3409,
+      "repeated_prompt_tokens": 12,
+      "native_block_calls": 2,
+      "native_suffix_tokens": 1081,
+      "context_slice": [
+        12,
+        7483
+      ],
+      "prefix_length": 6459,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 227,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 392,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 524,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "ruler@off:niah_multivalue-8192-00047",
+      "benchmark": "ruler@off",
+      "mode": "quarter",
+      "original_input_ids_sha256": "a2d79317b3794c08456570c13f1021f1823be299b94f1bb2dfc6b9cf167a2a77",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 8092,
+      "unique_context_tokens": 3328,
+      "context_fraction": 0.4112703905091448,
+      "native_global_context_rows": 3072,
+      "unique_prompt_tokens": 3372,
+      "prompt_tokens": 8136,
+      "unique_prompt_fraction": 0.4144542772861357,
+      "native_input_tokens_with_repeats": 3384,
+      "repeated_prompt_tokens": 12,
+      "native_block_calls": 2,
+      "native_suffix_tokens": 1056,
+      "context_slice": [
+        12,
+        8104
+      ],
+      "prefix_length": 7080,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 611,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 42,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.5,
+          "tokens": 27,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "ruler@off:niah_multikey_1-8192-00007",
+      "benchmark": "ruler@off",
+      "mode": "quarter",
+      "original_input_ids_sha256": "5fe24cf38ab43d81fbd9e49771620ce68c43691388cff7908f061bb1ce32831d",
+      "generation": {
+        "max_tokens": 2048,
+        "seed": 42,
+        "temperature": 0
+      },
+      "context_tokens": 8097,
+      "unique_context_tokens": 3328,
+      "context_fraction": 0.41101642583672965,
+      "native_global_context_rows": 3072,
+      "unique_prompt_tokens": 3373,
+      "prompt_tokens": 8142,
+      "unique_prompt_fraction": 0.4142716777204618,
+      "native_input_tokens_with_repeats": 3385,
+      "repeated_prompt_tokens": 12,
+      "native_block_calls": 2,
+      "native_suffix_tokens": 1057,
+      "context_slice": [
+        12,
+        8109
+      ],
+      "prefix_length": 7085,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 217,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 23,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 24,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "ruler@off:niah_multiquery-8192-00003",
+      "benchmark": "ruler@off",
+      "mode": "quarter",
+      "original_input_ids_sha256": "ddc780b07304166479e6ff582d076907bee56786bfc2b2db92f1d6a79ffc21b6",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 8072,
+      "unique_context_tokens": 3328,
+      "context_fraction": 0.4122893954410307,
+      "native_global_context_rows": 3072,
+      "unique_prompt_tokens": 3406,
+      "prompt_tokens": 8150,
+      "unique_prompt_fraction": 0.41791411042944787,
+      "native_input_tokens_with_repeats": 3418,
+      "repeated_prompt_tokens": 12,
+      "native_block_calls": 2,
+      "native_suffix_tokens": 1090,
+      "context_slice": [
+        12,
+        8084
+      ],
+      "prefix_length": 7060,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 321,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 70,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 126,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "ruler@off:niah_single_2-8192-00014",
+      "benchmark": "ruler@off",
+      "mode": "quarter",
+      "original_input_ids_sha256": "59fbb5cee6586ae71134ea809bb72fce0cb211f6b63c7042201a3994612e2eab",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 8729,
+      "unique_context_tokens": 3328,
+      "context_fraction": 0.38125787604536604,
+      "native_global_context_rows": 3072,
+      "unique_prompt_tokens": 3371,
+      "prompt_tokens": 8772,
+      "unique_prompt_fraction": 0.3842909256725946,
+      "native_input_tokens_with_repeats": 3383,
+      "repeated_prompt_tokens": 12,
+      "native_block_calls": 2,
+      "native_suffix_tokens": 1055,
+      "context_slice": [
+        12,
+        8741
+      ],
+      "prefix_length": 7717,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 153,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 22,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 116,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+      "benchmark": "longbench2_chat@off",
+      "mode": "half",
+      "original_input_ids_sha256": "a81bc693502e0a36164732e84cf090cf4e193bc7fe2b1714d8b6171bd7166daf",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 15511,
+      "unique_context_tokens": 9239,
+      "context_fraction": 0.5956418025917091,
+      "native_global_context_rows": 8343,
+      "unique_prompt_tokens": 9482,
+      "prompt_tokens": 15754,
+      "unique_prompt_fraction": 0.6018788879014854,
+      "native_input_tokens_with_repeats": 9566,
+      "repeated_prompt_tokens": 84,
+      "native_block_calls": 8,
+      "native_suffix_tokens": 1255,
+      "context_slice": [
+        12,
+        15523
+      ],
+      "prefix_length": 14499,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 628,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 752,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 2048,
+          "capped": true
+        }
+      }
+    },
+    {
+      "uid": "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+      "benchmark": "longbench2_chat@off",
+      "mode": "half",
+      "original_input_ids_sha256": "670d74c2cb268dcbe577b2ceda3b2fc858ae79ed9083c4ad17a6de7c5ae69078",
+      "generation": {
+        "max_tokens": 2048,
+        "seed": 42,
+        "temperature": 0
+      },
+      "context_tokens": 16122,
+      "unique_context_tokens": 9850,
+      "context_fraction": 0.6109663813422652,
+      "native_global_context_rows": 8954,
+      "unique_prompt_tokens": 10021,
+      "prompt_tokens": 16293,
+      "unique_prompt_fraction": 0.6150494077211073,
+      "native_input_tokens_with_repeats": 10105,
+      "repeated_prompt_tokens": 84,
+      "native_block_calls": 8,
+      "native_suffix_tokens": 1183,
+      "context_slice": [
+        12,
+        16134
+      ],
+      "prefix_length": 15110,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 1915,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 1333,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 2048,
+          "capped": true
+        }
+      }
+    },
+    {
+      "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+      "benchmark": "longbench2_chat@off",
+      "mode": "half",
+      "original_input_ids_sha256": "d8a740a3e7429b4e9eb2044083f0c5c44d46bd4b73fff56335ce9c1d80189f72",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 23992,
+      "unique_context_tokens": 14136,
+      "context_fraction": 0.5891963987995998,
+      "native_global_context_rows": 12728,
+      "unique_prompt_tokens": 14531,
+      "prompt_tokens": 24387,
+      "unique_prompt_fraction": 0.595850248082995,
+      "native_input_tokens_with_repeats": 14663,
+      "repeated_prompt_tokens": 132,
+      "native_block_calls": 12,
+      "native_suffix_tokens": 1407,
+      "context_slice": [
+        12,
+        24004
+      ],
+      "prefix_length": 22980,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 0.0,
+          "tokens": 2048,
+          "capped": true
+        },
+        "small": {
+          "score": 0.0,
+          "tokens": 2048,
+          "capped": true
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 2048,
+          "capped": true
+        }
+      }
+    },
+    {
+      "uid": "longbench2_chat@off:66ec0f3c821e116aacb19d70",
+      "benchmark": "longbench2_chat@off",
+      "mode": "half",
+      "original_input_ids_sha256": "40eda7844e8487a4725e04c69801ef14aba90aa8d3978d2813c63040e67f8897",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 26983,
+      "unique_context_tokens": 16000,
+      "context_fraction": 0.592965941518734,
+      "native_global_context_rows": 14336,
+      "unique_prompt_tokens": 16120,
+      "prompt_tokens": 27103,
+      "unique_prompt_fraction": 0.59476810685164,
+      "native_input_tokens_with_repeats": 16264,
+      "repeated_prompt_tokens": 144,
+      "native_block_calls": 13,
+      "native_suffix_tokens": 1132,
+      "context_slice": [
+        12,
+        26995
+      ],
+      "prefix_length": 25971,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 594,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 527,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 779,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "quality_chat@off:20073_3CP51ZI3_8",
+      "benchmark": "quality_chat@off",
+      "mode": "half",
+      "original_input_ids_sha256": "464330a7b3daf7ec9a4e1f8511fbc8ef49f8741ad3fb97257a5c73053b3c8a41",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 2736,
+      "unique_context_tokens": 2176,
+      "context_fraction": 0.7953216374269005,
+      "native_global_context_rows": 2048,
+      "unique_prompt_tokens": 2270,
+      "prompt_tokens": 2830,
+      "unique_prompt_fraction": 0.8021201413427562,
+      "native_input_tokens_with_repeats": 2270,
+      "repeated_prompt_tokens": 0,
+      "native_block_calls": 1,
+      "native_suffix_tokens": 1106,
+      "context_slice": [
+        12,
+        2748
+      ],
+      "prefix_length": 1724,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 167,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 353,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 362,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "quality_chat@off:99922_ELKW21SF_7",
+      "benchmark": "quality_chat@off",
+      "mode": "half",
+      "original_input_ids_sha256": "0005a86c5b766bcd49cc65788c6ae86635b7f6b6925c13e38135e9cdc668a928",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 3420,
+      "unique_context_tokens": 2524,
+      "context_fraction": 0.7380116959064328,
+      "native_global_context_rows": 2396,
+      "unique_prompt_tokens": 2596,
+      "prompt_tokens": 3492,
+      "unique_prompt_fraction": 0.7434135166093929,
+      "native_input_tokens_with_repeats": 2608,
+      "repeated_prompt_tokens": 12,
+      "native_block_calls": 2,
+      "native_suffix_tokens": 1084,
+      "context_slice": [
+        12,
+        3432
+      ],
+      "prefix_length": 2408,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 0.0,
+          "tokens": 393,
+          "capped": false
+        },
+        "small": {
+          "score": 0.0,
+          "tokens": 7,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 7,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "quality_chat@off:32665_BFH6JK2Z_3",
+      "benchmark": "quality_chat@off",
+      "mode": "half",
+      "original_input_ids_sha256": "dc29632d59b86b39870aafa46ec2503361bba053f2635e484cdedb40ccb2f28b",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 4962,
+      "unique_context_tokens": 3328,
+      "context_fraction": 0.6706972994760177,
+      "native_global_context_rows": 3072,
+      "unique_prompt_tokens": 3410,
+      "prompt_tokens": 5044,
+      "unique_prompt_fraction": 0.676050753370341,
+      "native_input_tokens_with_repeats": 3422,
+      "repeated_prompt_tokens": 12,
+      "native_block_calls": 2,
+      "native_suffix_tokens": 1094,
+      "context_slice": [
+        12,
+        4974
+      ],
+      "prefix_length": 3950,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 114,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 186,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 170,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "quality_chat@off:51320_4G14XR5O_3",
+      "benchmark": "quality_chat@off",
+      "mode": "half",
+      "original_input_ids_sha256": "dc456ed0c21db3a461a8691b85b0f6797429bdc382cba9f860a27d31c9d4c3f2",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 7471,
+      "unique_context_tokens": 4783,
+      "context_fraction": 0.6402088073885691,
+      "native_global_context_rows": 4399,
+      "unique_prompt_tokens": 4852,
+      "prompt_tokens": 7540,
+      "unique_prompt_fraction": 0.6435013262599469,
+      "native_input_tokens_with_repeats": 4888,
+      "repeated_prompt_tokens": 36,
+      "native_block_calls": 4,
+      "native_suffix_tokens": 1081,
+      "context_slice": [
+        12,
+        7483
+      ],
+      "prefix_length": 6459,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 227,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 392,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 346,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "ruler@off:niah_multivalue-8192-00047",
+      "benchmark": "ruler@off",
+      "mode": "half",
+      "original_input_ids_sha256": "a2d79317b3794c08456570c13f1021f1823be299b94f1bb2dfc6b9cf167a2a77",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 8092,
+      "unique_context_tokens": 5404,
+      "context_fraction": 0.6678200692041523,
+      "native_global_context_rows": 5020,
+      "unique_prompt_tokens": 5448,
+      "prompt_tokens": 8136,
+      "unique_prompt_fraction": 0.6696165191740413,
+      "native_input_tokens_with_repeats": 5484,
+      "repeated_prompt_tokens": 36,
+      "native_block_calls": 4,
+      "native_suffix_tokens": 1056,
+      "context_slice": [
+        12,
+        8104
+      ],
+      "prefix_length": 7080,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 611,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 42,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.5,
+          "tokens": 28,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "ruler@off:niah_multikey_1-8192-00007",
+      "benchmark": "ruler@off",
+      "mode": "half",
+      "original_input_ids_sha256": "5fe24cf38ab43d81fbd9e49771620ce68c43691388cff7908f061bb1ce32831d",
+      "generation": {
+        "max_tokens": 2048,
+        "seed": 42,
+        "temperature": 0
+      },
+      "context_tokens": 8097,
+      "unique_context_tokens": 5409,
+      "context_fraction": 0.6680251945164876,
+      "native_global_context_rows": 5025,
+      "unique_prompt_tokens": 5454,
+      "prompt_tokens": 8142,
+      "unique_prompt_fraction": 0.6698599852616065,
+      "native_input_tokens_with_repeats": 5490,
+      "repeated_prompt_tokens": 36,
+      "native_block_calls": 4,
+      "native_suffix_tokens": 1057,
+      "context_slice": [
+        12,
+        8109
+      ],
+      "prefix_length": 7085,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 217,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 23,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 23,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "ruler@off:niah_multiquery-8192-00003",
+      "benchmark": "ruler@off",
+      "mode": "half",
+      "original_input_ids_sha256": "ddc780b07304166479e6ff582d076907bee56786bfc2b2db92f1d6a79ffc21b6",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 8072,
+      "unique_context_tokens": 5384,
+      "context_fraction": 0.6669970267591675,
+      "native_global_context_rows": 5000,
+      "unique_prompt_tokens": 5462,
+      "prompt_tokens": 8150,
+      "unique_prompt_fraction": 0.6701840490797546,
+      "native_input_tokens_with_repeats": 5498,
+      "repeated_prompt_tokens": 36,
+      "native_block_calls": 4,
+      "native_suffix_tokens": 1090,
+      "context_slice": [
+        12,
+        8084
+      ],
+      "prefix_length": 7060,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 321,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 70,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.25,
+          "tokens": 64,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "ruler@off:niah_single_2-8192-00014",
+      "benchmark": "ruler@off",
+      "mode": "half",
+      "original_input_ids_sha256": "59fbb5cee6586ae71134ea809bb72fce0cb211f6b63c7042201a3994612e2eab",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 8729,
+      "unique_context_tokens": 5632,
+      "context_fraction": 0.6452056363844656,
+      "native_global_context_rows": 5120,
+      "unique_prompt_tokens": 5675,
+      "prompt_tokens": 8772,
+      "unique_prompt_fraction": 0.6469448244414044,
+      "native_input_tokens_with_repeats": 5711,
+      "repeated_prompt_tokens": 36,
+      "native_block_calls": 4,
+      "native_suffix_tokens": 1055,
+      "context_slice": [
+        12,
+        8741
+      ],
+      "prefix_length": 7717,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 153,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 22,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 116,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+      "benchmark": "longbench2_chat@off",
+      "mode": "three-quarters",
+      "original_input_ids_sha256": "a81bc693502e0a36164732e84cf090cf4e193bc7fe2b1714d8b6171bd7166daf",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 15511,
+      "unique_context_tokens": 12823,
+      "context_fraction": 0.826703629682161,
+      "native_global_context_rows": 12439,
+      "unique_prompt_tokens": 13066,
+      "prompt_tokens": 15754,
+      "unique_prompt_fraction": 0.8293766662434937,
+      "native_input_tokens_with_repeats": 14222,
+      "repeated_prompt_tokens": 1156,
+      "native_block_calls": 12,
+      "native_suffix_tokens": 1255,
+      "context_slice": [
+        12,
+        15523
+      ],
+      "prefix_length": 14499,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 628,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 752,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 293,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+      "benchmark": "longbench2_chat@off",
+      "mode": "three-quarters",
+      "original_input_ids_sha256": "670d74c2cb268dcbe577b2ceda3b2fc858ae79ed9083c4ad17a6de7c5ae69078",
+      "generation": {
+        "max_tokens": 2048,
+        "seed": 42,
+        "temperature": 0
+      },
+      "context_tokens": 16122,
+      "unique_context_tokens": 13434,
+      "context_fraction": 0.8332713062895423,
+      "native_global_context_rows": 13050,
+      "unique_prompt_tokens": 13605,
+      "prompt_tokens": 16293,
+      "unique_prompt_fraction": 0.8350211747376174,
+      "native_input_tokens_with_repeats": 14761,
+      "repeated_prompt_tokens": 1156,
+      "native_block_calls": 12,
+      "native_suffix_tokens": 1183,
+      "context_slice": [
+        12,
+        16134
+      ],
+      "prefix_length": 15110,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 1915,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 1333,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 2048,
+          "capped": true
+        }
+      }
+    },
+    {
+      "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+      "benchmark": "longbench2_chat@off",
+      "mode": "three-quarters",
+      "original_input_ids_sha256": "d8a740a3e7429b4e9eb2044083f0c5c44d46bd4b73fff56335ce9c1d80189f72",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 23992,
+      "unique_context_tokens": 19512,
+      "context_fraction": 0.8132710903634545,
+      "native_global_context_rows": 18872,
+      "unique_prompt_tokens": 19907,
+      "prompt_tokens": 24387,
+      "unique_prompt_fraction": 0.8162955673104523,
+      "native_input_tokens_with_repeats": 21647,
+      "repeated_prompt_tokens": 1740,
+      "native_block_calls": 18,
+      "native_suffix_tokens": 1407,
+      "context_slice": [
+        12,
+        24004
+      ],
+      "prefix_length": 22980,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 0.0,
+          "tokens": 2048,
+          "capped": true
+        },
+        "small": {
+          "score": 0.0,
+          "tokens": 2048,
+          "capped": true
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 2048,
+          "capped": true
+        }
+      }
+    },
+    {
+      "uid": "longbench2_chat@off:66ec0f3c821e116aacb19d70",
+      "benchmark": "longbench2_chat@off",
+      "mode": "three-quarters",
+      "original_input_ids_sha256": "40eda7844e8487a4725e04c69801ef14aba90aa8d3978d2813c63040e67f8897",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 26983,
+      "unique_context_tokens": 21607,
+      "context_fraction": 0.8007634436497054,
+      "native_global_context_rows": 20839,
+      "unique_prompt_tokens": 21727,
+      "prompt_tokens": 27103,
+      "unique_prompt_fraction": 0.801645574290669,
+      "native_input_tokens_with_repeats": 23619,
+      "repeated_prompt_tokens": 1892,
+      "native_block_calls": 20,
+      "native_suffix_tokens": 1132,
+      "context_slice": [
+        12,
+        26995
+      ],
+      "prefix_length": 25971,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 594,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 527,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 1113,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "quality_chat@off:20073_3CP51ZI3_8",
+      "benchmark": "quality_chat@off",
+      "mode": "three-quarters",
+      "original_input_ids_sha256": "464330a7b3daf7ec9a4e1f8511fbc8ef49f8741ad3fb97257a5c73053b3c8a41",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 2736,
+      "unique_context_tokens": 2736,
+      "context_fraction": 1.0,
+      "native_global_context_rows": 2736,
+      "unique_prompt_tokens": 2830,
+      "prompt_tokens": 2830,
+      "unique_prompt_fraction": 1.0,
+      "native_input_tokens_with_repeats": 2970,
+      "repeated_prompt_tokens": 140,
+      "native_block_calls": 2,
+      "native_suffix_tokens": 1106,
+      "context_slice": [
+        12,
+        2748
+      ],
+      "prefix_length": 1724,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 167,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 353,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 7,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "quality_chat@off:99922_ELKW21SF_7",
+      "benchmark": "quality_chat@off",
+      "mode": "three-quarters",
+      "original_input_ids_sha256": "0005a86c5b766bcd49cc65788c6ae86635b7f6b6925c13e38135e9cdc668a928",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 3420,
+      "unique_context_tokens": 3420,
+      "context_fraction": 1.0,
+      "native_global_context_rows": 3420,
+      "unique_prompt_tokens": 3492,
+      "prompt_tokens": 3492,
+      "unique_prompt_fraction": 1.0,
+      "native_input_tokens_with_repeats": 3772,
+      "repeated_prompt_tokens": 280,
+      "native_block_calls": 3,
+      "native_suffix_tokens": 1084,
+      "context_slice": [
+        12,
+        3432
+      ],
+      "prefix_length": 2408,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 0.0,
+          "tokens": 393,
+          "capped": false
+        },
+        "small": {
+          "score": 0.0,
+          "tokens": 7,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 7,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "quality_chat@off:32665_BFH6JK2Z_3",
+      "benchmark": "quality_chat@off",
+      "mode": "three-quarters",
+      "original_input_ids_sha256": "dc29632d59b86b39870aafa46ec2503361bba053f2635e484cdedb40ccb2f28b",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 4962,
+      "unique_context_tokens": 4224,
+      "context_fraction": 0.8512696493349455,
+      "native_global_context_rows": 4096,
+      "unique_prompt_tokens": 4306,
+      "prompt_tokens": 5044,
+      "unique_prompt_fraction": 0.8536875495638382,
+      "native_input_tokens_with_repeats": 4586,
+      "repeated_prompt_tokens": 280,
+      "native_block_calls": 3,
+      "native_suffix_tokens": 1094,
+      "context_slice": [
+        12,
+        4974
+      ],
+      "prefix_length": 3950,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 114,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 186,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 187,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "quality_chat@off:51320_4G14XR5O_3",
+      "benchmark": "quality_chat@off",
+      "mode": "three-quarters",
+      "original_input_ids_sha256": "dc456ed0c21db3a461a8691b85b0f6797429bdc382cba9f860a27d31c9d4c3f2",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 7471,
+      "unique_context_tokens": 6575,
+      "context_fraction": 0.8800696024628564,
+      "native_global_context_rows": 6447,
+      "unique_prompt_tokens": 6644,
+      "prompt_tokens": 7540,
+      "unique_prompt_fraction": 0.8811671087533156,
+      "native_input_tokens_with_repeats": 7216,
+      "repeated_prompt_tokens": 572,
+      "native_block_calls": 6,
+      "native_suffix_tokens": 1081,
+      "context_slice": [
+        12,
+        7483
+      ],
+      "prefix_length": 6459,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 227,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 392,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 335,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "ruler@off:niah_multivalue-8192-00047",
+      "benchmark": "ruler@off",
+      "mode": "three-quarters",
+      "original_input_ids_sha256": "a2d79317b3794c08456570c13f1021f1823be299b94f1bb2dfc6b9cf167a2a77",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 8092,
+      "unique_context_tokens": 7196,
+      "context_fraction": 0.889273356401384,
+      "native_global_context_rows": 7068,
+      "unique_prompt_tokens": 7240,
+      "prompt_tokens": 8136,
+      "unique_prompt_fraction": 0.8898721730580138,
+      "native_input_tokens_with_repeats": 7812,
+      "repeated_prompt_tokens": 572,
+      "native_block_calls": 6,
+      "native_suffix_tokens": 1056,
+      "context_slice": [
+        12,
+        8104
+      ],
+      "prefix_length": 7080,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 611,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 42,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.5,
+          "tokens": 28,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "ruler@off:niah_multikey_1-8192-00007",
+      "benchmark": "ruler@off",
+      "mode": "three-quarters",
+      "original_input_ids_sha256": "5fe24cf38ab43d81fbd9e49771620ce68c43691388cff7908f061bb1ce32831d",
+      "generation": {
+        "max_tokens": 2048,
+        "seed": 42,
+        "temperature": 0
+      },
+      "context_tokens": 8097,
+      "unique_context_tokens": 7201,
+      "context_fraction": 0.8893417315054959,
+      "native_global_context_rows": 7073,
+      "unique_prompt_tokens": 7246,
+      "prompt_tokens": 8142,
+      "unique_prompt_fraction": 0.8899533284205355,
+      "native_input_tokens_with_repeats": 7818,
+      "repeated_prompt_tokens": 572,
+      "native_block_calls": 6,
+      "native_suffix_tokens": 1057,
+      "context_slice": [
+        12,
+        8109
+      ],
+      "prefix_length": 7085,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 217,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 23,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 24,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "ruler@off:niah_multiquery-8192-00003",
+      "benchmark": "ruler@off",
+      "mode": "three-quarters",
+      "original_input_ids_sha256": "ddc780b07304166479e6ff582d076907bee56786bfc2b2db92f1d6a79ffc21b6",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 8072,
+      "unique_context_tokens": 7176,
+      "context_fraction": 0.8889990089197225,
+      "native_global_context_rows": 7048,
+      "unique_prompt_tokens": 7254,
+      "prompt_tokens": 8150,
+      "unique_prompt_fraction": 0.8900613496932516,
+      "native_input_tokens_with_repeats": 7826,
+      "repeated_prompt_tokens": 572,
+      "native_block_calls": 6,
+      "native_suffix_tokens": 1090,
+      "context_slice": [
+        12,
+        8084
+      ],
+      "prefix_length": 7060,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 321,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 70,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.75,
+          "tokens": 74,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "ruler@off:niah_single_2-8192-00014",
+      "benchmark": "ruler@off",
+      "mode": "three-quarters",
+      "original_input_ids_sha256": "59fbb5cee6586ae71134ea809bb72fce0cb211f6b63c7042201a3994612e2eab",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 8729,
+      "unique_context_tokens": 7424,
+      "context_fraction": 0.8504983388704319,
+      "native_global_context_rows": 7168,
+      "unique_prompt_tokens": 7467,
+      "prompt_tokens": 8772,
+      "unique_prompt_fraction": 0.8512311901504788,
+      "native_input_tokens_with_repeats": 8039,
+      "repeated_prompt_tokens": 572,
+      "native_block_calls": 6,
+      "native_suffix_tokens": 1055,
+      "context_slice": [
+        12,
+        8741
+      ],
+      "prefix_length": 7717,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 153,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 22,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 155,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+      "benchmark": "longbench2_chat@off",
+      "mode": "all-native",
+      "original_input_ids_sha256": "a81bc693502e0a36164732e84cf090cf4e193bc7fe2b1714d8b6171bd7166daf",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 15511,
+      "unique_context_tokens": 15511,
+      "context_fraction": 1.0,
+      "native_global_context_rows": 15511,
+      "unique_prompt_tokens": 15754,
+      "prompt_tokens": 15754,
+      "unique_prompt_fraction": 1.0,
+      "native_input_tokens_with_repeats": 17714,
+      "repeated_prompt_tokens": 1960,
+      "native_block_calls": 15,
+      "native_suffix_tokens": 1255,
+      "context_slice": [
+        12,
+        15523
+      ],
+      "prefix_length": 14499,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 628,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 752,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 817,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+      "benchmark": "longbench2_chat@off",
+      "mode": "all-native",
+      "original_input_ids_sha256": "670d74c2cb268dcbe577b2ceda3b2fc858ae79ed9083c4ad17a6de7c5ae69078",
+      "generation": {
+        "max_tokens": 2048,
+        "seed": 42,
+        "temperature": 0
+      },
+      "context_tokens": 16122,
+      "unique_context_tokens": 16122,
+      "context_fraction": 1.0,
+      "native_global_context_rows": 16122,
+      "unique_prompt_tokens": 16293,
+      "prompt_tokens": 16293,
+      "unique_prompt_fraction": 1.0,
+      "native_input_tokens_with_repeats": 18253,
+      "repeated_prompt_tokens": 1960,
+      "native_block_calls": 15,
+      "native_suffix_tokens": 1183,
+      "context_slice": [
+        12,
+        16134
+      ],
+      "prefix_length": 15110,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 1915,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 1333,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 2048,
+          "capped": true
+        }
+      }
+    },
+    {
+      "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+      "benchmark": "longbench2_chat@off",
+      "mode": "all-native",
+      "original_input_ids_sha256": "d8a740a3e7429b4e9eb2044083f0c5c44d46bd4b73fff56335ce9c1d80189f72",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 23992,
+      "unique_context_tokens": 23992,
+      "context_fraction": 1.0,
+      "native_global_context_rows": 23992,
+      "unique_prompt_tokens": 24387,
+      "prompt_tokens": 24387,
+      "unique_prompt_fraction": 1.0,
+      "native_input_tokens_with_repeats": 27467,
+      "repeated_prompt_tokens": 3080,
+      "native_block_calls": 23,
+      "native_suffix_tokens": 1407,
+      "context_slice": [
+        12,
+        24004
+      ],
+      "prefix_length": 22980,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 0.0,
+          "tokens": 2048,
+          "capped": true
+        },
+        "small": {
+          "score": 0.0,
+          "tokens": 2048,
+          "capped": true
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 2048,
+          "capped": true
+        }
+      }
+    },
+    {
+      "uid": "longbench2_chat@off:66ec0f3c821e116aacb19d70",
+      "benchmark": "longbench2_chat@off",
+      "mode": "all-native",
+      "original_input_ids_sha256": "40eda7844e8487a4725e04c69801ef14aba90aa8d3978d2813c63040e67f8897",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 26983,
+      "unique_context_tokens": 26983,
+      "context_fraction": 1.0,
+      "native_global_context_rows": 26983,
+      "unique_prompt_tokens": 27103,
+      "prompt_tokens": 27103,
+      "unique_prompt_fraction": 1.0,
+      "native_input_tokens_with_repeats": 30603,
+      "repeated_prompt_tokens": 3500,
+      "native_block_calls": 26,
+      "native_suffix_tokens": 1132,
+      "context_slice": [
+        12,
+        26995
+      ],
+      "prefix_length": 25971,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 594,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 527,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 994,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "quality_chat@off:20073_3CP51ZI3_8",
+      "benchmark": "quality_chat@off",
+      "mode": "all-native",
+      "original_input_ids_sha256": "464330a7b3daf7ec9a4e1f8511fbc8ef49f8741ad3fb97257a5c73053b3c8a41",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 2736,
+      "unique_context_tokens": 2736,
+      "context_fraction": 1.0,
+      "native_global_context_rows": 2736,
+      "unique_prompt_tokens": 2830,
+      "prompt_tokens": 2830,
+      "unique_prompt_fraction": 1.0,
+      "native_input_tokens_with_repeats": 2970,
+      "repeated_prompt_tokens": 140,
+      "native_block_calls": 2,
+      "native_suffix_tokens": 1106,
+      "context_slice": [
+        12,
+        2748
+      ],
+      "prefix_length": 1724,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 167,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 353,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 7,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "quality_chat@off:99922_ELKW21SF_7",
+      "benchmark": "quality_chat@off",
+      "mode": "all-native",
+      "original_input_ids_sha256": "0005a86c5b766bcd49cc65788c6ae86635b7f6b6925c13e38135e9cdc668a928",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 3420,
+      "unique_context_tokens": 3420,
+      "context_fraction": 1.0,
+      "native_global_context_rows": 3420,
+      "unique_prompt_tokens": 3492,
+      "prompt_tokens": 3492,
+      "unique_prompt_fraction": 1.0,
+      "native_input_tokens_with_repeats": 3772,
+      "repeated_prompt_tokens": 280,
+      "native_block_calls": 3,
+      "native_suffix_tokens": 1084,
+      "context_slice": [
+        12,
+        3432
+      ],
+      "prefix_length": 2408,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 0.0,
+          "tokens": 393,
+          "capped": false
+        },
+        "small": {
+          "score": 0.0,
+          "tokens": 7,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.0,
+          "tokens": 7,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "quality_chat@off:32665_BFH6JK2Z_3",
+      "benchmark": "quality_chat@off",
+      "mode": "all-native",
+      "original_input_ids_sha256": "dc29632d59b86b39870aafa46ec2503361bba053f2635e484cdedb40ccb2f28b",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 4962,
+      "unique_context_tokens": 4962,
+      "context_fraction": 1.0,
+      "native_global_context_rows": 4962,
+      "unique_prompt_tokens": 5044,
+      "prompt_tokens": 5044,
+      "unique_prompt_fraction": 1.0,
+      "native_input_tokens_with_repeats": 5464,
+      "repeated_prompt_tokens": 420,
+      "native_block_calls": 4,
+      "native_suffix_tokens": 1094,
+      "context_slice": [
+        12,
+        4974
+      ],
+      "prefix_length": 3950,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 114,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 186,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 167,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "quality_chat@off:51320_4G14XR5O_3",
+      "benchmark": "quality_chat@off",
+      "mode": "all-native",
+      "original_input_ids_sha256": "dc456ed0c21db3a461a8691b85b0f6797429bdc382cba9f860a27d31c9d4c3f2",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 7471,
+      "unique_context_tokens": 7471,
+      "context_fraction": 1.0,
+      "native_global_context_rows": 7471,
+      "unique_prompt_tokens": 7540,
+      "prompt_tokens": 7540,
+      "unique_prompt_fraction": 1.0,
+      "native_input_tokens_with_repeats": 8380,
+      "repeated_prompt_tokens": 840,
+      "native_block_calls": 7,
+      "native_suffix_tokens": 1081,
+      "context_slice": [
+        12,
+        7483
+      ],
+      "prefix_length": 6459,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 227,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 392,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 362,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "ruler@off:niah_multivalue-8192-00047",
+      "benchmark": "ruler@off",
+      "mode": "all-native",
+      "original_input_ids_sha256": "a2d79317b3794c08456570c13f1021f1823be299b94f1bb2dfc6b9cf167a2a77",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 8092,
+      "unique_context_tokens": 8092,
+      "context_fraction": 1.0,
+      "native_global_context_rows": 8092,
+      "unique_prompt_tokens": 8136,
+      "prompt_tokens": 8136,
+      "unique_prompt_fraction": 1.0,
+      "native_input_tokens_with_repeats": 8976,
+      "repeated_prompt_tokens": 840,
+      "native_block_calls": 7,
+      "native_suffix_tokens": 1056,
+      "context_slice": [
+        12,
+        8104
+      ],
+      "prefix_length": 7080,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 611,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 42,
+          "capped": false
+        },
+        "mapped": {
+          "score": 0.5,
+          "tokens": 28,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "ruler@off:niah_multikey_1-8192-00007",
+      "benchmark": "ruler@off",
+      "mode": "all-native",
+      "original_input_ids_sha256": "5fe24cf38ab43d81fbd9e49771620ce68c43691388cff7908f061bb1ce32831d",
+      "generation": {
+        "max_tokens": 2048,
+        "seed": 42,
+        "temperature": 0
+      },
+      "context_tokens": 8097,
+      "unique_context_tokens": 8097,
+      "context_fraction": 1.0,
+      "native_global_context_rows": 8097,
+      "unique_prompt_tokens": 8142,
+      "prompt_tokens": 8142,
+      "unique_prompt_fraction": 1.0,
+      "native_input_tokens_with_repeats": 8982,
+      "repeated_prompt_tokens": 840,
+      "native_block_calls": 7,
+      "native_suffix_tokens": 1057,
+      "context_slice": [
+        12,
+        8109
+      ],
+      "prefix_length": 7085,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 217,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 23,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 24,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "ruler@off:niah_multiquery-8192-00003",
+      "benchmark": "ruler@off",
+      "mode": "all-native",
+      "original_input_ids_sha256": "ddc780b07304166479e6ff582d076907bee56786bfc2b2db92f1d6a79ffc21b6",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 8072,
+      "unique_context_tokens": 8072,
+      "context_fraction": 1.0,
+      "native_global_context_rows": 8072,
+      "unique_prompt_tokens": 8150,
+      "prompt_tokens": 8150,
+      "unique_prompt_fraction": 1.0,
+      "native_input_tokens_with_repeats": 8990,
+      "repeated_prompt_tokens": 840,
+      "native_block_calls": 7,
+      "native_suffix_tokens": 1090,
+      "context_slice": [
+        12,
+        8084
+      ],
+      "prefix_length": 7060,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 321,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 70,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 70,
+          "capped": false
+        }
+      }
+    },
+    {
+      "uid": "ruler@off:niah_single_2-8192-00014",
+      "benchmark": "ruler@off",
+      "mode": "all-native",
+      "original_input_ids_sha256": "59fbb5cee6586ae71134ea809bb72fce0cb211f6b63c7042201a3994612e2eab",
+      "generation": {
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 2048,
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "reasoning_effort": "none"
+        }
+      },
+      "context_tokens": 8729,
+      "unique_context_tokens": 8729,
+      "context_fraction": 1.0,
+      "native_global_context_rows": 8729,
+      "unique_prompt_tokens": 8772,
+      "prompt_tokens": 8772,
+      "unique_prompt_fraction": 1.0,
+      "native_input_tokens_with_repeats": 9752,
+      "repeated_prompt_tokens": 980,
+      "native_block_calls": 8,
+      "native_suffix_tokens": 1055,
+      "context_slice": [
+        12,
+        8741
+      ],
+      "prefix_length": 7717,
+      "native_head_tokens": 12,
+      "answers": {
+        "mini": {
+          "score": 1.0,
+          "tokens": 153,
+          "capped": false
+        },
+        "small": {
+          "score": 1.0,
+          "tokens": 22,
+          "capped": false
+        },
+        "mapped": {
+          "score": 1.0,
+          "tokens": 23,
+          "capped": false
+        }
+      }
+    }
+  ],
+  "cells": [
+    {
+      "benchmark": "all",
+      "mode": "quarter",
+      "n": 12,
+      "x": 0.4426180579209408,
+      "xmin": 0.3307769256418806,
+      "xmax": 0.7953216374269005,
+      "score": 0.4583333333333333,
+      "mini": 0.8333333333333334,
+      "small": 0.8333333333333334,
+      "generated_tokens": 531.5833333333334,
+      "caps": 2,
+      "native_lengths": {
+        "mini": 615.6666666666666,
+        "small": 479.5833333333333
+      },
+      "native_caps": {
+        "mini": 1,
+        "small": 1
+      }
+    },
+    {
+      "benchmark": "all",
+      "mode": "half",
+      "n": 12,
+      "x": 0.6567548242762085,
+      "xmin": 0.5891963987995998,
+      "xmax": 0.7953216374269005,
+      "score": 0.3958333333333333,
+      "mini": 0.8333333333333334,
+      "small": 0.8333333333333334,
+      "generated_tokens": 669.9166666666666,
+      "caps": 3,
+      "native_lengths": {
+        "mini": 615.6666666666666,
+        "small": 479.5833333333333
+      },
+      "native_caps": {
+        "mini": 1,
+        "small": 1
+      }
+    },
+    {
+      "benchmark": "all",
+      "mode": "three-quarters",
+      "n": 12,
+      "x": 0.8769550964566416,
+      "xmin": 0.8007634436497054,
+      "xmax": 1.0,
+      "score": 0.6041666666666666,
+      "mini": 0.8333333333333334,
+      "small": 0.8333333333333334,
+      "generated_tokens": 526.5833333333334,
+      "caps": 2,
+      "native_lengths": {
+        "mini": 615.6666666666666,
+        "small": 479.5833333333333
+      },
+      "native_caps": {
+        "mini": 1,
+        "small": 1
+      }
+    },
+    {
+      "benchmark": "all",
+      "mode": "all-native",
+      "n": 12,
+      "x": 1.0,
+      "xmin": 1.0,
+      "xmax": 1.0,
+      "score": 0.7083333333333334,
+      "mini": 0.8333333333333334,
+      "small": 0.8333333333333334,
+      "generated_tokens": 549.5833333333334,
+      "caps": 2,
+      "native_lengths": {
+        "mini": 615.6666666666666,
+        "small": 479.5833333333333
+      },
+      "native_caps": {
+        "mini": 1,
+        "small": 1
+      }
+    },
+    {
+      "benchmark": "quality_chat@off",
+      "mode": "quarter",
+      "n": 4,
+      "x": 0.5788918898266591,
+      "xmin": 0.4385328496573962,
+      "xmax": 0.7953216374269005,
+      "score": 0.5,
+      "mini": 0.75,
+      "small": 0.75,
+      "generated_tokens": 271,
+      "caps": 0,
+      "native_lengths": {
+        "mini": 225.25,
+        "small": 234.5
+      },
+      "native_caps": {
+        "mini": 0,
+        "small": 0
+      }
+    },
+    {
+      "benchmark": "quality_chat@off",
+      "mode": "half",
+      "n": 4,
+      "x": 0.7110598600494801,
+      "xmin": 0.6402088073885691,
+      "xmax": 0.7953216374269005,
+      "score": 0.5,
+      "mini": 0.75,
+      "small": 0.75,
+      "generated_tokens": 221.25,
+      "caps": 0,
+      "native_lengths": {
+        "mini": 225.25,
+        "small": 234.5
+      },
+      "native_caps": {
+        "mini": 0,
+        "small": 0
+      }
+    },
+    {
+      "benchmark": "quality_chat@off",
+      "mode": "three-quarters",
+      "n": 4,
+      "x": 0.9328348129494505,
+      "xmin": 0.8512696493349455,
+      "xmax": 1.0,
+      "score": 0.75,
+      "mini": 0.75,
+      "small": 0.75,
+      "generated_tokens": 134,
+      "caps": 0,
+      "native_lengths": {
+        "mini": 225.25,
+        "small": 234.5
+      },
+      "native_caps": {
+        "mini": 0,
+        "small": 0
+      }
+    },
+    {
+      "benchmark": "quality_chat@off",
+      "mode": "all-native",
+      "n": 4,
+      "x": 1.0,
+      "xmin": 1.0,
+      "xmax": 1.0,
+      "score": 0.75,
+      "mini": 0.75,
+      "small": 0.75,
+      "generated_tokens": 135.75,
+      "caps": 0,
+      "native_lengths": {
+        "mini": 225.25,
+        "small": 234.5
+      },
+      "native_caps": {
+        "mini": 0,
+        "small": 0
+      }
+    },
+    {
+      "benchmark": "ruler@off",
+      "mode": "quarter",
+      "n": 4,
+      "x": 0.4039585219580678,
+      "xmin": 0.38125787604536604,
+      "xmax": 0.4122893954410307,
+      "score": 0.375,
+      "mini": 1.0,
+      "small": 1.0,
+      "generated_tokens": 73.25,
+      "caps": 0,
+      "native_lengths": {
+        "mini": 325.5,
+        "small": 39.25
+      },
+      "native_caps": {
+        "mini": 0,
+        "small": 0
+      }
+    },
+    {
+      "benchmark": "ruler@off",
+      "mode": "half",
+      "n": 4,
+      "x": 0.6620119817160682,
+      "xmin": 0.6452056363844656,
+      "xmax": 0.6680251945164876,
+      "score": 0.4375,
+      "mini": 1.0,
+      "small": 1.0,
+      "generated_tokens": 57.75,
+      "caps": 0,
+      "native_lengths": {
+        "mini": 325.5,
+        "small": 39.25
+      },
+      "native_caps": {
+        "mini": 0,
+        "small": 0
+      }
+    },
+    {
+      "benchmark": "ruler@off",
+      "mode": "three-quarters",
+      "n": 4,
+      "x": 0.8795281089242586,
+      "xmin": 0.8504983388704319,
+      "xmax": 0.8893417315054959,
+      "score": 0.5625,
+      "mini": 1.0,
+      "small": 1.0,
+      "generated_tokens": 70.25,
+      "caps": 0,
+      "native_lengths": {
+        "mini": 325.5,
+        "small": 39.25
+      },
+      "native_caps": {
+        "mini": 0,
+        "small": 0
+      }
+    },
+    {
+      "benchmark": "ruler@off",
+      "mode": "all-native",
+      "n": 4,
+      "x": 1.0,
+      "xmin": 1.0,
+      "xmax": 1.0,
+      "score": 0.875,
+      "mini": 1.0,
+      "small": 1.0,
+      "generated_tokens": 36.25,
+      "caps": 0,
+      "native_lengths": {
+        "mini": 325.5,
+        "small": 39.25
+      },
+      "native_caps": {
+        "mini": 0,
+        "small": 0
+      }
+    },
+    {
+      "benchmark": "longbench2_chat@off",
+      "mode": "quarter",
+      "n": 4,
+      "x": 0.34500376197809535,
+      "xmin": 0.3307769256418806,
+      "xmax": 0.36309715685642446,
+      "score": 0.5,
+      "mini": 0.75,
+      "small": 0.75,
+      "generated_tokens": 1250.5,
+      "caps": 2,
+      "native_lengths": {
+        "mini": 1296.25,
+        "small": 1165
+      },
+      "native_caps": {
+        "mini": 1,
+        "small": 1
+      }
+    },
+    {
+      "benchmark": "longbench2_chat@off",
+      "mode": "half",
+      "n": 4,
+      "x": 0.5971926310630771,
+      "xmin": 0.5891963987995998,
+      "xmax": 0.6109663813422652,
+      "score": 0.25,
+      "mini": 0.75,
+      "small": 0.75,
+      "generated_tokens": 1730.75,
+      "caps": 3,
+      "native_lengths": {
+        "mini": 1296.25,
+        "small": 1165
+      },
+      "native_caps": {
+        "mini": 1,
+        "small": 1
+      }
+    },
+    {
+      "benchmark": "longbench2_chat@off",
+      "mode": "three-quarters",
+      "n": 4,
+      "x": 0.8185023674962157,
+      "xmin": 0.8007634436497054,
+      "xmax": 0.8332713062895423,
+      "score": 0.5,
+      "mini": 0.75,
+      "small": 0.75,
+      "generated_tokens": 1375.5,
+      "caps": 2,
+      "native_lengths": {
+        "mini": 1296.25,
+        "small": 1165
+      },
+      "native_caps": {
+        "mini": 1,
+        "small": 1
+      }
+    },
+    {
+      "benchmark": "longbench2_chat@off",
+      "mode": "all-native",
+      "n": 4,
+      "x": 1.0,
+      "xmin": 1.0,
+      "xmax": 1.0,
+      "score": 0.5,
+      "mini": 0.75,
+      "small": 0.75,
+      "generated_tokens": 1476.75,
+      "caps": 2,
+      "native_lengths": {
+        "mini": 1296.25,
+        "small": 1165
+      },
+      "native_caps": {
+        "mini": 1,
+        "small": 1
+      }
+    }
+  ],
+  "report_code_sha256": "cf6d429418f5f32fd2c8e5dad0da88c370564827003702f97f03b4d78d1c5e14",
+  "x_definition": "mean per-item union of native context positions / original context slice length"
+}

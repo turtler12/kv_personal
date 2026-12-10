@@ -1,0 +1,22 @@
+{
+  "recipe": {
+    "name": "blocks-all-native",
+    "block_tokens": 1024,
+    "preceding_overlap": 128,
+    "right_aligned": true,
+    "modulus": 1,
+    "kept_residues": [
+      0
+    ],
+    "native_groups": [
+      "cached_k",
+      "cached_v"
+    ],
+    "original_positions": true,
+    "selector": false,
+    "mode": "all-native",
+    "terminal": "native final block local and short-convolution history",
+    "mapped": null,
+    "code_sha256": "474fd01c102a03f4a494ef645ad9e3f1b8a8b2e7bfa4f7ae429543381d6780d5"
+  }
+}

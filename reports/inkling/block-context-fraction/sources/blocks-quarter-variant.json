@@ -1,0 +1,22 @@
+{
+  "recipe": {
+    "name": "blocks-quarter",
+    "block_tokens": 1024,
+    "preceding_overlap": 128,
+    "right_aligned": true,
+    "modulus": 4,
+    "kept_residues": [
+      0
+    ],
+    "native_groups": [
+      "cached_k",
+      "cached_v"
+    ],
+    "original_positions": true,
+    "selector": false,
+    "mode": "quarter",
+    "terminal": "native final block local and short-convolution history",
+    "mapped": "cbd5975fb475248b2006a1721594b0636c6b1d78c30fe554ff5b8fe04f47648c",
+    "code_sha256": "474fd01c102a03f4a494ef645ad9e3f1b8a8b2e7bfa4f7ae429543381d6780d5"
+  }
+}
