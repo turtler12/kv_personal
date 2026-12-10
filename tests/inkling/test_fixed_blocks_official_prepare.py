@@ -61,3 +61,41 @@ def test_partial_rank_retry_preserves_existing_evidence(tmp_path):
     assert unused_artifact(tmp_path, "cache") == "cache-retry2"
     assert (tmp_path / "cache.rank0.pt").read_bytes() == b"partial"
     assert unused_artifact(tmp_path, "fresh") == "fresh"
+
+
+def test_join_keeps_terminal_requirement_and_original_membership(tmp_path):
+    from types import SimpleNamespace
+
+    from scripts.inkling_fixed_blocks_official_join import run
+    from scripts.inkling_official_inventory import read, save, sha
+
+    plan = dict(plan_sha256="fixed", items=[dict(uid=str(i)) for i in range(100)])
+    roots = [tmp_path / str(i) for i in range(2)]
+    for shard, root in enumerate(roots):
+        save(root / "plan.json", plan)
+        save(root / "recipe.json", dict(shard=[shard, 2], global_only=True, native_terminal_required=True))
+        save(root / "global-base-complete.json", dict(shard=[shard, 2], n=50))
+        save(root / "preparation-summary.json", dict(complete=True))
+        save(root / "batches.json", dict(batch_size=8))
+        items = {}
+        for item in plan["items"][shard::2]:
+            uid = item["uid"]
+            ranks = []
+            for rank in range(8):
+                path = root / "small" / f"cache{uid}.rank{rank}.pt"
+                path.parent.mkdir(exist_ok=True)
+                path.write_bytes(b"fixture")
+                save(path.with_suffix(".json"), dict(rank=rank))
+                ranks.append(dict(rank=rank, bytes=7, sha256=sha(path)))
+            items[uid] = dict(
+                artifact=f"cache{uid}",
+                translation=dict(native_terminal_required=True, preterminal_not_decodable=True),
+                rank_receipts=ranks,
+            )
+        save(root / "base6/mapping.json", dict(mapper_digest="pin", items=items))
+    out = tmp_path / "joined"
+    run(SimpleNamespace(shards=roots, output=out))
+    assert read(out / "global-base-complete.json")["preterminal_not_decodable"]
+    assert len(read(out / "base6/mapping.json")["items"]) == 100
+    assert not (out / "mapping-complete.json").exists()
+    assert (out / "small/cache0.rank0.pt").samefile(roots[0] / "small/cache0.rank0.pt")

@@ -83,3 +83,13 @@ must overwrite all 40 local K/V and all 48×4 short-convolution groups before
 any answer decoding. The eventual assembled cache still needs its own full-state
 parity/physical-load gate. The smoke proves exact surviving global predictions,
 not complete serving equivalence or answer quality.
+
+For the 100-item run, four independent one-thread workers use CPU cores 92–95.
+Eight threads were slower (35.29 seconds on the same smoke), so concurrency is
+across disjoint questions. Each shard validates its fixed modulo-four membership;
+the join requires all 100 original IDs, identical recipes and eight valid rank
+files per item. Joined files are hardlinks rather than redundant cache copies.
+The final host root is
+`/home/ubuntu/quality-hillclimb-20261210/fixed-block-ruler100-prepared`.
+Its `global-base-complete.json` and subsequent `ARCHIVE_VERIFIED` are the CPU and
+read-back-backup milestones. Neither authorizes decoding before native completion.

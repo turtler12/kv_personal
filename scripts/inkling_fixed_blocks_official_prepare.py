@@ -75,10 +75,14 @@ def run(a):
     began = time.monotonic()
     plan = read(a.plan)
     records = inventory(a.retained, plan)
+    shard, shards = a.shard
+    assert 0 <= shard < shards <= 16
+    assigned = plan["items"][shard::shards]
     index = read(a.base / "index.json")
     assert index["complete"] and index["source_visit_limit"] == 6
     recipe = dict(
         name="official-fixed-block-base6",
+        shard=[shard, shards],
         global_only=a.global_only,
         global_runtime_sha256=sha(Path(GlobalBase.translate.__code__.co_filename)) if a.global_only else None,
         native_terminal_required=a.global_only,
@@ -117,7 +121,7 @@ def run(a):
         read(path) if path.exists() else dict(plan_sha256=plan["plan_sha256"], mapper_digest=digest(index), items={})
     )
     assert mapping["plan_sha256"] == plan["plan_sha256"] and mapping["mapper_digest"] == digest(index)
-    jobs = {j["uid"]: j for j in plan["items"]}
+    jobs = {j["uid"]: j for j in assigned}
     assert set(mapping["items"]) <= set(jobs)
     for uid, row in mapping["items"].items():
         verify_saved(a.output / "small", row, jobs[uid])
@@ -128,7 +132,7 @@ def run(a):
         else ResidentRidge(a.base, index["run"]["provenance"], device="cpu", dtype=torch.bfloat16)
     )
     with context as resident:
-        for job in plan["items"]:
+        for job in assigned:
             uid = job["uid"]
             if uid in mapping["items"]:
                 continue
@@ -184,12 +188,14 @@ def run(a):
             processed += 1
             save(a.output / "progress.json", dict(n=len(mapping["items"]), total=100, last_uid=uid))
             print("prepared", len(mapping["items"]), uid, row["preparation_seconds"], flush=True)
-    complete = len(mapping["items"]) == 100
+    complete = len(mapping["items"]) == len(assigned)
     save(
         a.output / "preparation-summary.json",
         dict(
             complete=complete,
             n=len(mapping["items"]),
+            assigned=len(assigned),
+            shard=[shard, shards],
             mapping_sha256=sha(path),
             recipe_sha256=sha(a.output / "recipe.json"),
             elapsed_seconds=time.monotonic() - began,
@@ -201,7 +207,10 @@ def run(a):
     )
     if complete:
         marker = "global-base-complete.json" if a.global_only else "mapping-complete.json"
-        save(a.output / marker, dict(n=100, variants=["base6"], native_terminal_required=a.global_only))
+        save(
+            a.output / marker,
+            dict(n=len(assigned), shard=[shard, shards], variants=["base6"], native_terminal_required=a.global_only),
+        )
 
 
 if __name__ == "__main__":
@@ -211,6 +220,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--global-only", action="store_true", help="scratch local/conv; native terminal required before decode"
     )
+    parser.add_argument("--shard", type=int, nargs=2, default=[0, 1], metavar=("INDEX", "COUNT"))
     parser.add_argument("--threads", type=int, default=16)
     parser.add_argument("--limit", type=int, default=0, help="maximum new rows; zero prepares all remaining")
     run(parser.parse_args())
