@@ -59,3 +59,27 @@ def test_native_fraction_uses_passage_length_and_preserves_question_and_generati
         assert row["prefix_length"] == 1012 - expected
         assert row["source_artifact"] == "mini-" + digest(ids[: 1012 - expected])
     assert original["items"][0]["prefix_length"] == 812
+
+
+def test_timing_tail_uses_same_original_ids_names_and_native_control():
+    from kvt_vllm.inkling_pilot import freeze_plan
+    from kvt_vllm.inkling_transfer import digest
+    from scripts.inkling_fraction_speed_plan import plan_for_fraction
+
+    ids = list(range(65536))
+    boundary = dict(input_ids=ids, input_ids_sha256=digest(ids), native_head_tokens=12, native_suffix_tokens=1025)
+    p = freeze_plan(
+        dict(
+            kind="latency",
+            items=[
+                dict(
+                    uid="same-fixture", boundary=boundary, prefix_length=len(ids) - 1025, generation=dict(max_tokens=1)
+                )
+            ],
+        )
+    )
+    for d in (2, 4):
+        j = plan_for_fraction(p, d)["items"][0]
+        assert j["uid"] == "same-fixture" and j["boundary"]["input_ids"] == ids
+        assert j["prefix_length"] == len(ids) - 1 - (len(ids) - 13) // d
+        assert j["boundary"]["mapped_context_tokens"] + 12 + j["boundary"]["native_suffix_tokens"] == len(ids)
