@@ -70,16 +70,41 @@ def joined(root, summary, output):
     p = read(root / "tail1024-plan.json")
     saved = read(summary)
     physical = read(summary.parent / "plan.json")
-    pilot.check_plan(physical)
+    check_plan(physical)
     from scripts.inkling_dev_decoder_queue import matched_evaluation
 
     matched_evaluation(p, physical)
-    assert saved["complete"] and saved["n"] == 12 and saved["plan_sha256"] == physical["plan_sha256"]
+    assert saved["complete"] and len(saved["rows"]) == 12 and saved["plan_sha256"] == physical["plan_sha256"]
     by_uid = {j["uid"]: j for j in physical["items"]}
     base = {r["uid"]: r for r in map(json.loads, (root / "native-controls.jsonl").read_text().splitlines())}
     grouped = {}
     for r in saved["rows"]:
         q = base[r["uid"]]
+        if "actual_input_ids" in r:
+            from kvt_vllm.inkling_transfer import digest
+            from scripts.inkling_native_tail_control import shorten
+
+            job = by_uid[r["uid"]]
+            full = saved["scope"] == "native Small complete original prompt"
+            actual = job if full else shorten(job)[0]
+            assert r["generation"] == q["generation"] and r["original_input_ids_sha256"] == q["input_ids_sha256"]
+            assert r["actual_input_ids"] == actual["boundary"]["input_ids"]
+            assert digest(r["actual_input_ids"]) == r["actual_input_ids_sha256"]
+            name = "native-full" if full else "native-fixed-tail-only"
+            control = dict(
+                response=r["response"],
+                score=r["scoring"]["score"],
+                scoring=r["scoring"],
+                original_source_input_ids_sha256=q["input_ids_sha256"],
+                receiver_input_ids_sha256=r["actual_input_ids_sha256"],
+            )
+            flags = []
+            if control["score"] != q["answers"]["small"]["score"]:
+                flags.append("control and historical native Small scores differ")
+            if control["response"]["truncated"]:
+                flags.append("control reached answer cap")
+            grouped.setdefault(name, []).append({**q, "answers": {**q["answers"], "control": control}, "flags": flags})
+            continue
         a = r["response"]
         job = by_uid[r["uid"]]
         assert a["actual_input_ids_sha256"] == job["boundary"]["input_ids_sha256"] == a["original_input_ids_sha256"]
