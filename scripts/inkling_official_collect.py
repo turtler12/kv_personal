@@ -81,7 +81,7 @@ def verify_answer_loads(raw, entry, job, option_spec=None):
             check_loads(choice["load_receipts"], refs, n, length + extra - n)
 
 
-def collect(roots, suite, index_path, output, candidate_id, aux_index_path=None):
+def collect(roots, suite, index_path, output, candidate_id, aux_index_path=None, attention_metadata_path=None):
     suite, output = Path(suite), Path(output)
     membership = read(suite / "membership.json")
     index = read(index_path)
@@ -117,7 +117,24 @@ def collect(roots, suite, index_path, output, candidate_id, aux_index_path=None)
             ):
                 raise ValueError("auxiliary recipe identity differs from checkpoints")
             this["auxiliary_recipe"] = composition
-        elif composition is not None or aux_index_path is not None:
+            has_attention = bool(composition.get("attention_weights_sha256"))
+            if has_attention != bool(config.get("aux_attention")) or has_attention != (
+                attention_metadata_path is not None
+            ):
+                raise ValueError("attention candidate metadata or runtime policy is missing")
+            if has_attention:
+                attention = read(attention_metadata_path)
+                if (
+                    sha(attention_metadata_path) != composition["attention_metadata_sha256"]
+                    or attention["sha256"] != composition["attention_weights_sha256"]
+                    or attention["recipe"] != composition["attention_training_recipe"]
+                    or prepared["code_pins"].get("kvt_vllm/inkling_attention_aux_map.py")
+                    != composition["attention_runtime_sha256"]
+                    or prepared["code_pins"].get("scripts/inkling_attention_aux_fit.py")
+                    != composition["attention_model_source_sha256"]
+                ):
+                    raise ValueError("attention candidate weights or source identity differs")
+        elif composition is not None or aux_index_path is not None or attention_metadata_path is not None:
             raise ValueError("unexpected auxiliary checkpoint")
         if fixed is None:
             fixed, code = this, prepared["code_pins"]
@@ -171,8 +188,10 @@ def collect(roots, suite, index_path, output, candidate_id, aux_index_path=None)
                 verify_mapping(entry, expected, fixed, mapper, index)
                 if composition:
                     from kvt_vllm.inkling_official_auxiliary import check_capture
+                    from kvt_vllm.inkling_official_recipe import check_attention_receipt
 
                     overlay = entry["translation"]["auxiliary"]
+                    check_attention_receipt(composition, overlay, job["prefix_length"])
                     if (
                         mapping.get("recipe") != composition
                         or entry.get("recipe") != composition
@@ -302,8 +321,9 @@ def main():
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--candidate-id", required=True)
     p.add_argument("--aux-index", type=Path)
+    p.add_argument("--attention-metadata", type=Path)
     a = p.parse_args()
-    result = collect(a.run, a.suite, a.index, a.output, a.candidate_id, a.aux_index)
+    result = collect(a.run, a.suite, a.index, a.output, a.candidate_id, a.aux_index, a.attention_metadata)
     print(json.dumps(dict(complete=result["complete"], actual_questions=result["actual_questions"])))
 
 

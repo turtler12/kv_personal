@@ -17,7 +17,7 @@ import torch
 
 from kvt_vllm import inkling_pilot as pilot
 from kvt_vllm.inkling_map import read_envelopes, save_translated, translate
-from kvt_vllm.inkling_official_recipe import recipe
+from kvt_vllm.inkling_official_recipe import check_attention_receipt, recipe
 from kvt_vllm.inkling_rpc import InklingRPCWorkerExtension
 from kvt_vllm.inkling_small_aux import SmallAuxMixin
 from kvt_vllm.inkling_small_aux_map import AuxMapper, AuxWeights
@@ -147,6 +147,7 @@ def map_stage(args, plan, root):
         capture_early=args.aux_early_states,
         document_tail=args.document_tail,
         base_map_batch_rows=args.batch_rows,
+        attention=args.aux_attention,
     )
     _require(
         args.batch_rows in (4096, 8192) and args.map_dtype == "bfloat16", "composite mapper numerical policy changed"
@@ -161,7 +162,13 @@ def map_stage(args, plan, root):
         auxinfo["identity"] == small["identity"] and digest(auxinfo["signature"]) == digest(small["signature"]),
         "auxiliary and receiver models differ",
     )
-    auxiliary = AuxWeights(args.aux_checkpoint, args.device)
+    weights_type, mapper_type = AuxWeights, AuxMapper
+    if args.aux_attention:
+        from kvt_vllm.inkling_attention_aux_map import AuxMapper as AttentionMapper
+        from kvt_vllm.inkling_attention_aux_map import AuxWeights as AttentionWeights
+
+        weights_type, mapper_type = AttentionWeights, AttentionMapper
+    auxiliary = weights_type(args.aux_checkpoint, args.device)
     report = dict(plan_sha256=plan["plan_sha256"], mapper_digest=digest(index), recipe=contract, items={})
     with ResidentRidge(args.checkpoint, provenance, device=args.device, dtype=torch.bfloat16) as resident:
         for job in plan["items"]:
@@ -196,7 +203,8 @@ def map_stage(args, plan, root):
             check_capture(cap, job, auxiliary.anchor, args.aux_early_states)
             arena = DiskArena(envelopes, bundle["embeddings"], mini["identity"], mini["signature"])
             context = SimpleNamespace(arena=arena, auxiliary=auxiliary, capture=cap, result_root=args.result_root)
-            overlay = AuxMapper.replace_globals(context, h)
+            overlay = mapper_type.replace_globals(context, h)
+            check_attention_receipt(contract, overlay, n)
             receipt.update(
                 auxiliary=overlay,
                 recipe_digest=contract["recipe_digest"],
@@ -222,6 +230,7 @@ def main():
         p.add_argument("--" + key, type=Path, required=True)
     p.add_argument("--result-root", type=Path, default=Path("/result"))
     p.add_argument("--aux-early-states", action="store_true")
+    p.add_argument("--aux-attention", action="store_true")
     p.add_argument("--checkpoint", type=Path)
     p.add_argument("--document-tail", type=int, default=64)
     p.add_argument("--device", default="cuda:0")

@@ -64,7 +64,14 @@ def map_variants(args):
         raise ValueError("declared native tail differs from the frozen plan")
     for name in args.variants:
         path = {"original": args.original_aux, "mixed": args.mixed_aux, "attention": args.attention_aux}[name]
-        policy = recipe(args.base, path, capture_early=True, document_tail=args.document_tail, base_map_batch_rows=8192)
+        policy = recipe(
+            args.base,
+            path,
+            capture_early=True,
+            document_tail=args.document_tail,
+            base_map_batch_rows=8192,
+            attention=name == "attention",
+        )
         if policy["auxiliary_anchor_visit"] != 17:
             raise ValueError("matched screen requires both Small17 checkpoints")
         mapper_type = AuxMapper

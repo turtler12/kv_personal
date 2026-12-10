@@ -184,6 +184,7 @@ def prepare_internal(root):
             capture_early=config.get("aux_early_states", False),
             document_tail=config["tail"],
             base_map_batch_rows=config["map_batch_rows"],
+            attention=config.get("aux_attention", False),
         )
     save(
         root / "prepared.json",
@@ -219,6 +220,10 @@ def preflight(root, config):
             raise ValueError("frozen scorer package changed: " + path)
     if config.get("aux_temporal"):
         raise ValueError("temporal auxiliary requires a separately pinned and parity-validated official recipe")
+    if type(config.get("aux_attention", False)) is not bool or (
+        config.get("aux_attention") and not config.get("aux_checkpoint")
+    ):
+        raise ValueError("attention correction requires an explicit auxiliary checkpoint")
     if config.get("aux_checkpoint"):
         from kvt_vllm.inkling_official_recipe import recipe
 
@@ -237,6 +242,7 @@ def preflight(root, config):
             capture_early=config.get("aux_early_states", False),
             document_tail=config["tail"],
             base_map_batch_rows=config["map_batch_rows"],
+            attention=config.get("aux_attention", False),
         )
         if actual != prepared.get("composite_recipe"):
             raise ValueError("frozen composite checkpoint or policy changed")
@@ -281,12 +287,14 @@ def score_internal(root, relative):
         entry, record = mapping["items"][j["uid"]], records[j["uid"]]
         if composition:
             from kvt_vllm.inkling_official_auxiliary import check_capture
+            from kvt_vllm.inkling_official_recipe import check_attention_receipt
 
             if (
                 entry.get("recipe") != composition
                 or entry["translation"].get("recipe_digest") != composition["recipe_digest"]
             ):
                 raise ValueError("mapped answer recipe differs")
+            check_attention_receipt(composition, entry["translation"]["auxiliary"], n)
             check_capture(
                 entry["auxiliary_capture"],
                 j,
@@ -474,6 +482,8 @@ def run(root, config):
                         ]
                         if config.get("aux_early_states"):
                             command += ["--aux-early-states"]
+                        if config.get("aux_attention"):
+                            command += ["--aux-attention"]
                     if config.get("adapter"):
                         command += ["--adapter", "/joint"]
                     if config.get("attention_adapter"):

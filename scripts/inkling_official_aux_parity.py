@@ -56,8 +56,15 @@ def run(args):
         capture_early=True,
         document_tail=64,
         base_map_batch_rows=args.base_map_batch_rows,
+        attention=args.aux_attention,
     )
-    weights = AuxWeights(args.auxiliary, args.device)
+    weights_type, mapper_type = AuxWeights, AuxMapper
+    if args.aux_attention:
+        from kvt_vllm.inkling_attention_aux_map import AuxMapper as AttentionMapper
+        from kvt_vllm.inkling_attention_aux_map import AuxWeights as AttentionWeights
+
+        weights_type, mapper_type = AttentionWeights, AttentionMapper
+    weights = weights_type(args.auxiliary, args.device)
     audits = []
     for row in [r for r in read(args.proof / "summary.json")["records"] if r.get("state_snapshots")]:
         export = args.reference / digest(row["uid"])
@@ -115,7 +122,7 @@ def run(args):
         check_capture(cap, job, weights.anchor, True)
         arena = DiskArena(envelopes, embedding, sources[0]["identity"], sources[0]["snapshot"]["signature"])
         context = SimpleNamespace(arena=arena, auxiliary=weights, capture=cap, result_root=args.result_root)
-        overlay = AuxMapper.replace_globals(context, h)
+        overlay = mapper_type.replace_globals(context, h)
         states = compare_envelopes(envelopes, live["target"], 48)
         audit = dict(
             uid=row["uid"],
@@ -146,6 +153,7 @@ def main():
         p.add_argument("--" + name, required=True, type=Path)
     p.add_argument("--device", default="cuda:0")
     p.add_argument("--base-map-batch-rows", type=int, choices=[4096, 8192], required=True)
+    p.add_argument("--aux-attention", action="store_true")
     run(p.parse_args())
 
 

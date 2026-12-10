@@ -5,6 +5,7 @@ import pytest
 import torch
 
 from kvt_vllm.inkling_official_auxiliary import DiskArena, check_capture, recipe
+from kvt_vllm.inkling_official_recipe import check_attention_receipt
 from kvt_vllm.inkling_transfer import digest, file_digest
 
 
@@ -80,6 +81,58 @@ def test_auxiliary_trace_requires_all_positions_and_all_ranks():
         mutate(changed)
         with pytest.raises(ValueError):
             check_capture(changed, job, 11, True)
+
+
+def test_attention_identity_and_receipt_reject_stripped_or_changed_correction(tmp_path):
+    base, aux = tmp_path / "base", tmp_path / "aux"
+    base.mkdir()
+    (aux / "attention").mkdir(parents=True)
+    (base / "index.json").write_text(json.dumps(dict(complete=True, source_visit_limit=6, run={})))
+    (aux / "w.pt").write_bytes(b"affine")
+    (aux / "index.json").write_text(
+        json.dumps(
+            dict(
+                complete=True,
+                source_visit_limit=6,
+                exact_global_visit=17,
+                selected=dict(path="w.pt", sha256=file_digest(aux / "w.pt")),
+            )
+        )
+    )
+    (aux / "attention/weights.pt").write_bytes(b"attention")
+    trained = dict(
+        format="inkling-native-aux17-full-attention-v1",
+        base_sha256=file_digest(aux / "index.json"),
+        source_visit_limit=6,
+        small_aux_anchor=17,
+        causal=True,
+        width=128,
+        heads=4,
+    )
+    metadata = dict(recipe=trained, sha256=file_digest(aux / "attention/weights.pt"))
+    affine = recipe(base, aux, capture_early=True, document_tail=64)
+    (aux / "attention/complete.json").write_text(json.dumps(metadata))
+    with pytest.raises(ValueError, match="cannot be stripped"):
+        recipe(base, aux, capture_early=True, document_tail=64)
+    corrected = recipe(base, aux, capture_early=True, document_tail=64, attention=True)
+    assert affine["recipe_digest"] != corrected["recipe_digest"]
+    overlay = dict(
+        attention_weights_sha256=metadata["sha256"],
+        attention_format=trained["format"],
+        attention_causal=True,
+        attention_original_prefix_rows=123,
+        attention_width=128,
+        attention_heads=4,
+    )
+    check_attention_receipt(corrected, overlay, 123)
+    for bad in [{}, {**overlay, "attention_original_prefix_rows": 122}, {**overlay, "attention_causal": False}]:
+        with pytest.raises(ValueError, match="attention correction receipt"):
+            check_attention_receipt(corrected, bad, 123)
+    with pytest.raises(ValueError, match="unregistered"):
+        check_attention_receipt(affine, overlay, 123)
+    (aux / "attention/weights.pt").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="attention weight changed"):
+        recipe(base, aux, capture_early=True, document_tail=64, attention=True)
 
 
 def test_disk_arena_exposes_the_actual_receiver_storage():
