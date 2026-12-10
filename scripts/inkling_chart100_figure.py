@@ -36,24 +36,28 @@ ARMS = [
 ]
 
 
-def render_lengths(root, out):
+def render_lengths(root, out, *, merged=None):
     panels = ["ruler", "mrcr", "locomo", "quality_chat", "longbench2_chat"]
     bounds = [2**power for power in range(10, 17)]
     records = []
-    for name in panels:
-        path = root / (name + "@off") / "scored" / "questions-and-answers.jsonl"
+    arms = ARMS if merged is None else ARMS[:3]
+    seen = {name: set() for name in panels}
+    files = [merged] if merged else [root / (n + "@off") / "scored" / "questions-and-answers.jsonl" for n in panels]
+    for path in files:
         with path.open() as stream:
-            seen = set()
             for line in stream:
                 row = json.loads(line)
-                if row["uid"] in seen:
+                name = row["benchmark"].removesuffix("@off")
+                if name not in seen:
+                    continue
+                if row["uid"] in seen[name]:
                     raise ValueError(f"Duplicate question in {path}")
-                seen.add(row["uid"])
+                seen[name].add(row["uid"])
                 tokens = row["answers"]["big"]["original_context_tokens"]
                 if not 0 < tokens <= bounds[-1]:
                     raise ValueError(f"Unexpected original context length {tokens}")
                 upper = next(b for b in bounds if tokens <= b)
-                for arm, _, _ in ARMS:
+                for arm, _, _ in arms:
                     records.append(
                         dict(
                             panel=name,
@@ -64,8 +68,8 @@ def render_lengths(root, out):
                             score=row["answers"][arm]["score"],
                         )
                     )
-        if len(seen) != 100:
-            raise ValueError(f"Incomplete context panel {name}")
+    if any(len(ids) != 100 for ids in seen.values()):
+        raise ValueError("Incomplete context panel")
     summary = summarize(records)
     with (out / "chart100-quality-by-context.csv").open("w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
@@ -87,7 +91,8 @@ def render_lengths(root, out):
     fig, axes = plt.subplots(2, 3, figsize=(15, 8))
     fig.subplots_adjust(left=0.06, right=0.98, top=0.86, bottom=0.12, wspace=0.20, hspace=0.40)
     for ax, name in zip(axes.flat[:-1], panels, strict=True):
-        for (arm, label, color), style, marker in zip(ARMS, ["--", "-", ":", "-."], ["o", "s", "D", "^"], strict=True):
+        for index, (arm, label, color) in enumerate(arms):
+            style, marker = ["--", "-", ":", "-."][index], ["o", "s", "D", "^"][index]
             rows = [summary[name, upper, arm] for upper in bounds if (name, upper, arm) in summary]
             x = [r["tokens"] for r in rows]
             y = [r["mean"] for r in rows]
@@ -189,6 +194,10 @@ def render(root, out):
                     *metric["gap_cluster_bootstrap_95_pp"],
                 ]
             )
+    render_bars(by_task, out / "chart100-quality.png")
+
+
+def render_bars(by_task, path):
     fig, ax = plt.subplots(figsize=(19, 6.8), facecolor="white")
     fig.subplots_adjust(left=0.05, right=0.99, bottom=0.15, top=0.80)
     ink, muted = "#393833", "#827f75"
@@ -269,7 +278,7 @@ def render(root, out):
         columnspacing=2,
         handlelength=1.5,
     )
-    fig.savefig(out / "chart100-quality.png", dpi=180)
+    fig.savefig(path, dpi=180)
     plt.close(fig)
 
 
@@ -277,6 +286,22 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
     p.add_argument("output", type=Path)
+    p.add_argument("--fixed-tail", action="store_true", help="Read a finalized 1,100-question full-state result")
     a = p.parse_args()
-    render(a.root, a.output)
-    render_lengths(a.root, a.output)
+    if a.fixed_tail:
+        result = json.loads((a.root / "summary.json").read_text())
+        by_task = {key.removesuffix("@off"): row for key, row in result["benchmarks"].items()}
+        if (
+            not result["complete"]
+            or result["questions"] != 1100
+            or result["answers"] != 3300
+            or set(by_task) != {name for name, _ in TASKS}
+            or any(row["n"] != 100 for row in by_task.values())
+        ):
+            raise ValueError("Expected 100 completed results per benchmark")
+        a.output.mkdir(parents=True, exist_ok=True)
+        render_bars(by_task, a.output / "chart100-quality.png")
+        render_lengths(a.root, a.output, merged=a.root / "questions-and-answers.jsonl")
+    else:
+        render(a.root, a.output)
+        render_lengths(a.root, a.output)
