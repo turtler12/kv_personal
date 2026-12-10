@@ -197,7 +197,12 @@ def apply_auxiliary(arena, aux_arena, weights, head_length, capture):
     """Overlay the resident device bytes using the frozen ridge's BF16 512-row policy."""
     c = aux_arena.config
     n, device = c["length"], weights.w.device
-    _require(c["anchor"] == weights.anchor and weights.temporal is None, "different native auxiliary checkpoint")
+    _require(
+        c["anchor"] == weights.anchor
+        and weights.temporal is None
+        and getattr(weights, "global_conv_policy", "mapped") == "mapped",
+        "different native auxiliary checkpoint or terminal convolution policy",
+    )
     _require(c["prefix_sha256"] == arena.config["prefix_sha256"] == capture["prompt_sha256"], "mixed prefixes")
     _require(arena.config["length"] == capture["tokens"] == n and 0 <= head_length <= n, "mixed lengths")
     _require(c["identity"] == arena.config["target"]["identity"], "different auxiliary model")
