@@ -122,7 +122,7 @@ class Corpus(dict):
             self[d["id"]] = (kv, queries, bp["baseline"], gold[d["id"]]["gold_token_span"])
 
 
-def fit(a, corpus_type=Corpus, loss_fn=batch_loss):
+def fit(a, corpus_type=Corpus, loss_fn=batch_loss, model_type=TemporalGlobal):
     torch.manual_seed(a.seed)
     dev = torch.device(a.device)
     docs = read(a.data / "manifest.json")["docs"]
@@ -131,12 +131,15 @@ def fit(a, corpus_type=Corpus, loss_fn=batch_loss):
     assert len(fit) == 36 and len(cal) == 12
     data = corpus_type(a, docs)
     loc, inv, scale = normalized(a.data, fit, data.depth)
-    model = TemporalGlobal(len(loc), a.width, loc, inv, scale).to(dev)
+    model = model_type(len(loc), a.width, loc, inv, scale).to(dev)
     initial = getattr(a, "initial", None)
     if initial:
         previous = torch.load(initial, weights_only=True, map_location=dev)
         assert previous["recipe"]["base_sha256"] == file_digest(a.base / "index.json")
-        model.load_state_dict(previous["state"])
+        if hasattr(model, "load_initial"):
+            model.load_initial(previous["state"])
+        else:
+            model.load_state_dict(previous["state"])
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.03)
     g = torch.Generator().manual_seed(a.seed)
     out = a.output
@@ -153,6 +156,7 @@ def fit(a, corpus_type=Corpus, loss_fn=batch_loss):
         steps=a.steps,
     )
     recipe.update(getattr(data, "training_pins", {}))
+    recipe.update(getattr(model, "architecture", {}))
     if initial:
         recipe["initial_sha256"] = file_digest(initial)
     best = float("inf")

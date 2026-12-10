@@ -107,3 +107,45 @@ def test_measured_suffix_remains_exact_under_prefix_perturbation():
     perturbed = torch.cat([y[:lo], delta[lo:end], y[end:]])
     _, fresh = attention(q, perturbed[:, 0], perturbed[:, 1], b, sink)
     torch.testing.assert_close(combined_out, fresh, atol=1e-6, rtol=1e-5)
+
+
+def test_associative_prefix_matches_scalar_recurrence_across_arbitrary_splits():
+    from scripts.inkling_associative_global import attend
+
+    torch.manual_seed(441)
+    n, d, h = 187, 4, 3
+    q, k = [torch.randn(n, h, d, dtype=torch.double) for _ in range(2)]
+    v = torch.randn(n, h, 5, dtype=torch.double)
+    decay = torch.tensor([1.0, 0.999, 0.94], dtype=torch.double)
+    initial = torch.randn(h, d, 5, dtype=torch.double)
+    state = initial.clone()
+    expected = []
+    for qi, ki, vi in zip(q, k, v, strict=True):
+        state = decay[:, None, None] * state + ki[:, :, None] * vi[:, None, :]
+        expected.append(torch.einsum("hd,hdv->hv", qi, state))
+    first, half = attend(q[:83], k[:83], v[:83], initial, decay)
+    second, final = attend(q[83:], k[83:], v[83:], half, decay)
+    torch.testing.assert_close(torch.cat([first, second]), torch.stack(expected), rtol=1e-10, atol=1e-10)
+    torch.testing.assert_close(final, state, rtol=1e-10, atol=1e-10)
+
+
+def test_streamed_associative_encoder_matches_full_and_preserves_temporal_initialization():
+    from scripts.inkling_associative_global import AssociativeGlobal
+    from scripts.inkling_temporal_global import TemporalGlobal
+
+    torch.manual_seed(1242)
+    args = (11, 8, torch.zeros(11), torch.ones(11), torch.ones(8, 8, 2))
+    initial = TemporalGlobal(*args)
+    model = AssociativeGlobal(*args)
+    model.load_initial(initial.state_dict())
+    x = torch.randn(303, 11)
+    with torch.no_grad():
+        torch.testing.assert_close(model.encode(x), initial.encode(x))
+        model.assoc_out.weight.normal_(std=0.25)
+        whole = model.encode(x)
+        state, chunks = None, []
+        for lo, hi in ((0, 3), (3, 67), (67, 174), (174, 303)):
+            start = max(0, lo - 21)
+            h, state = model.stream(x[start:hi], lo - start, state)
+            chunks.append(h)
+        torch.testing.assert_close(torch.cat(chunks), whole, rtol=2e-5, atol=2e-6)

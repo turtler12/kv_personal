@@ -44,3 +44,11 @@ Visits in this table are zero-based. At visit 17, Small runs 17 complete blocks,
 The first measured Mini6-only route took 0.888 s at 64K with an eight-token document tail, compared with 1.881 s for the fastest measured native Small on the same three inputs. The Small auxiliary alone, through visit 11, took 0.546 s at that length. The measured 2.12× speedup and 11/12 development score belong to different configurations.
 
 The training-only query replay also found a specific failure. For the strongest native evidence-seeking query/head per training question, median attention mass near the correct fact was 98.46% with native keys and 6.74% with mapped Mini12 keys. This is a retrospective maximum over native heads. True native kernel readouts agreed with the full attention replay on the 32 checked cells, with maximum relative squared error below 0.000001.
+
+### Transfer to real benchmark questions
+
+On two separate development items per benchmark, the synthetic-trained visit-17 adapter scored 0.50 on ARC-Challenge, 0 on QuALITY, 0.25 on RULER and 0 on LongBench v2. Native Small scored 1.00, 0.50, 1.00 and 1.00 on those same questions. Five of the eight mapped answers reached their 2,048-token cap. Both additional MRCR development answers also reached the cap and scored zero. The 11/12 synthetic result overestimated performance on this sample.
+
+We trained a second adapter on 24 varied documents and 36 synthetic retrieval documents, with equal training weight for the two domains. It uses the same three native global K/V banks and projection shapes. A separate version adds a causal attention residual with 3.67 million parameters. Their comparison holds prompt IDs, original positions, native opening and 64-token tail policy fixed. Testing a 1,024-token tail requires fresh prefix captures because the stored local and convolution states depend on the prefix boundary.
+
+The fastest measured Mini6 base-ridge setting reached a median 0.801 seconds against 1.881 seconds for tuned native Small at 65,536 tokens, a 2.35× speedup on three prompts. It uses a one-token native suffix. The visit-17 quality configuration also computes the early Small blocks over the translated prefix. Its own end-to-end measurements are required for a joint speed and quality claim. [Development graphs and paired answers](figures/overnight-development.html)

@@ -82,10 +82,11 @@ def run(args):
             weight_dtypes=sorted({str(e[3].dtype) for e in resident._entries}),
         )
     if args.aux_checkpoint:
-        from kvt_vllm.inkling_small_aux_map import AuxWeights
+        auxiliary_module = importlib.import_module(getattr(args, "auxiliary_module", "kvt_vllm.inkling_small_aux_map"))
+        deployment["auxiliary_module"] = auxiliary_module.__name__
 
         assert resident is not None and depth == 6
-        auxiliary = AuxWeights(
+        auxiliary = auxiliary_module.AuxWeights(
             args.aux_checkpoint, args.device, temporal=args.aux_temporal, global_conv_policy=args.aux_global_conv_policy
         )
         deployment["auxiliary_checkpoint_index_sha256"] = auxiliary.sha256
@@ -94,7 +95,11 @@ def run(args):
     if args.aux_convolution:
         from kvt_vllm.inkling_aux_convolution import NativeConvolutionWeights
 
-        assert auxiliary is not None and args.aux_early_states
+        assert (
+            auxiliary is not None
+            and args.aux_early_states
+            and auxiliary_module.__name__ == "kvt_vllm.inkling_small_aux_map"
+        )
         convolution = NativeConvolutionWeights(args.aux_convolution, args.device)
         deployment["native_convolution_index_sha256"] = convolution.sha256
     atomic_write(args.output / "deployment.json", deployment)
@@ -127,7 +132,7 @@ def run(args):
                         head, end = job["boundary"]["native_head_tokens"], job["prefix_length"]
                         if auxiliary:
                             row["auxiliary_capture"] = small.call(
-                                "/aux-capture",
+                                getattr(auxiliary_module, "capture_route", "/aux-capture"),
                                 dict(
                                     nonce=nonce,
                                     input_ids=ids[:end],
@@ -156,9 +161,7 @@ def run(args):
                         heads = h_arena.envelopes("source")
                         mapper_type, extra = transport.FastMapper, {}
                         if auxiliary:
-                            from kvt_vllm.inkling_small_aux_map import AuxMapper
-
-                            mapper_type = AuxMapper
+                            mapper_type = auxiliary_module.AuxMapper
                             extra = dict(
                                 auxiliary=auxiliary, capture=row["auxiliary_capture"], result_root=args.result_root
                             )
@@ -259,6 +262,15 @@ if __name__ == "__main__":
     p.add_argument("--score-kind", choices=["synthetic", "official"], default="synthetic")
     p.add_argument("--checkpoint", type=Path)
     p.add_argument("--aux-checkpoint", type=Path)
+    p.add_argument(
+        "--auxiliary-module",
+        choices=(
+            "kvt_vllm.inkling_small_aux_map",
+            "kvt_vllm.inkling_postglobal_aux",
+            "kvt_vllm.inkling_attention_aux_map",
+        ),
+        default="kvt_vllm.inkling_small_aux_map",
+    )
     p.add_argument("--aux-early-states", action="store_true")
     p.add_argument("--aux-temporal", type=Path)
     p.add_argument("--aux-convolution", type=Path)

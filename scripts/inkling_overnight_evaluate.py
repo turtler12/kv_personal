@@ -161,23 +161,30 @@ def scores(run, entry):
                 trans = mapped["mapped_receipt"]["translation"]
                 expect(trans["mapper_sha256"] == entry["mapper_digest"], "unmatched mapped-answer weights")
             rows[task].append({k: (a["score"], a["gen_tokens"]) for k, a in arms.items()})
-    expect(seen == set(membership), f"scored only {len(seen)}/{len(membership)} questions")
     result = {}
     for t, rs in rows.items():
         task = result[t] = {k: statistics.mean(r[k][0] for r in rs) for k in ARMS}
         diff = [r["mapped"][0] - r["big"][0] for r in rs]
         delta = statistics.mean(diff)
-        half_width = 1.96 * statistics.stdev(diff) / math.sqrt(len(rs))
+        half_width = 1.96 * statistics.stdev(diff) / math.sqrt(len(rs)) if len(rs) > 1 else None
         task.update(
             n=len(rs),
             paired_delta=delta,
-            paired_question_ci95_normal=[delta - half_width, delta + half_width],
+            paired_question_ci95_normal=[delta - half_width, delta + half_width] if half_width is not None else None,
             mean_output_tokens={},
         )
         for k in ARMS:
             lengths = [r[k][1] for r in rs if r[k][1] is not None]
             task["mean_output_tokens"][k] = statistics.mean(lengths) if lengths else None
-    return dict(tasks=result, macro={k: statistics.mean(s[k] for s in result.values()) for k in ARMS})
+    complete = seen == set(membership)
+    return dict(
+        tasks=result,
+        coverage={task: {"scored": len(rows[task]), "expected": counts[task]} for task in sorted(counts)},
+        scored=len(seen),
+        expected=len(membership),
+        complete=complete,
+        macro={k: statistics.mean(s[k] for s in result.values()) for k in ARMS} if complete else None,
+    )
 
 
 def timing_observations(run, entry, source):
@@ -331,6 +338,9 @@ def evaluate(run):
         for name, fn in (("quality", scores), ("latency", timing)):
             try:
                 item[name] = fn(run, entry)
+                if name == "quality" and not item[name]["complete"]:
+                    q = item[name]
+                    item["errors"][name] = f"scored only {q['scored']}/{q['expected']} questions"
             except (OSError, ValueError, KeyError, TypeError) as error:
                 item["errors"][name] = str(error)
         if not item["errors"]:
