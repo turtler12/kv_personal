@@ -58,7 +58,8 @@ def metrics(rows, *, draws=2000, seed=20261210):
     return result
 
 
-def draw(stats, title, png=None):
+def draw(stats, title, png=None, *, mapped_label="Mini → Small"):
+    labels = {**LABELS, "mapped": mapped_label}
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11, "svg.fonttype": "none"})
     fig, ax = plt.subplots(figsize=(19, 6.2))
     tasks = list(TASKS)
@@ -77,7 +78,7 @@ def draw(stats, title, png=None):
                 color=COLORS[arm],
                 edgecolor="#466275",
                 linewidth=1.1,
-                label=LABELS[arm] if i == 0 else None,
+                label=labels[arm] if i == 0 else None,
                 zorder=3,
             )
             ax.errorbar(
@@ -113,7 +114,7 @@ def draw(stats, title, png=None):
     ax.tick_params(length=0, pad=12, colors="#46443e")
     ax.set_ylabel("Official score (task-specific)")
     ax.legend(
-        handles=[Patch(facecolor=COLORS[arm], edgecolor="#466275", label=LABELS[arm]) for arm in ORDER],
+        handles=[Patch(facecolor=COLORS[arm], edgecolor="#466275", label=labels[arm]) for arm in ORDER],
         ncol=3,
         frameon=False,
         loc="upper left",

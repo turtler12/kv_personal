@@ -46,8 +46,8 @@ def build(paired, output):
             combined,
             "Fixed compact/native policy · includes native-full fallbacks",
             output.with_name(output.name + "-system.png"),
+            mapped_label="Fixed compact/native policy",
         )
-        overall = overall.replace("Mini → Small", "Fixed compact/native policy")
         output.with_name(output.name + "-system.svg").write_text(overall)
         statistics["overall_system"] = dict(n=len(rows), benchmarks=combined)
         native_n = sum(r["execution_route"] == "native_small" for r in rows)
@@ -66,11 +66,12 @@ def build(paired, output):
         if not group:
             sections.append(f"<section><h2>{html.escape(title)}</h2><p>No verified answers yet.</p></section>")
             continue
-        image = draw(stats, title, output.with_name(output.name + "-" + route + ".png"))
-        if route != "compact_transfer":
-            image = image.replace(
-                "Mini → Small", "Compressed Small" if route == "compact_native_control" else "Native-full policy"
-            )
+        label = {
+            "compact_transfer": "Mini → Small",
+            "compact_native_control": "Compressed Small",
+            "native_small": "Native-full policy",
+        }[route]
+        image = draw(stats, title, output.with_name(output.name + "-" + route + ".png"), mapped_label=label)
         output.with_name(output.name + "-" + route + ".svg").write_text(image)
         sections.append(
             f"<section><h2>{html.escape(title)}</h2><p>{len(group)} matched questions. Native controls use the full original prompt.</p>{image}</section>"
