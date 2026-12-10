@@ -1,0 +1,161 @@
+{
+  "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-official/candidates/aux17-mixed-tail1024/paired.jsonl",
+  "source_sha256": "e5fa92a950b28c3e3ea5065584de3966ea2573bce6f715fd744cdf20692c9ba8",
+  "n": 56,
+  "recipe_digest": "1b1dee999d78886322f922344b1de3ebb23c6eecbbdcfe8284f1a2bc7d59c10f",
+  "benchmarks": {
+    "longbench2_chat@off": [
+      {
+        "label": "LongBench v2",
+        "n": 11,
+        "documents": 11,
+        "arms": {
+          "small": {
+            "mean": 0.6363636363636364,
+            "ci95": [
+              0.36363636363636365,
+              0.9090909090909091
+            ],
+            "generated": 11,
+            "median_generated": 701.0,
+            "capped": 2
+          },
+          "mapped": {
+            "mean": 0.45454545454545453,
+            "ci95": [
+              0.18181818181818182,
+              0.7272727272727273
+            ],
+            "generated": 11,
+            "median_generated": 7.0,
+            "capped": 3
+          },
+          "big": {
+            "mean": 0.7272727272727273,
+            "ci95": [
+              0.45454545454545453,
+              1.0
+            ],
+            "generated": 11,
+            "median_generated": 667.0,
+            "capped": 3
+          }
+        },
+        "delta": {
+          "mean": -0.27272727272727276,
+          "ci95": [
+            -0.6363636363636364,
+            0.09090909090909094
+          ]
+        },
+        "median_prefix": 13217,
+        "prefix_range": [
+          10307,
+          16255
+        ],
+        "upper_edge": 16384
+      },
+      {
+        "label": "LongBench v2",
+        "n": 22,
+        "documents": 22,
+        "arms": {
+          "small": {
+            "mean": 0.5454545454545454,
+            "ci95": [
+              0.3181818181818182,
+              0.7727272727272727
+            ],
+            "generated": 22,
+            "median_generated": 1041.0,
+            "capped": 7
+          },
+          "mapped": {
+            "mean": 0.36363636363636365,
+            "ci95": [
+              0.18181818181818182,
+              0.5454545454545454
+            ],
+            "generated": 22,
+            "median_generated": 1164.0,
+            "capped": 7
+          },
+          "big": {
+            "mean": 0.5909090909090909,
+            "ci95": [
+              0.36363636363636365,
+              0.7727272727272727
+            ],
+            "generated": 22,
+            "median_generated": 1262.0,
+            "capped": 7
+          }
+        },
+        "delta": {
+          "mean": -0.2272727272727273,
+          "ci95": [
+            -0.4545454545454545,
+            0.0
+          ]
+        },
+        "median_prefix": 22539,
+        "prefix_range": [
+          16524,
+          29318
+        ],
+        "upper_edge": 32768
+      },
+      {
+        "label": "LongBench v2",
+        "n": 23,
+        "documents": 23,
+        "arms": {
+          "small": {
+            "mean": 0.5217391304347826,
+            "ci95": [
+              0.34782608695652173,
+              0.7391304347826086
+            ],
+            "generated": 23,
+            "median_generated": 1659.0,
+            "capped": 9
+          },
+          "mapped": {
+            "mean": 0.08695652173913043,
+            "ci95": [
+              0.0,
+              0.21739130434782608
+            ],
+            "generated": 23,
+            "median_generated": 2048.0,
+            "capped": 15
+          },
+          "big": {
+            "mean": 0.43478260869565216,
+            "ci95": [
+              0.25978260869565223,
+              0.6521739130434783
+            ],
+            "generated": 23,
+            "median_generated": 2048.0,
+            "capped": 12
+          }
+        },
+        "delta": {
+          "mean": -0.34782608695652173,
+          "ci95": [
+            -0.5652173913043478,
+            -0.17391304347826086
+          ]
+        },
+        "median_prefix": 43760,
+        "prefix_range": [
+          33203,
+          62895
+        ],
+        "upper_edge": 65536
+      }
+    ]
+  },
+  "aggregation": "powers-of-two prefix buckets; joint bootstrap over documents, 2000 draws; fixed questions, original budgets"
+}
