@@ -127,3 +127,24 @@ The compressed mapper uses 6,307,840 fitted coefficients across eight global vis
 A separate run fitted **keys and values jointly**. The loss measures both the probability Small's native attention assigns to each group of original tokens and the resulting attention output. Original suffix tokens and the attention sink keep their own probability. On six sampled queries per document, per native query head, the Mini-conditioned model's attention KL fell from 1.541 to 1.070, and normalized output error fell from 0.215 to 0.177. With the same training objective and only compressed Small features, KL was 1.130 and output error 0.175. With distilled Mini features the figures were 1.060 and 0.179. These are training-calibration measurements. The native compressed control and all three learned variants have separate development answer runs.
 
 Another ablation repeats the compact memory across the original token positions. This restores the multiplicity of each slot and the original distance from each suffix query. Native Small still reads the same fixed eighth of the older text. The training replay uses the exact log-sum-exp of Small's native positional biases within each repeated group. An explicit dense-attention equivalence test checks that this gives the same readout as repeating the keys and values. This candidate requires a separate end-to-end latency measurement because its cache is longer.
+
+### Generated answers on the independent 12-question panel
+
+The panel has four QuALITY, four RULER and four LongBench v2 questions, all separate from the official 100 per benchmark. Each arm uses the original generation budget. Native Mini and native Small both scored 0.833. The following scores come from Small generating complete answers from the indicated caches.
+
+| Prefix provided to Small | Mean question score |
+| --- | ---: |
+| Native Small on the fixed opening and eight tokens per 64, then the native suffix | 0.167 |
+| Same Small tokens plus the Mini-conditioned value correction | 0.333 |
+| Same Small tokens plus joint key/value attention distillation | 0.250 |
+| Same joint objective using only compact Small features | 0.250 |
+| Joint distillation using Mini vocabulary features | 0.250 |
+| Same joint Mini map, copying each slot across its original positions | 0.167 |
+| Mini plus the first 17 full Small blocks on the prefix, frozen mixed fit | 0.438 |
+| Mini plus the first 11 Small blocks, native-query key fit and refitted values | 0.458 |
+
+The value correction recovered one LongBench and one QuALITY answer over Small reading the same text. The joint mapper lowered held-out attention divergence and readout error, but lost one of those two gains. The full-position copy also lowered the observed answer score. Each comparison here has just twelve questions. [Individual scores, generations and truncations](figures/fixed-grid-development.html)
+
+On the first completed official benchmark, LongBench v2, native Mini answered 51 of 100 correctly, native Small 48, and the frozen Small17 transfer 25. The transfer lost 23 percentage points against native Small, with a paired 95% bootstrap interval of −32 to −14 points. It reached the generation cap on 48 answers, compared with 39 for native Small. [Official paired results](figures/official-hillclimb-current.html)
+
+Two further experiments hold token access explicit. The first gives Small the **same** native token budget using either contiguous beginning and ending spans or the final contiguous span of each 1,024-token block. Its paired control retains Small's native K/V on exactly those positions. The second learns a residual calibration from Mini and Small reading the same fixed opening of up to 256 tokens. It estimates an affine correction and a shrunk residual for token types observed in that opening, then applies the learned function to every remaining Mini position. Both candidates leave the original question and deterministic suffix with Small.
