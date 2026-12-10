@@ -6,6 +6,7 @@ from pathlib import Path
 
 import torch
 
+from kvt_vllm.inkling_grid_sharded import project_source_cpu_streamed
 from kvt_vllm.inkling_transfer import atomic_write, file_digest
 
 
@@ -35,6 +36,24 @@ def run(args):
             x, weight, expected = obj["x"], obj["projection"], obj["reference"]
             replay = torch.cat([x[i:i + 512] @ weight for i in range(0, len(x), 512)])
             assert torch.equal(replay, expected), "CPU runtime differs from saved reference"
+            raw = x.to(args.device)
+
+            class Source:
+                def __init__(self, value):
+                    self.raw = value
+
+                def ready(self, role, rank=0):
+                    assert role in {"source", "embeddings"}
+
+                def tensor(self, name):
+                    if name == "embeddings":
+                        return self.raw[:, 2048:].contiguous()
+                    _, rank, visit, state = name.split("/")
+                    assert visit == "5"
+                    column = int(rank) + 8 * (state == "cached_v")
+                    return self.raw[:, column * 128:(column + 1) * 128].contiguous()
+
+            streamed = project_source_cpu_streamed(Source(raw), weight)
             cells = {}
             for name, dtype, reduced in (("bf16-reduced", torch.bfloat16, True),
                                          ("bf16-no-reduction", torch.bfloat16, False),
@@ -46,7 +65,8 @@ def run(args):
                 cells[name] = compare(actual, expected)
                 torch.save(actual, args.output / f"{spec['file']}.{name}.pt")
             rows.append(dict(uid=obj["uid"], prefix_sha256=obj["prefix_sha256"], shape=list(x.shape),
-                             cpu_reference_exact=True, gpu_modes=cells))
+                             cpu_reference_exact=True, gpu_modes=cells,
+                             single_gpu_pinned_transport=compare(streamed, expected)))
             atomic_write(args.output / "summary.json", dict(complete=False, rows=rows))
         atomic_write(args.output / "summary.json", dict(complete=True, rows=rows,
                      source_manifest_sha256=file_digest(args.fixtures / "cpu-summary.json"),
