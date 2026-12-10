@@ -1,0 +1,34 @@
+{
+  "n": 4,
+  "development_only": true,
+  "selected": "mixed1024",
+  "scores": {
+    "QuALITY": {
+      "mini": 0.5,
+      "original64": 0.0,
+      "mixed64": 0.0,
+      "attention64": 0.5,
+      "mixed1024": 1.0,
+      "small": 0.5
+    },
+    "RULER": {
+      "mini": 1.0,
+      "original64": 0.125,
+      "mixed64": 0.75,
+      "attention64": 0.75,
+      "mixed1024": 0.75,
+      "small": 1.0
+    },
+    "All four": {
+      "mini": 0.75,
+      "original64": 0.0625,
+      "mixed64": 0.375,
+      "attention64": 0.625,
+      "mixed1024": 0.875,
+      "small": 0.75
+    }
+  },
+  "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-official/devscreen-final/paired-development.jsonl",
+  "source_sha256": "3ed84509caac7bf440e6e503bb3dfd2a74b80b6ad588bdd2db225cee37984d95",
+  "input_plan_sha256": "45505edd4ad574e47c65e5f9de161dc756f53dcfe7c2b7b860bb3963c4699104"
+}
