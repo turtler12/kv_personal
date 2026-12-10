@@ -176,7 +176,7 @@ def prepare_internal(root):
     }
     composite_recipe = None
     if config.get("aux_checkpoint"):
-        from kvt_vllm.inkling_official_auxiliary import recipe
+        from kvt_vllm.inkling_official_recipe import recipe
 
         composite_recipe = recipe(
             Path("/ridge"),
@@ -220,7 +220,7 @@ def preflight(root, config):
     if config.get("aux_temporal"):
         raise ValueError("temporal auxiliary requires a separately pinned and parity-validated official recipe")
     if config.get("aux_checkpoint"):
-        from kvt_vllm.inkling_official_auxiliary import recipe
+        from kvt_vllm.inkling_official_recipe import recipe
 
         if config.get("adapter") or config.get("attention_adapter"):
             raise ValueError("auxiliary must compose with a single folded base checkpoint")
