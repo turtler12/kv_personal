@@ -1,0 +1,54 @@
+# Why transfer was slower at 64K
+
+The exact Small17-assisted path is dominated by native Small prefix computation, not the mapper. The genuine Mini compact reference path additionally spends substantial time exporting features and moving the corrected cache. These are different recipes; the newer in-place route removes much of that transport, but its genuine-Mini GPU arithmetic has not passed the exact reference gate.
+
+All figures below come from three measured 65,536-token requests on DeepSeek's eight H100s, matched to native controls by the complete original token hash. The suffix is 1,024 document tokens plus the final boundary token. Native controls use tuned 16K chunks; the quality-bound Small service uses 2K chunks. Model startup is excluded. No new GPU work was run for this analysis.
+
+## Exact Small17-assisted recipe
+
+Recipe `1b1dee999d78886322f922344b1de3ebb23c6eecbbdcfe8284f1a2bc7d59c10f`: Mini6, Small completes blocks0–16 over the full64,511-token prefix and constructs global17 K/V, exact early states, mixed affine map, fixed1,024-token tail.
+
+Measured median: **2.227s transfer versus1.881s tuned native**, or0.845×. The actual median-total trial contains:
+
+| Sequential critical-path interval | Seconds |
+|---|---:|
+| Concurrent Small17 auxiliary and Mini6 | 1.629 |
+| Map, scatter and handoff combined | 0.075 |
+| Native opening | 0.142 |
+| Receiver suffix through first token | 0.330 |
+| Allocation and request setup | 0.051 |
+
+Mini's call takes0.779s and Small's1.623s inside the1.629s concurrent interval. Therefore **0.772–0.779s of their calls overlap**:47.6–48.0% of Small's call, and nearly all Mini's call. This is wall-call overlap, not a GPU utilization measurement. Summing the two calls would double-count that overlap. Small still contributes approximately0.844s beyond the entire Mini call.
+
+Deleting the whole75ms map/scatter/handoff interval leaves **2.152s** in that trial. A3× speedup requires **0.627s total**: another **1.525s, or70.9% of the remaining non-mapping time**, must disappear. Even the concurrent prefix phase alone exceeds the whole target budget by1.002s. Optimizing only the matrix multiplication cannot reach3×.
+
+The first trial has a1.966s map/handoff spike; it is retained, not silently discarded. Per-trial zero-bracket counterfactuals are2.070/2.152/1.957s, median2.070s. Subtracting unrelated medians would give a different answer. With an already-cached exact12-token opening, measured median is1.833s; zeroing its79ms map bracket still leaves1.753s, requiring another1.126s reduction to reach3×. That opening cache is a separate warm-template allowance.
+
+## Genuine Mini compact reference route
+
+Full160 V-only index `72412f99919bd610d1e2ad0d932de7076c72f04d131a27617b92747e1fe7f4a5`. Small processes8,068 deterministic compact prefix tokens; Mini processes every original prefix token through five local blocks and the sixth block's K/V projections, skipping its global attention output.
+
+Measured median: **2.400s versus1.885s native**. The median trial's critical path is:
+
+| Sequential interval | Seconds |
+|---|---:|
+| Concurrent compact Small and Mini feature capture | 1.130 |
+| Raw feature export to CPU | 0.449 |
+| CPU feature projection | 0.302 |
+| Pool, correction, copy and handoff | 0.338 |
+| Receiver through first token | 0.146 |
+| Input preparation, allocation and setup | 0.035 |
+
+The Small and Mini calls take1.053s and1.129s. Their overlap is1.052–1.053s, so **at least99.88% of Small's call is hidden behind Mini**. This does not establish that concurrent execution is faster than serial execution: both share the same GPUs. The separately measured direct compact-native control is0.404s for prefix plus suffix, illustrating the substantial serving/contended-path cost without proving its cause.
+
+Optimistically deleting **both** projection and the entire correction/transport bracket saves0.640s, leaving **1.760s** in the median trial. Reaching the0.628s budget still requires **1.132s, or64.3% of everything left**. Across all three trials, the zero-bracket median is1.742s. Copy/export and source delivery must improve alongside mapping.
+
+## Newer in-place route: measured but separate
+
+Actual genuine-Mini in-place GPU trials are2.816/1.236/1.176s. The median has a1.102s feature producer and only5.27ms maximum receiver-rank patch time. Deleting that final patch alone leaves approximately1.230s;3× still needs about0.602s additional reduction. The producer includes Mini capture, projection and publication, so the receipts do **not** isolate the full mapping cost or exact Small-prefill overlap. Rank wait/setup is not a native-prefill timer.
+
+This genuine GPU route matched2,240/2,304 target tensors on each short canary; it cannot inherit the CPU-reference quality result. The booked CPU-streamed projection trial tests the corrected arithmetic. The0.485s in-place CPU **distilled** route uses a vocabulary student and zero live Mini layers; its3.89× timing is not a speed claim for genuine Mini.
+
+The zero-bracket calculations hold all other measured intervals fixed and remove more than pure matrix arithmetic. They are optimistic diagnostic bounds, **not measured optimized runs**. Actual changes to concurrency, kernels or features require new paired timing and quality.
+
+Raw per-trial calculations, original hashes and source-file SHA-256 values: `/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-speed/bottleneck-analysis/bottlenecks.json`. Reproduce with adjacent `analysis.py`; it asserts exact prompt-set matching, phase closure within1ms, and overlap bounds. Existing plots: `docs/inkling/figures/fixed-tail-window2-speed.html` and `docs/inkling/figures/compact-grid-speed.html`.
