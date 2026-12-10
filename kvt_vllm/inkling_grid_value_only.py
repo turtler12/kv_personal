@@ -22,6 +22,7 @@ class ValueOnlyMap:
             "requires an identically zero key map",
         )
         self.value = value
+        self.zero = torch.zeros_like(value[:, 0])
 
     @torch.inference_mode()
     def apply(self, tokens, kv, head):
@@ -39,10 +40,10 @@ class ValueOnlyMap:
             "invalid correction geometry",
         )
         x = features(tokens, kv)
-        _require(bool(torch.isfinite(x).all()), "zero-product specialization requires finite inputs")
         out = kv.float().clone()
-        # Reference adds the zero GEMM result, canonicalizing negative zeros on
-        # non-opening keys. Simply leaving K unchanged would not be byte-identical.
-        out[head:, 0].add_(0.0)
+        # One zero dot product per row replaces 128 identical zero columns.
+        # Retain add-zero sign behavior and nonfinite propagation; simply leaving
+        # K unchanged would not reproduce the reference operation.
+        out[head:, 0] += (x[head:] @ self.zero)[:, None]
         out[head:, 1] += x[head:] @ self.value
         return out.bfloat16()

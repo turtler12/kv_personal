@@ -26,7 +26,7 @@ def test_value_specialization_preserves_every_output_bit(length, head, zero_sign
     assert torch.equal(actual[:head].view(torch.int16), kv[:head].view(torch.int16))
 
 
-def test_reject_nonzero_keys_and_nonfinite_inputs():
+def test_reject_nonzero_keys_and_preserve_nonfinite_propagation():
     key = torch.zeros(385, 128)
     value = torch.zeros_like(key)
     key[0, 0] = 1
@@ -36,5 +36,8 @@ def test_reject_nonzero_keys_and_nonfinite_inputs():
     mapper = ValueOnlyMap(key, value)
     tokens = torch.zeros(2, 128)
     tokens[0, 0] = float("inf")
-    with pytest.raises(ValueError):
-        mapper.apply(tokens, torch.zeros(2, 2, 128, dtype=torch.bfloat16), 0)
+    kv = torch.zeros(2, 2, 128, dtype=torch.bfloat16)
+    actual = mapper.apply(tokens, kv, 0)
+    expected = apply_weights(tokens, kv, 0, key, value)
+    assert torch.equal(torch.isnan(actual), torch.isnan(expected))
+    assert torch.equal(actual[1].view(torch.int16), expected[1].view(torch.int16))
