@@ -7,6 +7,11 @@ from base64 import b64encode
 from collections import Counter
 from pathlib import Path
 
+CANDIDATES = {
+    "aux17-mixed-tail1024": "17-layer Small-assisted transfer, fixed native tail",
+    "compact-value-quality100": "Mini value correction on a fixed compressed prefix",
+}
+
 ROLES = {"mini": "small", "small": "big", "transfer": "mapped"}
 
 PAGE = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inkling · Paired answers</title>
@@ -28,21 +33,32 @@ if(a.options!=null)detail(p,'Option scores',JSON.stringify(a.options,null,2));if
 function render(){let root=$('item');root.replaceChildren();$('back').disabled=cursor<=0;$('next').disabled=cursor+1>=view.length;
 if(!view.length){$('position').textContent='0 matches';root.append(el('p','','No questions match these filters.'));return}
 let r=view[cursor];$('position').textContent=(cursor+1)+' of '+view.length;let q=el('section','question');q.append(el('div','meta',r.uid+' · '+r.tokens.toLocaleString()+' input tokens'),el('h2','','Question'),el('div','q',r.question),el('div','gold','Reference answer: '+r.gold));
-if(r.flags.length)q.append(el('p','meta',r.flags.map(readable).join(' · ')));root.append(q);let deck=el('div','panels');Object.keys(names).forEach(k=>deck.append(panel(k,r.answers[k])));root.append(deck)}
+if(r.route)q.append(el('p','meta',readable(r.route)+' · '+r.receiver_tokens.toLocaleString()+' receiver tokens'));if(r.flags.length)q.append(el('p','meta',r.flags.map(readable).join(' · ')));root.append(q);let deck=el('div','panels');Object.keys(names).forEach(k=>deck.append(panel(k,r.answers[k])));root.append(deck)}
 function filter(){let t=$('task').value,f=$('flag').value,s=$('search').value.toLowerCase().trim();view=rows.filter(r=>(!t||r.dataset===t)&&(!f||r.flags.includes(f))&&(!s||(r.question+' '+r.uid).toLowerCase().includes(s)));cursor=0;render()}
-async function start(){let bytes=Uint8Array.from(atob($('data').textContent),c=>c.charCodeAt(0));rows=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());let tasks=[...new Set(rows.map(r=>r.dataset))].sort();options('task','All benchmarks',tasks);options('flag','All questions',[...new Set(rows.flatMap(r=>r.flags))].sort());$('status').textContent=rows.length.toLocaleString()+' scored questions across '+tasks.length+' benchmarks · frozen 17-layer Small-assisted transfer, fixed native tail';['task','flag','search'].forEach(x=>$(x).addEventListener('input',filter));$('next').onclick=()=>{cursor++;render()};$('back').onclick=()=>{cursor--;render()};filter()}start().catch(e=>{$('status').textContent='Could not open this snapshot: '+e.message});
+async function start(){let bytes=Uint8Array.from(atob($('data').textContent),c=>c.charCodeAt(0));rows=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());let tasks=[...new Set(rows.map(r=>r.dataset))].sort();options('task','All benchmarks',tasks);options('flag','All questions',[...new Set(rows.flatMap(r=>r.flags))].sort());$('status').textContent=rows.length.toLocaleString()+' scored questions across '+tasks.length+' benchmarks · ROUTE_TITLE';['task','flag','search'].forEach(x=>$(x).addEventListener('input',filter));$('next').onclick=()=>{cursor++;render()};$('back').onclick=()=>{cursor--;render()};filter()}start().catch(e=>{$('status').textContent='Could not open this snapshot: '+e.message});
 </script></html>"""
 
 
 def build(source, output):
     rows = []
     counts = Counter()
+    candidate = None
     for line in source.open():
         r = json.loads(line)
+        if candidate is None:
+            candidate = r["candidate_id"]
+        assert candidate in CANDIDATES and candidate == r["candidate_id"]
+        original = r["original_input_ids_sha256"]
+        transform = r.get("input_transformation")
+        receiver = original
+        if transform is not None:
+            assert transform["original_input_ids_sha256"] == original and transform["route"] == r["execution_route"]
+            assert r["answers"]["mapped"]["original_input_ids_sha256"] == original
+            receiver = transform["receiver_input_ids_sha256"]
         answers = {}
         for role, k in ROLES.items():
             a = r["answers"][k]
-            assert a["input_ids_sha256"] == r["original_input_ids_sha256"]
+            assert a["input_ids_sha256"] == (receiver if role == "transfer" else original)
             answers[role] = dict(
                 score=a["score"],
                 answer=a["answer_raw"],
@@ -53,7 +69,6 @@ def build(source, output):
                 prediction=a.get("prediction_index"),
             )
         dataset = r["dataset"].split("@", 1)[0]
-        assert r["candidate_id"] == "aux17-mixed-tail1024"
         rows.append(
             dict(
                 uid=r["uid"],
@@ -62,6 +77,8 @@ def build(source, output):
                 gold=r["gold"],
                 tokens=r["prompt_tokens"],
                 flags=r["flags"],
+                route=r.get("execution_route"),
+                receiver_tokens=transform["receiver_prompt_tokens"] if transform else None,
                 answers=answers,
             )
         )
@@ -72,7 +89,11 @@ def build(source, output):
     )
     output.parent.mkdir(parents=True, exist_ok=True)
     tmp = output.with_suffix(".html.tmp")
-    tmp.write_text(PAGE.replace("PAYLOAD", b64encode(packed).decode()))
+    tmp.write_text(
+        PAGE.replace("ROUTE_TITLE", CANDIDATES.get(candidate, "awaiting scored answers")).replace(
+            "PAYLOAD", b64encode(packed).decode()
+        )
+    )
     tmp.replace(output)
     return counts
 
