@@ -105,3 +105,58 @@ def test_deadline_cleanup_only_targets_owned_containers(monkeypatch):
     monkeypatch.setattr(window.subprocess, "run", lambda command, **kwargs: calls.append(command))
     window.stop_owned()
     assert calls == [[*window.DOCKER, "stop", "-t", "10", "owned1", "owned2"]]
+
+
+def test_realtext_reader_binds_capture_attempt_to_original_prompt(tmp_path):
+    from types import SimpleNamespace
+
+    import torch
+
+    from scripts.inkling_realtext_data import load_doc
+
+    uid, capture = "inkling-realtext-v3/fit/example", "inkling-realtext-v3/fit/example/capture/unique"
+    kv = dict(
+        uid=uid,
+        prompt_sha256="prompt",
+        prefix_length=2,
+        token_ids=torch.arange(3),
+        x=torch.zeros(2, 8704),
+        y=torch.zeros(3, 16, 1024),
+    )
+    q = dict(
+        uid=capture,
+        input_ids_sha256="prompt",
+        rank=0,
+        purpose="train",
+        all_query_heads=True,
+        visits={v: {} for v in range(5, 48, 6)},
+    )
+    torch.save(kv, tmp_path / "dense.pt")
+    folder = tmp_path / "queries" / "attempt"
+    folder.mkdir(parents=True)
+    torch.save(q, folder / "query.pt")
+    receipt = dict(
+        uid=uid,
+        split="fit",
+        queries=dict(
+            uid=capture,
+            original_uid=uid,
+            prompt_sha256="prompt",
+            directory="/result/query-shards/attempt",
+            ranks=[dict(rank=r, file="query.pt", sha256=file_digest(folder / "query.pt")) for r in range(8)],
+        ),
+    )
+    (tmp_path / "receipt.json").write_text(json.dumps(receipt))
+    doc = dict(
+        id=uid,
+        split="fit",
+        input_ids_sha256="prompt",
+        receipts=dict(file="receipt.json", sha256=file_digest(tmp_path / "receipt.json")),
+        dense=dict(file="dense.pt", sha256=file_digest(tmp_path / "dense.pt")),
+    )
+    args = SimpleNamespace(data=tmp_path, queries=tmp_path / "queries")
+    assert load_doc(args, doc, 0)[1]["uid"] == capture
+    q["input_ids_sha256"] = "different-prompt"
+    torch.save(q, folder / "query.pt")
+    with pytest.raises(AssertionError):
+        load_doc(args, doc, 0, verify=False)
