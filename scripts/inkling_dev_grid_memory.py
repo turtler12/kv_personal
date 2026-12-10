@@ -49,7 +49,10 @@ def compact_plan(original, tokenizer):
             prompt_sha256=digest([o["prompt_sha256"], a]),
             mapped_context_tokens=len(a) - h,
         )
-    compact["quality"]["ledger"]["items"] = [j["boundary"] for j in compact["items"]]
+    ledger = compact["quality"]["ledger"]
+    ledger["items"] = [j["boundary"] for j in compact["items"]]
+    if "ledger_sha256" in ledger:
+        ledger["ledger_sha256"] = digest({k: v for k, v in ledger.items() if k != "ledger_sha256"})
     return pilot.freeze_plan(compact)
 
 

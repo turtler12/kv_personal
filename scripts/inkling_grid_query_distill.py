@@ -6,6 +6,7 @@ from pathlib import Path
 
 import torch
 
+from kvt_vllm.inkling_grid_expand import grouped_position_bias
 from kvt_vllm.inkling_grid_projection_student import load_student
 from kvt_vllm.inkling_transfer import atomic_write, file_digest
 from scripts.inkling_grid_readout_fit import load, prepare
@@ -21,7 +22,7 @@ def grouped_mass(native, groups, slots):
     return out
 
 
-def example(root, doc, proj, checked, student, count, compact_only):
+def example(root, doc, proj, checked, student, count, compact_only, original_positions=False):
     dense, pos, groups, phi, source = prepare(root, doc, proj, checked, student)
     m, n, h = len(pos), dense["prefix_length"], dense["head_length"]
     assert m > h
@@ -47,6 +48,8 @@ def example(root, doc, proj, checked, student, count, compact_only):
             )
             q, bias, sinks, truth = query_data(record, shifted, ix)
             _, original_bias, _, _ = query_data(record, orig, ix)
+            if original_positions:
+                bias = grouped_position_bias(original_bias, groups, m)
             real = dense["y"][:, 2 * bank : 2 * bank + 2, 128 * rank : 128 * (rank + 1)].float()
             teacher, oracle = attention(q, real[:, 0], real[:, 1], original_bias, sinks)
             assert (oracle - truth).square().sum() / truth.square().sum().clamp_min(1e-6) < 0.006
@@ -109,7 +112,9 @@ def run(a):
     cal = []
     checked = set()
     for j, doc in enumerate(meta["docs"]):
-        example_data = example(a.data, doc, w["projection"], checked, st, a.queries, a.compact_only)
+        example_data = example(
+            a.data, doc, w["projection"], checked, st, a.queries, a.compact_only, a.original_positions
+        )
         (fit if doc["split"] == "fit" else cal).append(example_data)
         if (j + 1) % 16 == 0:
             print("prepared", j + 1, flush=True)
@@ -174,6 +179,7 @@ def run(a):
             initial_sha256=file_digest(a.initial / "index.json"),
             source_student_index_sha256=st_sha,
             compact_features_only=a.compact_only,
+            original_position_training=a.original_positions,
             weights_sha256=file_digest(a.output / "weights.pt"),
             training_manifest_sha256=file_digest(a.data / "manifest.json"),
             selected=selected,
@@ -197,6 +203,7 @@ if __name__ == "__main__":
         p.add_argument("--" + k, type=Path, required=True)
     p.add_argument("--projection-student", type=Path)
     p.add_argument("--compact-only", action="store_true")
+    p.add_argument("--original-positions", action="store_true")
     p.add_argument("--threads", type=int, default=24)
     p.add_argument("--epochs", type=int, default=3)
     p.add_argument("--queries", type=int, default=6)
