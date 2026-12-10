@@ -18,7 +18,7 @@ from scripts.inkling_official_dev_screen import checked_load
 from scripts.inkling_official_inventory import read, save, sha
 
 
-def compact_plan(original, tokenizer):
+def compact_plan(original, tokenizer, routes=None):
     pilot.check_plan(original)
     compact = copy.deepcopy(original)
     del compact["plan_sha256"]
@@ -29,6 +29,9 @@ def compact_plan(original, tokenizer):
     for j, orig in zip(compact["items"], original["items"], strict=True):
         b = j["boundary"]
         o = orig["boundary"]
+        if routes and routes[j["uid"]]["route"] == "native_small":
+            assert routes[j["uid"]]["original_input_ids_sha256"] == digest(o["input_ids"])
+            continue
         h = o["native_head_tokens"]
         n = orig["prefix_length"]
         ids = o["input_ids"]
@@ -51,6 +54,7 @@ def compact_plan(original, tokenizer):
         )
     ledger = compact["quality"]["ledger"]
     ledger["items"] = [j["boundary"] for j in compact["items"]]
+    ledger["n"] = len(ledger["items"])
     if "ledger_sha256" in ledger:
         ledger["ledger_sha256"] = digest({k: v for k, v in ledger.items() if k != "ledger_sha256"})
     return pilot.freeze_plan(compact)
@@ -70,10 +74,17 @@ def full_mini_projection(row, emb, projection, n):
 def run(a):
     torch.set_num_threads(a.threads)
     original, exp = read(a.plan), read(a.exports)
-    assert exp["complete"] and exp["plan_sha256"] == original["plan_sha256"]
-    p = compact_plan(original, Tokenizer.from_file(str(a.tokenizer)))
+    routes_file = getattr(a, "registered_routes", None)
+    routes = read(routes_file)["items"] if routes_file else None
+    source_job = read(a.capture_plan) if getattr(a, "capture_plan", None) else original
+    pilot.check_plan(source_job)
+    if source_job is not original:
+        assert source_job["parent_plan_sha256"] == original["plan_sha256"] and routes is not None
+        assert source_job["items"] == [j for j in original["items"] if routes[j["uid"]]["route"] != "native_small"]
+    assert exp["complete"] and exp["plan_sha256"] == source_job["plan_sha256"]
+    p = compact_plan(original, Tokenizer.from_file(str(a.tokenizer)), routes)
     rows = {r["uid"]: r for r in exp["records"]}
-    assert set(rows) == {j["uid"] for j in p["items"]}
+    assert set(rows) == {j["uid"] for j in source_job["items"]}
     weight = None
     if a.weights:
         m = read(a.weights / "index.json")
@@ -114,6 +125,9 @@ def run(a):
     out = dict(plan_sha256=p["plan_sha256"], mapper_digest=key, items={})
     for j in p["items"]:
         uid = j["uid"]
+        if routes and routes[uid]["route"] == "native_small":
+            out["items"][uid] = dict(route="native_small", original_input_ids_sha256=digest(j["boundary"]["input_ids"]))
+            continue
         r = rows[uid]
         aux = r["periodic_auxiliary"]
         assert r["input_ids_sha256"] == j["original_input_ids_sha256"]
@@ -194,13 +208,16 @@ def run(a):
         )
         save(a.output / label / "mapping.json", out)
         print(uid, n, m, flush=True)
-    save(a.output / "mapping-complete.json", dict(n=len(rows), variants=[label]))
+    save(a.output / label / "mapping.json", out)
+    save(a.output / "mapping-complete.json", dict(n=len(out["items"]), transfers=len(rows), variants=[label]))
 
 
 if __name__ == "__main__":
     arg = argparse.ArgumentParser(description=__doc__)
     for name in ("plan", "exports", "output", "tokenizer", "weights"):
         arg.add_argument("--" + name, type=Path, required=name != "weights")
+    arg.add_argument("--registered-routes", type=Path)
+    arg.add_argument("--capture-plan", type=Path)
     arg.add_argument("--projection-student", type=Path)
     arg.add_argument("--threads", type=int, default=8)
     run(arg.parse_args())

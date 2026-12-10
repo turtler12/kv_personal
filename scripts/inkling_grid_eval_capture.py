@@ -2,6 +2,7 @@
 
 import argparse
 import os
+import time
 import uuid
 from contextlib import ExitStack
 from pathlib import Path
@@ -53,10 +54,15 @@ def run(a):
         if receipt.exists()
         else dict(**contract, records=[], complete=False, mini=mini.metadata, small=small.metadata)
     )
-    assert all(history[k] == v for k, v in contract.items()) and not history["complete"]
+    assert all(history[k] == v for k, v in contract.items())
+    if history["complete"]:
+        assert [row["uid"] for row in history["records"]] == [j["uid"] for j in plan["items"]]
+        return
     seen = {r["uid"]: r for r in history["records"]}
     try:
         for j in plan["items"]:
+            if getattr(a, "stop_at", None) and time.time() >= a.stop_at:
+                break
             uid = j["uid"]
             ids = j["boundary"]["input_ids"]
             n = j["prefix_length"]
@@ -93,9 +99,8 @@ def run(a):
                 ]
                 cols.append(arena.tensor("embeddings").flatten(1))
                 assert all(len(t) == n for t in cols)
-                z = torch.cat(
-                    [torch.cat([t[i : i + 512].cpu() for t in cols], 1) @ projection for i in range(0, n, 512)]
-                )
+                cols = [t.cpu() for t in cols]
+                z = torch.cat([torch.cat([t[i : i + 512] for t in cols], 1) @ projection for i in range(0, n, 512)])
             file = folder / "mini-projected.pt"
             atomic_write(
                 file,
@@ -123,7 +128,7 @@ def run(a):
             atomic_write(receipt, history)
             print(uid, n, len(pos), flush=True)
         history["complete"] = len(history["records"]) == len(plan["items"])
-        assert history["complete"]
+        assert history["complete"] or getattr(a, "stop_at", None) and time.time() >= a.stop_at
         atomic_write(receipt, history)
     finally:
         POOL.clear()
@@ -135,5 +140,6 @@ if __name__ == "__main__":
         p.add_argument("--" + key, type=Path, required=True)
     for key in ("small-port", "mini-port"):
         p.add_argument("--" + key, type=int, required=True)
+    p.add_argument("--stop-at", type=float)
     p.add_argument("--threads", type=int, default=8)
     run(p.parse_args())
