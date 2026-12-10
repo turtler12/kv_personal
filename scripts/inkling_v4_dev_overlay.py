@@ -44,7 +44,7 @@ def run(a):
     torch.set_num_threads(a.threads)
     plan, exports = read(a.plan), read(a.exports)
     pilot.check_plan(plan)
-    assert exports["complete"] and len(plan["items"]) == 12
+    assert exports["complete"] and len(plan["items"]) == a.expected_count
     assert read(a.inputs / "plan.json") == plan
     prior = read(a.inputs / "mapping.json")
     assert prior["plan_sha256"] == plan["plan_sha256"]
@@ -111,7 +111,7 @@ def run(a):
         folder / "complete.json",
         dict(
             complete=True,
-            n=12,
+            n=len(plan["items"]),
             variant=a.label,
             mapping_sha256=sha(folder / "mapping.json"),
             plan_sha256=plan["plan_sha256"],
@@ -130,4 +130,5 @@ if __name__ == "__main__":
     p.add_argument("--kind", choices=MODULES, required=True)
     p.add_argument("--label", required=True)
     p.add_argument("--threads", type=int, default=32)
+    p.add_argument("--expected-count", type=int, choices=(4, 12), default=12)
     run(p.parse_args())
