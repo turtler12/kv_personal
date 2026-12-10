@@ -4,9 +4,9 @@ The session runs from 08:44 to 17:44 UTC on two eight-H100 hosts. Success requir
 
 ## What a request does
 
-Mini reads every prefix position. A mapper supplies all 48 logical Small visits with keys, values and the four required convolution states. Small reads a fixed opening, a fixed document tail, and the question, then generates the response. Chat uses a 12-token opening. Likelihood tasks follow their frozen prompt boundaries. Every stage retains original token positions. The serving path uses no content selector or teacher prefix computation.
+Mini reads every prefix position. A mapper supplies all 48 logical Small visits with keys, values and the four required convolution states. Small reads a fixed opening, a fixed document tail, and the question, then generates the response. Chat uses a 12-token opening. Likelihood tasks follow their frozen prompt boundaries. Every stage retains original token positions. The initial serving path uses Mini for prefix computation. The subsequent auxiliary experiments add a fixed number of native Small layers at every position. All arms use deterministic position boundaries.
 
-Both models execute five 1,024-token local-attention visits followed by one global visit, eight times. Local K/V needs only the last window. The eight global K/V banks retain every prefix position. Small's query heads share eight KV heads of width 128. The early-donor experiments use the first six or twelve logical Mini visits, exposing one or two global donor representations respectively. Inputs and teachers come from the pinned BF16 models.
+Both models execute five 1,024-token local-attention visits followed by one global visit, eight times. Local K/V needs only the last window. The eight global K/V banks retain every prefix position. Small's query heads share eight KV heads of width 128. The early-donor experiments use the first six or twelve logical Mini visits, exposing one or two global donor representations respectively. The released checkpoints use mixed precision. For example, Small’s checkpoint declares NVFP4 and MXFP8 expert groups. The serving path uses BF16 attention/cache tensors. Both native and transfer arms pin the same model revisions.
 
 ## Experiments and interpretation
 
@@ -25,3 +25,22 @@ python3 scripts/inkling_overnight_evaluate.py --run /Users/medha/Desktop/yc/inkl
 ```
 
 The frozen 1,300-row panel is in `../inkling-results/2026-12-10/hillclimb-official/suite/membership.json`, relative to the repository root. Historical answer triples are in `../inkling-results/2026-12-10/hillclimb-official/frozen/baseline/paired.jsonl`. The baseline used a 1,024-token tail. It achieved 57.4% macro against 81.5% native Small on those 11 tasks, with particularly large gaps on MRCR and RULER.
+
+### First-hour findings
+
+Replacing the global keys alone or the global values alone failed on all three diagnostic questions. Replacing both across all eight global visits recovered all three native answers exactly, token for token. This motivated a joint map and an early native Small computation for each prefix position. That auxiliary is part of the candidate's serving cost. It reads every position for a fixed number of layers.
+
+| Prefix computation | Correct on 12 retrieval development questions |
+| --- | ---: |
+| Native Mini and native Small, separately | 12 each |
+| Mini only, with the fitted ridge or the causal attention-distilled map | 0 |
+| Small through global K/V construction at visit 5, plus Mini6 | 3 |
+| Small through global K/V construction at visit 11, plus Mini6 | 7 |
+| Same visit 11 with exact early local and convolution states | 9 |
+| Visit 17 with exact early states | 11 |
+
+Visits in this table are zero-based. At visit 17, Small runs 17 complete blocks, then constructs the third global K/V bank. Mini supplies the other inputs, and the adapter predicts five later global banks. The one missed item was a binding question. At visit 11 the three missed items were two-hop questions. These twelve are separate from the official questions.
+
+The first measured Mini6-only route took 0.888 s at 64K with an eight-token document tail, compared with 1.881 s for the fastest measured native Small on the same three inputs. The Small auxiliary alone, through visit 11, took 0.546 s at that length. The measured 2.12× speedup and 11/12 development score belong to different configurations.
+
+The training-only query replay also found a specific failure. For the strongest native evidence-seeking query/head per training question, median attention mass near the correct fact was 98.46% with native keys and 6.74% with mapped Mini12 keys. This is a retrospective maximum over native heads. True native kernel readouts agreed with the full attention replay on the 32 checked cells, with maximum relative squared error below 0.000001.

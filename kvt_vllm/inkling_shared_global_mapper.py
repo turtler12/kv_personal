@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+from contextlib import contextmanager
 from pathlib import Path
 
 import torch
@@ -76,12 +77,33 @@ def resident_class(checkpoint, provenance, *, device):
         raise
 
 
+@contextmanager
+def delay_publication(arena, request_id):
+    """Release rank receipts only after the entire corrected cache is synchronized."""
+    original, pending = arena.publish, []
+
+    def hold(role, rank, rid):
+        assert role == "target" and rid == request_id
+        pending.append((role, rank, rid))
+
+    arena.publish = hold
+    try:
+        yield
+    finally:
+        arena.publish = original
+    assert sorted(rank for _, rank, _ in pending) == list(range(arena.config["target"]["identity"]["world"]))
+    for record in pending:
+        original(*record)
+
+
 class FastMapper(depth.DepthMapper):
     @torch.inference_mode()
     def run_head(self, request_id, heads, head_length):
-        # This synchronous client owns the arenas. The caller issues /quality or /generate
-        # only after the corrected payload is complete on every receiver device.
-        result = super().run_head(request_id, heads, head_length)
+        with delay_publication(self.arena, request_id):
+            result = super().run_head(request_id, heads, head_length)
+            return self.correct(result, head_length)
+
+    def correct(self, result, head_length):
         arena, device = self.arena, self.resident.device
         spec = self.resident.index["global_residual"]
         visits = [5] if self.depth == 6 else [5, 11]

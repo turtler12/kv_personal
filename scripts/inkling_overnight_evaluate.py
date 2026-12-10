@@ -47,6 +47,39 @@ def sha(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def canonical(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), default=str).encode()).hexdigest()
+
+
+def composite(run, entry):
+    expected = entry["fixed_policy"].get("auxiliary_recipe")
+    if expected:
+        body = {k: v for k, v in expected.items() if k != "recipe_digest"}
+        expect(
+            expected["recipe_digest"] == canonical(body) == entry["recipe_digest"], "invalid composite recipe digest"
+        )
+        expect(
+            expected["base_mapper_digest"] == entry["mapper_digest"]
+            and expected["base_index_sha256"] == entry["checkpoint_sha256"],
+            "composite base differs",
+        )
+        aux_file = run / entry["auxiliary_index"]
+        aux = read(aux_file)
+        expect(
+            sha(aux_file) == expected["auxiliary_index_sha256"]
+            and aux["selected"]["sha256"] == expected["auxiliary_weight_sha256"]
+            and aux["exact_global_visit"] == expected["auxiliary_anchor_visit"],
+            "composite auxiliary differs",
+        )
+        expect(
+            expected["selector"] is False and expected["document_tail"] == entry["fixed_policy"]["document_tail"],
+            "composite selector or fixed tail differs",
+        )
+    else:
+        expect(entry.get("recipe_digest", entry["mapper_digest"]) == entry["mapper_digest"], "unregistered composition")
+    return expected
+
+
 def receipts(ranks):
     expect(len(ranks) == 8 and {r["rank"] for r in ranks} == set(range(8)), "incomplete TP8 load")
     for r in ranks:
@@ -59,6 +92,7 @@ def receipts(ranks):
 
 
 def scores(run, entry):
+    composition = composite(run, entry)
     membership = read(run / entry["membership"])
     counts = Counter(x["dataset"] for x in membership.values())
     expect(counts == {t + "@off": 100 for t in TASKS}, "membership must contain 100 questions for all 13 tasks")
@@ -100,6 +134,21 @@ def scores(run, entry):
                         "generation evidence disagrees",
                     )
             mapped = arms["mapped"]
+            recipe_digest = entry.get("recipe_digest", entry["mapper_digest"])
+            expect(r.get("recipe_digest", r["mapper_digest"]) == recipe_digest, "unmatched answer recipe")
+            if composition:
+                mr = r["mapping_receipt"]
+                expect(
+                    mr["recipe"] == composition
+                    and mr["translation"]["recipe_digest"] == recipe_digest
+                    and mr["translation"]["mapper_sha256"] == entry["mapper_digest"],
+                    "unmatched physical answer composition",
+                )
+                expect(
+                    r["actual_auxiliary_prefix_tokens"] == r["actual_translated_prefix_tokens"]
+                    and r["auxiliary_native_completed_blocks"] == composition["auxiliary_anchor_visit"],
+                    "unmatched actual auxiliary execution",
+                )
             if mapped.get("options"):
                 choices = mapped["choice_receipts"]
                 expect(len(choices) == len(mapped["options"]), "missing choice receipts")
@@ -131,8 +180,9 @@ def scores(run, entry):
     return dict(tasks=result, macro={k: statistics.mean(s[k] for s in result.values()) for k in ARMS})
 
 
-def timing(run, entry):
-    root = run / entry["latency_dir"]
+def timing_observations(run, entry, source):
+    composition = composite(run, entry)
+    root = run / source["latency_dir"]
     deploy = read(root / "deployment.json")
     expect(
         deploy["mapper_index_sha256"] == entry["checkpoint_sha256"]
@@ -140,18 +190,30 @@ def timing(run, entry):
         and deploy["startup_excluded"],
         "wrong timing checkpoint or clock boundary",
     )
+    expect(deploy.get("composite_recipe") == composition, "profiling a different composite")
     rx = deploy["small"]
     expect(rx["settings"]["enable_prefix_caching"] is False, "receiver reused a prefix")
-    plan = read(run / entry["latency_plan"])
-    jobs = {j["uid"]: j for j in plan["items"]}
+    plan = read(run / source["latency_plan"])
+    expect(
+        canonical({k: v for k, v in plan.items() if k != "plan_sha256"}) == plan["plan_sha256"], "timing plan changed"
+    )
+    jobs = {(j["uid"], len(j["boundary"]["input_ids"]) - j["prefix_length"]): j for j in plan["items"]}
+    expect(len(jobs) == len(plan["items"]), "duplicate timing job at fixed suffix")
+    declared = plan.get("repair_policy", {}).get("document_tail_tokens", plan.get("fixed_document_tail"))
+    tails = declared if isinstance(declared, list) else [declared]
+    tail = entry["fixed_policy"]["document_tail"]
+    expect(tail in tails, "timing did not include declared tail")
+    leave_final = plan.get("repair_policy", {}).get("original_last_token_native", False)
     by_length = defaultdict(dict)
     for r in read(root / "summary.json")["records"]:
         if r["arm"] != "mapped":
             continue
-        j = jobs[r["uid"]]
-        policy = entry["fixed_policy"]
-        timed_tail = plan.get("repair_policy", {}).get("document_tail_tokens", plan.get("fixed_document_tail"))
-        expect(timed_tail == policy["document_tail"], "timing uses different fixed tail")
+        j = jobs[r["uid"], r["native_tail_tokens"]]
+        if len(tails) > 1 and r["native_tail_tokens"] != tail + int(leave_final):
+            continue
+        if leave_final:
+            expect(r["native_tail_tokens"] == tail + 1, "timed suffix differs from policy")
+        expect(not r.get("diagnostic_only"), "profiling run cannot establish speed")
         ids = j["boundary"]["input_ids"]
         h = j["boundary"]["input_ids_sha256"]
         n = len(ids)
@@ -180,10 +242,39 @@ def timing(run, entry):
             ),
             "donor did not execute declared depth",
         )
+        if composition:
+            from kvt_vllm.inkling_official_auxiliary import check_capture
+
+            expect(r["recipe_digest"] == composition["recipe_digest"], "timing used a different composition")
+            aux = tr["auxiliary"]
+            expect(
+                aux["checkpoint_index_sha256"] == composition["auxiliary_index_sha256"]
+                and aux["exact_global_visit"] == composition["auxiliary_anchor_visit"]
+                and aux["exact_early_state_tensors"]
+                == (8 * 6 * composition["auxiliary_anchor_visit"] if composition["auxiliary_capture_early"] else 0)
+                and aux["dtype"] == composition["auxiliary_weight_dtype"],
+                "timed different auxiliary overlay",
+            )
+            check_capture(
+                r["auxiliary_capture"], j, composition["auxiliary_anchor_visit"], composition["auxiliary_capture_early"]
+            )
         receipts(term["load_receipts"])
         wall = r["client_ttft_ms"] / 1000
         expect(wall > 0 and len(r["token_ids"]) == 1, "missing end-to-end first token")
         by_length[n].setdefault(h, []).append(wall)
+    return by_length, rx["identity"]["model_revision"]
+
+
+def timing(run, entry):
+    by_length = defaultdict(lambda: defaultdict(list))
+    revision = None
+    for source in entry.get("timings", [entry]):
+        observed, seen_revision = timing_observations(run, entry, source)
+        expect(revision in (None, seen_revision), "mixed receiver revisions")
+        revision = seen_revision
+        for n, data in observed.items():
+            for h, values in data.items():
+                by_length[n][h].extend(values)
     controls = []
     for loc in entry["native_dirs"]:
         d = run / loc
@@ -192,7 +283,7 @@ def timing(run, entry):
             summary["role"] == "small"
             and summary["tp"] == 8
             and summary["prefix_caching"] is False
-            and summary["identity"]["model_revision"] == rx["identity"]["model_revision"],
+            and summary["identity"]["model_revision"] == revision,
             "unmatched native control",
         )
         values = defaultdict(list)
@@ -231,10 +322,8 @@ def evaluate(run):
             entry = read(path)
             expect(sha(run / entry["index"]) == entry["checkpoint_sha256"], "index digest mismatch")
             index = read(run / entry["index"])
-            canonical = hashlib.sha256(
-                json.dumps(index, sort_keys=True, separators=(",", ":"), default=str).encode()
-            ).hexdigest()
-            expect(entry["mapper_digest"] == canonical, "canonical digest disagrees with index")
+            expect(entry["mapper_digest"] == canonical(index), "canonical digest disagrees with index")
+            composite(run, entry)
             expect(entry["fixed_policy"]["selector"] is False, "selector present")
         except (OSError, ValueError, KeyError, TypeError) as error:
             item["errors"]["registration"] = str(error)

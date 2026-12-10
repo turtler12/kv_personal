@@ -143,6 +143,21 @@ def dense_capture(path, a, teacher, job):
 def swap_kind(visit, group, which):
     if which == "native_all":
         return True
+    subsets = {
+        "native_first_global": GLOBAL[:1],
+        "native_second_global": GLOBAL[1:2],
+        "native_third_global": GLOBAL[2:3],
+        "native_lookup_pair": GLOBAL[1:3],
+        "native_first_two_global": GLOBAL[:2],
+        "native_first_four_global": GLOBAL[:4],
+        "native_last_four_global": GLOBAL[4:],
+        "native_alternating_global": GLOBAL[::2],
+        "native_global_halfway": GLOBAL,
+        "native_global_quarter": GLOBAL,
+        "native_global_threequarters": GLOBAL,
+    }
+    if which in subsets:
+        return visit in subsets[which] and group in {"cached_k", "cached_v"}
     if which == "native_local":
         return visit not in GLOBAL and group in {"cached_k", "cached_v"}
     if which == "native_conv":
@@ -175,7 +190,15 @@ def hybrid(out, translated, teacher, arm, tag):
                     dst = out.tensor(f"target/{rank}/{visit}/{group}")
                     src = teacher.tensor(f"source/{rank}/{visit}/{group}")
                     assert dst.shape == src.shape and dst.dtype == src.dtype
-                    dst.copy_(src)
+                    weight = {
+                        "native_global_halfway": 0.5,
+                        "native_global_quarter": 0.25,
+                        "native_global_threequarters": 0.75,
+                    }.get(arm)
+                    if weight is None:
+                        dst.copy_(src)
+                    else:
+                        dst.copy_(torch.lerp(dst.float(), src.float(), weight))
                     swapped += 1
         torch.cuda.synchronize(out.local_buffer(f"target/{rank}").device)
         out.publish("target", rank, tag)

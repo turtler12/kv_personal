@@ -53,3 +53,57 @@ def test_evaluator_rejects_partial_work_and_duplicate_rank(tmp_path):
     rank = dict(rank=0, prefill_complete=True, native_tokens_observed=4, native_tokens_expected=4, prefix_length=16)
     with pytest.raises(ValueError, match="incomplete TP8"):
         receipts([rank] * 8)
+
+
+def test_temporal_encoder_uses_exact_bounded_causal_history():
+    from scripts.inkling_temporal_global import TemporalGlobal
+
+    torch.manual_seed(112)
+    m = TemporalGlobal(8, 5, torch.zeros(8), torch.ones(8), torch.ones(8, 8, 2))
+    x = torch.randn(73, 8)
+    full = m.encode(x)
+    torch.testing.assert_close(full[40:60], m.encode(x[19:60])[21:])
+    changed = x.clone()
+    changed[60:] += 500
+    torch.testing.assert_close(full[:60], m.encode(changed)[:60])
+
+
+def test_postcorrection_publication_is_atomic_for_consumers():
+    from types import SimpleNamespace
+
+    from kvt_vllm.inkling_shared_global_mapper import delay_publication
+
+    seen = []
+    arena = SimpleNamespace(config={"target": {"identity": {"world": 2}}}, publish=lambda *args: seen.append(args))
+    with pytest.raises(ValueError, match="failure"), delay_publication(arena, "r"):
+        arena.publish("target", 0, "r")
+        raise ValueError("failure")
+    assert not seen
+    with delay_publication(arena, "r"):
+        for rank in range(2):
+            arena.publish("target", rank, "r")
+        assert not seen
+    assert seen == [("target", 0, "r"), ("target", 1, "r")]
+
+
+def test_measured_suffix_remains_exact_under_prefix_perturbation():
+    import math
+
+    from scripts.inkling_query_grounded_fit import attention
+    from scripts.inkling_student_readout import combined
+
+    torch.manual_seed(121)
+    n, lo, end, d = 35, 3, 28, 8
+    q = torch.randn(4, 3, d)
+    y = torch.randn(n, 2, d)
+    b = torch.randn(4, 3, n)
+    sink = torch.randn(4, 3)
+    _, expected = attention(q, y[:, 0], y[:, 1], b, sink)
+    lse = (torch.einsum("qhd,td->qht", q, y[:, 0]) / math.sqrt(d) + b).logsumexp(-1)
+    student = dict(lse=lse, sinks=sink, target=expected)
+    delta = y[:end].clone()
+    delta[lo:end] += torch.randn_like(delta[lo:end]) * 0.15
+    _, combined_out = combined(student, slice(None), y[:end], delta, b, q, lo, end)
+    perturbed = torch.cat([y[:lo], delta[lo:end], y[end:]])
+    _, fresh = attention(q, perturbed[:, 0], perturbed[:, 1], b, sink)
+    torch.testing.assert_close(combined_out, fresh, atol=1e-6, rtol=1e-5)
