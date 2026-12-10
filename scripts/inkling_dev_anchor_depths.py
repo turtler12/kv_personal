@@ -73,7 +73,7 @@ def run(a):
     torch.set_num_threads(a.threads)
     plan = read(a.donor / "plan.json")
     proof = read(a.exports)
-    assert proof["complete"] and read(a.donor / "mapping-complete.json")["n"] == 4
+    assert proof["complete"] and read(a.donor / "mapping-complete.json")["n"] == len(plan["items"]) > 0
     base = read(a.donor / "base6/mapping.json")
     rows = {r["uid"]: r for r in proof["records"]}
     a.output.mkdir(parents=True, exist_ok=False)
@@ -139,7 +139,7 @@ def run(a):
                 save(a.output / name / "mapping.json", maps[name])
             print(anchor, uid, flush=True)
         variants.extend(names)
-    save(a.output / "mapping-complete.json", dict(n=4, variants=variants))
+    save(a.output / "mapping-complete.json", dict(n=len(plan["items"]), variants=variants))
 
 
 if __name__ == "__main__":

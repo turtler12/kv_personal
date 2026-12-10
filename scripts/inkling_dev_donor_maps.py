@@ -10,6 +10,7 @@ from kvt_vllm import inkling_associative_mapper as assoc
 from kvt_vllm.inkling_lexical_mapper import LexicalWeights, apply_lexical
 from kvt_vllm.inkling_map import _tensor_digest, save_translated, translate
 from kvt_vllm.inkling_official_auxiliary import DiskArena
+from kvt_vllm.inkling_pilot import check_plan
 from kvt_vllm.inkling_transfer import digest
 from scripts.inkling_associative_global import AssociativeGlobal
 from scripts.inkling_official_dev_screen import checked_load
@@ -34,24 +35,29 @@ def run(a):
     torch.set_num_threads(a.threads)
     plan = read(a.plan)
     exports = read(a.exports)
+    check_plan(plan)
+    assert exports["plan_sha256"] == plan["plan_sha256"]
     assert exports["complete"] and exports["source_visit_limit"] == 48
     records = {d["uid"]: d for d in exports["records"]}
-    assert set(records) == {j["uid"] for j in plan["items"]} and len(records) == 4
+    assert set(records) == {j["uid"] for j in plan["items"]} and len(records) == len(plan["items"]) > 0
     check = read(a.base / "index.json")
     base_hash = sha(a.base / "index.json")
     assert check["source_visit_limit"] == 6 and check["complete"]
-    lexical = LexicalWeights(a.lexical, "cpu", base_hash)
-    am = read(a.associative / "complete.json")
-    assert (
-        am["recipe"]["base_sha256"] == base_hash
-        and am["recipe"]["depth"] == 6
-        and sha(a.associative / "weights.pt") == am["sha256"]
-    )
-    obj = torch.load(a.associative / "weights.pt", weights_only=True, mmap=True)
-    st = obj["state"]
-    mem = AssociativeGlobal(len(st["loc"]), obj["recipe"]["width"], st["loc"], st["inv"], st["scale"])
-    mem.load_state_dict(st)
-    mem.eval()
+    if a.base_only:
+        lexical, am = None, {}
+    else:
+        lexical = LexicalWeights(a.lexical, "cpu", base_hash)
+        am = read(a.associative / "complete.json")
+        assert (
+            am["recipe"]["base_sha256"] == base_hash
+            and am["recipe"]["depth"] == 6
+            and sha(a.associative / "weights.pt") == am["sha256"]
+        )
+        obj = torch.load(a.associative / "weights.pt", weights_only=True, mmap=True)
+        st = obj["state"]
+        mem = AssociativeGlobal(len(st["loc"]), obj["recipe"]["width"], st["loc"], st["inv"], st["scale"])
+        mem.load_state_dict(st)
+        mem.eval()
     specs = {
         name: dict(
             base_index_sha256=base_hash,
@@ -73,12 +79,16 @@ def run(a):
                 "full-history6",
                 {
                     "correction": "associative",
-                    "weights_sha256": am["sha256"],
+                    "weights_sha256": am.get("sha256"),
                     "runtime_sha256": sha(Path(assoc.__file__)),
                 },
             ),
-            ("lexical6", {"correction": "receiver-vocabulary", "lexical_sha256": lexical.index_sha256}),
+            (
+                "lexical6",
+                {"correction": "receiver-vocabulary", "lexical_sha256": lexical.index_sha256 if lexical else None},
+            ),
         ]
+        if not a.base_only or name == "base6"
     }
     a.output.mkdir(parents=True, exist_ok=False)
     save(a.output / "plan.json", plan)
@@ -118,12 +128,16 @@ def run(a):
                 output_device="cpu",
             )
             arena = DonorArena(targets, emb, groups["source"])
-            frozen = {
-                (rank, v, s): arena.tensor(f"target/{rank}/{v}/{s}").clone()
-                for rank in range(8)
-                for v in range(5, 48, 6)
-                for s in ("cached_k", "cached_v")
-            }
+            frozen = (
+                {}
+                if a.base_only
+                else {
+                    (rank, v, s): arena.tensor(f"target/{rank}/{v}/{s}").clone()
+                    for rank in range(8)
+                    for v in range(5, 48, 6)
+                    for s in ("cached_k", "cached_v")
+                }
+            )
             for name, conf in specs.items():
                 if name != "base6":
                     for (rank, v, s), t in frozen.items():
@@ -152,12 +166,13 @@ def run(a):
                 )
                 save(a.output / name / "mapping.json", maps[name])
             print("mapped", j["uid"], flush=True)
-    save(a.output / "mapping-complete.json", dict(n=4, variants=list(specs)))
+    save(a.output / "mapping-complete.json", dict(n=len(records), variants=list(specs)))
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("plan", "exports", "base", "associative", "lexical", "output"):
-        p.add_argument("--" + key, type=Path, required=True)
+        p.add_argument("--" + key, type=Path, required=key not in {"associative", "lexical"})
+    p.add_argument("--base-only", action="store_true")
     p.add_argument("--threads", type=int, default=32)
     run(p.parse_args())

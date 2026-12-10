@@ -7,6 +7,7 @@ shape. Every transferred position uses the same learned per-head parameters.
 """
 
 import argparse
+import copy
 import math
 from pathlib import Path
 
@@ -94,7 +95,9 @@ def observations(native, truth, mapped, head, end, temperatures, queries):
 
 
 def measure(a, idx, weights):
-    docs = read(a.data / "manifest.json")["docs"]
+    manifest = read(a.data / "manifest.json")
+    assert manifest["complete"]
+    docs = manifest["docs"]
     splits = layout(docs)
     anchor = idx["exact_global_visit"]
     first = (anchor + 1) // 6
@@ -107,19 +110,30 @@ def measure(a, idx, weights):
     w, b = weights["W"].bfloat16(), weights["bias"].bfloat16()
     for doc in docs:
         split = splits[doc["id"]]
-        receipt = read(a.data / (Path(doc["file"]).stem + ".receipts.json"))
-        kv = load_shard(a.data, receipt["dense"])
+        receipt_path = a.data / (Path(doc["file"]).stem + ".receipts.json")
+        if "receipts" in doc:
+            assert (
+                file_digest(receipt_path) == doc["receipts"]["sha256"] and doc["receipts"]["file"] == receipt_path.name
+            )
+        receipt = read(receipt_path)
+        kv = load_shard(a.data, doc["dense"] if "dense" in doc else receipt["dense"])
         end, h = kv["prefix_length"], kv["head_length"]
         assert kv["uid"] == doc["id"] == receipt["uid"] and 0 < h < end
         x = features(kv["x"], kv["y"][:end], anchor)
         pred = torch.cat([x[i : i + 512] @ w + b for i in range(0, end, 512)]).reshape(end, -1, 1024)
         qr = receipt["queries"]
         assert kv["prompt_sha256"] == qr["prompt_sha256"] and {r["rank"] for r in qr["ranks"]} == set(range(8))
+        if "split" in doc:
+            assert qr["original_uid"] == doc["id"] and qr["uid"].startswith(doc["id"] + "/capture/")
+            assert receipt["split"] == doc["split"] and doc["input_ids_sha256"] == qr["prompt_sha256"]
+            assert {q["sha256"] for q in doc["query_shards"]} == {q["sha256"] for q in qr["ranks"]}
+        else:
+            assert qr["uid"] == doc["id"]
         for ref in qr["ranks"]:
             rank = ref["rank"]
             qs = load_shard(a.queries / Path(qr["directory"]).name, ref)
             assert (
-                qs["uid"] == doc["id"]
+                qs["uid"] == qr["uid"]
                 and qs["purpose"] == "train"
                 and qs["input_ids_sha256"] in (None, kv["prompt_sha256"])
             )
@@ -146,7 +160,7 @@ def measure(a, idx, weights):
     return dict(gram=gram, cross=cross, baseerr=baseerr, diverg=diverg, docs=docs, counts=counts.tolist())
 
 
-def select(a, stats):
+def select(a, stats, domains=None):
     gram, cross, baseerr, kl = (stats[k] for k in ("gram", "cross", "baseerr", "diverg"))
     base = a.temperatures.index(1.0)
     choices = kl[0].argmin(-1)
@@ -174,9 +188,29 @@ def select(a, stats):
                     key_kl=kld,
                     objective=value + 0.6 * kld,
                 )
+                if domains:
+                    domain_metrics = []
+                    for other in domains:
+                        errors, kl_values = [], []
+                        for sub, rank, temperature, delta in changes:
+                            key = (sub, rank, a.temperatures.index(temperature))
+                            errors.append(
+                                error_at(tuple(other[k][1][key] for k in ("gram", "cross", "baseerr")), delta)
+                            )
+                            kl_values.append(other["diverg"][1][key].item())
+                        val = sum(errors) / len(errors)
+                        kl_mean = sum(kl_values) / len(kl_values)
+                        control = (other["baseerr"][1, ..., base] + 0.6 * other["diverg"][1, ..., base]).mean().item()
+                        domain_metrics.append(
+                            dict(readout=val, key_kl=kl_mean, relative_objective=(val + 0.6 * kl_mean) / control)
+                        )
+                    row["domain_metrics"] = domain_metrics
+                    row["worst_relative_objective"] = max(d["relative_objective"] for d in domain_metrics)
                 variants.append(row)
                 params.append(changes)
-    selected = min(range(len(variants)), key=lambda i: variants[i]["objective"])
+    selected = min(
+        range(len(variants)), key=lambda i: variants[i].get("worst_relative_objective", variants[i]["objective"])
+    )
     return variants[selected], params[selected], variants
 
 
@@ -202,7 +236,24 @@ def run(a):
     weights = load_shard(a.base, dict(file=idx["selected"]["path"], sha256=idx["selected"]["sha256"]))
     a.output.mkdir(exist_ok=False, parents=True)
     data = measure(a, idx, weights)
-    chosen, params, variants = select(a, data)
+    domains = None
+    extra = {}
+    if a.second_data is not None:
+        assert a.second_queries is not None
+        b = copy.copy(a)
+        b.data, b.queries = a.second_data, a.second_queries
+        other = measure(b, idx, weights)
+        domains = [data, other]
+        assert {d["text_sha256"] for d in data["docs"]}.isdisjoint(d["text_sha256"] for d in other["docs"])
+        data = {**data, **{k: (data[k] + other[k]) * 0.5 for k in ("gram", "cross", "baseerr", "diverg")}}
+        extra = dict(
+            domain_weights=[0.5, 0.5],
+            second_data_sha256=file_digest(b.data / "manifest.json"),
+            second_document_splits=layout(other["docs"]),
+            second_fit_cal_n=other["counts"],
+            selection_across_domains="minimize worst calibrated relative error against unmapped-correction baseline",
+        )
+    chosen, params, variants = select(a, data, domains)
     w = fold(weights, params)
     out = a.output / "folded.pt"
     atomic_save(out, w, tensor=True)
@@ -222,6 +273,7 @@ def run(a):
         head_temperatures=[z[2] for z in params],
         scoring="kernel-target normalized MSE + 0.6 teacher KL; analytic pre-fold estimates",
         extra_runtime_parameters=0,
+        **extra,
     )
     selected = dict(path=out.name, sha256=file_digest(out), selection_score=chosen["objective"])
     atomic_save(
@@ -242,6 +294,8 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("base", "data", "queries", "output"):
         p.add_argument("--" + name, type=Path, required=True)
+    p.add_argument("--second-data", type=Path)
+    p.add_argument("--second-queries", type=Path)
     p.add_argument("--queries-per-document", type=int, default=8)
     p.add_argument("--temperatures", type=float, nargs="+", default=[0.75, 1.0, 1.25, 1.6])
     p.add_argument("--ridges", type=float, nargs="+", default=[0.1, 1.0, 10.0])

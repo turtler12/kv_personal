@@ -83,6 +83,33 @@ def paired_screen(run, ledger):
                         arms=arms,
                     )
                 )
+    pure = run / "learned-answers/pure-dev4/summary.json"
+    if pure.exists():
+        result = load(pure)
+        assert result["complete"] and result["n"] == 4
+        names = {
+            "base6": "Mini6 affine",
+            "full-history6": "Mini6 causal memory",
+            "lexical6": "Mini6 lexical correction",
+        }
+        for variant, label in names.items():
+            matched = [r for r in result["rows"] if r["variant"] == variant]
+            assert {r["uid"] for r in matched} == {r["uid"] for r in winner} and len(matched) == 4
+            values = []
+            for r in matched:
+                item = known[r["uid"]]
+                rec = r["response"]
+                assert rec["actual_input_ids_sha256"] == item["input_ids_sha256"] == rec["original_input_ids_sha256"]
+                assert r["full_budget"] and rec["generation"]["max_tokens"] == 2048
+                values.append(
+                    dict(
+                        task=NAMES[item["item"]["eval_id"].split("@")[0]],
+                        score=r["scoring"]["score"],
+                        capped=r["capped"],
+                        tokens=rec["response"]["gen_tokens"],
+                    )
+                )
+            variants[label + " · tail 64"] = values
     tasks = sorted({r["task"] for r in winner})
     methods = [
         dict(

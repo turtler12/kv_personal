@@ -8,7 +8,7 @@ from kvt_vllm.inkling_map import _start
 from kvt_vllm.inkling_small_aux_map import AuxMapper
 from kvt_vllm.inkling_transfer import file_digest
 from kvt_vllm.inkling_worker import _require
-from scripts.inkling_aux_conv_fit import FORMAT
+from scripts.inkling_aux_conv_fit import FORMAT, target_global_visits
 
 
 class NativeConvolutionWeights:
@@ -17,7 +17,7 @@ class NativeConvolutionWeights:
         _require(index["complete"] and index["format"] == FORMAT, "incomplete native convolution fit")
         self.source_visit = index["source_visit"]
         self.sha256 = file_digest(directory / "index.json")
-        expected = {f"{v}.{s}" for v in range(self.source_visit + 6, 48, 6) for s in ("conv_attn", "conv_mlp")}
+        expected = {f"{v}.{s}" for v in target_global_visits(self.source_visit) for s in ("conv_attn", "conv_mlp")}
         _require(set(index["maps"]) == expected, "missing convolution heads")
         self.maps = {}
         for key, ref in index["maps"].items():

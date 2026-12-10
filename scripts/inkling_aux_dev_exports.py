@@ -19,8 +19,10 @@ from kvt_vllm.inkling_transfer import atomic_write, digest, file_digest
 def run(a):
     os.environ["INKLING_DONOR_VISITS"] = str(a.source_visits)
     plan = json.loads(a.plan.read_text())
-    records = {v["uid"]: v for v in json.loads(a.answers.read_text())["records"]}
-    mini, small = Client(19630), Client(19631)
+    if not a.fresh_aux and not a.answers:
+        raise ValueError("saved answers or fresh auxiliary capture required")
+    records = {v["uid"]: v for v in json.loads(a.answers.read_text())["records"]} if a.answers else {}
+    mini, small = Client(a.mini_port), Client(a.small_port)
     assert (
         mini.metadata["implementation_sha256"]
         == small.metadata["implementation_sha256"]
@@ -31,8 +33,9 @@ def run(a):
     for job in plan["items"]:
         if a.uid and job["uid"] not in a.uid:
             continue
-        previous = records[job["uid"]]
-        assert previous["status"] == "ok" and previous["input_ids_sha256"] == digest(job["boundary"]["input_ids"])
+        previous = records[job["uid"]] if a.answers else None
+        if previous:
+            assert previous["status"] == "ok" and previous["input_ids_sha256"] == digest(job["boundary"]["input_ids"])
         ids, end, head = job["boundary"]["input_ids"], job["prefix_length"], job["boundary"]["native_head_tokens"]
         nonce = uuid.uuid4().hex
         artifact, h_artifact = digest([nonce, "source"]), digest([nonce, "head"])
@@ -41,7 +44,6 @@ def run(a):
         link = a.directory / "mini" / artifact
         link.symlink_to(arena.directory)
         try:
-            auxiliary_capture = previous["auxiliary_capture"]
             if a.fresh_aux:
                 auxiliary_capture = small.call(
                     "/aux-capture",
@@ -56,6 +58,8 @@ def run(a):
                         deployment_sha256=small.metadata["deployment_sha256"],
                     ),
                 )
+            else:
+                auxiliary_capture = previous["auxiliary_capture"]
             assert auxiliary_capture["prompt_sha256"] == digest(ids[:end])
             head_capture = small.call("/head-capture", dict(nonce=nonce, input_ids=ids[:head], artifact=h_artifact))
             donor_capture = mini.call("/capture", dict(nonce=nonce, input_ids=ids[:end], artifact=artifact))
@@ -84,8 +88,8 @@ def run(a):
                     donor_capture=donor_capture,
                     head_capture=head_capture,
                     auxiliary_capture=auxiliary_capture,
-                    original_answer_file=str(a.answers),
-                    original_answer_file_sha256=file_digest(a.answers),
+                    original_answer_file=str(a.answers) if a.answers else None,
+                    original_answer_file_sha256=file_digest(a.answers) if a.answers else None,
                 )
             )
             atomic_write(
@@ -121,8 +125,11 @@ def run(a):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    for key in ("plan", "answers", "directory", "output"):
+    for key in ("plan", "directory", "output"):
         p.add_argument("--" + key, type=Path, required=True)
+    p.add_argument("--mini-port", type=int, default=19630)
+    p.add_argument("--small-port", type=int, default=19631)
+    p.add_argument("--answers", type=Path)
     p.add_argument("--fresh-aux", action="store_true")
     p.add_argument("--source-visits", type=int, choices=[6, 48], default=48)
     p.add_argument("--uid", nargs="+")

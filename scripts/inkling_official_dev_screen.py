@@ -154,11 +154,14 @@ def map_variants(args):
                 save(args.root / name / "mapping.json", mappings[name])
             print(job["uid"], "both variants mapped", flush=True)
             del targets, groups, arena, context, embedding
-    save(args.root / "mapping-complete.json", dict(seconds=time.time() - started, variants=list(variants), n=4))
+    save(args.root / "mapping-complete.json", dict(seconds=time.time() - started, variants=list(variants), n=len(plan["items"])))
 
 
 def decode(args, engine=None):
     plan = read(args.root / "plan.json")
+    pilot.check_plan(plan)
+    count = len(plan["items"])
+    assert count == read(args.root / "mapping-complete.json")["n"] and count > 0
     settings = SimpleNamespace(
         plan=args.root / "plan.json",
         directory=args.root,
@@ -221,7 +224,7 @@ def decode(args, engine=None):
         dict(
             complete=True,
             development_only=True,
-            n=4,
+            n=count,
             rows=rows,
             elapsed_seconds=time.time() - began,
             plan_sha256=plan["plan_sha256"],

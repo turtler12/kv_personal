@@ -20,8 +20,8 @@ def write(path, value):
     tmp.replace(path)
 
 
-def stop_owned():
-    ids = subprocess.check_output([*DOCKER, "ps", "-q", "--filter", "label=" + OWNER], text=True).split()
+def stop_owned(owner=OWNER):
+    ids = subprocess.check_output([*DOCKER, "ps", "-q", "--filter", "label=" + owner], text=True).split()
     if ids:
         subprocess.run([*DOCKER, "stop", "-t", "10", *ids], check=False, timeout=30)
 
@@ -32,12 +32,12 @@ def processes():
     ).strip()
 
 
-def guard(root, deadline):
+def guard(root, deadline, owner=OWNER):
     while time.time() < deadline and not (root / "gpu-released.json").exists():
         time.sleep(min(1, max(0, deadline - time.time())))
     if not (root / "gpu-released.json").exists():
         write(root / "deadline-hit.json", dict(deadline=deadline, observed=time.time()))
-        stop_owned()
+        stop_owned(owner)
 
 
 def ready(port, deadline, root, role):
@@ -61,9 +61,15 @@ def run(a):
     for rel, sha in pins["files"].items():
         assert hashlib.sha256((root / rel).read_bytes()).hexdigest() == sha, rel
     stamp = str(int(time.time()))
-    started, deadline = time.time(), time.time() + 15 * 60
+    dev_plan = root / "tail1024-plan.json"
+    combined = dev_plan.exists()
+    owner = a.owner
+    started = time.time()
+    deadline = min(started + (1200 if combined else 900), a.until or float("inf"))
+    if deadline - started < 150:
+        raise RuntimeError("insufficient lease for teacher startup")
     (root / "gpu-released.json").unlink(missing_ok=True)
-    store = "/dev/shm/inkling-realtext-capture-20261210-v3"
+    store = "/dev/shm/" + root.name
     common = [
         *DOCKER,
         "run",
@@ -71,7 +77,7 @@ def run(a):
         "--uts=host",
         "--network=host",
         "--label",
-        OWNER,
+        owner,
         "-e",
         "PYTHONPATH=/work",
         "-e",
@@ -79,11 +85,13 @@ def run(a):
         "-e",
         "HF_HUB_OFFLINE=1",
         "-e",
-        "INKLING_DONOR_VISITS=12",
+        f"INKLING_DONOR_VISITS={48 if combined else 12}",
         "-v",
         f"{root / 'code'}:/work:ro",
         "-v",
         f"{root}:/result",
+        "-v",
+        f"{root}:{root}",
         "-v",
         f"{a.models}:/models:ro",
         "-v",
@@ -94,7 +102,8 @@ def run(a):
         "all",
     ]
     watchdog = subprocess.Popen(
-        [sys.executable, __file__, "--root", str(root), "--guard", str(deadline)], start_new_session=True
+        [sys.executable, __file__, "--root", str(root), "--guard", str(deadline), "--owner", owner],
+        start_new_session=True,
     )
     write(root / "window.json", dict(started=started, deadline=deadline, guard_pid=watchdog.pid, image=IMAGE))
     names, outcome = [], dict(status="starting")
@@ -102,7 +111,7 @@ def run(a):
         for role, module, revision, chunk, kv, util, port in [
             (
                 "small",
-                "inkling_teacher_probe",
+                "inkling_small_aux_service" if combined else "inkling_teacher_probe",
                 "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
                 2048,
                 4831838208,
@@ -156,6 +165,37 @@ def run(a):
             write(root / (role + "-command.json"), cmd)
             subprocess.run(cmd, check=True, timeout=30)
             ready(port, min(deadline - 90, time.time() + 300), root, role)
+        if combined:
+            name = f"inkling-reading-dev-export-{stamp}"
+            names.append(name)
+            cmd = [
+                *common,
+                "--name",
+                name,
+                "--entrypoint",
+                "python3",
+                IMAGE,
+                "-m",
+                "scripts.inkling_aux_dev_exports",
+                "--plan",
+                "/result/tail1024-plan.json",
+                "--fresh-aux",
+                "--source-visits",
+                "48",
+                "--directory",
+                store,
+                "--output",
+                str(root / "dev12-exports"),
+                "--mini-port",
+                str(a.mini_port),
+                "--small-port",
+                str(a.small_port),
+            ]
+            write(root / "dev-export-command.json", cmd)
+            with (root / "dev-export.log").open("a") as log:
+                subprocess.run(
+                    cmd, check=True, stdout=log, stderr=subprocess.STDOUT, timeout=max(1, deadline - time.time() - 60)
+                )
         name = f"inkling-realtext-collector-{stamp}"
         names.append(name)
         cmd = [
@@ -181,18 +221,21 @@ def run(a):
             "512",
             "--stop-at",
             str(deadline - 45),
-            "--oracle-plan",
-            "/result/oracle4-plan.json",
+            "--collection-depth",
+            "48" if combined else "12",
         ]
+        if (root / "oracle4-plan.json").exists():
+            cmd.extend(["--oracle-plan", "/result/oracle4-plan.json"])
         write(root / "capture-command.json", cmd)
         with (root / "capture.log").open("a") as log:
             child = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
-            outcome = dict(status="finished", returncode=child.wait(timeout=max(1, deadline - time.time() - 20)))
+            code = child.wait(timeout=max(1, deadline - time.time() - 20))
+            outcome = dict(status="finished" if code == 0 else "failed", returncode=code)
     except BaseException as error:
         outcome = dict(status="failed", error=repr(error))
         raise
     finally:
-        stop_owned()
+        stop_owned(owner)
         for name in names:
             with (root / (name + ".log")).open("w") as log:
                 subprocess.run([*DOCKER, "logs", name], stdout=log, stderr=subprocess.STDOUT, check=False, timeout=15)
@@ -215,5 +258,7 @@ if __name__ == "__main__":
     p.add_argument("--mini-port", type=int, default=19640)
     p.add_argument("--small-port", type=int, default=19641)
     p.add_argument("--guard", type=float)
+    p.add_argument("--until", type=float, help="Explicit lease end as UTC epoch")
+    p.add_argument("--owner", default=OWNER)
     args = p.parse_args()
-    guard(args.root, args.guard) if args.guard else run(args)
+    guard(args.root, args.guard, args.owner) if args.guard else run(args)

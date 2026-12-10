@@ -71,8 +71,11 @@ def pair(args, job, gold, mini, small, storage):
 
 
 def select_positions(length, span, count):
-    assert 0 <= span[0] < span[1] and count > 0
+    assert length > 0 and count > 0
     uniform = torch.linspace(0, length - 1, min(count, length), dtype=torch.double).round().long()
+    if span is None:
+        return uniform
+    assert 0 <= span[0] < span[1]
     around = torch.arange(max(0, min(length, span[0] - 16)), max(0, min(length, span[1] + 16)))
     return torch.unique(torch.cat((uniform, around)), sorted=True)
 

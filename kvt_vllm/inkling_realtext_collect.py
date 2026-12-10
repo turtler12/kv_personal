@@ -25,7 +25,8 @@ def validate_inputs(directory):
     plan = json.loads((directory / "capture-plan.json").read_text())
     rows = [json.loads(line) for line in (directory / "questions.jsonl").read_text().splitlines()]
     check_plan(plan)
-    assert manifest["format"] == plan["training_queries"]["format"] == "inkling-realtext-queries-v3"
+    assert manifest["format"] == plan["training_queries"]["format"]
+    assert manifest["format"] in ("inkling-realtext-queries-v3", "inkling-training-queries-v4")
     assert plan["synthetic"] is False and plan["split"] == "training_capture"
     assert manifest["plan_sha256"] == plan["plan_sha256"]
     assert manifest["questions_sha256"] == file_digest(directory / "questions.jsonl")
@@ -42,7 +43,10 @@ def validate_inputs(directory):
     for job in plan["items"]:
         row = lookup[job["uid"]]
         assert row["input_ids_sha256"] == job["boundary"]["input_ids_sha256"]
-        assert 0 <= row["gold_token_span"][0] < row["gold_token_span"][1] <= job["prefix_length"]
+        if row["gold_token_span"] is None:
+            assert manifest["format"] == "inkling-training-queries-v4" and row["position_sampling"] == "uniform"
+        else:
+            assert 0 <= row["gold_token_span"][0] < row["gold_token_span"][1] <= job["prefix_length"]
         assert job["boundary"]["native_head_tokens"] == 12
     return manifest, plan, lookup
 
@@ -102,7 +106,7 @@ def capture_oracles(args, small):
 @torch.inference_mode()
 def run(args):
     manifest, plan, rows = validate_inputs(args.inputs)
-    assert int(os.environ["INKLING_DONOR_VISITS"]) == 12
+    assert int(os.environ["INKLING_DONOR_VISITS"]) == args.collection_depth
     mini, small = base.Client(args.mini_port), base.Client(args.small_port)
     assert (
         mini.metadata["implementation_sha256"]
@@ -121,7 +125,7 @@ def run(args):
         plan_sha256=plan["plan_sha256"],
         source_sha256=file_digest(Path(__file__)),
         capture_helper_sha256=file_digest(Path(__file__).with_name("inkling_retrieval_probe.py")),
-        donor_visits=12,
+        donor_visits=args.collection_depth,
         samples=args.samples,
         query_positions="last32 suffix positions in the full original prompt",
         models={
@@ -226,6 +230,7 @@ if __name__ == "__main__":
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--mini-port", type=int, default=19630)
     parser.add_argument("--small-port", type=int, default=19631)
+    parser.add_argument("--collection-depth", type=int, choices=(12, 48), default=12)
     parser.add_argument("--samples", type=int, default=768)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--oracle-plan", type=Path)

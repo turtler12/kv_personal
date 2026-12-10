@@ -1,4 +1,4 @@
-"""Fit late global convolution buffers from an already-native Small global block."""
+"""Fit late global convolution buffers from an already-native Small block."""
 
 import argparse
 import json
@@ -13,6 +13,12 @@ from scripts.inkling_ridge_fit import atomic_save, file_digest
 FORMAT = "inkling-native-anchor-convolution-v1"
 
 
+def target_global_visits(source_visit):
+    if source_visit not in (4, 5, 11):
+        raise ValueError("convolution source must be a supported completed Small block")
+    return [visit for visit in range(5, 48, 6) if visit > source_visit]
+
+
 def fit(args):
     os.nice(10)
     torch.set_num_threads(args.threads)
@@ -24,7 +30,7 @@ def fit(args):
         format=FORMAT,
         complete=False,
         source_visit=args.source_visit,
-        target_visits=list(range(args.source_visit + 6, 48, 6)),
+        target_visits=target_global_visits(args.source_visit),
         maps={},
         train_manifest_sha256=file_digest(args.train),
         heldout_manifest_sha256=file_digest(args.heldout),
@@ -79,7 +85,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("train", "heldout", "output"):
         p.add_argument("--" + name, required=True, type=Path)
-    p.add_argument("--source-visit", type=int, choices=[5, 11], default=11)
+    p.add_argument("--source-visit", type=int, choices=[4, 5, 11], default=11)
     p.add_argument("--rows", type=int, default=2048)
     p.add_argument("--eval-rows", type=int, default=256)
     p.add_argument("--threads", type=int, default=32)
