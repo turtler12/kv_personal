@@ -137,7 +137,7 @@ Report: `docs/inkling/figures/fixed-tail-window2-speed.html`, with matchingPNG/S
 
 ## Compact-grid window3: staged, GPU validation pending
 
-The next bounded slot uses `/home/ubuntu/inkling-grid-speed-20261210/compact-window.py`, with the sole CPU waiter PID963760 and ticket `5e90b1cb23658265245acabeb5fb71b9a68c8372234a0d79816a4435bb14ebe6`. This is separate from the unconfigured full-cache window3 directory above. The official evaluator grants its 30-minute lease only after its current complete chunk has been scored, archived and released. The new controller and independent deadline guard own only compact-window containers.
+The next bounded slot uses `/home/ubuntu/inkling-grid-speed-20261210/compact-window.py`, with the current frozen ticket and sole waiter recorded in `compact-ticket.json` and `compact-waiter-ready.json`. This is separate from the unconfigured full-cache window3 directory above. The official evaluator grants its 30-minute lease only after its current complete chunk has been scored, archived and released. The new controller and independent deadline guard own only compact-window containers.
 
 Small reads the exact opening and the last eight tokens of each fixed 64-token document block, using consecutive compact positions. Its original fixed1024 document tail and question suffix are unchanged. A full native compact Small pass supplies all local and convolution state. The learned correction changes only its eight global K/V banks. Every original document token contributes to the correction; there is no content selector.
 
