@@ -291,3 +291,39 @@ the coordinated idle-host handoff, starts Small before Mini and has an independe
 15-minute guard that stops only its own labeled containers. Training captures
 take priority over optional development oracles; completed rows are retained if
 the deadline interrupts the corpus. No new GPU work starts before the handoff.
+
+The leased DeepSeek run completed27/27 captures plus4/4 separate native development
+prefix oracles and released all GPUs at10:48:04UTC,5m27s after launch. Loaded-model
+capture took61.0s. The actual corpus is11,103,566,446 bytes; development oracles
+are1,811,325,600 bytes. A replay of24 native attention cells across four fit/cal
+documents, two TP ranks and three global layers matched the real kernel readouts
+to maximum relative squared error4.153e-7. All945 archived files passed R2 download
+verification. The strict `scripts/inkling_realtext_data.py` reader verifies the
+original prompt identity separately from unique per-attempt native capture UIDs.
+
+Independent real-text fine-tunes of the Small5/Small11 softmax residuals are frozen
+as `candidates/aux5-realtext-attention-v1` and `aux11-realtext-attention-v1`. They
+retain the same affine bases and serving architecture. On six distinct calibration
+documents, the weighted objective improved1.327→1.138 and0.878→0.786; readout error
+improved0.285→0.241 and0.256→0.228. State reconstruction slightly worsened. These
+remain proxy results until full-budget generated-answer evaluation.
+
+## Real-development causal controls
+
+`scripts/inkling_realdev_oracles.py` prepares native-all, globalK-only, globalV-only,
+globalK+V, local/convolution, and individual late global-bank replacements on the
+same four mixed17/fixed64 development inputs. The native reference consumed the
+entire original prefix. Consequently **every oracle is ineligible for deployment
+or speedup claims**, even if replacing only a few tensors recovers an answer.
+The native-all reload is the mandatory boundary/control check. Every substituted
+tensor is checked byte-for-byte against the native reference; untouched tensors
+are preserved. Full2,048-token budgets and official task scorers remain unchanged.
+
+All40 cases are staged at
+`/home/ubuntu/quality-hillclimb-20261210/realdev-oracles-mixed64-v2`, with672 R2 files
+verified. Decoder scheduling is separate from artifact preparation. A proposed
+progressive softmax model adds one small causal block per missing global bank;
+CPU tests show identity initialization reproduces the existing nonzero mapper
+predictions exactly in FP32 and BF16 and preserves causality after perturbing the
+new blocks. It is an untrained architecture candidate, pending causal-oracle
+evidence and actual-answer validation.
