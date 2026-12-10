@@ -42,6 +42,15 @@ def build(repo, results):
     # and rollout, independently of how many completed panels have been published.
     s = next(r for r in f if r["name"] == "Small-assisted transfer (17 layers)" and r["tokens"] == 65536)
     q = next(r for r in f if r["name"] == "Distilled Mini with fixed compression" and r["tokens"] == 65536)
+    nomination = read(official / "compact-value-quality100/nomination.json")
+    genuine = sorted(
+        (r for r in f if r["checkpoint"] == nomination["weights_index_sha256"] and r["quality_n"] == 100),
+        key=lambda r: r["tokens"],
+    )
+    genuine_text = ""
+    if genuine:
+        measured = ", ".join(f"{r['speedup']:.2f}× at {r['tokens'] // 1024}K (n={r['n']})" for r in genuine)
+        genuine_text = f"<p>The genuine Mini V-only route measured <b>{measured}</b> over native Small. The same cache recipe scored <b>{genuine[0]['quality']['mapped']:.0%}</b> on QuALITY100 versus <b>{genuine[0]['quality']['small']:.0%}</b> for native Small. Quality was evaluated on the benchmark's original prompts.</p>"
     candidates = read(figures / "fixed-grid-development.json")
     quarter = candidates.get("blocks-quarter-matched-readout")
     learned = ""
@@ -101,7 +110,7 @@ def build(repo, results):
 *{{box-sizing:border-box}}body{{max-width:1220px;margin:0 auto;padding:32px clamp(16px,4vw,52px);color:#202e36;font:16px/1.5 system-ui,Arial,sans-serif;background:#fff}}
 h1,h2{{line-height:1.15}}h1{{font:600 clamp(32px,4vw,52px)/1.1 Georgia,serif;margin:8px 0}}h2{{font-size:24px;margin:0 0 10px}}section{{border-top:1px solid #d7dfe2;margin-top:24px;padding-top:22px}}p{{max-width:91ch;margin:10px 0}}img{{width:100%;height:auto;display:block}}a{{color:#15577e;text-underline-offset:3px}}.links{{max-width:none;font-size:15px}}
 </style><main><header><h1>Inkling Mini → Small</h1><p><strong>{j["rows"]:,} of {j["requested_rows"]:,}</strong> paired official questions published for the 17-layer Small-assisted mapper. Across the {len(panels)} completed 100-question benchmarks, mean scores are <b>{scores["small"]:.1f} Mini</b>, <b>{scores["mapped"]:.1f} transfer</b> and <b>{scores["big"]:.1f} Small</b> on a 0–100 scale. Each benchmark has equal weight.</p>
-<p>At 65,536 tokens the 17-layer route took <b>{s["transfer"]:.3f} s</b> to the first Small token, versus <b>{s["native"]:.3f} s</b> for tuned native Small. A separate compressed route using distilled Mini features achieved <b>{q["speedup"]:.2f}×</b> at this length, with <b>{q["quality"]["mapped"]:.1%}</b> quality against <b>{q["quality"]["small"]:.1%}</b> for Small on its 12 development questions.</p></header>
+<p>At 65,536 tokens the 17-layer route took <b>{s["transfer"]:.3f} s</b> to the first Small token, versus <b>{s["native"]:.3f} s</b> for tuned native Small. A separate compressed route using distilled Mini features achieved <b>{q["speedup"]:.2f}×</b> at this length, with <b>{q["quality"]["mapped"]:.1%}</b> quality against <b>{q["quality"]["small"]:.1%}</b> for Small on its 12 development questions.</p>{genuine_text}</header>
 {section("Official benchmark quality", figures / "official-hillclimb-current.png", accuracy_links)}
 {section("Quality and time to first token", figures / "quality-speed-frontier.png", clocks)}
 {long_figure}
