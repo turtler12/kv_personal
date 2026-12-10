@@ -1,7 +1,7 @@
 import torch
 
 from kvt_vllm.inkling_grid_memory import apply_weights
-from kvt_vllm.inkling_grid_sharded import patch_bank
+from kvt_vllm.inkling_grid_sharded import patch_bank, project_source
 
 
 def test_patch_bank_reference_order_head_and_both_original_inputs():
@@ -23,3 +23,32 @@ def test_zero_key_and_empty_suffix_preserve_bytes():
     k, v = kv[:, 0].clone(), kv[:, 1].clone()
     patch_bank(k, v, phi, 12, zero, zero)
     assert torch.equal(torch.stack([k, v], 1), kv)
+
+
+def test_streamed_projection_rank_order_and_single_row_final_chunk():
+    from kvt_vllm.inkling_grid_reference import project_columns
+
+    torch.manual_seed(11)
+    columns = [torch.randn(513, 128).bfloat16() for _ in range(16)]
+    columns.append(torch.randn(513, 4608).bfloat16())
+
+    class Source:
+        def __init__(self):
+            self.seen = []
+
+        def ready(self, role, rank):
+            assert role == "source"
+            self.seen.append(rank)
+
+        def tensor(self, name):
+            if name == "embeddings":
+                return columns[-1]
+            _, rank, visit, state = name.split("/")
+            assert visit == "5"
+            return columns[int(rank) + 8 * (state == "cached_v")]
+
+    weight = torch.randn(6656, 64).bfloat16()
+    source = Source()
+    actual = project_source(source, weight, device="cpu")
+    assert torch.equal(actual, project_columns(columns, weight))
+    assert source.seen == list(range(8))
