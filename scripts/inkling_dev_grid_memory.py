@@ -100,7 +100,11 @@ def run(a):
         r = rows[uid]
         aux = r["periodic_auxiliary"]
         assert r["input_ids_sha256"] == j["original_input_ids_sha256"]
-        base = Path(r["state_snapshots"]["embeddings"]["path"]).parent
+        base = (
+            Path(r["projected_mini"]["path"]).parent
+            if "projected_mini" in r
+            else Path(r["state_snapshots"]["embeddings"]["path"]).parent
+        )
         t = checked_load(dict(path=str(base / aux["file"]), sha256=aux["sha256"]), Path("/"), Path("/"))
         pos = t["positions"]
         m = len(pos)
@@ -120,8 +124,15 @@ def run(a):
             v["prefix_sha256"] == t["compressed_sha256"] and v["identity"] == exp["small"]["identity"] for v in native
         )
         if weight is not None:
-            emb = checked_load(r["state_snapshots"]["embeddings"], Path("/"), Path("/"))
-            mini = full_mini_projection(r, emb, weight["projection"], n)
+            if "projected_mini" in r:
+                obj = checked_load(r["projected_mini"], Path("/"), Path("/"))
+                assert obj["uid"] == uid and obj["prefix_sha256"] == t["original_prefix_sha256"]
+                assert obj["checkpoint_index_sha256"] == recipe["train_weights_sha256"]
+                mini = obj["projected"]
+                assert mini.shape == (n, weight["projection"].shape[1]) and mini.dtype == torch.bfloat16
+            else:
+                emb = checked_load(r["state_snapshots"]["embeddings"], Path("/"), Path("/"))
+                mini = full_mini_projection(r, emb, weight["projection"], n)
             phi = token_features(mini, pos, group_indices(n, h, pos))
             for rank, envelope in enumerate(native):
                 for bank in range(8):
