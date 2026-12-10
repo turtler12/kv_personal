@@ -25,7 +25,10 @@ def main():
     p.add_argument("--native-chunk-tokens", type=int, default=1024)
     p.add_argument("--gpu-memory-utilization", type=float, default=0.9)
     p.add_argument("--engine-config", type=Path)
+    p.add_argument("--warmup-tokens", type=int, default=128)
     args = p.parse_args()
+    if args.warmup_tokens <= 0:
+        raise ValueError("warmup tokens must be positive")
     if args.output.exists():
         raise ValueError("output must be new")
     rows = json.loads(args.inputs.read_text())
@@ -59,9 +62,13 @@ def main():
         raise ValueError("native timing requires prefix caching disabled and matching chunk size")
     atomic_write(args.output / "placement.json", placements)
     # Warm runtime kernels once. Every subsequent request still computes its entire prompt.
+    warm_ids = rows[0]["input_ids"][:args.warmup_tokens]
     warm_start = time.perf_counter()
-    pilot.native_generate(llm, rows[0]["input_ids"][:128], {"max_tokens": 1, "temperature": 0, "seed": 42})
-    atomic_write(args.output / "warmup.json", {"tokens": 128, "seconds": time.perf_counter() - warm_start})
+    pilot.native_generate(llm, warm_ids, {"max_tokens": 1, "temperature": 0, "seed": 42})
+    warmup = dict(tokens=len(warm_ids), requested_tokens=args.warmup_tokens,
+                  input_ids_sha256=digest(warm_ids), seconds=time.perf_counter() - warm_start,
+                  prefix_caching=False, included_in_measured_calls=False)
+    atomic_write(args.output / "warmup.json", warmup)
     records = []
     for row in rows:
         start = time.perf_counter()
@@ -96,7 +103,8 @@ def main():
             identity=identity,
             prefix_caching=False,
             startup_excluded=True,
-            scope="native synchronous generate to one returned token; no capture or transfer; 128-token runtime warmup",
+            scope=f"native synchronous generate to one returned token; no capture or transfer; {len(warm_ids)}-token runtime warmup",
+            warmup=warmup,
             cells=[
                 dict(prompt_tokens=n, n=len(values), median_seconds=median(values), values=values)
                 for n, values in sorted(groups.items())
