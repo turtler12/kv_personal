@@ -27,3 +27,35 @@ def test_bookends_and_spans_keep_contiguous_native_text():
     assert layout_positions(n, h, "span128") == list(range(12)) + list(range(908, 1036)) + list(range(1932, 2060))
     with pytest.raises(ValueError):
         layout_positions(n, h, "semantic")
+
+
+def test_native_fraction_uses_passage_length_and_preserves_question_and_generation():
+    from kvt_vllm.inkling_pilot import freeze_plan
+    from kvt_vllm.inkling_transfer import digest
+    from scripts.inkling_fixed_span_development import fractional_tail
+
+    ids = list(range(1212))
+    boundary = dict(
+        native_head_tokens=12,
+        mapped_token_slice=[12, 1012],
+        mapped_context_tokens=800,
+        native_suffix_tokens=400,
+        input_ids=ids,
+        input_ids_sha256=digest(ids),
+    )
+    job = dict(
+        uid="a",
+        boundary=boundary,
+        generation={"max_tokens": 128},
+        prefix_length=812,
+        repair={"native_recomputed_original_tokens": 200},
+    )
+    original = freeze_plan(dict(items=[job], quality={"ledger": {}}))
+    for denominator, expected in ((2, 500), (4, 250), (8, 200)):
+        plan = fractional_tail(original, 1, denominator)
+        row = plan["items"][0]
+        assert row["boundary"]["input_ids"] == ids and row["generation"] == job["generation"]
+        assert row["repair"]["native_recomputed_original_tokens"] == expected
+        assert row["prefix_length"] == 1012 - expected
+        assert row["source_artifact"] == "mini-" + digest(ids[: 1012 - expected])
+    assert original["items"][0]["prefix_length"] == 812

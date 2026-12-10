@@ -1,6 +1,7 @@
 """Compare fixed, equal-cost contiguous Small reads with and without true Mini value memory."""
 
 import argparse
+import copy
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -9,7 +10,7 @@ import torch
 from tokenizers import Tokenizer
 
 from kvt_vllm import inkling_pilot as pilot
-from kvt_vllm.inkling_grid_memory import apply_weights, token_features
+from kvt_vllm.inkling_grid_memory import apply_weights, group_indices, token_features
 from kvt_vllm.inkling_map import read_envelopes, save_translated
 from kvt_vllm.inkling_transfer import digest
 from scripts.inkling_dev_decoder_queue import matched_evaluation
@@ -39,6 +40,44 @@ def span_groups(n, head, positions, layout):
         owner[start:stop] = (offset + torch.arange(stop - start) * count // (stop - start)) if count else offset - 1
     assert owner[-1] == len(positions) - 1 and torch.all(owner[1:] >= owner[:-1])
     return owner
+
+
+def fractional_tail(original, numerator, denominator):
+    """Increase Small's final contiguous document span by a length-only rule."""
+    pilot.check_plan(original)
+    assert 0 < numerator < denominator
+    plan = copy.deepcopy(original)
+    del plan["plan_sha256"]
+    plan["prior_tail_plan_sha256"] = original["plan_sha256"]
+    plan["repair_policy"] = dict(numerator=numerator, denominator=denominator, keep_existing_tail=True)
+    rows = []
+    for j in plan["items"]:
+        boundary = j["boundary"]
+        h = boundary["native_head_tokens"]
+        start, stop = boundary["mapped_token_slice"]
+        prior = j["repair"]["native_recomputed_original_tokens"]
+        doc_length = boundary["mapped_context_tokens"] + prior
+        assert start == h and stop - start == doc_length and stop - prior == j["prefix_length"]
+        tail = max(prior, doc_length * numerator // denominator)
+        n = stop - tail
+        boundary.update(mapped_context_tokens=n - h, native_suffix_tokens=len(boundary["input_ids"]) - n)
+        j.update(prefix_length=n, source_artifact="mini-" + digest(boundary["input_ids"][:n]))
+        j["repair"] = dict(
+            native_recomputed_original_tokens=tail,
+            source_prefix_tokens=n,
+            native_recomputed_document_fraction=tail / doc_length,
+            input_ids_unchanged=True,
+        )
+        assert 0 < n - h and h + boundary["mapped_context_tokens"] + boundary["native_suffix_tokens"] == len(
+            boundary["input_ids"]
+        )
+        rows.append(boundary)
+    ledger = plan["quality"]["ledger"]
+    ledger["items"] = rows
+    ledger["n"] = len(rows)
+    if "ledger_sha256" in ledger:
+        ledger["ledger_sha256"] = digest({k: v for k, v in ledger.items() if k != "ledger_sha256"})
+    return pilot.freeze_plan(plan)
 
 
 def project(a):
@@ -72,15 +111,17 @@ def project(a):
     )
 
 
-def prepare(engine, a, orig, layout, w, source):
+def prepare(engine, a, orig, layout, w, source, *, source_plan=None, label=None):
     llm, info = engine
-    dest = a.output / layout
+    source_plan = orig if source_plan is None else source_plan
+    label = layout if label is None else label
+    dest = a.output / label
     physical = compact_plan(orig, Tokenizer.from_file(str(a.model / "tokenizer.json")), layout=layout)
     matched_evaluation(orig, physical)
     save(dest / "plan.json", physical)
     variants = {}
     for mode in ("native", "value"):
-        name = f"{layout}-{mode}"
+        name = f"{label}-{mode}"
         recipe = dict(
             name=name,
             layout=layout,
@@ -94,24 +135,28 @@ def prepare(engine, a, orig, layout, w, source):
         save(dest / name / "plan.json", physical)
         variants[mode] = dict(plan_sha256=physical["plan_sha256"], mapper_digest=digest(recipe), items={})
     root = a.output / "small"
-    for j, o in zip(physical["items"], orig["items"], strict=True):
+    for j, o, original_capture in zip(physical["items"], orig["items"], source_plan["items"], strict=True):
         uid = j["uid"]
         ids = j["boundary"]["input_ids"][: j["prefix_length"]]
         n = o["prefix_length"]
         h = o["boundary"]["native_head_tokens"]
         ref = source["entries"][uid]
         p = a.features / ref["file"]
-        assert sha(p) == ref["sha256"] and ref["original_sha256"] == digest(o["boundary"]["input_ids"][:n])
+        original_ids = original_capture["boundary"]["input_ids"]
+        captured_n = original_capture["prefix_length"]
+        assert original_ids == o["boundary"]["input_ids"] and uid == original_capture["uid"] and n <= captured_n
+        assert sha(p) == ref["sha256"] and ref["original_sha256"] == digest(original_ids[:captured_n])
         z = torch.load(p, mmap=True, weights_only=True)
         pos = torch.tensor(j["original_positions"])
-        assert z.shape == (n, 64) and z.dtype == torch.bfloat16
-        phi = token_features(z, pos, span_groups(n, h, pos, layout))
-        raw = "span-" + digest([layout, uid, ids])
+        assert z.shape == (captured_n, 64) and z.dtype == torch.bfloat16
+        groups = group_indices(n, h, pos) if layout == "periodic8" else span_groups(n, h, pos, layout)
+        phi = token_features(z[:n], pos, groups)
+        raw = "span-" + digest([label, uid, ids])
         pilot.native_generate(llm, ids, {}, transfer=dict(inkling_action="capture", inkling_artifact=raw), capture=True)
         pilot.wait_capture_receipts(root, raw, 8)
         envs = read_envelopes(root, raw, info["identity"], ids)
         for mode in ("native", "value"):
-            art = raw if mode == "native" else "val-" + digest([layout, uid, source["weight_index"]])
+            art = raw if mode == "native" else "val-" + digest([label, uid, ids, source["weight_index"]])
             if mode == "value":
                 for rank, env in enumerate(envs):
                     for b in range(8):
@@ -131,13 +176,14 @@ def prepare(engine, a, orig, layout, w, source):
                 translation=dict(
                     source_identity=source["mini_identity"] if mode == "value" else info["identity"],
                     target_identity=info["identity"],
-                    original_prefix_sha256=ref["original_sha256"],
+                    original_prefix_sha256=digest(original_ids[:n]),
+                    feature_capture_prefix_sha256=ref["original_sha256"],
                     mini_projected_tokens=n if mode == "value" else 0,
                     native_prefix_tokens=len(ids),
                 ),
             )
     for mode, obj in variants.items():
-        name = f"{layout}-{mode}"
+        name = f"{label}-{mode}"
         save(dest / name / "mapping.json", obj)
         case = a.output / name
         case.mkdir()
@@ -171,10 +217,13 @@ def run(a):
         orig,
     )
     cases = []
-    for layout in ("bookends8", "span128"):
+    layouts = [("bookends8", "bookends8", orig), ("span128", "span128", orig)]
+    if a.fractional:
+        layouts = [(f"tail-{d}", "periodic8", fractional_tail(orig, 1, d)) for d in (2, 4)]
+    for label, layout, plan in layouts:
         if time.time() + a.minimum > a.deadline:
             break
-        prepare(engine, a, orig, layout, w, source)
+        prepare(engine, a, plan, layout, w, source, source_plan=orig, label=label)
         for mode in ("native", "value"):
             name = layout + "-" + mode
             if time.time() + a.minimum > a.deadline:
@@ -211,6 +260,7 @@ if __name__ == "__main__":
         p.add_argument("--" + arg, type=Path, required=arg in ("plan", "weights", "output"))
     p.add_argument("--revision", default="885d78bfca61a7e9a498e33cfa7ad35850533b8c")
     p.add_argument("--deadline", type=float)
+    p.add_argument("--fractional", action="store_true")
     p.add_argument("--minimum", type=int, default=160)
     args = p.parse_args()
     torch.set_num_threads(8)
