@@ -49,10 +49,16 @@ def candidate_recipe(weight_index_sha256, source, math, projection, implementati
 def run(a):
     torch.set_num_threads(a.threads)
     projection_policy = projection_kind(a.source, a.projection)
+    embedding_source = getattr(a, "embedding_source", "captured")
+    if embedding_source == "native-table" and (a.source != "mini6" or a.projection != "cpu-streamed"):
+        raise ValueError("native-table embeddings require actual Mini and exact CPU-streamed projection")
     module = Path(__file__).parents[1] / "kvt_vllm"
     feature_files = ["inkling_grid_feature_pool.py", "inkling_grid_memory.py",
                      "inkling_grid_sharded.py" if a.source == "mini6" else "inkling_grid_projection_student.py"]
     feature_implementation = {name: file_digest(module / name) for name in feature_files}
+    if embedding_source == "native-table":
+        for name in ("inkling_embedding_table.py", "inkling_grid_table_service.py", "inkling_capture_only_arena.py"):
+            feature_implementation[name] = file_digest(module / name)
     config = read(a.config)
     small = Client(a.small_port)
     assert (
@@ -74,6 +80,11 @@ def run(a):
     obj = torch.load(config["vocabulary"], weights_only=True, mmap=True, map_location="cpu")
     assert obj["capture"]["identity"]["model_revision"] == "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
     table = None if true_source else vocabulary_entries(obj["table"], student)
+    native_table = None
+    if embedding_source == "native-table":
+        from kvt_vllm.inkling_embedding_table import NormalizedEmbeddingTable
+        native_table = NormalizedEmbeddingTable(obj["table"], obj["capture"])
+        feature_implementation["normalized_vocabulary_sha256"] = file_digest(Path(config["vocabulary"]))
     p = read(a.plan)
     check_plan(p)
     a.output.mkdir(parents=True, exist_ok=False)
@@ -94,6 +105,8 @@ def run(a):
         cpu_threads=a.threads,
         client_code_sha256=file_digest(Path(__file__)),
         projection=projection_policy,
+        embedding_source=embedding_source,
+        vocabulary_capture=obj["capture"] if native_table is not None else None,
         projection_rows=512 if true_source else None,
         feature_implementation_sha256=feature_implementation,
     )
@@ -141,14 +154,16 @@ def run(a):
                         from kvt_vllm.inkling_grid_sharded import project_source, project_source_cpu_streamed
 
                         art = "source-" + nonce
-                        src = create(a.directory / "mini" / art, mini.metadata, ids[:n])
+                        bound_embeddings = native_table.bind(ids[:n], expected_identity=mini.metadata["identity"]) if native_table else None
+                        src = create(a.directory / "mini" / art, mini.metadata, ids[:n], embedding_source=embedding_source)
                         try:
-                            proof = mini.call("/grid-mini-capture", dict(nonce=nonce, input_ids=ids[:n], artifact=art))
+                            route = "/grid-mini-table-capture" if native_table else "/grid-mini-capture"
+                            proof = mini.call(route, dict(nonce=nonce, input_ids=ids[:n], artifact=art))
                             assert len(proof["grid_feature_trace"]) == 8 and all(
                                 t["prefix_tokens"] == n and t["reference"] is False for t in proof["grid_feature_trace"]
                             )
                             z = (project_source(src, projection) if a.projection == "gpu"
-                                 else project_source_cpu_streamed(src, projection))
+                                 else project_source_cpu_streamed(src, projection, embedding_features=bound_embeddings))
                         finally:
                             src.close()
                             shutil.rmtree(src.directory)
@@ -183,6 +198,8 @@ def run(a):
                     arm=mode,
                     source=a.source,
                     projection=projection_policy,
+                    embedding_source=embedding_source,
+                    source_trace=proof if true_source and mode != "identity" else None,
                     feature_audit=feature_audit,
                     ttft_ms=(token[0][0] - began) * 1000,
                     producer_ms=(ready - producer) * 1000,
@@ -211,6 +228,7 @@ if __name__ == "__main__":
     p.add_argument("--mini-port", type=int, default=19741)
     p.add_argument("--source", choices=("distilled", "mini6"), default="distilled")
     p.add_argument("--projection", choices=("gpu", "cpu-streamed"), default="gpu")
+    p.add_argument("--embedding-source", choices=("captured", "native-table"), default="captured")
     p.add_argument("--gate", action="store_true")
     p.add_argument("--arms", nargs="+", choices=("identity", "cpu", "gpu"), default=["identity", "cpu", "gpu"])
     p.add_argument("--threads", type=int, default=12)

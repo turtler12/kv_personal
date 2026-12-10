@@ -65,7 +65,8 @@ def _slots(config):
                     if state in STATES[:2]:
                         shape = (shape[0], spec["heads"], spec["head_dim"])
                     add(f"{role}/{rank}/{spec['visit']}/{state}", shape)
-    add("embeddings", (length, 2, config["source"]["signature"][0]["hidden_size"]))
+    if not config.get("omit_embeddings", False):
+        add("embeddings", (length, 2, config["source"]["signature"][0]["hidden_size"]))
     return slots, offset
 
 

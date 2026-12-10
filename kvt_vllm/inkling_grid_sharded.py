@@ -34,7 +34,7 @@ def project_source(source, projection, *, device="cuda:0", rows=512):
 
 
 @torch.inference_mode()
-def project_source_cpu_streamed(source, projection):
+def project_source_cpu_streamed(source, projection, *, embedding_features=None):
     """Preserve CPU BF16 GEMM exactly, overlap pinned copies of the next512 rows.
 
     Only the data movement changes. Each matrix has the original512-row shape,
@@ -45,14 +45,22 @@ def project_source_cpu_streamed(source, projection):
              and projection.shape == (6656, 64), "exact CPU projection weight differs")
     for rank in range(8):
         source.ready("source", rank)
-    source.ready("embeddings")
+    if embedding_features is None:
+        source.ready("embeddings")
+    else:
+        _require(source.config.get("omit_embeddings") is True
+                 and embedding_features.input_ids_sha256 == source.config["prefix_sha256"]
+                 and embedding_features.table.device.type == "cpu",
+                 "native table features are not bound to this original prefix")
     columns = [source.tensor(f"source/{rank}/5/{name}").flatten(1)
                for name in ("cached_k", "cached_v") for rank in range(8)]
-    columns.append(source.tensor("embeddings").flatten(1))
+    if embedding_features is None:
+        columns.append(source.tensor("embeddings").flatten(1))
     n = len(columns[0])
     _require(all(len(c) == n and c.dtype == torch.bfloat16 and c.is_cuda for c in columns),
              "raw CUDA source geometry differs")
-    _require(sum(c.shape[1] for c in columns) == 6656, "raw source width differs")
+    _require(sum(c.shape[1] for c in columns) == (6656 if embedding_features is None else 2048),
+             "raw source width differs")
     devices = sorted({c.device for c in columns}, key=str)
     streams = {d: torch.cuda.Stream(device=d) for d in devices}
     buffers = [[torch.empty((512, c.shape[1]), dtype=torch.bfloat16, pin_memory=True)
@@ -80,7 +88,10 @@ def project_source_cpu_streamed(source, projection):
             current_count = count
             if start + 512 < n:
                 count, events = enqueue(start + 512, (index + 1) % 2)
-            block = torch.cat([c[:current_count] for c in buffers[index % 2]], 1)
+            blocks = [c[:current_count] for c in buffers[index % 2]]
+            if embedding_features is not None:
+                blocks.append(embedding_features.rows(start, start + current_count).flatten(1))
+            block = torch.cat(blocks, 1)
             output[start:start + current_count].copy_(block @ projection)
         return output
     finally:

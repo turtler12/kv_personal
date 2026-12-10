@@ -124,6 +124,7 @@ def run(root):
                        "--plan", case["plan"], "--output", str(root / "results" / case["name"]),
                        "--directory", "/dev/shm/inkling-grid-true-max-20261210", "--small-port", "19991",
                        "--mini-port", "19992", "--threads", "12", "--source", "mini6", "--projection", "cpu-streamed",
+                       *(["--embedding-source", "native-table"] if ticket.get("embedding_source") == "native-table" else []),
                        "--arms", "cpu", *(["--gate"] if case["gate"] else [])]
             write(root / (case["name"] + "-command.json"), command)
             began = time.time()

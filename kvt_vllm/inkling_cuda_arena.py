@@ -157,10 +157,14 @@ POOL = AllocationPool()
 
 class DeviceArena(Arena):
     @classmethod
-    def from_deployments(cls, directory, source, target, ids):
+    def from_deployments(cls, directory, source, target, ids, *, omit_embeddings=False):
         from kvt_vllm.inkling_online import signature
 
         config = {"format": FORMAT, "generation": uuid.uuid4().hex, "length": len(ids), "prefix_sha256": digest(ids)}
+        if omit_embeddings:
+            _require(source.get("role") == "mini" and not target["signature"],
+                     "embedding omission is only supported for Mini feature capture")
+            config["omit_embeddings"] = True
         depth = int(os.environ.get("INKLING_DONOR_VISITS", "48"))
         _require(depth in {6, 12, 24, 48}, "supported donor depths are 6, 12, 24, and 48")
         if source.get("role") == "mini":

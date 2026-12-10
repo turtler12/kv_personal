@@ -11,7 +11,7 @@ def test_capture_only_keeps_real_source_identity_and_has_no_target_signature(tmp
     )
     observed = {}
 
-    def factory(directory, actual, unused, ids):
+    def factory(directory, actual, unused, ids, **kwargs):
         observed.update(source=actual, unused=unused, ids=ids)
         return SimpleNamespace(directory=directory, slots={"source/0/5/cached_k": {}}, config={"length": len(ids)})
 
@@ -44,3 +44,18 @@ def test_capture_only_layout_preserves_every_source_slot_and_embedding_shape():
     }
     assert lean["embeddings"]["shape"] == full["embeddings"]["shape"]
     assert not any(k.startswith("target/") for k in lean) and reduced < total
+    without, smallest = _slots(dict(length=17, source_visit_limit=6, source=source,
+                                   target=dict(identity={"world": 2}, signature=[]), omit_embeddings=True))
+    assert "embeddings" not in without
+    assert {k: v for k, v in lean.items() if k != "embeddings"} == without
+    assert smallest < reduced
+
+
+def test_native_table_capture_explicitly_omits_embedding_allocation(tmp_path, monkeypatch):
+    source = dict(role="mini", identity={"world": 8}, signature=[], placement=[])
+    def factory(directory, actual, unused, ids, *, omit_embeddings):
+        assert omit_embeddings is True
+        return SimpleNamespace(directory=directory, slots={}, config={"length": len(ids), "omit_embeddings": True})
+    monkeypatch.setattr(capture.DeviceArena, "from_deployments", factory)
+    arena = capture.create(tmp_path, source, [0, 1], embedding_source="native-table")
+    assert arena.config["embedding_source"] == "native-table"
