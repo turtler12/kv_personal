@@ -79,10 +79,23 @@ def check_mapper(config, source, physical, mapping):
         )
 
 
-def check_capture_manifest(config, source, physical, mapping, manifest, verify_files=True):
+def check_capture_manifest(config, source, physical, mapping, manifest, verify_files=True, capture_plan=None):
     """Bind the mapped tensors to real full-prefix Mini and compressed Small calls."""
+    capture_plan = source if capture_plan is None else capture_plan
+    pilot.check_plan(capture_plan)
+    if capture_plan["plan_sha256"] != source["plan_sha256"]:
+        require(
+            capture_plan["parent_plan_sha256"] == source["plan_sha256"]
+            and capture_plan["quality"]["manifest"] == source["quality"]["manifest"],
+            "compact capture subset parent differs",
+        )
+        originals = {j["uid"]: j for j in source["items"]}
+        require(
+            all(j == originals[j["uid"]] for j in capture_plan["items"]),
+            "compact capture subset changed source prompts",
+        )
     require(
-        manifest["complete"] and manifest["plan_sha256"] == source["plan_sha256"],
+        manifest["complete"] and manifest["plan_sha256"] == capture_plan["plan_sha256"],
         "compact capture plan incomplete or foreign",
     )
     require(
@@ -106,7 +119,12 @@ def check_capture_manifest(config, source, physical, mapping, manifest, verify_f
         )
     records = {r["uid"]: r for r in manifest["records"]}
     required = {j["uid"] for j in physical["items"] if mapping["items"][j["uid"]].get("route") != "native_small"}
-    require(set(records) == required and len(records) == len(manifest["records"]), "compact capture membership differs")
+    require(
+        set(records) == required
+        and len(records) == len(manifest["records"])
+        and {j["uid"] for j in capture_plan["items"]} == required,
+        "compact capture membership differs",
+    )
     for job in physical["items"]:
         uid = job["uid"]
         if uid not in required:
@@ -277,7 +295,15 @@ def stage(config_path, output):
                 "learned compact capture manifest changed",
             )
             manifest = read(spec["capture_manifest"])
-            check_capture_manifest(config, source, physical, mapping, manifest)
+            capture_plan = None
+            if spec.get("capture_plan"):
+                require(
+                    sha(Path(spec["capture_plan"])) == spec["capture_plan_sha256"],
+                    "compact genuine-only capture plan changed",
+                )
+                capture_plan = read(spec["capture_plan"])
+                save(folder / "capture-plan.json", capture_plan)
+            check_capture_manifest(config, source, physical, mapping, manifest, capture_plan=capture_plan)
             save(folder / "capture-manifest.json", manifest)
         if spec["kind"] == "choice":
             require(sha(Path(spec["options"])) == spec["options_sha256"], "compact original options changed")
