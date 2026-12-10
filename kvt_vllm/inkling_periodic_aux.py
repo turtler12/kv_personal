@@ -16,6 +16,30 @@ def positions(length, head, block=64, keep=8):
     return list(range(head)) + [i for i in range(head, length) if (i - head) % block >= block - keep]
 
 
+LAYOUTS = ("periodic8", "bookends8", "span128")
+
+
+def layout_positions(length, head, layout):
+    """Use the same native token budget for all three layouts, including partial blocks."""
+    base = positions(length, head)
+    if layout == "periodic8":
+        return base
+    if layout not in LAYOUTS:
+        raise ValueError(f"unknown fixed layout {layout}")
+    budget = len(base) - head
+    if layout == "bookends8":
+        left = (budget + 1) // 2
+        return list(range(head + left)) + list(range(length - (budget - left), length))
+    result = list(range(head))
+    for start in range(head, length, 1024):
+        stop = min(start + 1024, length)
+        full, partial = divmod(stop - start, 64)
+        count = 8 * full + max(0, partial - 56)
+        result.extend(range(stop - count, stop))
+    assert len(result) == len(base)
+    return result
+
+
 def match_previous(anchors, original):
     """Index of the last Small observation at or before each original position."""
     assert anchors.ndim == original.ndim == 1 and int(anchors[0]) == 0

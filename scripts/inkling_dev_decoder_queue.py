@@ -18,7 +18,7 @@ def matched_evaluation(original, candidate):
     assert digest(original["quality"]["manifest"]) == digest(candidate["quality"]["manifest"])
     grid = "compact_memory_route" in candidate
     if grid:
-        from kvt_vllm.inkling_periodic_aux import positions
+        from kvt_vllm.inkling_periodic_aux import layout_positions
 
         assert candidate["parent_plan_sha256"] == original["plan_sha256"]
     for job, trial in zip(original["items"], candidate["items"], strict=True):
@@ -27,7 +27,7 @@ def matched_evaluation(original, candidate):
         assert digest(ids) == job["boundary"]["input_ids_sha256"]
         if grid:
             h, n = job["boundary"]["native_head_tokens"], job["prefix_length"]
-            pos = positions(n, h)
+            pos = layout_positions(n, h, candidate.get("fixed_layout", "periodic8"))
             assert trial["original_input_ids_sha256"] == digest(ids) and trial["original_positions"] == pos
             assert trial["prefix_length"] == len(pos) and trial["original_prefix_length"] == n
             ids = [ids[i] for i in pos] + ids[n:]

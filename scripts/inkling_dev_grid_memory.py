@@ -12,14 +12,14 @@ from kvt_vllm import inkling_pilot as pilot
 from kvt_vllm.inkling_grid_memory import apply_weights, group_indices, token_features
 from kvt_vllm.inkling_grid_projection_student import entries, from_entries, load_student
 from kvt_vllm.inkling_map import save_translated
-from kvt_vllm.inkling_periodic_aux import positions
+from kvt_vllm.inkling_periodic_aux import layout_positions
 from kvt_vllm.inkling_projection_equivalence import evidence
 from kvt_vllm.inkling_transfer import digest
 from scripts.inkling_official_dev_screen import checked_load
 from scripts.inkling_official_inventory import read, save, sha
 
 
-def compact_plan(original, tokenizer, routes=None):
+def compact_plan(original, tokenizer, routes=None, *, layout="periodic8"):
     pilot.check_plan(original)
     compact = copy.deepcopy(original)
     del compact["plan_sha256"]
@@ -27,6 +27,9 @@ def compact_plan(original, tokenizer, routes=None):
     compact["compact_memory_route"] = (
         "opening and last eight original tokens of every fixed block of 64; suffix unchanged"
     )
+    if layout != "periodic8":
+        compact["fixed_layout"] = layout
+        compact["compact_memory_route"] = f"equal native token budget, fixed {layout} original positions; suffix unchanged"
     for j, orig in zip(compact["items"], original["items"], strict=True):
         b = j["boundary"]
         o = orig["boundary"]
@@ -36,7 +39,7 @@ def compact_plan(original, tokenizer, routes=None):
         h = o["native_head_tokens"]
         n = orig["prefix_length"]
         ids = o["input_ids"]
-        a = positions(n, h)
+        a = layout_positions(n, h, layout)
         short = [ids[i] for i in a] + ids[n:]
         assert len(a) > h and len(short) < len(ids)
         j["original_input_ids_sha256"] = digest(ids)
