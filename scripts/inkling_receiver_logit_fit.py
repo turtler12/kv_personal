@@ -59,6 +59,7 @@ class Experiment:
         self.manifest = json.loads((args.data / "manifest.json").read_text())
         assert self.manifest["complete"] and self.manifest["contract"]["format"] == FORMAT
         args.output.mkdir(parents=True, exist_ok=False)
+        (args.output / "calls").mkdir()
         self.calls = []
         self.teachers = {}
         self.calibration = []

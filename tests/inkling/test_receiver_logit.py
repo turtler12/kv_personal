@@ -232,3 +232,31 @@ def test_terminal_audit_requires_original_teacher_support_and_all_physical_loads
             changed["load_receipts"][0]["native_tokens_observed"] = 2
         with pytest.raises(AssertionError):
             audit_terminal(changed, ids, teacher, 2)
+
+
+def test_first_actual_response_is_durably_recorded_in_fresh_output(tmp_path, monkeypatch):
+    import json
+    import time
+
+    from scripts import inkling_receiver_logit_fit as module
+    from scripts.inkling_receiver_logit_prepare import FORMAT
+
+    metadata = dict(
+        role="small", settings=dict(max_logprobs=128, logprobs_mode="raw_logprobs", enable_prefix_caching=False)
+    )
+    monkeypatch.setattr(
+        module,
+        "Client",
+        lambda port: SimpleNamespace(metadata=metadata, call=lambda route, body: dict(received=body["uid"])),
+    )
+    data = tmp_path / "prepared"
+    data.mkdir()
+    (data / "manifest.json").write_text(json.dumps(dict(complete=True, contract=dict(format=FORMAT))))
+    args = SimpleNamespace(
+        small_port=1, data=data, output=tmp_path / "new-fit", steps=32, seed=42, deadline_utc=time.time() + 60
+    )
+    experiment = module.Experiment(args)
+    result = experiment.call("/training-logits", dict(uid="canary"), dict(phase="reload"))
+    saved = json.loads((args.output / "calls/00001.json").read_text())
+    assert saved["response"] == result == dict(received="canary")
+    assert json.loads((args.output / "progress.json").read_text())["calls"] == 1
