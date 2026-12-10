@@ -15,8 +15,8 @@ def main():
     args = parser.parse_args()
     config = json.loads((args.root/'config.json').read_text())
     patch = Path(__file__).with_name('inkling_official_uid_artifacts.py')
-    archive = args.root/'execution-patches'
-    archive.mkdir(exist_ok=True)
+    archive = args.root/'execution-patches'/hashlib.sha256(patch.read_bytes()).hexdigest()[:16]
+    archive.mkdir(parents=True, exist_ok=True)
     for source in [Path(__file__), patch]:
         destination = archive/source.name
         data = source.read_bytes()

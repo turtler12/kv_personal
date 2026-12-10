@@ -43,11 +43,12 @@ def main():
 
     def map_with_uid(args, plan, root):
         original = base.digest
+        if getattr(args, "aux_attention", False):
+            raise ValueError("artifact-name patch is scoped to the frozen affine mapper")
         contract = base.recipe(args.checkpoint, args.aux_checkpoint,
                                capture_early=args.aux_early_states,
                                document_tail=args.document_tail,
-                               base_map_batch_rows=args.batch_rows,
-                               attention=args.aux_attention)
+                               base_map_batch_rows=args.batch_rows)
         identity = json.loads((root / "small/engine.json").read_text())["identity"]
         names = ArtifactDigest(original, plan["items"], contract["recipe_digest"], identity)
         base.digest = names
