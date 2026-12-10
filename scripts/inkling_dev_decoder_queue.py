@@ -13,6 +13,27 @@ from scripts.inkling_official_dev_screen import decode
 from scripts.inkling_official_inventory import read, save, sha
 
 
+def matched_evaluation(original, candidate):
+    """Check source prompts and budgets, including explicitly shortened receiver layouts."""
+    assert digest(original["quality"]["manifest"]) == digest(candidate["quality"]["manifest"])
+    grid = "compact_memory_route" in candidate
+    if grid:
+        from kvt_vllm.inkling_periodic_aux import positions
+
+        assert candidate["parent_plan_sha256"] == original["plan_sha256"]
+    for job, trial in zip(original["items"], candidate["items"], strict=True):
+        assert job["uid"] == trial["uid"] and job["generation"] == trial["generation"]
+        ids = job["boundary"]["input_ids"]
+        assert digest(ids) == job["boundary"]["input_ids_sha256"]
+        if grid:
+            h, n = job["boundary"]["native_head_tokens"], job["prefix_length"]
+            pos = positions(n, h)
+            assert trial["original_input_ids_sha256"] == digest(ids) and trial["original_positions"] == pos
+            assert trial["prefix_length"] == len(pos) and trial["original_prefix_length"] == n
+            ids = [ids[i] for i in pos] + ids[n:]
+        assert ids == trial["boundary"]["input_ids"] and digest(ids) == trial["boundary"]["input_ids_sha256"]
+
+
 def stage(a):
     config = read(a.config)
     assert 1 <= len(config["cases"]) <= 32 and not a.output.exists()
@@ -96,9 +117,8 @@ def run(a):
     for c in q["cases"]:
         path = a.output / c["root"]
         p = read(path / "plan.json")
-        assert p["plan_sha256"] == c["plan_sha256"] and [
-            (j["uid"], j["boundary"]["input_ids_sha256"], j["generation"]) for j in p["items"]
-        ] == [(j["uid"], j["boundary"]["input_ids_sha256"], j["generation"]) for j in plan["items"]]
+        assert p["plan_sha256"] == c["plan_sha256"]
+        matched_evaluation(plan, p)
         out = path / "summary.json"
         if not out.exists():
             if a.deadline - time.time() < a.min_case_seconds:

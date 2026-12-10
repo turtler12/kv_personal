@@ -69,13 +69,21 @@ def native(root):
 def joined(root, summary, output):
     p = read(root / "tail1024-plan.json")
     saved = read(summary)
-    assert saved["complete"] and saved["n"] == 12 and saved["plan_sha256"] == p["plan_sha256"]
+    physical = read(summary.parent / "plan.json")
+    pilot.check_plan(physical)
+    from scripts.inkling_dev_decoder_queue import matched_evaluation
+
+    matched_evaluation(p, physical)
+    assert saved["complete"] and saved["n"] == 12 and saved["plan_sha256"] == physical["plan_sha256"]
+    by_uid = {j["uid"]: j for j in physical["items"]}
     base = {r["uid"]: r for r in map(json.loads, (root / "native-controls.jsonl").read_text().splitlines())}
     grouped = {}
     for r in saved["rows"]:
         q = base[r["uid"]]
         a = r["response"]
-        assert a["actual_input_ids_sha256"] == q["input_ids_sha256"] == a["original_input_ids_sha256"]
+        job = by_uid[r["uid"]]
+        assert a["actual_input_ids_sha256"] == job["boundary"]["input_ids_sha256"] == a["original_input_ids_sha256"]
+        assert job.get("original_input_ids_sha256", a["actual_input_ids_sha256"]) == q["input_ids_sha256"]
         assert a["generation"] == q["generation"] and r["full_budget"]
         pred = dict(
             response=a["response"],
@@ -83,6 +91,10 @@ def joined(root, summary, output):
             scoring=r["scoring"],
             response_sha256=r["response_sha256"],
             variant_sha256=r["variant_sha256"],
+            receiver_input_ids_sha256=a["actual_input_ids_sha256"],
+            original_source_input_ids_sha256=q["input_ids_sha256"],
+            receiver_prefix_length=job["prefix_length"],
+            compressed_positions="compact_memory_route" in physical,
         )
         native = q["answers"]["small"]
         flags = []
