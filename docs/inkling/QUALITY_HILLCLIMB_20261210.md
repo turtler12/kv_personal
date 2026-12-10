@@ -381,8 +381,10 @@ global banks; a single-stage model is the matched architectural control.
 The training objective combines true native Small query-attention KL, relative
 readout error and normalized K/V error, with weights 0.6, 1 and 0.12. It uses no
 answer strings or literal evidence spans, allowing natural comprehension questions.
-Queries are fixed native teacher queries; this is not a claim of full student-model
-answer-likelihood training. The Small5 affine base and deterministic head/tail stay
+Queries are fixed native teacher queries; v4 teacher captures may include a correct
+training continuation after the document. The mapper sees only prefix rows, while
+its query/readout labels may therefore include teacher forcing. This is not a claim
+of full student-model answer-likelihood training. The Small5 affine base and deterministic head/tail stay
 fixed. Full generated-answer quality and actual end-to-end latency remain separate
 promotion gates.
 
