@@ -7,6 +7,7 @@ from pathlib import Path
 
 import torch
 
+from kvt_vllm.inkling_grid_projection_student import load_student
 from kvt_vllm.inkling_transfer import atomic_write, file_digest
 from scripts.inkling_grid_query_distill import example, losses
 from scripts.inkling_grid_readout_fit import solve
@@ -76,7 +77,12 @@ def run(a):
     assert len(fit) == 128 and len(cal) == 32
     assert len({d["context_sha256"] for d in meta["docs"]}) == 160
     initial = json.loads((a.initial / "index.json").read_text())
-    assert initial["complete"] and initial["queries"] == 6 and not initial["compact_features_only"]
+    assert initial["complete"] and initial["format"] == "inkling-compact-grid-readout-v1"
+    assert not initial.get("compact_features_only", False)
+    student_dir = getattr(a, "projection_student", None)
+    student = load_student(student_dir) if student_dir else None
+    student_sha = file_digest(student_dir / "index.json") if student_dir else None
+    assert initial.get("source_student_index_sha256") == student_sha
     assert set(initial["fit_ids"]) == {d["id"] for d in fit}
     assert set(initial["calibration_ids"]) == {d["id"] for d in cal}
     assert file_digest(a.initial / "weights.pt") == initial["weights_sha256"]
@@ -98,7 +104,9 @@ def run(a):
         held_selection=False,
         context_selection=False,
         inference="same affine385x128 value matrix per64 bank/rank cells; keys unchanged; no query weighting at inference",
-        fixed_context_policy="native12 opening, fixed8-of64 compact Small, existing native tail; all genuine Mini6 prefix features",
+        fixed_context_policy="native12 opening, fixed8-of64 compact Small, existing native tail",
+        source_student_index_sha256=student_sha,
+        source="distilled Mini features" if student is not None else "genuine Mini6 features",
         cost="residual folded into same value matrix, no additional inference parameters or matrix products",
         metric_scope="native teacher-query readout proxy; not generated-answer quality or actual student-query retention",
     )
@@ -111,7 +119,7 @@ def run(a):
     checked = set()
     weight_means = []
     for i, doc in enumerate(fit):
-        row = example(a.data, doc, w["projection"], checked, None, 6, False)
+        row = example(a.data, doc, w["projection"], checked, student, 6, False)
         s = statistics(row, key, parent)
         if i == 0:
             expected = losses(row, key, parent)[:, 0]
@@ -164,7 +172,7 @@ def run(a):
     missed = {name: [] for name in arms}
     records = []
     for i, doc in enumerate(cal):
-        row = example(a.data, doc, w["projection"], checked, None, 6, False)
+        row = example(a.data, doc, w["projection"], checked, student, 6, False)
         record = dict(uid=doc["id"], domain=doc.get("domain"), metrics={})
         full = {}
         for name, value in arms.items():
@@ -235,4 +243,5 @@ if __name__ == "__main__":
     for name in ("data", "initial", "output"):
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--threads", type=int, default=8)
+    p.add_argument("--projection-student", type=Path)
     run(p.parse_args())

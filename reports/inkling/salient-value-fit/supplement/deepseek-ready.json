@@ -1,0 +1,27 @@
+{
+  "purpose": "uniform-supplement-qa",
+  "host": "deepseek",
+  "controller_sha256": "b6c6ac3e4985828b3b9f2467aa547bf9b5a462317245c1d5df686b12ae5b4cff",
+  "publisher_sha256": "741030a6ea8296a6052379046c16e3290da29e059bf55d865363ca5459ce2980",
+  "command_sha256": "3e493e35b5c9746832241f24681865a530ed7d7434f8ae5c1e99fe283b531a96",
+  "queue_sha256": "0b0463dbff0c9453f076c4ea018a957ab1861d875f23141a372fbdb8c700ccc5",
+  "data_sha256": "03c1594430447220eae313d05b1b1ff2beb1b43da480b40befe8e6f55fe9f0ec",
+  "sources": {
+    "anchor-refresh-matched": "03e50582b210d9feeb786538918fde5feed1c2a80b48fa3b44c59819ef4fb8b6",
+    "grid-genuine-uniform": "4be3feab6823f4e5f078865f1555637b8aad6385ce2200e3182736a2dfba34d4"
+  },
+  "engine_sha256": "da82802447e8a90d792959282d696b9394125d84f6b7cff262b0b4d2572ecf7f",
+  "model_sha256": "58211cb34baf5e71ef4cc12c2f17466775a0bfb2c23d5abae9ecc3bd44f770fb",
+  "cases": [
+    "anchor-refresh-matched",
+    "grid-genuine-uniform"
+  ],
+  "n_per_case": 12,
+  "total_cache_bytes": 8639990720,
+  "gpu_calls": 0,
+  "armed": false,
+  "priority": "After DeepSeek protected Dev100 and its nine-case QA release and local empty-GPU verification; sole floor_timing grant; at most one supplemental host instance",
+  "deadline_utc": "2026-12-10T17:44:00Z",
+  "report_root": "/home/ubuntu/inkling-uniform-supplement-20261210/answers",
+  "r2_answers": "r2:onetriangle-research/inkling-2/mini-to-small/quality-hillclimb-20261210/uniform-supplement-qa/deepseek/answers"
+}

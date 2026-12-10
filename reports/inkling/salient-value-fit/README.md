@@ -43,3 +43,22 @@ Uniform improves 30/32 document means. Its paired mean difference versus parent 
 - Exact frozen execution source: same R2 prefix, sibling `salient-value-code`.
 
 The salience candidate is not promoted. The uniform residual is retained as an untested downstream candidate; actual generated answers are required before attributing a retention gain.
+
+
+## Repeat on the timed distilled parent
+
+The identical experiment was repeated with the frozen `compact-grid-distilled-v4` parent (index `1e2b69f821a66ee16266a33f5f981ad099d3b141f6ebe9ce408f03b294ba55ff`) and its exact `projection-student-v4` source. It finished in 83.54 CPU seconds. The uniform residual failed the held-out improvement gate: mean NMSE increased from **0.196851 to 0.202221 (+2.73%)**; worst-decile mean increased from **0.927305 to 0.951665**. The salience arm was worse still at **0.204606** mean. Neither distilled residual is nominated for QA.
+
+[Distilled raw result](distilled/result.json), [comparison](distilled/comparison.json), and [contract](distilled/contract.json) preserve all 32 rows and source hashes. Candidate and frozen execution code R2 siblings are `salient-distilled-ablation` and `salient-distilled-code`, under the same research prefix. Both completed download-readback checks: 41 and 1,447 matching files, respectively. The prior genuine run is pinned by its archived execution source and commit `debae4d5d`; the current fitter adds an explicit checked distilled-source argument.
+
+## Optional downstream QA staging
+
+Two positive candidates are staged in this order: the independently trained `anchor-refresh-matched` candidate, then the genuine uniform refit `grid-genuine-uniform`. The failed distilled residual is excluded. The source root on each host is `/home/ubuntu/inkling-uniform-supplement-20261210`. There are two cases of 12 original questions, each with its original 2,048-token generation budget, and 192 SHA-verified TP8 tensor files (8,639,990,720 bytes). No serving speed is inherited by amended weights.
+
+The [genuine-only state proof](supplement/genuine-uniform-state-proof.json) verifies signed-BF16 bit equality of **26,880** local/convolution/key groups and **768** native value openings. Only the **768** translated global value groups change. Parent and candidate plans have exactly matching inputs and budgets; their sole metadata difference is an explicit ledger item count. The inherited decoder is preflighted with the original-position anchor-refresh case first and the compact genuine case second.
+
+[Inkling readiness](supplement/inkling-ready.json) is a staging receipt, not authorization or evidence of a GPU run. The sole scheduler may grant at most one host with a hard 17:44 UTC cutoff. Inkling becomes eligible only after its official700 run releases and its GPUs are empty; the protected nine-case queue on DeepSeek may continue independently. DeepSeek becomes eligible only after its own protected Dev100 and nine-case queue release. Runtime source, rank files and native paired controls are packaged under R2 sibling `uniform-supplement-qa-package`; host-specific answers, if generated, belong under `uniform-supplement-qa/{host}/answers`.
+
+The package download-readback verified **1,050 matching files, zero differences at 16:58:25 UTC**; four host-condition control files were re-frozen and separately verified at **16:58:46 UTC**. Inkling’s final ready SHA256 is `836ca836d1dba9a7f3ba6baa9ed4c296dbf478cf861c648c84223538881cbec4`. These are preparation checks, not completed QA.
+
+[DeepSeek readiness](supplement/deepseek-ready.json) independently passed all 192 tensor/receipt hashes and the actual CPU decoder preflight. Its final ready SHA256 is `ff3b1285f07736e6f45f6aabafe1f2ec4e2b7c128b3d20ac60609ad14db65f98`. Neither readiness check launched a GPU controller or publisher. The [archive receipt](supplement/archive-verification.json) records the verified package snapshot.

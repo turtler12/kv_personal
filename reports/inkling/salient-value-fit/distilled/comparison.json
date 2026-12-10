@@ -1,0 +1,164 @@
+{
+  "fit_cal_counts": {
+    "calibration:wiki_train": 13,
+    "calibration:quality_train": 14,
+    "fit:wiki_train": 51,
+    "fit:quality_train": 58,
+    "fit:legal_train": 19,
+    "calibration:legal_train": 5
+  },
+  "effects": {
+    "uniform_vs_parent": {
+      "document_mean_delta": 0.00537040876224637,
+      "wins": 0,
+      "n": 32,
+      "paired_document_bootstrap95": [
+        0.004150864202529192,
+        0.006719163153320551
+      ]
+    },
+    "salient_vs_parent": {
+      "document_mean_delta": 0.007755369413644075,
+      "wins": 0,
+      "n": 32,
+      "paired_document_bootstrap95": [
+        0.006196495145559311,
+        0.009441548958420753
+      ]
+    },
+    "salient_vs_uniform": {
+      "document_mean_delta": 0.002384960651397705,
+      "wins": 0,
+      "n": 32,
+      "paired_document_bootstrap95": [
+        0.0019459649920463562,
+        0.002866948489099741
+      ]
+    }
+  },
+  "byfamily": {
+    "legal_train": {
+      "n": 5,
+      "mean": {
+        "parent": 0.1774882882833481,
+        "uniform": 0.18204510807991028,
+        "salient": 0.18445347249507904
+      }
+    },
+    "quality_train": {
+      "n": 14,
+      "mean": {
+        "parent": 0.1867823749780655,
+        "uniform": 0.1910684938941683,
+        "salient": 0.1928040928074292
+      }
+    },
+    "wiki_train": {
+      "n": 13,
+      "mean": {
+        "parent": 0.2151415405365137,
+        "uniform": 0.22199256488910088,
+        "salient": 0.22506783673396477
+      }
+    }
+  },
+  "queries": 73728,
+  "low_energy_queries": 10,
+  "concentrated_queries": 14849,
+  "missed_concentrated_queries": 12783,
+  "selection": "No calibration selection; fixed candidate and uniform matched control. Calibration documents were used by earlier parent experiments, so this is reused diagnostic calibration, not an untouched test.",
+  "projection": "Frozen distilled all-position Mini features and compact-grid-distilled-v4; exact original timed distilled checkpoint.",
+  "replay": "Native captured queries, FP32 parent-key logit replay, BF16 rounded value cache. This is not a fresh native-kernel/student-query/answer evaluation.",
+  "aggregate": {
+    "parent": {
+      "all_queries": {
+        "maximum": 25.64613914489746,
+        "mean": 0.19685107469558716,
+        "n": 73728,
+        "p90": 0.6216301321983337,
+        "worst_decile_mean": 0.9273045063018799
+      },
+      "concentrated_memory": {
+        "maximum": 5.708212852478027,
+        "mean": 0.34414392709732056,
+        "n": 14849,
+        "p90": 0.8280931115150452,
+        "worst_decile_mean": 1.0897780656814575
+      },
+      "document_means": {
+        "maximum": 0.2764005959033966,
+        "mean": 0.19685108959674835,
+        "n": 32,
+        "p90": 0.2480151504278183,
+        "worst_decile_mean": 0.26626095175743103
+      },
+      "missed_concentrated_memory": {
+        "maximum": 5.708212852478027,
+        "mean": 0.3625984191894531,
+        "n": 12783,
+        "p90": 0.8511022925376892,
+        "worst_decile_mean": 1.114060878753662
+      }
+    },
+    "salient": {
+      "all_queries": {
+        "maximum": 23.81810760498047,
+        "mean": 0.20460645854473114,
+        "n": 73728,
+        "p90": 0.6490309238433838,
+        "worst_decile_mean": 0.9590765237808228
+      },
+      "concentrated_memory": {
+        "maximum": 5.761465072631836,
+        "mean": 0.3569517731666565,
+        "n": 14849,
+        "p90": 0.8532153964042664,
+        "worst_decile_mean": 1.122688889503479
+      },
+      "document_means": {
+        "maximum": 0.2852034270763397,
+        "mean": 0.20460647344589233,
+        "n": 32,
+        "p90": 0.2579838037490845,
+        "worst_decile_mean": 0.27483710646629333
+      },
+      "missed_concentrated_memory": {
+        "maximum": 5.761465072631836,
+        "mean": 0.3733222484588623,
+        "n": 12783,
+        "p90": 0.8730444312095642,
+        "worst_decile_mean": 1.1391699314117432
+      }
+    },
+    "uniform": {
+      "all_queries": {
+        "maximum": 21.723085403442383,
+        "mean": 0.20222148299217224,
+        "n": 73728,
+        "p90": 0.6436021327972412,
+        "worst_decile_mean": 0.9516645073890686
+      },
+      "concentrated_memory": {
+        "maximum": 5.773061752319336,
+        "mean": 0.35346540808677673,
+        "n": 14849,
+        "p90": 0.8486918807029724,
+        "worst_decile_mean": 1.113410472869873
+      },
+      "document_means": {
+        "maximum": 0.2830238938331604,
+        "mean": 0.20222149789333344,
+        "n": 32,
+        "p90": 0.25410449504852295,
+        "worst_decile_mean": 0.2727259397506714
+      },
+      "missed_concentrated_memory": {
+        "maximum": 5.773061752319336,
+        "mean": 0.3706057667732239,
+        "n": 12783,
+        "p90": 0.8706777095794678,
+        "worst_decile_mean": 1.132407307624817
+      }
+    }
+  }
+}

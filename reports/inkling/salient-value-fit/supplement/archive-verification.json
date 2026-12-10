@@ -1,0 +1,22 @@
+{
+  "remote": "r2:onetriangle-research/inkling-2/mini-to-small/quality-hillclimb-20261210/uniform-supplement-qa-package",
+  "full_package": {
+    "verified_at_utc": "2026-12-10T16:58:25Z",
+    "matching_files": 1050,
+    "differences": 0,
+    "method": "rclone check --download --one-way"
+  },
+  "host_condition_refreeze": {
+    "verified_at_utc": "2026-12-10T16:58:46Z",
+    "matching_files": 4,
+    "differences": 0,
+    "paths": [
+      "prepare.py",
+      "ready.json",
+      "command.json",
+      "preflight.log"
+    ],
+    "method": "rclone check --download --one-way"
+  },
+  "qa_executed": false
+}

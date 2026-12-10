@@ -1,0 +1,88 @@
+{
+  "complete": true,
+  "n": 12,
+  "original_plan_sha256": "20bd33395198fba5d1388cc9813713329de51e63c33dbb12448f0088c31e661a",
+  "parent_plan_sha256": "03332d5cdaca6d09daa33eeb606735f3d0ccbdd238588aaf89fe3e7a1c591eee",
+  "candidate_plan_sha256": "50d9c3b5d2960f7658928ce0e54fb54ecd5ed426af24b75b9581f33cd9eb9273",
+  "metadata_difference": "optional explicit ledger n; all inputs and budgets identical",
+  "parent_mapping_sha256": "6ae1d078895ee898ba578e67b17b5d2d914bd4f01433deaf1d38cb1464c49722",
+  "candidate_mapping_sha256": "4be3feab6823f4e5f078865f1555637b8aad6385ce2200e3182736a2dfba34d4",
+  "unchanged_groups": 26880,
+  "unchanged_global_openings": 768,
+  "changed_global_value_groups": 768,
+  "records": [
+    {
+      "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+      "unchanged_groups": 2240,
+      "unchanged_global_openings": 64,
+      "changed_global_value_groups": 64
+    },
+    {
+      "uid": "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+      "unchanged_groups": 2240,
+      "unchanged_global_openings": 64,
+      "changed_global_value_groups": 64
+    },
+    {
+      "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+      "unchanged_groups": 2240,
+      "unchanged_global_openings": 64,
+      "changed_global_value_groups": 64
+    },
+    {
+      "uid": "longbench2_chat@off:66ec0f3c821e116aacb19d70",
+      "unchanged_groups": 2240,
+      "unchanged_global_openings": 64,
+      "changed_global_value_groups": 64
+    },
+    {
+      "uid": "quality_chat@off:20073_3CP51ZI3_8",
+      "unchanged_groups": 2240,
+      "unchanged_global_openings": 64,
+      "changed_global_value_groups": 64
+    },
+    {
+      "uid": "quality_chat@off:99922_ELKW21SF_7",
+      "unchanged_groups": 2240,
+      "unchanged_global_openings": 64,
+      "changed_global_value_groups": 64
+    },
+    {
+      "uid": "quality_chat@off:32665_BFH6JK2Z_3",
+      "unchanged_groups": 2240,
+      "unchanged_global_openings": 64,
+      "changed_global_value_groups": 64
+    },
+    {
+      "uid": "quality_chat@off:51320_4G14XR5O_3",
+      "unchanged_groups": 2240,
+      "unchanged_global_openings": 64,
+      "changed_global_value_groups": 64
+    },
+    {
+      "uid": "ruler@off:niah_multivalue-8192-00047",
+      "unchanged_groups": 2240,
+      "unchanged_global_openings": 64,
+      "changed_global_value_groups": 64
+    },
+    {
+      "uid": "ruler@off:niah_multikey_1-8192-00007",
+      "unchanged_groups": 2240,
+      "unchanged_global_openings": 64,
+      "changed_global_value_groups": 64
+    },
+    {
+      "uid": "ruler@off:niah_multiquery-8192-00003",
+      "unchanged_groups": 2240,
+      "unchanged_global_openings": 64,
+      "changed_global_value_groups": 64
+    },
+    {
+      "uid": "ruler@off:niah_single_2-8192-00014",
+      "unchanged_groups": 2240,
+      "unchanged_global_openings": 64,
+      "changed_global_value_groups": 64
+    }
+  ],
+  "scope": "Signed-BF16 bit equality for all local/convolution/key states and native global V openings; only translated global V differs"
+}
