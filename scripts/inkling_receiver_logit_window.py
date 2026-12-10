@@ -2,6 +2,7 @@
 
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import subprocess
@@ -21,7 +22,8 @@ PORT = 19660
 
 def save(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
+    # Guard and controller may both publish release after a forced shutdown.
+    temporary = path.with_name(path.name + f".{os.getpid()}.tmp")
     temporary.write_text(json.dumps(data, indent=2) + "\n")
     temporary.replace(path)
 
@@ -50,6 +52,8 @@ def release(reason):
         ROOT / "RELEASED.json",
         dict(
             owner=OWNER,
+            lease_sha256=hashlib.sha256((ROOT / "LEASE_GRANTED.json").read_bytes()).hexdigest(),
+            lease=json.loads((ROOT / "LEASE_GRANTED.json").read_text()),
             time_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),  # noqa: UP017 - host Python3.10
             reason=reason,
             owned_containers_remaining=owned(),

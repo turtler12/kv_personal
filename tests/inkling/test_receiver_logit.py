@@ -128,3 +128,20 @@ def test_lease_rejects_unarchived_unowned_stale_or_extended_gpu_windows():
             lease_deadline(changed, now)
     with pytest.raises(AssertionError):
         lease_deadline(permit, now + 800)
+
+
+def test_release_is_bound_to_the_granted_lease(monkeypatch, tmp_path):
+    import hashlib
+    import json
+
+    from scripts import inkling_receiver_logit_window as window
+
+    raw = b'{"owner":"receiver-logit-20261210","deadline_utc":"2026-12-10T14:00:00Z"}'
+    (tmp_path / "LEASE_GRANTED.json").write_bytes(raw)
+    monkeypatch.setattr(window, "ROOT", tmp_path)
+    monkeypatch.setattr(window, "owned", lambda: [])
+    monkeypatch.setattr(window, "command", lambda *a, **kw: SimpleNamespace(stdout=""))
+    window.release("unit")
+    result = json.loads((tmp_path / "RELEASED.json").read_text())
+    assert result["lease_sha256"] == hashlib.sha256(raw).hexdigest() and result["lease"] == json.loads(raw)
+    assert result["gpu_empty"] and result["owned_containers_remaining"] == []
