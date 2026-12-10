@@ -73,6 +73,13 @@ def joined(root, summary, output):
     check_plan(physical)
     from scripts.inkling_dev_decoder_queue import matched_evaluation
 
+    if "prior_tail_plan_sha256" in physical:
+        from scripts.inkling_fixed_span_development import fractional_tail
+
+        assert physical["prior_tail_plan_sha256"] == p["plan_sha256"]
+        rule = physical["repair_policy"]
+        assert rule["keep_existing_tail"] is True
+        p = fractional_tail(p, rule["numerator"], rule["denominator"])
     matched_evaluation(p, physical)
     assert saved["complete"] and len(saved["rows"]) == 12 and saved["plan_sha256"] == physical["plan_sha256"]
     by_uid = {j["uid"]: j for j in physical["items"]}

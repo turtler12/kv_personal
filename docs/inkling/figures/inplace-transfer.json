@@ -1,0 +1,441 @@
+{
+  "cells": [
+    {
+      "route": "distilled-cpu",
+      "tokens": 131072,
+      "n": 3,
+      "native_s": 4.6682753674685955,
+      "transfer_s": 0.972245778888464,
+      "speedup": 4.801538323782365,
+      "cache_gate": [
+        2304,
+        2304
+      ],
+      "raw_sha256": "6364f0bfcced2f5b321a09be66563736a038d850c67a3e66eab1707710aa9eab",
+      "input_hashes": [
+        "2927b6883c4c465f5cc70bc19d95b8b5b4dcf9393be658c17f418bac6c97e966",
+        "ea2325593743e9be5acce9068e5b846db67794ef13c19554b5dd4de46669f82e",
+        "f42ef5e18ac6919d239f58aca842bd24533afc4f10a882248958db1556832d10"
+      ],
+      "native_sample_s": [
+        4.6682753674685955,
+        4.651500761508942,
+        4.710390940308571
+      ],
+      "transfer_sample_s": [
+        0.9672161974012852,
+        0.972245778888464,
+        0.984863068908453
+      ],
+      "source_setup_sha256": "00815d1bc31245a9076755c136cffe12139fc520f8fc9e7206d450aa1e746847"
+    },
+    {
+      "route": "distilled-gpu",
+      "tokens": 131072,
+      "n": 3,
+      "native_s": 4.6682753674685955,
+      "transfer_s": 0.7413397040218115,
+      "speedup": 6.297079924551359,
+      "cache_gate": [
+        2244,
+        2241
+      ],
+      "raw_sha256": "6364f0bfcced2f5b321a09be66563736a038d850c67a3e66eab1707710aa9eab",
+      "input_hashes": [
+        "2927b6883c4c465f5cc70bc19d95b8b5b4dcf9393be658c17f418bac6c97e966",
+        "ea2325593743e9be5acce9068e5b846db67794ef13c19554b5dd4de46669f82e",
+        "f42ef5e18ac6919d239f58aca842bd24533afc4f10a882248958db1556832d10"
+      ],
+      "native_sample_s": [
+        4.6682753674685955,
+        4.651500761508942,
+        4.710390940308571
+      ],
+      "transfer_sample_s": [
+        0.7413397040218115,
+        0.7333460226655006,
+        0.7521142736077309
+      ],
+      "source_setup_sha256": "00815d1bc31245a9076755c136cffe12139fc520f8fc9e7206d450aa1e746847"
+    },
+    {
+      "route": "distilled-identity",
+      "tokens": 131072,
+      "n": 3,
+      "native_s": 4.6682753674685955,
+      "transfer_s": 0.7316451128572226,
+      "speedup": 6.3805187589349615,
+      "cache_gate": null,
+      "raw_sha256": "6364f0bfcced2f5b321a09be66563736a038d850c67a3e66eab1707710aa9eab",
+      "input_hashes": [
+        "2927b6883c4c465f5cc70bc19d95b8b5b4dcf9393be658c17f418bac6c97e966",
+        "ea2325593743e9be5acce9068e5b846db67794ef13c19554b5dd4de46669f82e",
+        "f42ef5e18ac6919d239f58aca842bd24533afc4f10a882248958db1556832d10"
+      ],
+      "native_sample_s": [
+        4.6682753674685955,
+        4.651500761508942,
+        4.710390940308571
+      ],
+      "transfer_sample_s": [
+        0.7421313561499119,
+        0.7215798404067755,
+        0.7316451128572226
+      ],
+      "source_setup_sha256": "00815d1bc31245a9076755c136cffe12139fc520f8fc9e7206d450aa1e746847"
+    },
+    {
+      "route": "distilled-cpu",
+      "tokens": 262144,
+      "n": 1,
+      "native_s": 12.08089592307806,
+      "transfer_s": 2.1003340166062117,
+      "speedup": 5.751892712092892,
+      "cache_gate": [
+        2304,
+        2304
+      ],
+      "raw_sha256": "77023c9e8dc0c9fcb6c783ff8c55adce5167217214f0371436b0e348c87334fc",
+      "input_hashes": [
+        "c0cb2cb08b10bc44b34f3ec6e2dfa05d579144ea09ffe1b75b9bbc2423074681"
+      ],
+      "native_sample_s": [
+        12.08089592307806
+      ],
+      "transfer_sample_s": [
+        2.1003340166062117
+      ],
+      "source_setup_sha256": "2befe31b5e53faeefe9b4c540d0d0e74fe3f8a1d3c7fb282a55172e550a5eab0"
+    },
+    {
+      "route": "distilled-gpu",
+      "tokens": 262144,
+      "n": 1,
+      "native_s": 12.08089592307806,
+      "transfer_s": 1.4412600565701723,
+      "speedup": 8.382176324117024,
+      "cache_gate": [
+        2244,
+        2241
+      ],
+      "raw_sha256": "77023c9e8dc0c9fcb6c783ff8c55adce5167217214f0371436b0e348c87334fc",
+      "input_hashes": [
+        "c0cb2cb08b10bc44b34f3ec6e2dfa05d579144ea09ffe1b75b9bbc2423074681"
+      ],
+      "native_sample_s": [
+        12.08089592307806
+      ],
+      "transfer_sample_s": [
+        1.4412600565701723
+      ],
+      "source_setup_sha256": "2befe31b5e53faeefe9b4c540d0d0e74fe3f8a1d3c7fb282a55172e550a5eab0"
+    },
+    {
+      "route": "distilled-identity",
+      "tokens": 262144,
+      "n": 1,
+      "native_s": 12.08089592307806,
+      "transfer_s": 1.42341492138803,
+      "speedup": 8.487262386780015,
+      "cache_gate": null,
+      "raw_sha256": "77023c9e8dc0c9fcb6c783ff8c55adce5167217214f0371436b0e348c87334fc",
+      "input_hashes": [
+        "c0cb2cb08b10bc44b34f3ec6e2dfa05d579144ea09ffe1b75b9bbc2423074681"
+      ],
+      "native_sample_s": [
+        12.08089592307806
+      ],
+      "transfer_sample_s": [
+        1.42341492138803
+      ],
+      "source_setup_sha256": "2befe31b5e53faeefe9b4c540d0d0e74fe3f8a1d3c7fb282a55172e550a5eab0"
+    },
+    {
+      "route": "distilled-cpu",
+      "tokens": 65536,
+      "n": 3,
+      "native_s": 1.8847502302378416,
+      "transfer_s": 0.4847414083778858,
+      "speedup": 3.8881560305418814,
+      "cache_gate": [
+        2304,
+        2304
+      ],
+      "raw_sha256": "e3f0cbc116b483bbbcbce8a09a908dc72a2d0e4f919c4c7a2dfa297339107b20",
+      "input_hashes": [
+        "0461e5d3547f5cd8fea8edaa0e0157a87a3b841bd1e04d454ef25cedb00a40c2",
+        "72ba76a1da077bc78c8b1af428c8de1e01c257ae5be63ad8ed6b31e8519e08f0",
+        "d48a5b5f14bedff0a94ebb491951ba67a3e652edc275ded4cae60c33bbbabcc9"
+      ],
+      "native_sample_s": [
+        1.9009990133345127,
+        1.8290077112615108,
+        1.8847502302378416
+      ],
+      "transfer_sample_s": [
+        0.49480821192264557,
+        0.48147495836019516,
+        0.4847414083778858
+      ],
+      "source_setup_sha256": "69ada4a27b0bc99e3afea3edb5620eabecc5abf7bcd8eb9a9d73daaa66ce36f2"
+    },
+    {
+      "route": "distilled-gpu",
+      "tokens": 65536,
+      "n": 3,
+      "native_s": 1.8847502302378416,
+      "transfer_s": 0.41397908702492714,
+      "speedup": 4.552766768443919,
+      "cache_gate": [
+        2244,
+        2241
+      ],
+      "raw_sha256": "e3f0cbc116b483bbbcbce8a09a908dc72a2d0e4f919c4c7a2dfa297339107b20",
+      "input_hashes": [
+        "0461e5d3547f5cd8fea8edaa0e0157a87a3b841bd1e04d454ef25cedb00a40c2",
+        "72ba76a1da077bc78c8b1af428c8de1e01c257ae5be63ad8ed6b31e8519e08f0",
+        "d48a5b5f14bedff0a94ebb491951ba67a3e652edc275ded4cae60c33bbbabcc9"
+      ],
+      "native_sample_s": [
+        1.9009990133345127,
+        1.8290077112615108,
+        1.8847502302378416
+      ],
+      "transfer_sample_s": [
+        0.41397908702492714,
+        0.40520745515823364,
+        0.4206748493015766
+      ],
+      "source_setup_sha256": "69ada4a27b0bc99e3afea3edb5620eabecc5abf7bcd8eb9a9d73daaa66ce36f2"
+    },
+    {
+      "route": "distilled-identity",
+      "tokens": 65536,
+      "n": 3,
+      "native_s": 1.8847502302378416,
+      "transfer_s": 0.39479884691536427,
+      "speedup": 4.773950696573054,
+      "cache_gate": null,
+      "raw_sha256": "e3f0cbc116b483bbbcbce8a09a908dc72a2d0e4f919c4c7a2dfa297339107b20",
+      "input_hashes": [
+        "0461e5d3547f5cd8fea8edaa0e0157a87a3b841bd1e04d454ef25cedb00a40c2",
+        "72ba76a1da077bc78c8b1af428c8de1e01c257ae5be63ad8ed6b31e8519e08f0",
+        "d48a5b5f14bedff0a94ebb491951ba67a3e652edc275ded4cae60c33bbbabcc9"
+      ],
+      "native_sample_s": [
+        1.9009990133345127,
+        1.8290077112615108,
+        1.8847502302378416
+      ],
+      "transfer_sample_s": [
+        0.5681924559175968,
+        0.3944883067160845,
+        0.39479884691536427
+      ],
+      "source_setup_sha256": "69ada4a27b0bc99e3afea3edb5620eabecc5abf7bcd8eb9a9d73daaa66ce36f2"
+    },
+    {
+      "route": "mini6-gpu",
+      "tokens": 131072,
+      "n": 3,
+      "native_s": 4.6682753674685955,
+      "transfer_s": 2.142872231081128,
+      "speedup": 2.178513165534533,
+      "cache_gate": [
+        2240,
+        2240
+      ],
+      "raw_sha256": "dfaebb6172299e3f1888e8b01f4417155d7acf50e9bc8ea93f124e663db7a2e0",
+      "input_hashes": [
+        "2927b6883c4c465f5cc70bc19d95b8b5b4dcf9393be658c17f418bac6c97e966",
+        "ea2325593743e9be5acce9068e5b846db67794ef13c19554b5dd4de46669f82e",
+        "f42ef5e18ac6919d239f58aca842bd24533afc4f10a882248958db1556832d10"
+      ],
+      "native_sample_s": [
+        4.6682753674685955,
+        4.651500761508942,
+        4.710390940308571
+      ],
+      "transfer_sample_s": [
+        2.7937834467738867,
+        2.142872231081128,
+        1.9565694890916348
+      ],
+      "source_setup_sha256": "1dcf1e6dffb5f0471f47b0b51c82f3af5ec425e2a9464a5031bbae77cef7a8c7"
+    },
+    {
+      "route": "mini6-gpu",
+      "tokens": 65536,
+      "n": 3,
+      "native_s": 1.8847502302378416,
+      "transfer_s": 1.2355782818049192,
+      "speedup": 1.525399287113253,
+      "cache_gate": [
+        2240,
+        2240
+      ],
+      "raw_sha256": "39c9ae9469d9dc42a82a184fe5a0e40393d43bebdb9365d8b0da65e2fcea9649",
+      "input_hashes": [
+        "0461e5d3547f5cd8fea8edaa0e0157a87a3b841bd1e04d454ef25cedb00a40c2",
+        "72ba76a1da077bc78c8b1af428c8de1e01c257ae5be63ad8ed6b31e8519e08f0",
+        "d48a5b5f14bedff0a94ebb491951ba67a3e652edc275ded4cae60c33bbbabcc9"
+      ],
+      "native_sample_s": [
+        1.9009990133345127,
+        1.8290077112615108,
+        1.8847502302378416
+      ],
+      "transfer_sample_s": [
+        2.8160391747951508,
+        1.2355782818049192,
+        1.176392111927271
+      ],
+      "source_setup_sha256": "cf3767847f16ccabb2f95961c81b2c6825d6b75e93416c85ef2f5bdbbc979d41"
+    }
+  ],
+  "gates": {
+    "distilled-cpu": [
+      2304,
+      2304
+    ],
+    "distilled-gpu": [
+      2244,
+      2241
+    ],
+    "mini6-cpu": [
+      2240,
+      2240
+    ],
+    "mini6-gpu": [
+      2240,
+      2240
+    ]
+  },
+  "paired_dev12": {
+    "n": 12,
+    "membership_sha256": "09260fd07e6a0aebfa866ccb744399902f91212af2da21de962f5f68bee9c856",
+    "source_sha256": "5a59289181cc2c732f6d471820486b0447e7adcef9bcb9d65a03b308d171c125",
+    "answers": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/grid-v4-distilled-trained/answer-data/grid-v4-distilled-trained/paired.jsonl",
+    "by_task": {
+      "quality_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 225.25,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.5,
+          "output_tokens": 1381,
+          "capped": 1
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 234.5,
+          "capped": 0
+        }
+      },
+      "ruler@off": {
+        "mini": {
+          "score": 1.0,
+          "output_tokens": 325.5,
+          "capped": 0
+        },
+        "candidate": {
+          "score": 0.25,
+          "output_tokens": 76.5,
+          "capped": 0
+        },
+        "small": {
+          "score": 1.0,
+          "output_tokens": 39.25,
+          "capped": 0
+        }
+      },
+      "longbench2_chat@off": {
+        "mini": {
+          "score": 0.75,
+          "output_tokens": 1296.25,
+          "capped": 1
+        },
+        "candidate": {
+          "score": 0.0,
+          "output_tokens": 2048,
+          "capped": 4
+        },
+        "small": {
+          "score": 0.75,
+          "output_tokens": 1165,
+          "capped": 1
+        }
+      }
+    },
+    "flags": [
+      {
+        "uid": "quality_chat@off:51320_4G14XR5O_3",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multivalue-8192-00047",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_multiquery-8192-00003",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "ruler@off:niah_single_2-8192-00014",
+        "flags": [
+          "transfer loss",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+        "flags": [
+          "transfer reached answer cap"
+        ]
+      },
+      {
+        "uid": "longbench2_chat@off:66ec0f3c821e116aacb19d70",
+        "flags": [
+          "transfer loss",
+          "transfer reached answer cap",
+          "different Mini and transfer scores"
+        ]
+      }
+    ]
+  },
+  "weights_index_sha256": "1e2b69f821a66ee16266a33f5f981ad099d3b141f6ebe9ce408f03b294ba55ff",
+  "mapping_sha256": "6d743a400039e7b209e564e315c2c6de4851e6c7e601b49f21cd94842757e987",
+  "source_publication": {
+    "n": 45,
+    "manifest_sha256": "edb4e06c1bf6de2bcd1fd5eac7eaaa5cac38079f722510a862f54a6cd41fe222",
+    "cloudflare": "r2:onetriangle-research/inkling-2/mini-to-small/inkling-global-student-20261210/compact-inplace-window1"
+  }
+}
