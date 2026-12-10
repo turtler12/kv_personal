@@ -1,0 +1,2361 @@
+{
+  "as_of": "2026-12-10T04:03:45.434955+00:00",
+  "native": [
+    {
+      "name": "mini-tp1-chunk8192",
+      "role": "mini",
+      "tp": 1,
+      "chunk_tokens": 8192,
+      "cells": [
+        {
+          "prompt_tokens": 4096,
+          "n": 3,
+          "median_seconds": 0.15472246706485748
+        },
+        {
+          "prompt_tokens": 16384,
+          "n": 3,
+          "median_seconds": 0.6129133198410273
+        },
+        {
+          "prompt_tokens": 32768,
+          "n": 3,
+          "median_seconds": 1.3681673854589462
+        },
+        {
+          "prompt_tokens": 65536,
+          "n": 3,
+          "median_seconds": 3.346490329131484
+        }
+      ],
+      "rows": [
+        {
+          "uid": "realtext-0-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "5f510e3fe258172109dd509a624de0d6a0eb1e055663a1ef071083782b270a01",
+          "output_ids": [
+            11
+          ],
+          "call_seconds": 1.364588227123022
+        },
+        {
+          "uid": "long-realtext-1-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "72ba76a1da077bc78c8b1af428c8de1e01c257ae5be63ad8ed6b31e8519e08f0",
+          "output_ids": [
+            68018
+          ],
+          "call_seconds": 3.3566200993955135
+        },
+        {
+          "uid": "realtext-0-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "ade0a1ec29c74bb1af6dc775badc5329b2c250ebc6ccba4318d1d77d50d8a4c8",
+          "output_ids": [
+            153324
+          ],
+          "call_seconds": 0.6160546820610762
+        },
+        {
+          "uid": "realtext-1-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "d4441c3416a5bb8da95e119fade4e2ccb6770cf1ecad3ad9efcb6081e9433da9",
+          "output_ids": [
+            47680
+          ],
+          "call_seconds": 1.3681673854589462
+        },
+        {
+          "uid": "realtext-2-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "c59eea3bfabfc30d9985d1730a1f3ebf9ecd6343a824ad5632315dca7cc69ce0",
+          "output_ids": [
+            151064
+          ],
+          "call_seconds": 1.3702457677572966
+        },
+        {
+          "uid": "long-realtext-2-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "d48a5b5f14bedff0a94ebb491951ba67a3e652edc275ded4cae60c33bbbabcc9",
+          "output_ids": [
+            73280
+          ],
+          "call_seconds": 3.346490329131484
+        },
+        {
+          "uid": "realtext-1-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "29b888383836f9682f2dd9853249faa3795f46d31de4ee865eef9ab5ff7a144d",
+          "output_ids": [
+            11
+          ],
+          "call_seconds": 0.6129133198410273
+        },
+        {
+          "uid": "realtext-2-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "9d0cc0322b169b07caee313c0734c943ec0c81ec2e7442c4fbb6d076d436cbed",
+          "output_ids": [
+            149878
+          ],
+          "call_seconds": 0.15472246706485748
+        },
+        {
+          "uid": "realtext-1-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "3c16673f2af174d175beceeede135d933239b7336f2b2c776b4b43bda26b935e",
+          "output_ids": [
+            262
+          ],
+          "call_seconds": 0.15307711996138096
+        },
+        {
+          "uid": "long-realtext-0-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "0461e5d3547f5cd8fea8edaa0e0157a87a3b841bd1e04d454ef25cedb00a40c2",
+          "output_ids": [
+            196976
+          ],
+          "call_seconds": 3.346012506633997
+        },
+        {
+          "uid": "realtext-2-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "2b6171be4857e02828b74bb6a922a5b7f315da6ca104eb01f02b609b85ba6f20",
+          "output_ids": [
+            82
+          ],
+          "call_seconds": 0.6105138082057238
+        },
+        {
+          "uid": "realtext-0-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "2f01a45380dddf8ac64cf9b4e214c734f86a5691d202abb92f1e9ac662355315",
+          "output_ids": [
+            151011
+          ],
+          "call_seconds": 0.1832169983536005
+        }
+      ],
+      "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-09/native-floor/mini-tp1-chunk8192/summary.json",
+      "source_sha256": "cfb516e0cbd18c7ecf5b8c42b0d11fcebde47f061f5d4cdd186a900624382be3",
+      "hostname": "209-20-157-40"
+    },
+    {
+      "name": "mini-tp2-chunk8192",
+      "role": "mini",
+      "tp": 2,
+      "chunk_tokens": 8192,
+      "cells": [
+        {
+          "prompt_tokens": 32768,
+          "n": 3,
+          "median_seconds": 0.9808189142495394
+        }
+      ],
+      "rows": [
+        {
+          "uid": "realtext-0-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "5f510e3fe258172109dd509a624de0d6a0eb1e055663a1ef071083782b270a01",
+          "output_ids": [
+            11
+          ],
+          "call_seconds": 0.9808189142495394
+        },
+        {
+          "uid": "realtext-1-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "d4441c3416a5bb8da95e119fade4e2ccb6770cf1ecad3ad9efcb6081e9433da9",
+          "output_ids": [
+            47680
+          ],
+          "call_seconds": 0.9727343525737524
+        },
+        {
+          "uid": "realtext-2-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "c59eea3bfabfc30d9985d1730a1f3ebf9ecd6343a824ad5632315dca7cc69ce0",
+          "output_ids": [
+            151064
+          ],
+          "call_seconds": 0.9871564190834761
+        }
+      ],
+      "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-09/native-floor/mini-tp2-chunk8192/summary.json",
+      "source_sha256": "de322ac8ea48332480c008b591b5cd1b9c2a896dfb78a02a6f9fb1d7175c9877",
+      "hostname": "209-20-157-40"
+    },
+    {
+      "name": "mini-tp4",
+      "role": "mini",
+      "tp": 4,
+      "chunk_tokens": 1024,
+      "cells": [
+        {
+          "prompt_tokens": 4096,
+          "n": 3,
+          "median_seconds": 0.30606509931385517
+        },
+        {
+          "prompt_tokens": 16384,
+          "n": 3,
+          "median_seconds": 1.2138029243797064
+        },
+        {
+          "prompt_tokens": 32768,
+          "n": 3,
+          "median_seconds": 2.35867016389966
+        },
+        {
+          "prompt_tokens": 65536,
+          "n": 3,
+          "median_seconds": 4.78966274484992
+        }
+      ],
+      "rows": [
+        {
+          "uid": "realtext-0-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "5f510e3fe258172109dd509a624de0d6a0eb1e055663a1ef071083782b270a01",
+          "output_ids": [
+            11
+          ],
+          "call_seconds": 2.450240856036544
+        },
+        {
+          "uid": "long-realtext-1-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "72ba76a1da077bc78c8b1af428c8de1e01c257ae5be63ad8ed6b31e8519e08f0",
+          "output_ids": [
+            68018
+          ],
+          "call_seconds": 4.805512100458145
+        },
+        {
+          "uid": "realtext-0-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "ade0a1ec29c74bb1af6dc775badc5329b2c250ebc6ccba4318d1d77d50d8a4c8",
+          "output_ids": [
+            153324
+          ],
+          "call_seconds": 1.2508867233991623
+        },
+        {
+          "uid": "realtext-1-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "d4441c3416a5bb8da95e119fade4e2ccb6770cf1ecad3ad9efcb6081e9433da9",
+          "output_ids": [
+            47680
+          ],
+          "call_seconds": 2.35867016389966
+        },
+        {
+          "uid": "realtext-2-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "c59eea3bfabfc30d9985d1730a1f3ebf9ecd6343a824ad5632315dca7cc69ce0",
+          "output_ids": [
+            151064
+          ],
+          "call_seconds": 2.345855200663209
+        },
+        {
+          "uid": "long-realtext-2-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "d48a5b5f14bedff0a94ebb491951ba67a3e652edc275ded4cae60c33bbbabcc9",
+          "output_ids": [
+            73280
+          ],
+          "call_seconds": 4.749714305624366
+        },
+        {
+          "uid": "realtext-1-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "29b888383836f9682f2dd9853249faa3795f46d31de4ee865eef9ab5ff7a144d",
+          "output_ids": [
+            150441
+          ],
+          "call_seconds": 1.2138029243797064
+        },
+        {
+          "uid": "realtext-2-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "9d0cc0322b169b07caee313c0734c943ec0c81ec2e7442c4fbb6d076d436cbed",
+          "output_ids": [
+            149878
+          ],
+          "call_seconds": 0.2973748128861189
+        },
+        {
+          "uid": "realtext-1-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "3c16673f2af174d175beceeede135d933239b7336f2b2c776b4b43bda26b935e",
+          "output_ids": [
+            262
+          ],
+          "call_seconds": 0.30606509931385517
+        },
+        {
+          "uid": "long-realtext-0-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "0461e5d3547f5cd8fea8edaa0e0157a87a3b841bd1e04d454ef25cedb00a40c2",
+          "output_ids": [
+            196976
+          ],
+          "call_seconds": 4.78966274484992
+        },
+        {
+          "uid": "realtext-2-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "2b6171be4857e02828b74bb6a922a5b7f315da6ca104eb01f02b609b85ba6f20",
+          "output_ids": [
+            82
+          ],
+          "call_seconds": 1.2022995203733444
+        },
+        {
+          "uid": "realtext-0-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "2f01a45380dddf8ac64cf9b4e214c734f86a5691d202abb92f1e9ac662355315",
+          "output_ids": [
+            151011
+          ],
+          "call_seconds": 0.4673054199665785
+        }
+      ],
+      "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-09/native-floor/mini-tp4/summary.json",
+      "source_sha256": "97a0c499a560e60fc867b7dc9d71e344846d4c7cb91f53c74d64491f994cff32",
+      "hostname": "209-20-157-40"
+    },
+    {
+      "name": "mini-tp8",
+      "role": "mini",
+      "tp": 8,
+      "chunk_tokens": 1024,
+      "cells": [
+        {
+          "prompt_tokens": 4096,
+          "n": 3,
+          "median_seconds": 0.34000695310533047
+        },
+        {
+          "prompt_tokens": 16384,
+          "n": 3,
+          "median_seconds": 1.3531161695718765
+        },
+        {
+          "prompt_tokens": 32768,
+          "n": 3,
+          "median_seconds": 2.644507123157382
+        },
+        {
+          "prompt_tokens": 65536,
+          "n": 3,
+          "median_seconds": 5.3189452663064
+        }
+      ],
+      "rows": [
+        {
+          "uid": "realtext-0-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "5f510e3fe258172109dd509a624de0d6a0eb1e055663a1ef071083782b270a01",
+          "output_ids": [
+            11
+          ],
+          "call_seconds": 3.0141510739922523
+        },
+        {
+          "uid": "long-realtext-1-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "72ba76a1da077bc78c8b1af428c8de1e01c257ae5be63ad8ed6b31e8519e08f0",
+          "output_ids": [
+            68018
+          ],
+          "call_seconds": 5.3189452663064
+        },
+        {
+          "uid": "realtext-0-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "ade0a1ec29c74bb1af6dc775badc5329b2c250ebc6ccba4318d1d77d50d8a4c8",
+          "output_ids": [
+            153324
+          ],
+          "call_seconds": 1.3531161695718765
+        },
+        {
+          "uid": "realtext-1-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "d4441c3416a5bb8da95e119fade4e2ccb6770cf1ecad3ad9efcb6081e9433da9",
+          "output_ids": [
+            47680
+          ],
+          "call_seconds": 2.632510956376791
+        },
+        {
+          "uid": "realtext-2-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "c59eea3bfabfc30d9985d1730a1f3ebf9ecd6343a824ad5632315dca7cc69ce0",
+          "output_ids": [
+            151064
+          ],
+          "call_seconds": 2.644507123157382
+        },
+        {
+          "uid": "long-realtext-2-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "d48a5b5f14bedff0a94ebb491951ba67a3e652edc275ded4cae60c33bbbabcc9",
+          "output_ids": [
+            73280
+          ],
+          "call_seconds": 5.292378580197692
+        },
+        {
+          "uid": "realtext-1-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "29b888383836f9682f2dd9853249faa3795f46d31de4ee865eef9ab5ff7a144d",
+          "output_ids": [
+            11
+          ],
+          "call_seconds": 1.481316864490509
+        },
+        {
+          "uid": "realtext-2-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "9d0cc0322b169b07caee313c0734c943ec0c81ec2e7442c4fbb6d076d436cbed",
+          "output_ids": [
+            149878
+          ],
+          "call_seconds": 0.3315385915338993
+        },
+        {
+          "uid": "realtext-1-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "3c16673f2af174d175beceeede135d933239b7336f2b2c776b4b43bda26b935e",
+          "output_ids": [
+            262
+          ],
+          "call_seconds": 0.5016154441982508
+        },
+        {
+          "uid": "long-realtext-0-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "0461e5d3547f5cd8fea8edaa0e0157a87a3b841bd1e04d454ef25cedb00a40c2",
+          "output_ids": [
+            196976
+          ],
+          "call_seconds": 5.345876445993781
+        },
+        {
+          "uid": "realtext-2-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "2b6171be4857e02828b74bb6a922a5b7f315da6ca104eb01f02b609b85ba6f20",
+          "output_ids": [
+            82
+          ],
+          "call_seconds": 1.3087523747235537
+        },
+        {
+          "uid": "realtext-0-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "2f01a45380dddf8ac64cf9b4e214c734f86a5691d202abb92f1e9ac662355315",
+          "output_ids": [
+            151011
+          ],
+          "call_seconds": 0.34000695310533047
+        }
+      ],
+      "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-09/native-floor/mini-tp8/summary.json",
+      "source_sha256": "d9362d0ff188521b0e5e8c7902a2f839ff45f0c66952295593dd7b3400257771",
+      "hostname": "209-20-157-40"
+    },
+    {
+      "name": "mini-tp8-chunk8192",
+      "role": "mini",
+      "tp": 8,
+      "chunk_tokens": 8192,
+      "cells": [
+        {
+          "prompt_tokens": 4096,
+          "n": 3,
+          "median_seconds": 0.10473475232720375
+        },
+        {
+          "prompt_tokens": 16384,
+          "n": 3,
+          "median_seconds": 0.30389440059661865
+        },
+        {
+          "prompt_tokens": 32768,
+          "n": 3,
+          "median_seconds": 0.6340726744383574
+        },
+        {
+          "prompt_tokens": 65536,
+          "n": 3,
+          "median_seconds": 1.3654608130455017
+        }
+      ],
+      "rows": [
+        {
+          "uid": "realtext-0-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "5f510e3fe258172109dd509a624de0d6a0eb1e055663a1ef071083782b270a01",
+          "output_ids": [
+            11
+          ],
+          "call_seconds": 0.6587005630135536
+        },
+        {
+          "uid": "long-realtext-1-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "72ba76a1da077bc78c8b1af428c8de1e01c257ae5be63ad8ed6b31e8519e08f0",
+          "output_ids": [
+            68018
+          ],
+          "call_seconds": 1.3626146856695414
+        },
+        {
+          "uid": "realtext-0-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "ade0a1ec29c74bb1af6dc775badc5329b2c250ebc6ccba4318d1d77d50d8a4c8",
+          "output_ids": [
+            153324
+          ],
+          "call_seconds": 0.3261059373617172
+        },
+        {
+          "uid": "realtext-1-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "d4441c3416a5bb8da95e119fade4e2ccb6770cf1ecad3ad9efcb6081e9433da9",
+          "output_ids": [
+            47680
+          ],
+          "call_seconds": 0.6250923424959183
+        },
+        {
+          "uid": "realtext-2-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "c59eea3bfabfc30d9985d1730a1f3ebf9ecd6343a824ad5632315dca7cc69ce0",
+          "output_ids": [
+            151064
+          ],
+          "call_seconds": 0.6340726744383574
+        },
+        {
+          "uid": "long-realtext-2-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "d48a5b5f14bedff0a94ebb491951ba67a3e652edc275ded4cae60c33bbbabcc9",
+          "output_ids": [
+            73280
+          ],
+          "call_seconds": 1.366623967885971
+        },
+        {
+          "uid": "realtext-1-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "29b888383836f9682f2dd9853249faa3795f46d31de4ee865eef9ab5ff7a144d",
+          "output_ids": [
+            11
+          ],
+          "call_seconds": 0.30282294005155563
+        },
+        {
+          "uid": "realtext-2-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "9d0cc0322b169b07caee313c0734c943ec0c81ec2e7442c4fbb6d076d436cbed",
+          "output_ids": [
+            149878
+          ],
+          "call_seconds": 0.09320174716413021
+        },
+        {
+          "uid": "realtext-1-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "3c16673f2af174d175beceeede135d933239b7336f2b2c776b4b43bda26b935e",
+          "output_ids": [
+            262
+          ],
+          "call_seconds": 0.10473475232720375
+        },
+        {
+          "uid": "long-realtext-0-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "0461e5d3547f5cd8fea8edaa0e0157a87a3b841bd1e04d454ef25cedb00a40c2",
+          "output_ids": [
+            196976
+          ],
+          "call_seconds": 1.3654608130455017
+        },
+        {
+          "uid": "realtext-2-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "2b6171be4857e02828b74bb6a922a5b7f315da6ca104eb01f02b609b85ba6f20",
+          "output_ids": [
+            82
+          ],
+          "call_seconds": 0.30389440059661865
+        },
+        {
+          "uid": "realtext-0-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "2f01a45380dddf8ac64cf9b4e214c734f86a5691d202abb92f1e9ac662355315",
+          "output_ids": [
+            151011
+          ],
+          "call_seconds": 0.17258760891854763
+        }
+      ],
+      "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-09/native-floor/mini-tp8-chunk8192/summary.json",
+      "source_sha256": "4aaee76a6a8ed99e113e1312a5ac21f1d9db6d9f0f7640c1f3e04c893c2b7c9a",
+      "hostname": "209-20-157-40"
+    },
+    {
+      "name": "small-tp8",
+      "role": "small",
+      "tp": 8,
+      "chunk_tokens": 1024,
+      "cells": [
+        {
+          "prompt_tokens": 4096,
+          "n": 3,
+          "median_seconds": 0.2624081242829561
+        },
+        {
+          "prompt_tokens": 16384,
+          "n": 3,
+          "median_seconds": 1.0374326352030039
+        },
+        {
+          "prompt_tokens": 32768,
+          "n": 3,
+          "median_seconds": 2.1103852204978466
+        },
+        {
+          "prompt_tokens": 65536,
+          "n": 3,
+          "median_seconds": 4.547824624925852
+        }
+      ],
+      "rows": [
+        {
+          "uid": "realtext-0-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "5f510e3fe258172109dd509a624de0d6a0eb1e055663a1ef071083782b270a01",
+          "output_ids": [
+            173118
+          ],
+          "call_seconds": 2.165905265137553
+        },
+        {
+          "uid": "long-realtext-1-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "72ba76a1da077bc78c8b1af428c8de1e01c257ae5be63ad8ed6b31e8519e08f0",
+          "output_ids": [
+            68018
+          ],
+          "call_seconds": 4.5238767843693495
+        },
+        {
+          "uid": "realtext-0-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "ade0a1ec29c74bb1af6dc775badc5329b2c250ebc6ccba4318d1d77d50d8a4c8",
+          "output_ids": [
+            153324
+          ],
+          "call_seconds": 1.0405738912522793
+        },
+        {
+          "uid": "realtext-1-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "d4441c3416a5bb8da95e119fade4e2ccb6770cf1ecad3ad9efcb6081e9433da9",
+          "output_ids": [
+            47680
+          ],
+          "call_seconds": 2.1103852204978466
+        },
+        {
+          "uid": "realtext-2-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "c59eea3bfabfc30d9985d1730a1f3ebf9ecd6343a824ad5632315dca7cc69ce0",
+          "output_ids": [
+            151064
+          ],
+          "call_seconds": 2.1103430446237326
+        },
+        {
+          "uid": "long-realtext-2-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "d48a5b5f14bedff0a94ebb491951ba67a3e652edc275ded4cae60c33bbbabcc9",
+          "output_ids": [
+            73280
+          ],
+          "call_seconds": 4.593714164569974
+        },
+        {
+          "uid": "realtext-1-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "29b888383836f9682f2dd9853249faa3795f46d31de4ee865eef9ab5ff7a144d",
+          "output_ids": [
+            13
+          ],
+          "call_seconds": 1.0164689030498266
+        },
+        {
+          "uid": "realtext-2-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "9d0cc0322b169b07caee313c0734c943ec0c81ec2e7442c4fbb6d076d436cbed",
+          "output_ids": [
+            149878
+          ],
+          "call_seconds": 0.25971274450421333
+        },
+        {
+          "uid": "realtext-1-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "3c16673f2af174d175beceeede135d933239b7336f2b2c776b4b43bda26b935e",
+          "output_ids": [
+            262
+          ],
+          "call_seconds": 0.2624081242829561
+        },
+        {
+          "uid": "long-realtext-0-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "0461e5d3547f5cd8fea8edaa0e0157a87a3b841bd1e04d454ef25cedb00a40c2",
+          "output_ids": [
+            196976
+          ],
+          "call_seconds": 4.547824624925852
+        },
+        {
+          "uid": "realtext-2-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "2b6171be4857e02828b74bb6a922a5b7f315da6ca104eb01f02b609b85ba6f20",
+          "output_ids": [
+            82
+          ],
+          "call_seconds": 1.0374326352030039
+        },
+        {
+          "uid": "realtext-0-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "2f01a45380dddf8ac64cf9b4e214c734f86a5691d202abb92f1e9ac662355315",
+          "output_ids": [
+            151011
+          ],
+          "call_seconds": 0.27495357394218445
+        }
+      ],
+      "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-09/native-floor/small-tp8/summary.json",
+      "source_sha256": "4fd55b3e3c35fdbf0778da78a60d050f6f2f192b4a8a1c32f33ad594d81b1606",
+      "hostname": "209-20-157-40"
+    },
+    {
+      "name": "small-tp8-chunk8192",
+      "role": "small",
+      "tp": 8,
+      "chunk_tokens": 8192,
+      "cells": [
+        {
+          "prompt_tokens": 4096,
+          "n": 3,
+          "median_seconds": 0.13237295858561993
+        },
+        {
+          "prompt_tokens": 16384,
+          "n": 3,
+          "median_seconds": 0.4525955803692341
+        },
+        {
+          "prompt_tokens": 32768,
+          "n": 3,
+          "median_seconds": 0.9282416719943285
+        },
+        {
+          "prompt_tokens": 65536,
+          "n": 3,
+          "median_seconds": 1.9840702842921019
+        }
+      ],
+      "rows": [
+        {
+          "uid": "realtext-0-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "5f510e3fe258172109dd509a624de0d6a0eb1e055663a1ef071083782b270a01",
+          "output_ids": [
+            173118
+          ],
+          "call_seconds": 0.9369788691401482
+        },
+        {
+          "uid": "long-realtext-1-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "72ba76a1da077bc78c8b1af428c8de1e01c257ae5be63ad8ed6b31e8519e08f0",
+          "output_ids": [
+            68018
+          ],
+          "call_seconds": 1.9537966325879097
+        },
+        {
+          "uid": "realtext-0-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "ade0a1ec29c74bb1af6dc775badc5329b2c250ebc6ccba4318d1d77d50d8a4c8",
+          "output_ids": [
+            153324
+          ],
+          "call_seconds": 0.4566321410238743
+        },
+        {
+          "uid": "realtext-1-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "d4441c3416a5bb8da95e119fade4e2ccb6770cf1ecad3ad9efcb6081e9433da9",
+          "output_ids": [
+            47680
+          ],
+          "call_seconds": 0.915746433660388
+        },
+        {
+          "uid": "realtext-2-32768",
+          "prompt_tokens": 32768,
+          "input_ids_sha256": "c59eea3bfabfc30d9985d1730a1f3ebf9ecd6343a824ad5632315dca7cc69ce0",
+          "output_ids": [
+            151064
+          ],
+          "call_seconds": 0.9282416719943285
+        },
+        {
+          "uid": "long-realtext-2-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "d48a5b5f14bedff0a94ebb491951ba67a3e652edc275ded4cae60c33bbbabcc9",
+          "output_ids": [
+            73280
+          ],
+          "call_seconds": 2.0110012628138065
+        },
+        {
+          "uid": "realtext-1-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "29b888383836f9682f2dd9853249faa3795f46d31de4ee865eef9ab5ff7a144d",
+          "output_ids": [
+            13
+          ],
+          "call_seconds": 0.44085615314543247
+        },
+        {
+          "uid": "realtext-2-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "9d0cc0322b169b07caee313c0734c943ec0c81ec2e7442c4fbb6d076d436cbed",
+          "output_ids": [
+            149878
+          ],
+          "call_seconds": 0.13237295858561993
+        },
+        {
+          "uid": "realtext-1-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "3c16673f2af174d175beceeede135d933239b7336f2b2c776b4b43bda26b935e",
+          "output_ids": [
+            262
+          ],
+          "call_seconds": 0.12725901789963245
+        },
+        {
+          "uid": "long-realtext-0-65536",
+          "prompt_tokens": 65536,
+          "input_ids_sha256": "0461e5d3547f5cd8fea8edaa0e0157a87a3b841bd1e04d454ef25cedb00a40c2",
+          "output_ids": [
+            196976
+          ],
+          "call_seconds": 1.9840702842921019
+        },
+        {
+          "uid": "realtext-2-16384",
+          "prompt_tokens": 16384,
+          "input_ids_sha256": "2b6171be4857e02828b74bb6a922a5b7f315da6ca104eb01f02b609b85ba6f20",
+          "output_ids": [
+            82
+          ],
+          "call_seconds": 0.4525955803692341
+        },
+        {
+          "uid": "realtext-0-4096",
+          "prompt_tokens": 4096,
+          "input_ids_sha256": "2f01a45380dddf8ac64cf9b4e214c734f86a5691d202abb92f1e9ac662355315",
+          "output_ids": [
+            151011
+          ],
+          "call_seconds": 0.14409585297107697
+        }
+      ],
+      "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-09/native-floor/small-tp8-chunk8192/summary.json",
+      "source_sha256": "27204f23b361bbf510f4db9e2a9ce80be74c82b05ae6a53ea75764261ed44f69",
+      "hostname": "209-20-157-40"
+    },
+    {
+      "name": "native-service-68-209-106-122",
+      "role": "small",
+      "tp": 8,
+      "chunk_tokens": 8192,
+      "hostname": "68-209-106-122",
+      "rows": [
+        {
+          "uid": "realtext-0-4096",
+          "input_ids_sha256": "2f01a45380dddf8ac64cf9b4e214c734f86a5691d202abb92f1e9ac662355315",
+          "prompt_tokens": 4096,
+          "call_seconds": 0.683625656994991
+        },
+        {
+          "uid": "realtext-0-16384",
+          "input_ids_sha256": "ade0a1ec29c74bb1af6dc775badc5329b2c250ebc6ccba4318d1d77d50d8a4c8",
+          "prompt_tokens": 16384,
+          "call_seconds": 0.4683330499974545
+        },
+        {
+          "uid": "realtext-0-32768",
+          "input_ids_sha256": "5f510e3fe258172109dd509a624de0d6a0eb1e055663a1ef071083782b270a01",
+          "prompt_tokens": 32768,
+          "call_seconds": 0.9103452570270747
+        },
+        {
+          "uid": "realtext-1-4096",
+          "input_ids_sha256": "3c16673f2af174d175beceeede135d933239b7336f2b2c776b4b43bda26b935e",
+          "prompt_tokens": 4096,
+          "call_seconds": 0.12186273399856873
+        },
+        {
+          "uid": "realtext-1-16384",
+          "input_ids_sha256": "29b888383836f9682f2dd9853249faa3795f46d31de4ee865eef9ab5ff7a144d",
+          "prompt_tokens": 16384,
+          "call_seconds": 0.43177462299354374
+        },
+        {
+          "uid": "realtext-1-32768",
+          "input_ids_sha256": "d4441c3416a5bb8da95e119fade4e2ccb6770cf1ecad3ad9efcb6081e9433da9",
+          "prompt_tokens": 32768,
+          "call_seconds": 0.8992869530047756
+        },
+        {
+          "uid": "realtext-2-4096",
+          "input_ids_sha256": "9d0cc0322b169b07caee313c0734c943ec0c81ec2e7442c4fbb6d076d436cbed",
+          "prompt_tokens": 4096,
+          "call_seconds": 0.1277843669813592
+        },
+        {
+          "uid": "realtext-2-16384",
+          "input_ids_sha256": "2b6171be4857e02828b74bb6a922a5b7f315da6ca104eb01f02b609b85ba6f20",
+          "prompt_tokens": 16384,
+          "call_seconds": 0.44253330799983814
+        },
+        {
+          "uid": "realtext-2-32768",
+          "input_ids_sha256": "c59eea3bfabfc30d9985d1730a1f3ebf9ecd6343a824ad5632315dca7cc69ce0",
+          "prompt_tokens": 32768,
+          "call_seconds": 0.9231240819790401
+        }
+      ],
+      "cells": [
+        {
+          "prompt_tokens": 4096,
+          "n": 3,
+          "median_seconds": 0.1277843669813592
+        },
+        {
+          "prompt_tokens": 16384,
+          "n": 3,
+          "median_seconds": 0.44253330799983814
+        },
+        {
+          "prompt_tokens": 32768,
+          "n": 3,
+          "median_seconds": 0.9103452570270747
+        }
+      ],
+      "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-08/full-prefix-fixed-tail/latency-fast-shared-wide-20261210/native-small-optimized.json",
+      "source_sha256": "af0950f5884d28f558b2191ad126d40e200c954c57ebbf52c2e824860dd6e8c4"
+    }
+  ],
+  "transfers": [
+    {
+      "label": "Original files \u00b7 FP32",
+      "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-08/full-prefix-fixed-tail/latency-ridge-20261209/results.tar.gz",
+      "source_sha256": "a3f2f9e55e7c8bbf776ffcae6a00eeaae7c59b6eab68a7e28bd928aeafd74a08",
+      "cells": [
+        {
+          "prompt_tokens": 4096,
+          "n": 3,
+          "native_seconds": 0.2699667699635029,
+          "mapped_seconds": 5.5430718790739775,
+          "phases_seconds": {
+            "full_state_mapping_and_device_copies": 1.3344713300466537,
+            "mini_capture_and_embedding_export": 1.1742649544030428,
+            "native_opening_capture": 0.187739884480834,
+            "receiver_clock_handshake": 0.0008666757494211197,
+            "receiver_load_suffix_and_first_token": 1.2424184381961823,
+            "source_and_opening_load": 0.8149317186325788,
+            "target_serialization_and_hashing": 0.7883894443511963
+          },
+          "native_suffix_tokens": 65,
+          "paired_speedup_median": 0.05141419027910821
+        },
+        {
+          "prompt_tokens": 16384,
+          "n": 3,
+          "native_seconds": 1.4849148318171501,
+          "mapped_seconds": 11.455224249511957,
+          "phases_seconds": {
+            "full_state_mapping_and_device_copies": 3.0361720751971006,
+            "mini_capture_and_embedding_export": 3.089470826089382,
+            "native_opening_capture": 0.17657022923231125,
+            "receiver_clock_handshake": 0.0011684000492095947,
+            "receiver_load_suffix_and_first_token": 2.458590339869261,
+            "source_and_opening_load": 1.6710438691079617,
+            "target_serialization_and_hashing": 1.0222233198583126
+          },
+          "native_suffix_tokens": 65,
+          "paired_speedup_median": 0.12262402255956334
+        },
+        {
+          "prompt_tokens": 32768,
+          "n": 3,
+          "native_seconds": 2.1309892684221268,
+          "mapped_seconds": 20.487631695345044,
+          "phases_seconds": {
+            "full_state_mapping_and_device_copies": 5.035714838653803,
+            "mini_capture_and_embedding_export": 5.479360138997436,
+            "native_opening_capture": 0.19280301593244076,
+            "receiver_clock_handshake": 0.0010480191558599472,
+            "receiver_load_suffix_and_first_token": 4.32331495732069,
+            "source_and_opening_load": 3.53264476172626,
+            "target_serialization_and_hashing": 1.9227605555206537
+          },
+          "native_suffix_tokens": 65,
+          "paired_speedup_median": 0.10278837497460624
+        }
+      ],
+      "pairs": [
+        {
+          "uid": "realtext-2-32768",
+          "input_ids_sha256": "c59eea3bfabfc30d9985d1730a1f3ebf9ecd6343a824ad5632315dca7cc69ce0",
+          "prompt_tokens": 32768,
+          "native_seconds": 2.1309892684221268,
+          "mapped_seconds": 20.022618977352977,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "full_state_mapping_and_device_copies": 4.803619870916009,
+            "mini_capture_and_embedding_export": 5.221266588196158,
+            "native_opening_capture": 0.19359460286796093,
+            "receiver_clock_handshake": 0.0011606775224208832,
+            "receiver_load_suffix_and_first_token": 5.154881680384278,
+            "source_and_opening_load": 2.9218317102640867,
+            "target_serialization_and_hashing": 1.7262742426246405
+          }
+        },
+        {
+          "uid": "realtext-0-32768",
+          "input_ids_sha256": "5f510e3fe258172109dd509a624de0d6a0eb1e055663a1ef071083782b270a01",
+          "prompt_tokens": 32768,
+          "native_seconds": 2.2072587851434946,
+          "mapped_seconds": 22.11611164920032,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "full_state_mapping_and_device_copies": 5.550787480548024,
+            "mini_capture_and_embedding_export": 6.5166306886821985,
+            "native_opening_capture": 0.19084720127284527,
+            "receiver_clock_handshake": 0.0010188054293394089,
+            "receiver_load_suffix_and_first_token": 5.175591509789228,
+            "source_and_opening_load": 2.807919129729271,
+            "target_serialization_and_hashing": 1.873331343755126
+          }
+        },
+        {
+          "uid": "realtext-0-4096",
+          "input_ids_sha256": "2f01a45380dddf8ac64cf9b4e214c734f86a5691d202abb92f1e9ac662355315",
+          "prompt_tokens": 4096,
+          "native_seconds": 1.3578915484249592,
+          "mapped_seconds": 11.96778498776257,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "full_state_mapping_and_device_copies": 1.6641188394278288,
+            "mini_capture_and_embedding_export": 4.320345416665077,
+            "native_opening_capture": 2.959873052313924,
+            "receiver_clock_handshake": 0.0009415820240974426,
+            "receiver_load_suffix_and_first_token": 1.670511033385992,
+            "source_and_opening_load": 0.8568589277565479,
+            "target_serialization_and_hashing": 0.49514917470514774
+          }
+        },
+        {
+          "uid": "realtext-1-4096",
+          "input_ids_sha256": "3c16673f2af174d175beceeede135d933239b7336f2b2c776b4b43bda26b935e",
+          "prompt_tokens": 4096,
+          "native_seconds": 0.2699667699635029,
+          "mapped_seconds": 5.250822165980935,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "full_state_mapping_and_device_copies": 1.362258192151785,
+            "mini_capture_and_embedding_export": 1.326635167002678,
+            "native_opening_capture": 0.20810075663030148,
+            "receiver_clock_handshake": 0.0008278992027044296,
+            "receiver_load_suffix_and_first_token": 0.9730636477470398,
+            "source_and_opening_load": 0.8394812867045403,
+            "target_serialization_and_hashing": 0.5404655765742064
+          }
+        },
+        {
+          "uid": "realtext-2-16384",
+          "input_ids_sha256": "2b6171be4857e02828b74bb6a922a5b7f315da6ca104eb01f02b609b85ba6f20",
+          "prompt_tokens": 16384,
+          "native_seconds": 1.4849148318171501,
+          "mapped_seconds": 11.03500004298985,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "full_state_mapping_and_device_copies": 2.7302213795483112,
+            "mini_capture_and_embedding_export": 2.8270421400666237,
+            "native_opening_capture": 0.1932105254381895,
+            "receiver_clock_handshake": 0.0010809693485498428,
+            "receiver_load_suffix_and_first_token": 2.5821919571608305,
+            "source_and_opening_load": 1.64941462315619,
+            "target_serialization_and_hashing": 1.0518526043742895
+          }
+        },
+        {
+          "uid": "realtext-1-16384",
+          "input_ids_sha256": "29b888383836f9682f2dd9853249faa3795f46d31de4ee865eef9ab5ff7a144d",
+          "prompt_tokens": 16384,
+          "native_seconds": 1.039526704698801,
+          "mapped_seconds": 11.455224249511957,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "full_state_mapping_and_device_copies": 3.0361720751971006,
+            "mini_capture_and_embedding_export": 3.089470826089382,
+            "native_opening_capture": 0.17657022923231125,
+            "receiver_clock_handshake": 0.0011684000492095947,
+            "receiver_load_suffix_and_first_token": 2.458590339869261,
+            "source_and_opening_load": 1.6710438691079617,
+            "target_serialization_and_hashing": 1.0222233198583126
+          }
+        },
+        {
+          "uid": "realtext-0-16384",
+          "input_ids_sha256": "ade0a1ec29c74bb1af6dc775badc5329b2c250ebc6ccba4318d1d77d50d8a4c8",
+          "prompt_tokens": 16384,
+          "native_seconds": 1.6275577004998922,
+          "mapped_seconds": 13.272747594863176,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "full_state_mapping_and_device_copies": 3.329821430146694,
+            "mini_capture_and_embedding_export": 3.8046455420553684,
+            "native_opening_capture": 0.22360525652766228,
+            "receiver_clock_handshake": 0.0010589789599180222,
+            "receiver_load_suffix_and_first_token": 3.307970952242613,
+            "source_and_opening_load": 1.579359408468008,
+            "target_serialization_and_hashing": 1.0263008624315262
+          }
+        },
+        {
+          "uid": "realtext-2-4096",
+          "input_ids_sha256": "9d0cc0322b169b07caee313c0734c943ec0c81ec2e7442c4fbb6d076d436cbed",
+          "prompt_tokens": 4096,
+          "native_seconds": 0.2650723587721586,
+          "mapped_seconds": 5.5430718790739775,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "full_state_mapping_and_device_copies": 1.3344713300466537,
+            "mini_capture_and_embedding_export": 1.1742649544030428,
+            "native_opening_capture": 0.187739884480834,
+            "receiver_clock_handshake": 0.0008666757494211197,
+            "receiver_load_suffix_and_first_token": 1.2424184381961823,
+            "source_and_opening_load": 0.8149317186325788,
+            "target_serialization_and_hashing": 0.7883894443511963
+          }
+        },
+        {
+          "uid": "realtext-1-32768",
+          "input_ids_sha256": "d4441c3416a5bb8da95e119fade4e2ccb6770cf1ecad3ad9efcb6081e9433da9",
+          "prompt_tokens": 32768,
+          "native_seconds": 2.105890369042754,
+          "mapped_seconds": 20.487631695345044,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "full_state_mapping_and_device_copies": 5.035714838653803,
+            "mini_capture_and_embedding_export": 5.479360138997436,
+            "native_opening_capture": 0.19280301593244076,
+            "receiver_clock_handshake": 0.0010480191558599472,
+            "receiver_load_suffix_and_first_token": 4.32331495732069,
+            "source_and_opening_load": 3.53264476172626,
+            "target_serialization_and_hashing": 1.9227605555206537
+          }
+        }
+      ],
+      "failed_requests": [],
+      "source_tp": 4,
+      "target_tp": 8,
+      "source_chunk_tokens": 1024,
+      "target_chunk_tokens": 1024,
+      "precision": "highest",
+      "mapper_dtype": null,
+      "hostname": "209-20-157-40",
+      "scope": "full-state-fixed-tail-same-host-cold-v1"
+    },
+    {
+      "label": "Shared memory \u00b7 FP32",
+      "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-08/full-prefix-fixed-tail/latency-fast-shared-20261210/timings4096/summary.json",
+      "source_sha256": "742fc55b8759a166f3207a9ed4712631df856dd6ee41f703ad66c9b4af0d784c",
+      "cells": [
+        {
+          "prompt_tokens": 4096,
+          "n": 3,
+          "native_seconds": 0.27820339798927307,
+          "mapped_seconds": 1.3331131510203704,
+          "phases_seconds": {
+            "arena_allocation": 0.23548264600685798,
+            "map_and_handoff": 0.38691499599372037,
+            "mini_capture_embeddings": 0.4517639809928369,
+            "native_head_capture": 0.09470829099882394,
+            "receiver_clock": 0.0007673930085729808,
+            "receiver_to_first_token": 0.16348373002256267
+          },
+          "native_suffix_tokens": 65,
+          "paired_speedup_median": 0.2002421668532201
+        },
+        {
+          "prompt_tokens": 16384,
+          "n": 3,
+          "native_seconds": 1.070147549995454,
+          "mapped_seconds": 3.350707302975934,
+          "phases_seconds": {
+            "arena_allocation": 0.592740987020079,
+            "map_and_handoff": 0.92801064698142,
+            "mini_capture_embeddings": 1.4807466600032058,
+            "native_head_capture": 0.0997701289888937,
+            "receiver_clock": 0.0009090289822779596,
+            "receiver_to_first_token": 0.24853850601357408
+          },
+          "native_suffix_tokens": 65,
+          "paired_speedup_median": 0.3127839414837877
+        },
+        {
+          "prompt_tokens": 32768,
+          "n": 3,
+          "native_seconds": 2.1367449869867414,
+          "mapped_seconds": 5.988313915004255,
+          "phases_seconds": {
+            "arena_allocation": 0.837899815000128,
+            "map_and_handoff": 1.7660550820000935,
+            "mini_capture_embeddings": 2.921263911994174,
+            "native_head_capture": 0.09414594800909981,
+            "receiver_clock": 0.0009137869928963482,
+            "receiver_to_first_token": 0.3680469219980296
+          },
+          "native_suffix_tokens": 65,
+          "paired_speedup_median": 0.35307618544166447
+        }
+      ],
+      "pairs": [
+        {
+          "uid": "realtext-0-4096",
+          "input_ids_sha256": "2f01a45380dddf8ac64cf9b4e214c734f86a5691d202abb92f1e9ac662355315",
+          "prompt_tokens": 4096,
+          "native_seconds": 0.29128501800005324,
+          "mapped_seconds": 1.5014904240088072,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.24398045198176987,
+            "map_and_handoff": 0.5397925389988814,
+            "mini_capture_embeddings": 0.45573531099944375,
+            "native_head_capture": 0.10199967000517063,
+            "receiver_clock": 0.0008507890161126852,
+            "receiver_to_first_token": 0.15913887802162208
+          }
+        },
+        {
+          "uid": "realtext-0-16384",
+          "input_ids_sha256": "ade0a1ec29c74bb1af6dc775badc5329b2c250ebc6ccba4318d1d77d50d8a4c8",
+          "prompt_tokens": 16384,
+          "native_seconds": 1.070147549995454,
+          "mapped_seconds": 3.7622217960015405,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.49204471099074,
+            "map_and_handoff": 0.932072880998021,
+            "mini_capture_embeddings": 1.5180812340113334,
+            "native_head_capture": 0.09071667099487968,
+            "receiver_clock": 0.0008438270015176386,
+            "receiver_to_first_token": 0.7284706750069745
+          }
+        },
+        {
+          "uid": "realtext-0-32768",
+          "input_ids_sha256": "5f510e3fe258172109dd509a624de0d6a0eb1e055663a1ef071083782b270a01",
+          "prompt_tokens": 32768,
+          "native_seconds": 2.1434936879959423,
+          "mapped_seconds": 5.988313915004255,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.837899815000128,
+            "map_and_handoff": 1.7660550820000935,
+            "mini_capture_embeddings": 2.921263911994174,
+            "native_head_capture": 0.09414594800909981,
+            "receiver_clock": 0.0009137869928963482,
+            "receiver_to_first_token": 0.3680469219980296
+          }
+        },
+        {
+          "uid": "realtext-1-4096",
+          "input_ids_sha256": "3c16673f2af174d175beceeede135d933239b7336f2b2c776b4b43bda26b935e",
+          "prompt_tokens": 4096,
+          "native_seconds": 0.266945466020843,
+          "mapped_seconds": 1.3331131510203704,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.23548264600685798,
+            "map_and_handoff": 0.38691499599372037,
+            "mini_capture_embeddings": 0.4517639809928369,
+            "native_head_capture": 0.09470829099882394,
+            "receiver_clock": 0.0007673930085729808,
+            "receiver_to_first_token": 0.16348373002256267
+          }
+        },
+        {
+          "uid": "realtext-1-16384",
+          "input_ids_sha256": "29b888383836f9682f2dd9853249faa3795f46d31de4ee865eef9ab5ff7a144d",
+          "prompt_tokens": 16384,
+          "native_seconds": 1.0480474369833246,
+          "mapped_seconds": 3.350707302975934,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.592740987020079,
+            "map_and_handoff": 0.92801064698142,
+            "mini_capture_embeddings": 1.4807466600032058,
+            "native_head_capture": 0.0997701289888937,
+            "receiver_clock": 0.0009090289822779596,
+            "receiver_to_first_token": 0.24853850601357408
+          }
+        },
+        {
+          "uid": "realtext-1-32768",
+          "input_ids_sha256": "d4441c3416a5bb8da95e119fade4e2ccb6770cf1ecad3ad9efcb6081e9433da9",
+          "prompt_tokens": 32768,
+          "native_seconds": 2.1082670009927824,
+          "mapped_seconds": 5.9711390570155345,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.8306609379942529,
+            "map_and_handoff": 1.7763023389852606,
+            "mini_capture_embeddings": 2.8826380370010156,
+            "native_head_capture": 0.10683396601234563,
+            "receiver_clock": 0.0009046150080394,
+            "receiver_to_first_token": 0.3738078899914399
+          }
+        },
+        {
+          "uid": "realtext-2-4096",
+          "input_ids_sha256": "9d0cc0322b169b07caee313c0734c943ec0c81ec2e7442c4fbb6d076d436cbed",
+          "prompt_tokens": 4096,
+          "native_seconds": 0.27820339798927307,
+          "mapped_seconds": 1.2851185429899488,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.23526995498104952,
+            "map_and_handoff": 0.33271328199771233,
+            "mini_capture_embeddings": 0.4534890690119937,
+            "native_head_capture": 0.09737818999565206,
+            "receiver_clock": 0.0007292980153579265,
+            "receiver_to_first_token": 0.1655602479877416
+          }
+        },
+        {
+          "uid": "realtext-2-16384",
+          "input_ids_sha256": "2b6171be4857e02828b74bb6a922a5b7f315da6ca104eb01f02b609b85ba6f20",
+          "prompt_tokens": 16384,
+          "native_seconds": 1.0702176699996926,
+          "mapped_seconds": 3.2900984389998484,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.49468000399065204,
+            "map_and_handoff": 0.9453105420107022,
+            "mini_capture_embeddings": 1.4908922410104424,
+            "native_head_capture": 0.09653655599686317,
+            "receiver_clock": 0.0008872319885995239,
+            "receiver_to_first_token": 0.2618003139796201
+          }
+        },
+        {
+          "uid": "realtext-2-32768",
+          "input_ids_sha256": "c59eea3bfabfc30d9985d1730a1f3ebf9ecd6343a824ad5632315dca7cc69ce0",
+          "prompt_tokens": 32768,
+          "native_seconds": 2.1367449869867414,
+          "mapped_seconds": 6.413968470995314,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.7921404280059505,
+            "map_and_handoff": 1.7531116720056161,
+            "mini_capture_embeddings": 3.4012285789940506,
+            "native_head_capture": 0.10241771201253869,
+            "receiver_clock": 0.0009305739949923009,
+            "receiver_to_first_token": 0.36414812799193896
+          }
+        }
+      ],
+      "failed_requests": [],
+      "source_tp": 4,
+      "target_tp": 8,
+      "source_chunk_tokens": 1024,
+      "target_chunk_tokens": 1024,
+      "precision": "highest",
+      "mapper_dtype": null,
+      "hostname": "68-209-106-122",
+      "scope": "full-state-fixed-tail-shared-v1"
+    },
+    {
+      "label": "Shared memory \u00b7 TF32",
+      "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-08/full-prefix-fixed-tail/latency-fast-shared-20261210/timings-high/summary.json",
+      "source_sha256": "2c7e0638e2023422e4fef1eb60b20245ae72984939e936ca5ea595b6d47a2f0f",
+      "cells": [
+        {
+          "prompt_tokens": 4096,
+          "n": 3,
+          "native_seconds": 0.2720226919918787,
+          "mapped_seconds": 1.4063978859921917,
+          "phases_seconds": {
+            "arena_allocation": 0.2595849339850247,
+            "map_and_handoff": 0.36591951598529704,
+            "mini_capture_embeddings": 0.4624501980142668,
+            "native_head_capture": 0.1646223319985438,
+            "receiver_clock": 0.0006860640132799745,
+            "receiver_to_first_token": 0.1531420910032466
+          },
+          "native_suffix_tokens": 65,
+          "paired_speedup_median": 0.19914654917572555
+        },
+        {
+          "prompt_tokens": 16384,
+          "n": 3,
+          "native_seconds": 1.0430880970088765,
+          "mapped_seconds": 3.1042320000124164,
+          "phases_seconds": {
+            "arena_allocation": 0.4104781429923605,
+            "map_and_handoff": 0.8740393070038408,
+            "mini_capture_embeddings": 1.4879021059896331,
+            "native_head_capture": 0.09001120401080698,
+            "receiver_clock": 0.0009553680138196796,
+            "receiver_to_first_token": 0.240853747993242
+          },
+          "native_suffix_tokens": 65,
+          "paired_speedup_median": 0.33596970297407314
+        },
+        {
+          "prompt_tokens": 32768,
+          "n": 3,
+          "native_seconds": 2.1199980799865443,
+          "mapped_seconds": 5.832414837001124,
+          "phases_seconds": {
+            "arena_allocation": 0.7630176520033274,
+            "map_and_handoff": 1.650239781010896,
+            "mini_capture_embeddings": 2.9613100359856617,
+            "native_head_capture": 0.09968939199461602,
+            "receiver_clock": 0.000878641993040219,
+            "receiver_to_first_token": 0.35728593400563113
+          },
+          "native_suffix_tokens": 65,
+          "paired_speedup_median": 0.3625295696565432
+        }
+      ],
+      "pairs": [
+        {
+          "uid": "realtext-0-4096",
+          "input_ids_sha256": "2f01a45380dddf8ac64cf9b4e214c734f86a5691d202abb92f1e9ac662355315",
+          "prompt_tokens": 4096,
+          "native_seconds": 0.28877427900442854,
+          "mapped_seconds": 1.4500591659743804,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.19485687999986112,
+            "map_and_handoff": 0.5421044180111494,
+            "mini_capture_embeddings": 0.45482595000066794,
+            "native_head_capture": 0.09445088499342091,
+            "receiver_clock": 0.0008083019929472357,
+            "receiver_to_first_token": 0.16302050900412723
+          }
+        },
+        {
+          "uid": "realtext-0-16384",
+          "input_ids_sha256": "ade0a1ec29c74bb1af6dc775badc5329b2c250ebc6ccba4318d1d77d50d8a4c8",
+          "prompt_tokens": 16384,
+          "native_seconds": 1.0429279030067846,
+          "mapped_seconds": 3.1042320000124164,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.4104781429923605,
+            "map_and_handoff": 0.8740393070038408,
+            "mini_capture_embeddings": 1.4879021059896331,
+            "native_head_capture": 0.09001120401080698,
+            "receiver_clock": 0.0009553680138196796,
+            "receiver_to_first_token": 0.240853747993242
+          }
+        },
+        {
+          "uid": "realtext-0-32768",
+          "input_ids_sha256": "5f510e3fe258172109dd509a624de0d6a0eb1e055663a1ef071083782b270a01",
+          "prompt_tokens": 32768,
+          "native_seconds": 2.1138013300078455,
+          "mapped_seconds": 5.830700463993708,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.78064757399261,
+            "map_and_handoff": 1.7302991320029832,
+            "mini_capture_embeddings": 2.864413892995799,
+            "native_head_capture": 0.09584009600803256,
+            "receiver_clock": 0.0008702949853613973,
+            "receiver_to_first_token": 0.35863687499659136
+          }
+        },
+        {
+          "uid": "realtext-1-4096",
+          "input_ids_sha256": "3c16673f2af174d175beceeede135d933239b7336f2b2c776b4b43bda26b935e",
+          "prompt_tokens": 4096,
+          "native_seconds": 0.26914153099642135,
+          "mapped_seconds": 1.4063978859921917,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.2595849339850247,
+            "map_and_handoff": 0.36591951598529704,
+            "mini_capture_embeddings": 0.4624501980142668,
+            "native_head_capture": 0.1646223319985438,
+            "receiver_clock": 0.0006860640132799745,
+            "receiver_to_first_token": 0.1531420910032466
+          }
+        },
+        {
+          "uid": "realtext-1-16384",
+          "input_ids_sha256": "29b888383836f9682f2dd9853249faa3795f46d31de4ee865eef9ab5ff7a144d",
+          "prompt_tokens": 16384,
+          "native_seconds": 1.0557687849795911,
+          "mapped_seconds": 3.1680830080003943,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.4855026339937467,
+            "map_and_handoff": 0.8451851489953697,
+            "mini_capture_embeddings": 1.4948983239883091,
+            "native_head_capture": 0.09642777001135983,
+            "receiver_clock": 0.0010944489913526922,
+            "receiver_to_first_token": 0.24498233100166544
+          }
+        },
+        {
+          "uid": "realtext-1-32768",
+          "input_ids_sha256": "d4441c3416a5bb8da95e119fade4e2ccb6770cf1ecad3ad9efcb6081e9433da9",
+          "prompt_tokens": 32768,
+          "native_seconds": 2.1199980799865443,
+          "mapped_seconds": 5.856541296001524,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.8137962979963049,
+            "map_and_handoff": 1.6103179490019102,
+            "mini_capture_embeddings": 2.9672650069987867,
+            "native_head_capture": 0.09816977501031943,
+            "receiver_clock": 0.0010784309997688979,
+            "receiver_to_first_token": 0.3659207450109534
+          }
+        },
+        {
+          "uid": "realtext-2-4096",
+          "input_ids_sha256": "9d0cc0322b169b07caee313c0734c943ec0c81ec2e7442c4fbb6d076d436cbed",
+          "prompt_tokens": 4096,
+          "native_seconds": 0.2720226919918787,
+          "mapped_seconds": 1.2489635100064334,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.20378775702556595,
+            "map_and_handoff": 0.3646862909954507,
+            "mini_capture_embeddings": 0.4281080689979717,
+            "native_head_capture": 0.09258614599821158,
+            "receiver_clock": 0.001245383988134563,
+            "receiver_to_first_token": 0.15855725298752077
+          }
+        },
+        {
+          "uid": "realtext-2-16384",
+          "input_ids_sha256": "2b6171be4857e02828b74bb6a922a5b7f315da6ca104eb01f02b609b85ba6f20",
+          "prompt_tokens": 16384,
+          "native_seconds": 1.0430880970088765,
+          "mapped_seconds": 3.0955108250200283,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.44739441497949883,
+            "map_and_handoff": 0.8110383040038869,
+            "mini_capture_embeddings": 1.4968623649911024,
+            "native_head_capture": 0.09571124400827102,
+            "receiver_clock": 0.0008098500256892294,
+            "receiver_to_first_token": 0.24370258301496506
+          }
+        },
+        {
+          "uid": "realtext-2-32768",
+          "input_ids_sha256": "c59eea3bfabfc30d9985d1730a1f3ebf9ecd6343a824ad5632315dca7cc69ce0",
+          "prompt_tokens": 32768,
+          "native_seconds": 2.2182751490036026,
+          "mapped_seconds": 5.832414837001124,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.7630176520033274,
+            "map_and_handoff": 1.650239781010896,
+            "mini_capture_embeddings": 2.9613100359856617,
+            "native_head_capture": 0.09968939199461602,
+            "receiver_clock": 0.000878641993040219,
+            "receiver_to_first_token": 0.35728593400563113
+          }
+        }
+      ],
+      "failed_requests": [],
+      "source_tp": 4,
+      "target_tp": 8,
+      "source_chunk_tokens": 1024,
+      "target_chunk_tokens": 1024,
+      "precision": "high",
+      "mapper_dtype": null,
+      "hostname": "68-209-106-122",
+      "scope": "full-state-fixed-tail-shared-v1"
+    },
+    {
+      "label": "Shared memory \u00b7 BF16 \u00b7 larger prefill chunks",
+      "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-08/full-prefix-fixed-tail/latency-fast-shared-wide-20261210/timings4096/summary.json",
+      "source_sha256": "212b10a5b96877797f0448cb02164a2b4a2ee24882d64bd3da61f23b89c25ee5",
+      "cells": [
+        {
+          "prompt_tokens": 4096,
+          "n": 3,
+          "native_seconds": 0.13007322599878535,
+          "mapped_seconds": 1.028073075984139,
+          "phases_seconds": {
+            "arena_allocation": 0.26743717200588435,
+            "map_and_handoff": 0.23903180699562654,
+            "mini_capture_embeddings": 0.257245968998177,
+            "native_head_capture": 0.10039111599326134,
+            "receiver_clock": 0.0006606759852729738,
+            "receiver_to_first_token": 0.163313430006383
+          },
+          "native_suffix_tokens": 65,
+          "paired_speedup_median": 0.1265213816384314
+        },
+        {
+          "prompt_tokens": 16384,
+          "n": 3,
+          "native_seconds": 0.5133856110041961,
+          "mapped_seconds": 2.030580254009692,
+          "phases_seconds": {
+            "arena_allocation": 0.555410914006643,
+            "map_and_handoff": 0.4370868419937324,
+            "mini_capture_embeddings": 0.6942460569844116,
+            "native_head_capture": 0.10248432200751267,
+            "receiver_clock": 0.0007144029950723052,
+            "receiver_to_first_token": 0.24064528400776908
+          },
+          "native_suffix_tokens": 65,
+          "paired_speedup_median": 0.251717506924771
+        },
+        {
+          "prompt_tokens": 32768,
+          "n": 3,
+          "native_seconds": 1.0735826690215617,
+          "mapped_seconds": 3.5177483450097498,
+          "phases_seconds": {
+            "arena_allocation": 0.8842602500226349,
+            "map_and_handoff": 0.8463241299905349,
+            "mini_capture_embeddings": 1.332563216012204,
+            "native_head_capture": 0.09837389897438698,
+            "receiver_clock": 0.0007957810012158006,
+            "receiver_to_first_token": 0.35544161702273414
+          },
+          "native_suffix_tokens": 65,
+          "paired_speedup_median": 0.3026798026957704
+        }
+      ],
+      "pairs": [
+        {
+          "uid": "realtext-0-4096",
+          "input_ids_sha256": "2f01a45380dddf8ac64cf9b4e214c734f86a5691d202abb92f1e9ac662355315",
+          "prompt_tokens": 4096,
+          "native_seconds": 0.13040432499838062,
+          "mapped_seconds": 1.1296009330253582,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.21337171900086105,
+            "map_and_handoff": 0.4085259099956602,
+            "mini_capture_embeddings": 0.23070900299353525,
+            "native_head_capture": 0.10577296200790443,
+            "receiver_clock": 0.0007362670148722827,
+            "receiver_to_first_token": 0.17049066099571064
+          }
+        },
+        {
+          "uid": "realtext-0-16384",
+          "input_ids_sha256": "ade0a1ec29c74bb1af6dc775badc5329b2c250ebc6ccba4318d1d77d50d8a4c8",
+          "prompt_tokens": 16384,
+          "native_seconds": 0.5232869750179816,
+          "mapped_seconds": 2.4779643359943293,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.4136741379916202,
+            "map_and_handoff": 0.4212226119998377,
+            "mini_capture_embeddings": 0.8758316510065924,
+            "native_head_capture": 0.0992891670030076,
+            "receiver_clock": 0.000820771005237475,
+            "receiver_to_first_token": 0.6671343200141564
+          }
+        },
+        {
+          "uid": "realtext-0-32768",
+          "input_ids_sha256": "5f510e3fe258172109dd509a624de0d6a0eb1e055663a1ef071083782b270a01",
+          "prompt_tokens": 32768,
+          "native_seconds": 1.076230923004914,
+          "mapped_seconds": 3.238518001016928,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.7102926739898976,
+            "map_and_handoff": 0.8080722900049295,
+            "mini_capture_embeddings": 1.249744295986602,
+            "native_head_capture": 0.1090159900195431,
+            "receiver_clock": 0.0008446710126008838,
+            "receiver_to_first_token": 0.36055379098979756
+          }
+        },
+        {
+          "uid": "realtext-1-4096",
+          "input_ids_sha256": "3c16673f2af174d175beceeede135d933239b7336f2b2c776b4b43bda26b935e",
+          "prompt_tokens": 4096,
+          "native_seconds": 0.12382526401779614,
+          "mapped_seconds": 0.9281025950040203,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.1962353749840986,
+            "map_and_handoff": 0.23147370599326678,
+            "mini_capture_embeddings": 0.24108503700699657,
+            "native_head_capture": 0.10192418599035591,
+            "receiver_clock": 0.0006722170219291002,
+            "receiver_to_first_token": 0.15671955602010712
+          }
+        },
+        {
+          "uid": "realtext-1-16384",
+          "input_ids_sha256": "29b888383836f9682f2dd9853249faa3795f46d31de4ee865eef9ab5ff7a144d",
+          "prompt_tokens": 16384,
+          "native_seconds": 0.5044294820108917,
+          "mapped_seconds": 2.0039507310139015,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.5480888730089646,
+            "map_and_handoff": 0.40934479000861757,
+            "mini_capture_embeddings": 0.6820866169873625,
+            "native_head_capture": 0.10293176799314097,
+            "receiver_clock": 0.0007866630039643496,
+            "receiver_to_first_token": 0.26071762799983844
+          }
+        },
+        {
+          "uid": "realtext-1-32768",
+          "input_ids_sha256": "d4441c3416a5bb8da95e119fade4e2ccb6770cf1ecad3ad9efcb6081e9433da9",
+          "prompt_tokens": 32768,
+          "native_seconds": 1.0647513750009239,
+          "mapped_seconds": 3.5177483450097498,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.8842602500226349,
+            "map_and_handoff": 0.8463241299905349,
+            "mini_capture_embeddings": 1.332563216012204,
+            "native_head_capture": 0.09837389897438698,
+            "receiver_clock": 0.0007957810012158006,
+            "receiver_to_first_token": 0.35544161702273414
+          }
+        },
+        {
+          "uid": "realtext-2-4096",
+          "input_ids_sha256": "9d0cc0322b169b07caee313c0734c943ec0c81ec2e7442c4fbb6d076d436cbed",
+          "prompt_tokens": 4096,
+          "native_seconds": 0.13007322599878535,
+          "mapped_seconds": 1.028073075984139,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.26743717200588435,
+            "map_and_handoff": 0.23903180699562654,
+            "mini_capture_embeddings": 0.257245968998177,
+            "native_head_capture": 0.10039111599326134,
+            "receiver_clock": 0.0006606759852729738,
+            "receiver_to_first_token": 0.163313430006383
+          }
+        },
+        {
+          "uid": "realtext-2-16384",
+          "input_ids_sha256": "2b6171be4857e02828b74bb6a922a5b7f315da6ca104eb01f02b609b85ba6f20",
+          "prompt_tokens": 16384,
+          "native_seconds": 0.5133856110041961,
+          "mapped_seconds": 2.030580254009692,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.555410914006643,
+            "map_and_handoff": 0.4370868419937324,
+            "mini_capture_embeddings": 0.6942460569844116,
+            "native_head_capture": 0.10248432200751267,
+            "receiver_clock": 0.0007144029950723052,
+            "receiver_to_first_token": 0.24064528400776908
+          }
+        },
+        {
+          "uid": "realtext-2-32768",
+          "input_ids_sha256": "c59eea3bfabfc30d9985d1730a1f3ebf9ecd6343a824ad5632315dca7cc69ce0",
+          "prompt_tokens": 32768,
+          "native_seconds": 1.0735826690215617,
+          "mapped_seconds": 3.7824777729983907,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.644565545982914,
+            "map_and_handoff": 0.9293985179974698,
+            "mini_capture_embeddings": 1.7233284229878336,
+            "native_head_capture": 0.09685092500876635,
+            "receiver_clock": 0.0008069900213740766,
+            "receiver_to_first_token": 0.38753382602590136
+          }
+        }
+      ],
+      "failed_requests": [],
+      "source_tp": 4,
+      "target_tp": 8,
+      "source_chunk_tokens": 8192,
+      "target_chunk_tokens": 4096,
+      "precision": "highest",
+      "mapper_dtype": null,
+      "hostname": "68-209-106-122",
+      "scope": "full-state-fixed-tail-shared-v1"
+    },
+    {
+      "label": "GPU memory \u00b7 BF16 \u00b7 full 48-step donor",
+      "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-09/device-transfer/full48-9/summary.json",
+      "source_sha256": "ad8e5ad1d07c7092a234f4a1f69706d6564f4081b015895f332189a719fa9f82",
+      "cells": [
+        {
+          "prompt_tokens": 4096,
+          "n": 3,
+          "native_seconds": 0.21430847607553005,
+          "mapped_seconds": 0.6291849836707115,
+          "phases_seconds": {
+            "arena_allocation": 0.034386590123176575,
+            "map_and_handoff": 0.08380733989179134,
+            "mini_capture_embeddings": 0.2139301635324955,
+            "native_head_capture": 0.1226089783012867,
+            "receiver_clock": 0.0014082994312047958,
+            "receiver_to_first_token": 0.1730570998042822
+          },
+          "native_suffix_tokens": 65,
+          "paired_speedup_median": 0.3169934590079261
+        },
+        {
+          "prompt_tokens": 16384,
+          "n": 3,
+          "native_seconds": 0.6478202771395445,
+          "mapped_seconds": 0.8836829494684935,
+          "phases_seconds": {
+            "arena_allocation": 0.11644357815384865,
+            "map_and_handoff": 0.09719240106642246,
+            "mini_capture_embeddings": 0.4035329557955265,
+            "native_head_capture": 0.08677410520613194,
+            "receiver_clock": 0.000990087166428566,
+            "receiver_to_first_token": 0.17876398749649525
+          },
+          "native_suffix_tokens": 65,
+          "paired_speedup_median": 0.7330912942579545
+        },
+        {
+          "prompt_tokens": 32768,
+          "n": 3,
+          "native_seconds": 1.3375436831265688,
+          "mapped_seconds": 1.2553434632718563,
+          "phases_seconds": {
+            "arena_allocation": 0.03470439650118351,
+            "map_and_handoff": 0.09579613618552685,
+            "mini_capture_embeddings": 0.7627379633486271,
+            "native_head_capture": 0.08584401942789555,
+            "receiver_clock": 0.0009643640369176865,
+            "receiver_to_first_token": 0.27531044743955135
+          },
+          "native_suffix_tokens": 65,
+          "paired_speedup_median": 1.0681565111663391
+        }
+      ],
+      "pairs": [
+        {
+          "uid": "realtext-0-4096",
+          "input_ids_sha256": "2f01a45380dddf8ac64cf9b4e214c734f86a5691d202abb92f1e9ac662355315",
+          "prompt_tokens": 4096,
+          "native_seconds": 0.3414226286113262,
+          "mapped_seconds": 1.1236169710755348,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.06445560045540333,
+            "map_and_handoff": 0.5152968503534794,
+            "mini_capture_embeddings": 0.23697699047625065,
+            "native_head_capture": 0.1316533349454403,
+            "receiver_clock": 0.0010495111346244812,
+            "receiver_to_first_token": 0.17420260049402714
+          }
+        },
+        {
+          "uid": "realtext-0-16384",
+          "input_ids_sha256": "ade0a1ec29c74bb1af6dc775badc5329b2c250ebc6ccba4318d1d77d50d8a4c8",
+          "prompt_tokens": 16384,
+          "native_seconds": 0.8466259259730577,
+          "mapped_seconds": 1.42940404266119,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.06542589142918587,
+            "map_and_handoff": 0.1669451091438532,
+            "mini_capture_embeddings": 0.8709437754005194,
+            "native_head_capture": 0.12058068811893463,
+            "receiver_clock": 0.001223728060722351,
+            "receiver_to_first_token": 0.20429818704724312
+          }
+        },
+        {
+          "uid": "realtext-0-32768",
+          "input_ids_sha256": "5f510e3fe258172109dd509a624de0d6a0eb1e055663a1ef071083782b270a01",
+          "prompt_tokens": 32768,
+          "native_seconds": 1.624914901331067,
+          "mapped_seconds": 1.4033922646194696,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.06893492862582207,
+            "map_and_handoff": 0.1484692133963108,
+            "mini_capture_embeddings": 0.8064764551818371,
+            "native_head_capture": 0.12088007107377052,
+            "receiver_clock": 0.001117778941988945,
+            "receiver_to_first_token": 0.2575471047312021
+          }
+        },
+        {
+          "uid": "realtext-1-4096",
+          "input_ids_sha256": "3c16673f2af174d175beceeede135d933239b7336f2b2c776b4b43bda26b935e",
+          "prompt_tokens": 4096,
+          "native_seconds": 0.21430847607553005,
+          "mapped_seconds": 0.6291849836707115,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.034386590123176575,
+            "map_and_handoff": 0.08380733989179134,
+            "mini_capture_embeddings": 0.2139301635324955,
+            "native_head_capture": 0.1226089783012867,
+            "receiver_clock": 0.0014082994312047958,
+            "receiver_to_first_token": 0.1730570998042822
+          }
+        },
+        {
+          "uid": "realtext-1-16384",
+          "input_ids_sha256": "29b888383836f9682f2dd9853249faa3795f46d31de4ee865eef9ab5ff7a144d",
+          "prompt_tokens": 16384,
+          "native_seconds": 0.6478202771395445,
+          "mapped_seconds": 0.8836829494684935,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.11644357815384865,
+            "map_and_handoff": 0.09719240106642246,
+            "mini_capture_embeddings": 0.4035329557955265,
+            "native_head_capture": 0.08677410520613194,
+            "receiver_clock": 0.000990087166428566,
+            "receiver_to_first_token": 0.17876398749649525
+          }
+        },
+        {
+          "uid": "realtext-1-32768",
+          "input_ids_sha256": "d4441c3416a5bb8da95e119fade4e2ccb6770cf1ecad3ad9efcb6081e9433da9",
+          "prompt_tokens": 32768,
+          "native_seconds": 1.311440333724022,
+          "mapped_seconds": 1.2277604639530182,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.03095201775431633,
+            "map_and_handoff": 0.0912937130779028,
+            "mini_capture_embeddings": 0.7781025394797325,
+            "native_head_capture": 0.08663066662847996,
+            "receiver_clock": 0.0009353980422019958,
+            "receiver_to_first_token": 0.23985861614346504
+          }
+        },
+        {
+          "uid": "realtext-2-4096",
+          "input_ids_sha256": "9d0cc0322b169b07caee313c0734c943ec0c81ec2e7442c4fbb6d076d436cbed",
+          "prompt_tokens": 4096,
+          "native_seconds": 0.1621879767626524,
+          "mapped_seconds": 0.5116445533931255,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.029872087761759758,
+            "map_and_handoff": 0.08368460275232792,
+            "mini_capture_embeddings": 0.17254568822681904,
+            "native_head_capture": 0.08626394718885422,
+            "receiver_clock": 0.001005740836262703,
+            "receiver_to_first_token": 0.138285456225276
+          }
+        },
+        {
+          "uid": "realtext-2-16384",
+          "input_ids_sha256": "2b6171be4857e02828b74bb6a922a5b7f315da6ca104eb01f02b609b85ba6f20",
+          "prompt_tokens": 16384,
+          "native_seconds": 0.6401267591863871,
+          "mapped_seconds": 0.7737090773880482,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.03150125592947006,
+            "map_and_handoff": 0.089687280356884,
+            "mini_capture_embeddings": 0.3817089721560478,
+            "native_head_capture": 0.08610440418124199,
+            "receiver_clock": 0.0009176991879940033,
+            "receiver_to_first_token": 0.18381401523947716
+          }
+        },
+        {
+          "uid": "realtext-2-32768",
+          "input_ids_sha256": "c59eea3bfabfc30d9985d1730a1f3ebf9ecd6343a824ad5632315dca7cc69ce0",
+          "prompt_tokens": 32768,
+          "native_seconds": 1.3375436831265688,
+          "mapped_seconds": 1.2553434632718563,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.03470439650118351,
+            "map_and_handoff": 0.09579613618552685,
+            "mini_capture_embeddings": 0.7627379633486271,
+            "native_head_capture": 0.08584401942789555,
+            "receiver_clock": 0.0009643640369176865,
+            "receiver_to_first_token": 0.27531044743955135
+          }
+        }
+      ],
+      "failed_requests": [],
+      "source_tp": 8,
+      "target_tp": 8,
+      "source_chunk_tokens": 8192,
+      "target_chunk_tokens": 2048,
+      "precision": "high",
+      "mapper_dtype": null,
+      "hostname": "209-20-157-40",
+      "scope": "full-state-fixed-tail-cuda-ipc-v1"
+    },
+    {
+      "label": "GPU memory \u00b7 BF16 \u00b7 trained 24-step donor",
+      "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-09/device-transfer/early-fitted-32-64k/summary.json",
+      "source_sha256": "1d774da72ebe6e6267f003aeacd773734085bd8ae5d4744aac99031c3308195c",
+      "cells": [
+        {
+          "prompt_tokens": 32768,
+          "n": 3,
+          "native_seconds": 1.3421677760779858,
+          "mapped_seconds": 0.9290148504078388,
+          "phases_seconds": {
+            "arena_allocation": 0.03326013684272766,
+            "map_and_handoff": 0.09133848920464516,
+            "mini_capture_embeddings": 0.4720654543489218,
+            "native_head_capture": 0.08978524804115295,
+            "receiver_clock": 0.001177322119474411,
+            "receiver_to_first_token": 0.2414050828665495
+          },
+          "native_suffix_tokens": 65,
+          "paired_speedup_median": 1.429679113876274
+        }
+      ],
+      "pairs": [
+        {
+          "uid": "realtext-0-32768",
+          "input_ids_sha256": "5f510e3fe258172109dd509a624de0d6a0eb1e055663a1ef071083782b270a01",
+          "prompt_tokens": 32768,
+          "native_seconds": 2.623181663453579,
+          "mapped_seconds": 11.478792725130916,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.03862355463206768,
+            "map_and_handoff": 0.3958948776125908,
+            "mini_capture_embeddings": 3.60708368383348,
+            "native_head_capture": 6.936512375250459,
+            "receiver_clock": 0.002347579225897789,
+            "receiver_to_first_token": 0.49833908677101135
+          }
+        },
+        {
+          "uid": "realtext-1-32768",
+          "input_ids_sha256": "d4441c3416a5bb8da95e119fade4e2ccb6770cf1ecad3ad9efcb6081e9433da9",
+          "prompt_tokens": 32768,
+          "native_seconds": 1.3281931281089783,
+          "mapped_seconds": 0.9290148504078388,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.03326013684272766,
+            "map_and_handoff": 0.09133848920464516,
+            "mini_capture_embeddings": 0.4720654543489218,
+            "native_head_capture": 0.08978524804115295,
+            "receiver_clock": 0.001177322119474411,
+            "receiver_to_first_token": 0.2414050828665495
+          }
+        },
+        {
+          "uid": "realtext-2-32768",
+          "input_ids_sha256": "c59eea3bfabfc30d9985d1730a1f3ebf9ecd6343a824ad5632315dca7cc69ce0",
+          "prompt_tokens": 32768,
+          "native_seconds": 1.3421677760779858,
+          "mapped_seconds": 0.9122106283903122,
+          "native_suffix_tokens": 65,
+          "phases_seconds": {
+            "arena_allocation": 0.03070421703159809,
+            "map_and_handoff": 0.10308588854968548,
+            "mini_capture_embeddings": 0.4411418288946152,
+            "native_head_capture": 0.0847671627998352,
+            "receiver_clock": 0.001778881996870041,
+            "receiver_to_first_token": 0.25074707344174385
+          }
+        }
+      ],
+      "failed_requests": [
+        {
+          "uid": "realtext-0-65536",
+          "arm": "mapped",
+          "status": "error",
+          "prompt_tokens": 65536,
+          "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 104.00 MiB. GPU 4 has a total capacity of 79.18 GiB of which 76.88 MiB is free. Including non-PyTorch memory, this process has 8.34 GiB memory in use. Of the allocated memory 7.20 GiB is allocated by PyTorch, and 64.89 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)')"
+        },
+        {
+          "uid": "realtext-1-65536",
+          "arm": "mapped",
+          "status": "error",
+          "prompt_tokens": 65536,
+          "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 104.00 MiB. GPU 4 has a total capacity of 79.18 GiB of which 76.88 MiB is free. Including non-PyTorch memory, this process has 8.34 GiB memory in use. Of the allocated memory 7.20 GiB is allocated by PyTorch, and 64.89 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)')"
+        },
+        {
+          "uid": "realtext-2-65536",
+          "arm": "mapped",
+          "status": "error",
+          "prompt_tokens": 65536,
+          "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 104.00 MiB. GPU 4 has a total capacity of 79.18 GiB of which 76.88 MiB is free. Including non-PyTorch memory, this process has 8.34 GiB memory in use. Of the allocated memory 7.20 GiB is allocated by PyTorch, and 64.89 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)')"
+        }
+      ],
+      "source_tp": 8,
+      "target_tp": 8,
+      "source_chunk_tokens": 8192,
+      "target_chunk_tokens": 2048,
+      "precision": "high",
+      "mapper_dtype": null,
+      "hostname": "209-20-157-40",
+      "scope": "full-state-fixed-tail-cuda-ipc-v1"
+    }
+  ],
+  "tail_sweep": {
+    "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-09/device-transfer/tail-budget-48/summary.json",
+    "source_sha256": "40ece28a3ca5fd3f5e6ac0955acc5d7fe2dc4bba327268a8e00825273154aa6a",
+    "cells": [
+      {
+        "tail_tokens": 0,
+        "n": 3,
+        "median_seconds": 1.2173422705382109
+      },
+      {
+        "tail_tokens": 64,
+        "n": 3,
+        "median_seconds": 1.2671616151928902
+      },
+      {
+        "tail_tokens": 1024,
+        "n": 3,
+        "median_seconds": 1.360478239133954
+      }
+    ],
+    "pairs": [
+      {
+        "input_ids_sha256": "5f510e3fe258172109dd509a624de0d6a0eb1e055663a1ef071083782b270a01",
+        "seconds": {
+          "0": 1.8133568428456783,
+          "64": 1.3973536510020494,
+          "1024": 2.4371100943535566
+        }
+      },
+      {
+        "input_ids_sha256": "d4441c3416a5bb8da95e119fade4e2ccb6770cf1ecad3ad9efcb6081e9433da9",
+        "seconds": {
+          "64": 1.2671616151928902,
+          "1024": 1.360478239133954,
+          "0": 1.2173422705382109
+        }
+      },
+      {
+        "input_ids_sha256": "c59eea3bfabfc30d9985d1730a1f3ebf9ecd6343a824ad5632315dca7cc69ce0",
+        "seconds": {
+          "1024": 1.2256080750375986,
+          "0": 1.2101176176220179,
+          "64": 1.2088188920170069
+        }
+      }
+    ],
+    "delta_1024_minus_64": 0.09331662394106388,
+    "delta_64_minus_0": -0.0012987256050109863
+  },
+  "quality_notes": [
+    "On three full-answer canaries using 1K prefill chunks and a document tail capped at 64 tokens, native Small scored 3/3. The accelerated shared-memory FP32 and TF32 paths each scored 2/3. Both transfer variants answered the math and QuALITY questions correctly and missed the RULER retrieval question.",
+    "In the native timing tests, changing prefill chunks from 1K to 8K preserved the first output token on all 24 matched model/prompt comparisons.",
+    "Full-answer quality for the GPU-memory BF16 full48 and trained early24 paths is not yet established. The early24 checkpoint in this speed graph was fitted on 12,288 training rows; its 64K transfer attempts ran out of GPU memory."
+  ],
+  "quality_sources": [
+    {
+      "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-08/full-prefix-fixed-tail/speed-quality-20261209/live/quality-full/local-scored.json",
+      "source_sha256": "914c6f574de260054636eb35972cfae47c364c46e81c31bf289b64bc5f186615",
+      "rows": [
+        {
+          "uid": "math500@off:test/counting_and_probability/216.json",
+          "arm": "native-small",
+          "input_ids_sha256": "57ab1b3af26244765687a89ea455d5ca480b9aee82a0b2954948b4db02e6511d",
+          "score": 1.0,
+          "correct": true,
+          "generation": {
+            "chat_template_kwargs": {
+              "reasoning_effort": "none"
+            },
+            "max_tokens": 4096,
+            "reasoning_effort": "none",
+            "seed": 42,
+            "temperature": 0
+          },
+          "finish": "stop"
+        },
+        {
+          "uid": "math500@off:test/counting_and_probability/216.json",
+          "arm": "highest",
+          "input_ids_sha256": "57ab1b3af26244765687a89ea455d5ca480b9aee82a0b2954948b4db02e6511d",
+          "score": 1.0,
+          "correct": true,
+          "generation": {
+            "chat_template_kwargs": {
+              "reasoning_effort": "none"
+            },
+            "max_tokens": 4096,
+            "reasoning_effort": "none",
+            "seed": 42,
+            "temperature": 0
+          },
+          "finish": "stop"
+        },
+        {
+          "uid": "math500@off:test/counting_and_probability/216.json",
+          "arm": "high",
+          "input_ids_sha256": "57ab1b3af26244765687a89ea455d5ca480b9aee82a0b2954948b4db02e6511d",
+          "score": 1.0,
+          "correct": true,
+          "generation": {
+            "chat_template_kwargs": {
+              "reasoning_effort": "none"
+            },
+            "max_tokens": 4096,
+            "reasoning_effort": "none",
+            "seed": 42,
+            "temperature": 0
+          },
+          "finish": "stop"
+        },
+        {
+          "uid": "quality_chat@off:32665_BFH6JK2Z_3",
+          "arm": "native-small",
+          "input_ids_sha256": "dc29632d59b86b39870aafa46ec2503361bba053f2635e484cdedb40ccb2f28b",
+          "score": 1.0,
+          "correct": true,
+          "generation": {
+            "chat_template_kwargs": {
+              "reasoning_effort": "none"
+            },
+            "max_tokens": 2048,
+            "reasoning_effort": "none",
+            "seed": 42,
+            "temperature": 0
+          },
+          "finish": "stop"
+        },
+        {
+          "uid": "quality_chat@off:32665_BFH6JK2Z_3",
+          "arm": "highest",
+          "input_ids_sha256": "dc29632d59b86b39870aafa46ec2503361bba053f2635e484cdedb40ccb2f28b",
+          "score": 1.0,
+          "correct": true,
+          "generation": {
+            "chat_template_kwargs": {
+              "reasoning_effort": "none"
+            },
+            "max_tokens": 2048,
+            "reasoning_effort": "none",
+            "seed": 42,
+            "temperature": 0
+          },
+          "finish": "stop"
+        },
+        {
+          "uid": "quality_chat@off:32665_BFH6JK2Z_3",
+          "arm": "high",
+          "input_ids_sha256": "dc29632d59b86b39870aafa46ec2503361bba053f2635e484cdedb40ccb2f28b",
+          "score": 1.0,
+          "correct": true,
+          "generation": {
+            "chat_template_kwargs": {
+              "reasoning_effort": "none"
+            },
+            "max_tokens": 2048,
+            "reasoning_effort": "none",
+            "seed": 42,
+            "temperature": 0
+          },
+          "finish": "stop"
+        },
+        {
+          "uid": "ruler@off:niah_multikey_1-8192-00001",
+          "arm": "native-small",
+          "input_ids_sha256": "d8d88d1fbeec4f908477ceeba6b8534dee4d3cdef3351cdf5900150f958610d3",
+          "score": 1.0,
+          "correct": true,
+          "generation": {
+            "chat_template_kwargs": {
+              "reasoning_effort": "none"
+            },
+            "max_tokens": 2048,
+            "reasoning_effort": "none",
+            "seed": 42,
+            "temperature": 0
+          },
+          "finish": "stop"
+        },
+        {
+          "uid": "ruler@off:niah_multikey_1-8192-00001",
+          "arm": "highest",
+          "input_ids_sha256": "d8d88d1fbeec4f908477ceeba6b8534dee4d3cdef3351cdf5900150f958610d3",
+          "score": 0.0,
+          "correct": false,
+          "generation": {
+            "chat_template_kwargs": {
+              "reasoning_effort": "none"
+            },
+            "max_tokens": 2048,
+            "reasoning_effort": "none",
+            "seed": 42,
+            "temperature": 0
+          },
+          "finish": "stop"
+        },
+        {
+          "uid": "ruler@off:niah_multikey_1-8192-00001",
+          "arm": "high",
+          "input_ids_sha256": "d8d88d1fbeec4f908477ceeba6b8534dee4d3cdef3351cdf5900150f958610d3",
+          "score": 0.0,
+          "correct": false,
+          "generation": {
+            "chat_template_kwargs": {
+              "reasoning_effort": "none"
+            },
+            "max_tokens": 2048,
+            "reasoning_effort": "none",
+            "seed": 42,
+            "temperature": 0
+          },
+          "finish": "stop"
+        }
+      ]
+    }
+  ]
+}

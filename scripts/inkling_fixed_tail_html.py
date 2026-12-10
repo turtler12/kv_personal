@@ -226,7 +226,7 @@ figure{{margin:16px 0 0}}img{{display:block;width:100%;height:auto}}.wide{{overf
 select{{font:inherit;color:#184c67;padding:3px 7px}}label{{font-size:15px;margin-right:5px}}[hidden]{{display:none!important}}
 </style><main><header><h1>Inkling Mini → Small</h1>
 <p class="meta">Fixed-tail cache transfer · {stamp} · {observed:,} of {snapshot["expected_total"]:,} questions scored across all three paths</p>
-<p>{result}</p><nav><a href="#quality">Benchmark quality</a><a href="#length">Quality by context length</a><a href="#latency">Time to first token</a></nav></header>
+<p>{result}</p><nav><a href="#quality">Benchmark quality</a><a href="#length">Quality by context length</a><a href="#latency">Time to first token</a><a href="fixed-tail-speed.html">Updated speed experiments</a></nav></header>
 <section id="quality"><h2>Benchmark quality</h2><p>Mini supplies the translated prefix. Small reads the last half of the document, up to 1,024 tokens, and answers the question. The split depends only on token position.</p>{legend_html}
 <figure><div class="wide"><img alt="Grouped benchmark scores for native Mini, Mini to Small transfer, and native Small" src="{quality(groups)}"></div>
 <figcaption>All three paths used the same original prompt for each question. The overall means above give equal weight to each completed benchmark. {escape(notes)}</figcaption></figure></section>
