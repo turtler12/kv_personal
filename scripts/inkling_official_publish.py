@@ -27,6 +27,7 @@ def refresh(config):
                 "rsync",
                 "-az",
                 "--exclude=*.pt",
+                "--exclude=*.tmp",
                 "--exclude=*.log",
                 "--exclude=*.lock",
                 "-e",
