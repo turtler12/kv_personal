@@ -41,6 +41,7 @@ def test_unexpected_order_or_extra_artifact_is_rejected():
 
 
 def test_complete_frozen_affine_entrypoint_without_new_attention_flag(tmp_path, monkeypatch):
+    import kvt_vllm
     from scripts.inkling_official_uid_artifacts import main
 
     identity = {"model": "Small"}
@@ -72,6 +73,7 @@ def test_complete_frozen_affine_entrypoint_without_new_attention_flag(tmp_path, 
     base.main = lambda: base.map_stage(args, plan, tmp_path)
     base.atomic_write = lambda path, value: path.write_text(json.dumps(value))
     monkeypatch.setitem(sys.modules, "kvt_vllm.inkling_official_auxiliary", base)
+    monkeypatch.setattr(kvt_vllm, "inkling_official_auxiliary", base, raising=False)
     main()
     result = json.loads((tmp_path / "mapping.json").read_text())
     a, b = result["items"].values()
