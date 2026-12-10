@@ -28,6 +28,10 @@ def test_composition_identity_pins_weights_depth_and_policy(tmp_path):
     assert original["auxiliary_anchor_visit"] == 5 and original["auxiliary_map_batch_rows"] == 512
     assert recipe(base, aux, capture_early=True, document_tail=64)["recipe_digest"] != original["recipe_digest"]
     assert recipe(base, aux, capture_early=False, document_tail=1024)["recipe_digest"] != original["recipe_digest"]
+    assert (
+        recipe(base, aux, capture_early=False, document_tail=64, base_map_batch_rows=4096)["recipe_digest"]
+        != original["recipe_digest"]
+    )
     (aux / "w.pt").write_bytes(b"changed")
     with pytest.raises(ValueError, match="weight changed"):
         recipe(base, aux, capture_early=False, document_tail=64)

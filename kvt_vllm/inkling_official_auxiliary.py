@@ -29,9 +29,10 @@ class AuxiliaryWorker(SmallAuxMixin, InklingRPCWorkerExtension):
     pass
 
 
-def recipe(base, auxiliary, *, capture_early, document_tail):
+def recipe(base, auxiliary, *, capture_early, document_tail, base_map_batch_rows=8192):
     """Canonical composition identity shared by quality and speed implementations."""
     _require(type(capture_early) is bool and document_tail in (0, 64, 1024), "invalid fixed auxiliary policy")
+    _require(base_map_batch_rows in (4096, 8192), "unsupported fixed base-map row chunk")
     base, auxiliary = Path(base), Path(auxiliary)
     index, aux = [json.loads((p / "index.json").read_text()) for p in [base, auxiliary]]
     _require(index["complete"] and aux["complete"], "incomplete recipe checkpoint")
@@ -39,7 +40,7 @@ def recipe(base, auxiliary, *, capture_early, document_tail):
         index.get("source_visit_limit", index["run"].get("source_visit_limit", 48)) == 6,
         "Small auxiliary requires trained Mini6 baseline",
     )
-    _require(aux["source_visit_limit"] == 6 and aux["exact_global_visit"] in (5, 11), "auxiliary contract differs")
+    _require(aux["source_visit_limit"] == 6 and aux["exact_global_visit"] in (5, 11, 17), "auxiliary contract differs")
     ref = aux["selected"]
     _require(file_digest(auxiliary / ref["path"]) == ref["sha256"], "auxiliary selected weight changed")
     body = dict(
@@ -58,7 +59,7 @@ def recipe(base, auxiliary, *, capture_early, document_tail):
         native_head_chat=12,
         native_head_choice=1,
         base_weight_dtype="torch.bfloat16",
-        base_map_batch_rows=8192,
+        base_map_batch_rows=base_map_batch_rows,
         auxiliary_weight_dtype="torch.bfloat16",
         auxiliary_map_batch_rows=512,
         auxiliary_implementation_sha256=file_digest(Path(__file__).with_name("inkling_small_aux_map.py")),
@@ -104,7 +105,7 @@ def capture(args, plan, root):
 
     aux = json.loads((args.aux_checkpoint / "index.json").read_text())
     anchor = aux["exact_global_visit"]
-    _require(anchor in (5, 11) and args.tp == 8, "unsupported official auxiliary geometry")
+    _require(anchor in (5, 11, 17) and args.tp == 8, "unsupported official auxiliary geometry")
     args.role = "small"
     args.quality_batch = 1
     stage = root / "aux"
@@ -179,9 +180,15 @@ class DiskArena:
 @torch.inference_mode()
 def map_stage(args, plan, root):
     contract = recipe(
-        args.checkpoint, args.aux_checkpoint, capture_early=args.aux_early_states, document_tail=args.document_tail
+        args.checkpoint,
+        args.aux_checkpoint,
+        capture_early=args.aux_early_states,
+        document_tail=args.document_tail,
+        base_map_batch_rows=args.batch_rows,
     )
-    _require(args.batch_rows == 8192 and args.map_dtype == "bfloat16", "composite mapper numerical policy changed")
+    _require(
+        args.batch_rows in (4096, 8192) and args.map_dtype == "bfloat16", "composite mapper numerical policy changed"
+    )
     index = json.loads((args.checkpoint / "index.json").read_text())
     provenance = index["run"]["provenance"]
     mini = json.loads((root / "mini/engine.json").read_text())

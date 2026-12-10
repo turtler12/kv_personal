@@ -183,6 +183,7 @@ def prepare_internal(root):
             Path("/auxiliary"),
             capture_early=config.get("aux_early_states", False),
             document_tail=config["tail"],
+            base_map_batch_rows=config["map_batch_rows"],
         )
     save(
         root / "prepared.json",
@@ -216,6 +217,8 @@ def preflight(root, config):
     for path, pin in prepared.get("scorer_pins", {}).items():
         if sha(Path(config["scorer_packages"]) / path) != pin:
             raise ValueError("frozen scorer package changed: " + path)
+    if config.get("aux_temporal"):
+        raise ValueError("temporal auxiliary requires a separately pinned and parity-validated official recipe")
     if config.get("aux_checkpoint"):
         from kvt_vllm.inkling_official_auxiliary import recipe
 
@@ -223,7 +226,7 @@ def preflight(root, config):
             raise ValueError("auxiliary must compose with a single folded base checkpoint")
         if (
             config.get("map_dtype") != "bfloat16"
-            or config.get("map_batch_rows") != 8192
+            or config.get("map_batch_rows") not in (4096, 8192)
             or config.get("mini_tp") != 8
             or type(config.get("aux_early_states", False)) is not bool
         ):
@@ -233,6 +236,7 @@ def preflight(root, config):
             Path(config["aux_checkpoint"]),
             capture_early=config.get("aux_early_states", False),
             document_tail=config["tail"],
+            base_map_batch_rows=config["map_batch_rows"],
         )
         if actual != prepared.get("composite_recipe"):
             raise ValueError("frozen composite checkpoint or policy changed")
