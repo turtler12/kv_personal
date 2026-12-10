@@ -9,6 +9,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor, wait
 from contextlib import ExitStack
 from pathlib import Path
+from types import SimpleNamespace
 
 import torch
 
@@ -40,7 +41,12 @@ def clocked(function, *args, **kwargs):
 def run(a):
     torch.set_num_threads(a.threads)
     os.environ["INKLING_DONOR_VISITS"] = "6"
-    mini, small = Client(a.mini_port), Client(a.small_port)
+    mini = SimpleNamespace(metadata=json.loads(a.mini_metadata.read_text())) if a.mini_metadata else Client(a.mini_port)
+    small = Client(a.small_port)
+    _require(
+        not a.mini_metadata or (a.vocabulary and "grid-true" not in a.arms),
+        "offline Mini metadata requires frozen vocabulary and no live Mini arm",
+    )
     expected = implementation_digest()
     _require(all(c.metadata["implementation_sha256"] == expected for c in (mini, small)), "grid service differs")
     _require(
@@ -71,6 +77,17 @@ def run(a):
         model_startup_excluded=True,
         allocation_included=True,
         full_vocabulary_setup_excluded=True,
+        mini_live_service=not bool(a.mini_metadata),
+        raw_mini_feature_exit=not a.full_mini,
+        client_source_sha256={
+            name: file_digest(Path(__file__).with_name(name))
+            for name in (
+                "inkling_grid_reference_timing.py",
+                "inkling_grid_reference.py",
+                "inkling_grid_memory.py",
+                "inkling_grid_projection_student.py",
+            )
+        },
         plan_sha256=plan["plan_sha256"],
     )
     atomic_write(a.output / "deployment.json", setup)
@@ -276,7 +293,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("plan", "weights", "distilled-weights", "student", "directory", "output"):
         p.add_argument("--" + name, type=Path, required=True)
-    for name in ("true-reference", "distilled-reference", "vocabulary"):
+    for name in ("true-reference", "distilled-reference", "vocabulary", "mini-metadata"):
         p.add_argument("--" + name, type=Path)
     p.add_argument("--mini-port", type=int, default=19980)
     p.add_argument("--small-port", type=int, default=19981)
