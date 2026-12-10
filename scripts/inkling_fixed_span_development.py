@@ -1,7 +1,6 @@
 """Compare fixed, equal-cost contiguous Small reads with and without true Mini value memory."""
 
 import argparse
-import copy
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -10,6 +9,7 @@ import torch
 from tokenizers import Tokenizer
 
 from kvt_vllm import inkling_pilot as pilot
+from kvt_vllm.inkling_fractional_tail import fractional_tail
 from kvt_vllm.inkling_grid_memory import apply_weights, group_indices, token_features
 from kvt_vllm.inkling_map import read_envelopes, save_translated
 from kvt_vllm.inkling_transfer import digest
@@ -41,44 +41,6 @@ def span_groups(n, head, positions, layout):
         owner[start:stop] = (offset + torch.arange(stop - start) * count // (stop - start)) if count else offset - 1
     assert owner[-1] == len(positions) - 1 and torch.all(owner[1:] >= owner[:-1])
     return owner
-
-
-def fractional_tail(original, numerator, denominator):
-    """Increase Small's final contiguous document span by a length-only rule."""
-    pilot.check_plan(original)
-    assert 0 < numerator < denominator
-    plan = copy.deepcopy(original)
-    del plan["plan_sha256"]
-    plan["prior_tail_plan_sha256"] = original["plan_sha256"]
-    plan["repair_policy"] = dict(numerator=numerator, denominator=denominator, keep_existing_tail=True)
-    rows = []
-    for j in plan["items"]:
-        boundary = j["boundary"]
-        h = boundary["native_head_tokens"]
-        start, stop = boundary["mapped_token_slice"]
-        prior = j["repair"]["native_recomputed_original_tokens"]
-        doc_length = boundary["mapped_context_tokens"] + prior
-        assert start == h and stop - start == doc_length and stop - prior == j["prefix_length"]
-        tail = max(prior, doc_length * numerator // denominator)
-        n = stop - tail
-        boundary.update(mapped_context_tokens=n - h, native_suffix_tokens=len(boundary["input_ids"]) - n)
-        j.update(prefix_length=n, source_artifact="mini-" + digest(boundary["input_ids"][:n]))
-        j["repair"] = dict(
-            native_recomputed_original_tokens=tail,
-            source_prefix_tokens=n,
-            native_recomputed_document_fraction=tail / doc_length,
-            input_ids_unchanged=True,
-        )
-        assert 0 < n - h and h + boundary["mapped_context_tokens"] + boundary["native_suffix_tokens"] == len(
-            boundary["input_ids"]
-        )
-        rows.append(boundary)
-    ledger = plan["quality"]["ledger"]
-    ledger["items"] = rows
-    ledger["n"] = len(rows)
-    if "ledger_sha256" in ledger:
-        ledger["ledger_sha256"] = digest({k: v for k, v in ledger.items() if k != "ledger_sha256"})
-    return pilot.freeze_plan(plan)
 
 
 def project(a):

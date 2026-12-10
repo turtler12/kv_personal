@@ -74,7 +74,7 @@ def joined(root, summary, output):
     from scripts.inkling_dev_decoder_queue import matched_evaluation
 
     if "prior_tail_plan_sha256" in physical:
-        from scripts.inkling_fixed_span_development import fractional_tail
+        from kvt_vllm.inkling_fractional_tail import fractional_tail
 
         assert physical["prior_tail_plan_sha256"] == p["plan_sha256"]
         rule = physical["repair_policy"]

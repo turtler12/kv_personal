@@ -21,7 +21,7 @@ def matched_evaluation(original, candidate):
         from kvt_vllm.inkling_periodic_aux import layout_positions
 
         if candidate["parent_plan_sha256"] != original["plan_sha256"]:
-            from scripts.inkling_fixed_span_development import fractional_tail
+            from kvt_vllm.inkling_fractional_tail import fractional_tail
 
             assert candidate["prior_tail_plan_sha256"] == original["plan_sha256"]
             rule = candidate["repair_policy"]
