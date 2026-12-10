@@ -56,3 +56,26 @@ def test_invalid_partial_json_is_recorded_as_gap_not_silently_counted(tmp_path):
     assert not result['all_selected_files_copied']
     assert result['errors'][0]['path'] == str(broken)
     assert result['source_progress'][str(root)]['raw_answer_status'] == {}
+
+
+def test_completed_cutoff_runs_only_cpu_archive_commands(tmp_path, monkeypatch):
+    from scripts import inkling_official_terminal_archive as archive
+
+    root = tmp_path / 'official'
+    config = write(root / 'config.json', {})
+    manifest = write(tmp_path / 'manifest.json', dict(
+        root_configs={str(root): sha(config)}, deadline_epoch=100,
+        hostname='test-host', machine_id_sha256='test-machine',
+        rclone='rclone', remote='test:cutoff'))
+    write(tmp_path / 'terminal-status.json', dict(
+        stage='cutoff_complete', owned_gpu_remaining=[], manifest_sha256=sha(manifest)))
+    monkeypatch.setattr(archive.socket, 'gethostname', lambda: 'test-host')
+    monkeypatch.setattr(archive.time, 'time', lambda: 101)
+    monkeypatch.setattr(archive, 'sha', lambda path: 'test-machine' if str(path) == '/etc/machine-id' else sha(path))
+    calls = []
+    monkeypatch.setattr(archive.subprocess, 'run', lambda command, **_: calls.append(command))
+    output = tmp_path / 'snapshot'
+    archive.run(manifest, output)
+    assert [command[:2] for command in calls] == [['rclone', 'copy'], ['rclone', 'check'], ['rclone', 'copyto']]
+    assert '--download' in calls[1]
+    assert json.loads((output / 'readback-verified.json').read_text())['readback_verified']
