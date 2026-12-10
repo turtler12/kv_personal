@@ -44,3 +44,23 @@ Inkling artifact roots:
 - `/home/ubuntu/quality-hillclimb-20261210/coarse-s11-reference.json`
 
 Cloud copies use the same suffixes beneath `r2:onetriangle-research/inkling-2/mini-to-small/quality-hillclimb-20261210/`; rely on the run's archive verification receipt before claiming that a copy is verified. An analogous S11 residual is a separate candidate and cannot inherit the S5 scores.
+
+### Compact-free matched residual screening
+
+The S11 full coarse arm misses the predeclared incremental 1% readout gate
+against its matched ablation (0.090276 vs 0.091175, a 0.985% improvement).
+Its original checkpoint remains un-nominated. The ablated arm nevertheless
+improves its own S11 parent by 8.87% on the 32 calibration documents. We therefore
+stage it as a separately declared parent-improvement development screen, using
+the already selected alpha 0.5. This is calibration evidence, not an answer score.
+
+`--ablated --parent-improvement-screen` verifies >1% readout improvement against
+the frozen parent and exact zeros in every compact-input weight column. It never
+loads compact Small tensors. Its only inputs are the existing native shallow K/V
+and Mini token embeddings, so it requires no additional compact-model prefill.
+The full 801-column FP32 multiply retains the calibration arithmetic with the
+unused columns set to zero; a regression test proves byte-identical predictions
+against the original full design with those zero weights. All local/convolution
+states, native opening, original positions and generation budgets stay pinned to
+the corresponding parent. The recipe records the original nomination outcome
+and explicitly labels this provisional screen. S11 is staged before S5.

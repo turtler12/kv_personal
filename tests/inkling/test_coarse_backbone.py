@@ -68,3 +68,32 @@ def test_full_depth_original_teacher_labels_never_enter_residual_features():
     changed = design(ctx, 5, 3, 4, rows)
     assert not torch.equal(changed, before)
     assert torch.equal(changed[:, list(ABLATION)], before[:, list(ABLATION)])
+
+
+def test_compact_free_ablation_has_exact_same_predictions():
+    from kvt_vllm.inkling_coarse_backbone import ablated_features
+
+    torch.manual_seed(88)
+    n, h = 151, 12
+    pos = torch.tensor(positions(n, h))
+    early = torch.randn(n, 2, 128)
+    lex = torch.randn(n, 32)
+    full = features(
+        early,
+        torch.randn(len(pos), 2, 128),
+        torch.randn(len(pos), 2, 128),
+        pos,
+        previous_slots(n, pos),
+        lex,
+        torch.arange(n),
+        h,
+    )
+    compact_free = ablated_features(early, lex)
+    w = torch.randn(WIDTH, 256)
+    w[256:768] = 0
+    assert torch.equal(full[:, list(ABLATION)], compact_free[:, list(ABLATION)])
+    assert torch.equal(full @ w, compact_free @ w)
+    parent = torch.randn(n, 2, 128).bfloat16()
+    assert torch.equal(
+        predict(parent, full, w, 0.5, h, torch.arange(n)), predict(parent, compact_free, w, 0.5, h, torch.arange(n))
+    )

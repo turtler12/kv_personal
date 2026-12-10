@@ -6,7 +6,7 @@ from pathlib import Path
 
 import torch
 
-from kvt_vllm.inkling_coarse_backbone import features, lexical, predict, previous_slots
+from kvt_vllm.inkling_coarse_backbone import ablated_features, features, lexical, predict, previous_slots
 from kvt_vllm.inkling_map import _tensor_digest, read_envelopes, save_translated
 from kvt_vllm.inkling_periodic_aux import positions as fixed_positions
 from kvt_vllm.inkling_transfer import atomic_write, digest, file_digest
@@ -32,7 +32,12 @@ def protected(targets, anchor, head):
 def run(a):
     torch.set_num_threads(a.threads)
     meta = read(a.weights / "index.json")
-    assert meta["complete"] and meta["nominated"]
+    assert meta["complete"]
+    if a.parent_improvement_screen:
+        assert a.ablated, "the provisional screening path is only for the compact-free ablation"
+        assert meta["scores"][meta["best_ablation"]]["readout"] < 0.99 * meta["scores"]["parent"]["readout"]
+    else:
+        assert meta["nominated"]
     assert file_digest(a.weights / "weights.pt") == meta["weights_sha256"]
     w = torch.load(a.weights / "weights.pt", weights_only=True, map_location="cpu", mmap=True)
     anchor = meta["contract"]["anchor"]
@@ -47,6 +52,8 @@ def run(a):
     variant = meta["best_ablation"] if a.ablated else meta["nominated"]
     arm, scale = variant.split("-")
     alpha = float(scale)
+    if a.ablated:
+        assert torch.count_nonzero(w[arm][:, 256:768]) == 0, "compact inputs must have exactly zero weights"
     label = f"small{anchor}-coarse-backbone" + ("-ablated" if a.ablated else "")
     spec = dict(
         parent_recipe_digest=prior["recipe"]["recipe_digest"],
@@ -54,6 +61,9 @@ def run(a):
         residual_index_sha256=file_digest(a.weights / "index.json"),
         residual_weights_sha256=meta["weights_sha256"],
         arm=arm,
+        compact_prefill_required=not a.ablated,
+        original_coarse_nomination=meta["nominated"],
+        provisional_parent_improvement_screen=a.parent_improvement_screen,
         alpha=alpha,
         anchor=anchor,
         original_positions=True,
@@ -82,13 +92,16 @@ def run(a):
         before = protected(targets, anchor, h)
         emb = checked_load(row["state_snapshots"]["embeddings"], Path("/"), Path("/"))
         assert emb["prefix_sha256"] == digest(ids[:n])
-        aux = row["periodic_auxiliary"]
-        root = Path(row["state_snapshots"]["embeddings"]["path"]).parent
-        coarse = checked_load(dict(path=str(root / aux["file"]), sha256=aux["sha256"]), Path("/"), Path("/"))
-        assert coarse["uid"] == uid and coarse["original_prefix_sha256"] == digest(ids[:n])
-        pos = coarse["positions"]
-        assert pos.tolist() == fixed_positions(n, h)
-        slots = previous_slots(n, pos)
+        aux = None
+        coarse = None
+        if not a.ablated:
+            aux = row["periodic_auxiliary"]
+            root = Path(row["state_snapshots"]["embeddings"]["path"]).parent
+            coarse = checked_load(dict(path=str(root / aux["file"]), sha256=aux["sha256"]), Path("/"), Path("/"))
+            assert coarse["uid"] == uid and coarse["original_prefix_sha256"] == digest(ids[:n])
+            pos = coarse["positions"]
+            assert pos.tolist() == fixed_positions(n, h)
+            slots = previous_slots(n, pos)
         lex = lexical(emb["embeddings"].flatten(1), w["projection"])
         rows = torch.arange(n)
         for rank, target in enumerate(targets):
@@ -96,16 +109,19 @@ def run(a):
             early = torch.stack([early_groups[name].flatten(1) for name in ("cached_k", "cached_v")], 1)
             col = slice(rank * 128, (rank + 1) * 128)
             for k, bank in enumerate(range(anchor // 6 + 1, 8)):
-                x = features(
-                    early,
-                    coarse["y"][:, 2 * (anchor // 6) : 2 * (anchor // 6) + 2, col],
-                    coarse["y"][:, 2 * bank : 2 * bank + 2, col],
-                    pos,
-                    slots,
-                    lex,
-                    rows,
-                    h,
-                )
+                if a.ablated:
+                    x = ablated_features(early, lex)
+                else:
+                    x = features(
+                        early,
+                        coarse["y"][:, 2 * (anchor // 6) : 2 * (anchor // 6) + 2, col],
+                        coarse["y"][:, 2 * bank : 2 * bank + 2, col],
+                        pos,
+                        slots,
+                        lex,
+                        rows,
+                        h,
+                    )
                 groups = target["snapshot"]["states"][6 * bank + 5]["groups"]
                 base = torch.stack([groups[name].flatten(1) for name in ("cached_k", "cached_v")], 1)
                 prediction = predict(base, x, w[arm][k * 8 + rank], alpha, h, rows)
@@ -119,10 +135,11 @@ def run(a):
             protected_tensor_hashes=before,
             unchanged=True,
             original_positions=True,
-            compact_capture_sha256=digest(aux["capture"]),
-            compact_tensor_sha256=aux["sha256"],
+            compact_capture_sha256=digest(aux["capture"]) if aux else None,
+            compact_tensor_sha256=aux["sha256"] if aux else None,
             all_original_tokens=n,
-            coarse_positions_sha256=digest(pos.tolist()),
+            coarse_positions_sha256=digest(pos.tolist()) if aux else None,
+            compact_prefill_required=not a.ablated,
         )
         atomic_write(a.output / "proofs" / (digest(uid) + ".json"), proof)
         out["items"][uid] = dict(
@@ -146,5 +163,6 @@ if __name__ == "__main__":
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--parent-label", required=True)
     p.add_argument("--ablated", action="store_true")
+    p.add_argument("--parent-improvement-screen", action="store_true")
     p.add_argument("--threads", type=int, default=16)
     run(p.parse_args())

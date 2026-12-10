@@ -40,6 +40,16 @@ def features(early, compact_early, compact_late, positions, slots, lexical_rows,
     )
 
 
+def ablated_features(early, lexical_rows):
+    """Use shallow state and embeddings only; no compact Small inputs needed."""
+    assert early.shape == (len(lexical_rows), 2, 128)
+    assert lexical_rows.shape[1] == 32
+    return torch.cat(
+        [early.flatten(1).float(), torch.zeros(len(early), 512), lexical_rows.float(), torch.ones(len(early), 1)],
+        1,
+    )
+
+
 def predict(parent, design, weight, alpha, head, rows):
     out = parent.float().clone()
     selected = rows >= head
