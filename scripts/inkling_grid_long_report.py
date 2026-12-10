@@ -123,7 +123,7 @@ def label(cell):
         return f"Native Small · chunk{chunk}"
     identity = cell["rows"][0]["identity"]
     name = "Fixed-grid native control" if cell["arm"] == "identity" else (
-        "True Mini6 · " + str(identity["projection"]) if identity["source"] == "mini6"
+        "True Mini features · " + str(identity["projection"]) if identity["source"] == "mini6"
         else "Distilled vocabulary features")
     return f"{name} · {cell['arm']} · suffix{cell['native_suffix']}"
 
@@ -136,6 +136,7 @@ def render(data, output):
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter
 
     output.parent.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11,
@@ -144,16 +145,20 @@ def render(data, output):
     series = defaultdict(list)
     for cell in data["cells"]:
         series[(cell["host"], label(cell))].append(cell)
-    palette = ["#171717", "#77736b", "#9fcbdc", "#17577d", "#5f896d", "#bd813f"]
+    palette = ["#bd813f", "#b56f9c", "#5c6cb0"]
     multiple_hosts = len({c["host"] for c in data["cells"]}) > 1
     for index, ((host, name), cells) in enumerate(series.items()):
         ordered = sorted(cells, key=lambda c: c["original_tokens"])
-        color = palette[index % len(palette)]
+        first = ordered[0]
+        color = ("#171717" if first["arm"] == "native-full" else
+                 "#aaa69e" if first["arm"] == "identity" else
+                 "#5f896d" if first["rows"][0]["identity"]["source"] != "mini6" else
+                 "#17577d" if first["native_suffix"] == 1025 else palette[index % len(palette)])
         # Separate cells with the same length can have different prompt sets or
         # runtime histories. Do not silently pick a favorable duplicate.
         unique = len({c["original_tokens"] for c in ordered}) == len(ordered)
         ax.plot([c["original_tokens"] / 1024 for c in ordered], [c["median_seconds"] for c in ordered],
-                color=color, linewidth=1.8, linestyle="-" if unique else "none",
+                color=color, linewidth=1.8, linestyle="-" if unique else "none", marker="o",
                 label=f"{name} · {host}" if multiple_hosts else name)
         for c in ordered:
             ax.scatter(c["original_tokens"] / 1024, c["median_seconds"], edgecolors=color,
@@ -161,6 +166,11 @@ def render(data, output):
     lengths = sorted({c["original_tokens"] for c in data["cells"]})
     ax.set_xscale("log", base=2)
     ax.set_yscale("log")
+    seconds = [2.0 ** i for i in range(-5, 15)]
+    low, high = ax.get_ylim()
+    ax.yaxis.set_major_locator(FixedLocator([s for s in seconds if low <= s <= high]))
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}s"))
+    ax.yaxis.set_minor_formatter(NullFormatter())
     ax.set_xticks([n / 1024 for n in lengths], [f"{n / 1024:.0f}K" for n in lengths])
     ax.set(xlabel="Original input length (tokens; K=1024)", ylabel="Measured time to first token (seconds, log scale)",
            title="Full native and in-place transfer · identical original prompts for speed ratios")
