@@ -81,12 +81,15 @@ def run(root):
     assert grant["owner"] == "fast_transfer" and grant["host"] == ticket["host"] and ticket["host"] in {"209.20.157.40", "68.209.106.122"}
     assert grant["granted_by"] in {"root", "floor_timing"} and grant["ticket_sha256"] == sha(root / "ticket.json")
     deadline = min(grant["deadline"], time.time() + min(720, 60 * ticket["max_minutes"]), GLOBAL_STOP)
-    assert 0 <= time.time() - grant["granted_at"] < 300 and deadline - time.time() >= 360
+    minimum = ticket.get("minimum_seconds", 360)
+    assert minimum in {300, 360}
+    assert 0 <= time.time() - grant["granted_at"] < 300 and deadline - time.time() >= minimum
+    max_only = deadline - time.time() < 360
     assert not gpu_pids() and not (root / "started.json").exists()
     for path, checksum in ticket["files"].items():
         assert sha(path) == checksum, f"frozen supplemental file changed: {path}"
     write(root / "started.json", dict(started=time.time(), deadline=deadline, pid=os.getpid(),
-          ticket_sha256=sha(root / "ticket.json"), grant_sha256=sha(root / "lease.json")))
+          ticket_sha256=sha(root / "ticket.json"), grant_sha256=sha(root / "lease.json"), max_only=max_only))
     subprocess.Popen([sys.executable, __file__, "guard", "--root", str(root)], stdin=subprocess.DEVNULL,
                      stdout=(root / "guard.log").open("w"), stderr=subprocess.STDOUT, start_new_session=True)
     reason = "completed genuine maximum-context CPU-streamed window"
@@ -111,6 +114,9 @@ def run(root):
             else:
                 raise TimeoutError(role + " startup exceeded supplemental budget")
         for case in ticket["cases"]:
+            if max_only and case["optional"]:
+                write(root / (case["name"] + "-status.json"), dict(status="not_attempted_budget", policy="max-only residual slot"))
+                continue
             if deadline - time.time() < (100 if case["optional"] else 45):
                 write(root / (case["name"] + "-status.json"), dict(status="not_attempted_budget"))
                 if not case["optional"]:
