@@ -22,7 +22,15 @@ from scripts.inkling_ridge_apply import ResidentRidge
 
 def quality_request(service, body):
     """Serve complete greedy continuations with the standard input/load audits."""
-    _require(service.role == "small", "quality continuation requires Small")
+    native_mini = body.get("native_mini", False)
+    _require(
+        service.role == "small"
+        and not native_mini
+        or service.role == "mini"
+        and native_mini
+        and service.scope == "trained-depth-full-state-cuda-ipc-v1",
+        "invalid quality model role",
+    )
     _require(body["deployment_sha256"] == service.metadata["deployment_sha256"], "deployment differs")
     job = body["job"]
     ids = job["boundary"]["input_ids"]
@@ -36,6 +44,9 @@ def quality_request(service, body):
     _require(len(ids) + generation["max_tokens"] <= service.maximum, "quality continuation exceeds capacity")
     artifact = body.get("artifact")
     prefix = body.get("prefix_length", 0)
+    if native_mini:
+        _require(artifact is None and prefix == 0, "native Mini cannot load transferred state")
+        service.llm.collective_rpc("inkling_depth_mode", args=(48,))
     _require((artifact is None and prefix == 0) or (artifact and prefix == job["prefix_length"]), "boundary differs")
     ranks = service.verify_target(artifact, prefix, ids) if artifact else []
     transfer = (
@@ -44,6 +55,19 @@ def quality_request(service, body):
     started = time.perf_counter()
     started_ns = time.time_ns()
     output = pilot.native_generate(service.llm, ids, generation, transfer=transfer)
+    native_traces = []
+    if native_mini:
+        native_traces = service.llm.collective_rpc("inkling_depth_steps")
+        _require(
+            len(native_traces) == service.info["identity"]["world"]
+            and all(
+                trace
+                and all(step["visits"] == 48 for step in trace)
+                and sum(step["tokens"] for step in trace) >= len(ids)
+                for trace in native_traces
+            ),
+            "native Mini did not execute all logical visits",
+        )
     loaded = []
     if artifact:
         request_id = pilot.loaded_request_id(output, artifact, prefix, len(ids))
@@ -58,6 +82,7 @@ def quality_request(service, body):
         native_prompt_tokens=len(ids) - prefix,
         elapsed_seconds=time.perf_counter() - started,
         scope="complete continuation including decode and audit",
+        native_donor_step_trace=native_traces,
     )
 
 

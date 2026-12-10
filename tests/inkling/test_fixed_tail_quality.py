@@ -78,3 +78,25 @@ def test_protocol_token_agreement_does_not_count_as_continuation_agreement():
     assert result["shared_prefix_tokens"] == 1
     assert not result["first32_equal"]
     assert not result["complete_sequence_equal"]
+
+
+def test_native_mini_resets_full_depth_and_prohibits_injection(monkeypatch):
+    service, body = fixture()
+    service.role = "mini"
+    service.scope = "trained-depth-full-state-cuda-ipc-v1"
+    service.info["identity"]["world"] = 2
+    calls = []
+    traces = [[dict(tokens=20, visits=48)] for _ in range(2)]
+
+    def rpc(method, **kwargs):
+        calls.append((method, kwargs))
+        return traces if method == "inkling_depth_steps" else None
+
+    service.llm = SimpleNamespace(collective_rpc=rpc)
+    monkeypatch.setattr(quality.pilot, "native_generate", lambda *_args, **_kw: SimpleNamespace(outputs=[object()]))
+    monkeypatch.setattr(quality.pilot, "parsed_quality", lambda *_args: {})
+    result = quality.quality_request(service, dict(body, native_mini=True))
+    assert calls[0] == ("inkling_depth_mode", dict(args=(48,)))
+    assert result["native_donor_step_trace"] == traces
+    with pytest.raises(ValueError, match="cannot load"):
+        quality.quality_request(service, dict(body, native_mini=True, artifact="bad", prefix_length=15))
