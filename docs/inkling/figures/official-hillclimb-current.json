@@ -1,7 +1,7 @@
 {
   "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-official/candidates/aux17-mixed-tail1024/paired.jsonl",
-  "source_sha256": "cdb29dcc0b75aaafbdeb332251367ca87c8456f10c231e2cd23f0198c8082a19",
-  "rows": 32,
+  "source_sha256": "9198d3b9f45f0e199e03ffd4af464263bb8cde61d596a71409c8144119ea03c1",
+  "rows": 100,
   "requested_rows": 1300,
   "arm_roles": {
     "small": "native_mini",
@@ -60,36 +60,36 @@
     },
     "longbench2_chat@off": {
       "label": "LongBench v2",
-      "n": 32,
-      "documents": 32,
+      "n": 100,
+      "documents": 100,
       "arms": {
         "small": {
-          "mean": 0.5625,
+          "mean": 0.51,
           "ci95": [
-            0.375,
-            0.7195312499999957
+            0.41,
+            0.61
           ]
         },
         "mapped": {
-          "mean": 0.28125,
+          "mean": 0.25,
           "ci95": [
-            0.125,
-            0.4375
+            0.17,
+            0.33
           ]
         },
         "big": {
-          "mean": 0.59375,
+          "mean": 0.48,
           "ci95": [
-            0.4375,
-            0.75
+            0.38,
+            0.58
           ]
         }
       },
       "delta": {
-        "mean": -0.3125,
+        "mean": -0.22999999999999998,
         "ci95": [
-          -0.5,
-          -0.125
+          -0.32,
+          -0.13999999999999996
         ]
       }
     },
