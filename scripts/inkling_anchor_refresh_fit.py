@@ -38,6 +38,29 @@ def trials(q, bias, sink, k, v, pos, ck, cv, oracle, target):
     return torch.stack(results)
 
 
+def anchor_inputs(a, doc, checked, p, g, w):
+    coarse = load(a.data, doc["periodic_auxiliary"], checked)
+    dense = load(a.data, doc["dense"], checked)
+    n, h = dense["prefix_length"], dense["head_length"]
+    assert doc["id"] == coarse["uid"] == dense["uid"]
+    assert coarse["original_prefix_sha256"] == digest(dense["token_ids"][:n].tolist())
+    all_pos = coarse["positions"]
+    assert all_pos.tolist() == positions(n, h)
+    pos = all_pos[all_pos >= h]
+    keep = torch.zeros(n, dtype=torch.bool)
+    keep[pos] = True
+    gaps = torch.where(~keep & (torch.arange(n) >= h))[0]
+    anchor_state = coarse["y"].reshape(len(all_pos), 8, 2, 8, 128)[len(all_pos) - len(pos) :]
+    for b, r, z, x, _, _, _, y, s, extra in views(a, doc, checked, p["scale"]):
+        _, _, q, bias, sink, target, oracle = extra
+        pk = s[h:, 0]
+        axes = directions(pk, z @ p["keys"][b, r].float(), g["mean"][b, r], g["shift"][b, r], g["rot"][b, r])
+        k = torch.cat([s[:h, 0], apply(pk, axes, g["theta"][b, r]).float(), y[n:, 0]])
+        v = torch.cat([s[:h, 1], (s[h:, 1] + x @ w["linear"][b, r].float()).bfloat16().float(), y[n:, 1]])
+        ck, cv = anchor_state[:, b, 0, r].float(), anchor_state[:, b, 1, r].float()
+        yield b, r, q, bias, sink, target, oracle, k, v, pos, ck, cv, y, gaps, n, h
+
+
 @torch.inference_mode()
 def run(a):
     torch.set_num_threads(a.threads)
@@ -80,29 +103,14 @@ def run(a):
     comparisons = []
     for phase, docs in (("fit", train), ("held", cal)):
         for i, doc in enumerate(docs):
-            coarse = load(a.data, doc["periodic_auxiliary"], checked)
-            dense = load(a.data, doc["dense"], checked)
-            n, h = dense["prefix_length"], dense["head_length"]
-            assert doc["id"] == coarse["uid"] == dense["uid"]
-            assert coarse["original_prefix_sha256"] == digest(dense["token_ids"][:n].tolist())
-            all_pos = coarse["positions"]
-            assert all_pos.tolist() == positions(n, h)
-            pos = all_pos[all_pos >= h]
-            keep = torch.zeros(n, dtype=torch.bool)
-            keep[pos] = True
-            gaps = torch.where(~keep & (torch.arange(n) >= h))[0]
-            anchor_state = coarse["y"].reshape(len(all_pos), 8, 2, 8, 128)[len(all_pos) - len(pos) :]
             cells = {}
             seen = set()
-            for b, r, z, x, _, _, _, y, s, extra in views(a, doc, checked, p["scale"]):
+            for b, r, q, bias, sink, target, oracle, k, v, pos, ck, cv, y, gaps, n, h in anchor_inputs(
+                a, doc, checked, p, g, w
+            ):
+                assert len(k) >= n > h
                 assert (b, r) not in seen
                 seen.add((b, r))
-                _, _, q, bias, sink, target, oracle = extra
-                pk = s[h:, 0]
-                axes = directions(pk, z @ p["keys"][b, r].float(), g["mean"][b, r], g["shift"][b, r], g["rot"][b, r])
-                k = torch.cat([s[:h, 0], apply(pk, axes, g["theta"][b, r]).float(), y[n:, 0]])
-                v = torch.cat([s[:h, 1], (s[h:, 1] + x @ w["linear"][b, r].float()).bfloat16().float(), y[n:, 1]])
-                ck, cv = anchor_state[:, b, 0, r].float(), anchor_state[:, b, 1, r].float()
                 m = trials(q, bias, sink, k, v, pos, ck, cv, oracle, target)
                 if phase == "fit":
                     fit[b, r] += m
