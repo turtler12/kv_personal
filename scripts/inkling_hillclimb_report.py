@@ -1,0 +1,122 @@
+"""Render one local entry point for the paired quality, latency, and answer evidence."""
+
+import argparse
+from base64 import b64encode
+import html
+import os
+from pathlib import Path
+from statistics import mean
+
+from scripts.inkling_official_inventory import read, sha
+
+
+def build(repo, results):
+    figures = repo / "docs/inkling/figures"
+    official = results / "hillclimb-official/candidates"
+    root = repo / "reports/inkling/hillclimb"
+    root.mkdir(parents=True, exist_ok=True)
+
+    def url(p):
+        assert p.is_file(), p
+        return html.escape(os.path.relpath(p, root), quote=True)
+
+    def link(p, label):
+        return f'<a href="{url(p)}">{html.escape(label)}</a>'
+
+    j = read(figures / "official-hillclimb-current.json")
+    proof = read(official / "aux17-mixed-tail1024/publication-verified.json")
+    assert (
+        j["source_sha256"] == proof["paired_sha256"]
+        and j["rows"] == proof["actual_questions"]
+        and proof["readback_verified"]
+    )
+    c = read(figures / "compact-value-quality100.json")
+    assert (
+        c["actual_questions"] == 100
+        and c["paired_sha256"] == read(official / "compact-value-quality100/publication-verified.json")["paired_sha256"]
+    )
+    panels = [x for x in j["benchmarks"].values() if x["n"] == 100]
+    scores = {k: 100 * mean(x["arms"][k]["mean"] for x in panels) for k in ("small", "mapped", "big")}
+    f = read(figures / "quality-speed-frontier.json")["rows"]
+    # The timing comparison is identified by the actual numerical implementation
+    # and rollout, independently of how many completed panels have been published.
+    s = next(r for r in f if r["name"] == "Small-assisted transfer (17 layers)" and r["tokens"] == 65536)
+    q = next(r for r in f if r["name"] == "Distilled Mini with fixed compression" and r["tokens"] == 65536)
+    candidates = read(figures / "fixed-grid-development.json")
+    quarter = candidates.get("blocks-quarter-matched-readout")
+    learned = ""
+    if quarter:
+        n = quarter["n"]
+        qm = mean(x["candidate"]["score"] for x in quarter["by_task"].values())
+        learned = f"<p>The new K/V correction in the gaps between fixed quarter blocks scored <b>{qm:.1%}</b> on the {n} development questions.</p>"
+    clocks = (
+        link(figures / "quality-speed-frontier.html", "Matched quality and timing")
+        + " · "
+        + link(repo / "docs/INKLING_64K_BOTTLENECKS.md", "64K time breakdown")
+    )
+    measured_long = figures / "compact-long-speed.html"
+    if measured_long.is_file():
+        clocks += " · " + link(measured_long, "Measured long-context and genuine Mini timing")
+    for fixed in sorted(figures.glob("fixed-block*speed.html")):
+        clocks += " · " + link(fixed, "Fixed-block timing")
+
+    def section(title, img, links):
+        image = b64encode(img.read_bytes()).decode("ascii")
+        return f'<section><h2>{html.escape(title)}</h2><img src="data:image/png;base64,{image}" alt="{html.escape(title)}"><p class="links">{links}</p></section>'
+
+    long_figure = ""
+    if measured_long.is_file() and measured_long.with_suffix(".png").is_file():
+        long_figure = section(
+            "Measured time by context length",
+            measured_long.with_suffix(".png"),
+            link(measured_long, "Native controls, prompt lengths and timing components"),
+        )
+
+    accuracy_links = " · ".join(
+        [
+            link(figures / "official-hillclimb-current.html", "Scores, intervals and output lengths"),
+            link(figures / "official-hillclimb-by-context.html", "Quality by context length"),
+            link(official / "aux17-mixed-tail1024/answers.html", "Questions, answers and flags"),
+        ]
+    )
+    model_links = " · ".join(
+        [
+            link(figures / "global-keys-calibration.html", "Global key errors by layer"),
+            link(figures / "global-values-calibration.html", "Global value errors by layer"),
+            link(figures / "fixed-grid-development.html", "Development comparisons"),
+            link(repo / "docs/inkling/OVERNIGHT_HILLCLIMB.md", "Training and validation notes"),
+        ]
+    )
+    compact_links = (
+        link(figures / "compact-value-quality100.html", "Compact QuALITY results")
+        + " · "
+        + link(official / "compact-value-quality100/answers.html", "All 100 answer triples")
+    )
+    if (official / "compact-value-quality100/paired-vs-17-layer.json").is_file():
+        compact_links += " · " + link(
+            official / "compact-value-quality100/paired-vs-17-layer.json", "Paired comparison with the 17-layer route"
+        )
+    body = f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inkling Mini → Small · transfer results</title><style>
+*{{box-sizing:border-box}}body{{max-width:1220px;margin:0 auto;padding:32px clamp(16px,4vw,52px);color:#202e36;font:16px/1.5 system-ui,Arial,sans-serif;background:#fff}}
+h1,h2{{line-height:1.15}}h1{{font:600 clamp(32px,4vw,52px)/1.1 Georgia,serif;margin:8px 0}}h2{{font-size:24px;margin:0 0 10px}}section{{border-top:1px solid #d7dfe2;margin-top:24px;padding-top:22px}}p{{max-width:91ch;margin:10px 0}}img{{width:100%;height:auto;display:block}}a{{color:#15577e;text-underline-offset:3px}}.links{{max-width:none;font-size:15px}}
+</style><main><header><h1>Inkling Mini → Small</h1><p><strong>{j["rows"]:,} of {j["requested_rows"]:,}</strong> paired official questions published for the 17-layer Small-assisted mapper. Across the {len(panels)} completed 100-question benchmarks, mean scores are <b>{scores["small"]:.1f} Mini</b>, <b>{scores["mapped"]:.1f} transfer</b> and <b>{scores["big"]:.1f} Small</b> on a 0–100 scale. Each benchmark has equal weight.</p>
+<p>At 65,536 tokens the 17-layer route took <b>{s["transfer"]:.3f} s</b> to the first Small token, versus <b>{s["native"]:.3f} s</b> for tuned native Small. A separate compressed route using distilled Mini features achieved <b>{q["speedup"]:.2f}×</b> at this length, with <b>{q["quality"]["mapped"]:.1%}</b> quality against <b>{q["quality"]["small"]:.1%}</b> for Small on its 12 development questions.</p></header>
+{section("Official benchmark quality", figures / "official-hillclimb-current.png", accuracy_links)}
+{section("Quality and time to first token", figures / "quality-speed-frontier.png", clocks)}
+{long_figure}
+<section><h2>Fixed context and cache training</h2><p>A fixed subset of right-aligned blocks is read by Small. Mini supplies the global keys and values for the other blocks. The native Small controls measure the quality cost of splitting a continuous document into independent blocks.</p>{learned}<p class="links">{link(repo / "reports/inkling/block-context-fraction/index.html", "Quality versus actual native context")} · {model_links}</p></section>
+<section><h2>Compact value transfer</h2><p>On the same 100 QuALITY prompts, native Mini answered 86 correctly, the compact V-only transfer answered 57, and native Small answered 82.</p><p class="links">{compact_links}</p></section></main></html>"""
+    target = root / "index.html"
+    temp = target.with_suffix(".tmp")
+    temp.write_text(body)
+    temp.replace(target)
+    print(f"{j['rows']} published, {len(panels)} complete panels, {sha(target)}")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--repo", type=Path, required=True)
+    p.add_argument("--results", type=Path, required=True)
+    a = p.parse_args()
+    build(a.repo.resolve(), a.results.resolve())
