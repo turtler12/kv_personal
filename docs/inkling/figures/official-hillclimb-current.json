@@ -1,7 +1,7 @@
 {
   "source": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb-official/candidates/aux17-mixed-tail1024/paired.jsonl",
-  "source_sha256": "07dccc361b21c3c3202764f53fba9c0085af5bbc4cf7582dca7975a2a93e58b3",
-  "rows": 1000,
+  "source_sha256": "dcdcdaa7f001a8f6a1892d7f916cc36a464940ce83e77e31fcdaab499f1ea400",
+  "rows": 1100,
   "requested_rows": 1300,
   "arm_roles": {
     "small": "native_mini",
@@ -375,10 +375,38 @@
     },
     "deveval@off": {
       "label": "DevEval",
-      "n": 0,
-      "documents": 0,
-      "arms": {},
-      "delta": null
+      "n": 100,
+      "documents": 50,
+      "arms": {
+        "small": {
+          "mean": 0.33,
+          "ci95": [
+            0.23595240619037522,
+            0.4414630977130976
+          ]
+        },
+        "mapped": {
+          "mean": 0.55,
+          "ci95": [
+            0.4636308203991131,
+            0.6381003039513677
+          ]
+        },
+        "big": {
+          "mean": 0.61,
+          "ci95": [
+            0.5229058635819704,
+            0.7052655075187969
+          ]
+        }
+      },
+      "delta": {
+        "mean": -0.05999999999999994,
+        "ci95": [
+          -0.11702127659574468,
+          -0.009898563385750252
+        ]
+      }
     }
   },
   "bootstrap": {
@@ -388,7 +416,8 @@
     "seed": 20261210
   },
   "partition": [
-    "historically_exposed_official_regression"
+    "historically_exposed_official_regression",
+    "new_official_confirmation"
   ],
   "mapper_digests": [
     "9e9bbdc6d838f0af60800fd78586ab03c1a070c7fbc331fae43c49de4a9d4e20"
