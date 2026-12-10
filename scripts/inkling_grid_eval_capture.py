@@ -41,6 +41,7 @@ def run(a):
     a.output.mkdir(parents=True, exist_ok=True)
     geometry = {k: small.metadata[k] for k in ("identity", "signature")}
     geometry_path = a.output / "small" / "engine.json"
+    geometry_path.parent.mkdir(exist_ok=True)
     if geometry_path.exists():
         assert read(geometry_path) == geometry
     else:
