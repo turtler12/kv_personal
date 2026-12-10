@@ -95,12 +95,34 @@ def build(repo, results):
         measured = ", ".join(f"{r['speedup']:.2f}× at {r['tokens'] // 1024}K (n={r['n']})" for r in genuine)
         genuine_text = f"<p>The genuine Mini V-only route measured <b>{measured}</b> over native Small. The same cache recipe scored <b>{genuine[0]['quality']['mapped']:.0%}</b> on QuALITY100 versus <b>{genuine[0]['quality']['small']:.0%}</b> for native Small. Quality was evaluated on the benchmark's original prompts.</p>"
     candidates = read(figures / "fixed-grid-development.json")
-    quarter = candidates.get("blocks-quarter-matched-readout")
+    dev_labels = {
+        "blocks-quarter": "Every fourth Small block, original gap mapper",
+        "blocks-quarter-matched-readout": "Same Small blocks, calibrated Mini K/V in the gaps",
+        "mini-key-geometry-joint": "Mini only, calibrated keys with previous values",
+        "mini-matched-readout-values": "Mini only, calibrated keys with refitted values",
+        "anchor-refresh-matched": "Refitted Mini K/V with learned fixed Small anchor gains",
+        "genuine-uniform": "Genuine Mini, refitted compact value correction",
+    }
+    dev_table = []
+    for name, label in dev_labels.items():
+        if name in candidates:
+            cdev = candidates[name]
+            assert cdev["n"] == 12
+            tasks = [
+                cdev["by_task"][key]["candidate"] for key in ("quality_chat@off", "ruler@off", "longbench2_chat@off")
+            ]
+            macro = mean(x["score"] for x in tasks)
+            row = "".join(f"<td>{x['score']:.1%}</td>" for x in tasks)
+            dev_table.append(
+                f"<tr><th scope='row'>{link(Path(cdev['answers']), label)}</th>{row}<td>{macro:.1%}</td><td>{mean(x['output_tokens'] for x in tasks):.0f}</td><td>{sum(x['capped'] for x in tasks)}/12</td></tr>"
+            )
     learned = ""
-    if quarter:
-        n = quarter["n"]
-        qm = mean(x["candidate"]["score"] for x in quarter["by_task"].values())
-        learned = f"<p>The new K/V correction in the gaps between fixed quarter blocks scored <b>{qm:.1%}</b> on the {n} development questions.</p>"
+    if len(dev_table) > 1:
+        head = "".join(
+            f"<th scope='col'>{x}</th>"
+            for x in ("Cache construction", "QuALITY", "RULER", "LongBench v2", "Mean", "Mean output tokens", "At cap")
+        )
+        learned = f"<p>These variants generated answers for the same 12 development questions, four per task, with the original output budgets. Native Mini and native Small each scored 83.3%.</p><div class='scroll'><table><thead><tr>{head}</tr></thead><tbody>{''.join(dev_table)}</tbody></table></div>"
     clocks = (
         link(figures / "quality-speed-frontier.html", "Matched quality and timing")
         + " · "
@@ -159,7 +181,7 @@ h1,h2{{line-height:1.15}}h1{{font:600 clamp(32px,4vw,52px)/1.1 Georgia,serif;mar
 <section><h2>Which answers did transfer retain?</h2><p>Each entry is the number of correct 17-layer transfer answers out of the questions in that column. “Only Small correct” shows how often transfer preserved a native Small success on a question Mini missed. The columns use native model scores on each identical prompt. Only completed benchmarks scored as correct or incorrect enter this table.</p>{retention_table(paired_retention)}</section>
 {section("Quality and time to first token", figures / "quality-speed-frontier.png", clocks)}
 {long_figure}
-<section><h2>Fixed context and cache training</h2><p>A fixed subset of right-aligned blocks is read by Small. Mini supplies the global keys and values for the other blocks. The native Small controls measure the quality cost of splitting a continuous document into independent blocks.</p>{learned}<p class="links">{link(repo / "reports/inkling/block-context-fraction/index.html", "Quality versus actual native context")} · {model_links}</p></section>
+<section><h2>Fixed context and cache training</h2><p>A fixed subset of right-aligned blocks is read by Small. Mini supplies the global keys and values for the other blocks. The native Small controls measure the quality cost of splitting a continuous document into independent blocks.</p>{learned}<p>In a separate test, Small read eight tokens out of each 64 and supplied K/V at those original positions. Simply substituting its keys raised attention readout error from 0.1648 to 0.1875. Substituting its values reduced the error to 0.1589. Learning how much to mix each key and value reduced it to 0.1523 across 32 calibration documents. These errors measure what native Small queries read from the cache.</p><p class="links">{link(repo / "reports/inkling/block-context-fraction/index.html", "Quality versus actual native context")} · {model_links}</p></section>
 <section><h2>Compact value transfer</h2><p>On the same 100 QuALITY prompts, native Mini answered 86 correctly, the compact V-only transfer answered 57, and native Small answered 82.</p><p class="links">{compact_links}</p></section></main></html>"""
     target = root / "index.html"
     temp = target.with_suffix(".tmp")
