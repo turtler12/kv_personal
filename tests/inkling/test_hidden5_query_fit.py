@@ -63,3 +63,29 @@ def test_balanced_categories_get_equal_loss_and_uncovered_rows_use_original(monk
     calls.clear()
     objective, _ = trainer.loss(None, dict(queries=9, balanced=[]), [8])
     assert objective.item() == 9 and calls == [(9, 8)]
+
+
+def test_query_chunk_exception_requires_same_full_input_and_original_suffix_positions():
+    import pytest
+
+    from kvt_vllm.inkling_transfer import digest
+    from scripts.inkling_query_position_sidecar import capture_positions
+
+    ids = list(range(4104))
+    job = dict(uid="fixed", prefix_length=3900, boundary=dict(input_ids=ids))
+    override = dict(
+        input_ids_sha256=digest(ids),
+        prompt_tokens=4104,
+        positions=list(range(4064, 4096)),
+        reason="native query probe does not capture the final8-token kernel",
+    )
+    assert capture_positions(job, {}) == list(range(4072, 4104))
+    assert capture_positions(job, {"fixed": override}) == list(range(4064, 4096))
+    for changed in (
+        dict(override, input_ids_sha256="wrong"),
+        dict(override, positions=[4104]),
+        dict(override, positions=[3899]),
+        dict(override, positions=[4064, 4064]),
+    ):
+        with pytest.raises(AssertionError):
+            capture_positions(job, {"fixed": changed})

@@ -15,6 +15,19 @@ def contained_positions(offsets, start, stop):
     return [i for i, (lo, hi) in enumerate(offsets) if start <= lo < hi <= stop]
 
 
+def capture_positions(job, overrides):
+    ids = job["boundary"]["input_ids"]
+    if job["uid"] not in overrides:
+        return list(range(max(job["prefix_length"], len(ids) - 32), len(ids)))
+    override = overrides[job["uid"]]
+    assert override["input_ids_sha256"] == digest(ids) and override["prompt_tokens"] == len(ids)
+    positions = override["positions"]
+    assert positions == sorted(set(positions)) and 0 < len(positions) <= 32
+    assert all(type(p) is int and job["prefix_length"] <= p < len(ids) for p in positions)
+    assert override["reason"]
+    return positions
+
+
 def run(a):
     manifest = json.loads(a.tokenizer_manifest.read_text())["tokenizer_manifest"]["models"]["small"]
     for name in ("tokenizer.json", "chat_template.jinja"):
@@ -24,6 +37,12 @@ def run(a):
     tok.no_truncation()
     template = (a.tokenizer / "chat_template.jinja").read_text()
     plan = json.loads((a.inputs / "capture-plan.json").read_text())
+    overrides = {}
+    if a.query_overrides:
+        document = json.loads(a.query_overrides.read_text())
+        assert document["format"] == "inkling-verified-query-position-overrides-v1"
+        overrides = {row["uid"]: row for row in document["items"]}
+        assert len(overrides) == len(document["items"]) and set(overrides).issubset({j["uid"] for j in plan["items"]})
     questions = {r["uid"]: r for r in map(json.loads, (a.inputs / "questions.jsonl").read_text().splitlines())}
     rows = []
     for job in plan["items"]:
@@ -41,7 +60,7 @@ def run(a):
         assert tok.decode(encoded.ids, skip_special_tokens=False) == full
         question = contained_positions(encoded.offsets, q_start, q_stop)
         answer = contained_positions(encoded.offsets, len(base), len(full))
-        captured = set(range(max(job["prefix_length"], len(encoded.ids) - 32), len(encoded.ids)))
+        captured = set(capture_positions(job, overrides))
         available_question = sorted(captured.intersection(question))
         available_answer = sorted(captured.intersection(answer))
         rows.append(
@@ -58,6 +77,7 @@ def run(a):
                 available_continuation_positions=available_answer,
                 has_teacher_continuation=bool(continuation),
                 balanced_coverage=bool(available_question and available_answer),
+                query_position_override=overrides.get(job["uid"]),
             )
         )
     totals = dict(
@@ -81,6 +101,7 @@ def run(a):
             tokenizer_manifest_sha256=file_digest(a.tokenizer_manifest),
             source_sha256=file_digest(Path(__file__)),
             actual_captured_positions_verified=False,
+            query_override_sha256=file_digest(a.query_overrides) if a.query_overrides else None,
             policy="fully contained original tokens; boundary-crossing tokens excluded; no input changes",
         ),
     )
@@ -91,4 +112,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("inputs", "tokenizer", "tokenizer-manifest", "output"):
         p.add_argument("--" + key, type=Path, required=True)
+    p.add_argument("--query-overrides", type=Path)
     run(p.parse_args())
