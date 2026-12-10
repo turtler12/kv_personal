@@ -50,6 +50,27 @@ def retention_table(rows):
     return f"<div class='scroll'><table><thead><tr>{head}</tr></thead><tbody>{''.join(table)}</tbody></table></div>"
 
 
+def paired_changes(previous, current):
+    def load_answers(cell):
+        path = Path(cell["answers"])
+        assert sha(path) == read(path.parent / "index.json")["paired_sha256"]
+        return {r["uid"]: r for r in (json.loads(line) for line in path.read_text().splitlines())}
+
+    before, after = load_answers(previous), load_answers(current)
+    assert before.keys() == after.keys() and len(before) == 12
+    gains = losses = 0
+    for uid, a in before.items():
+        b = after[uid]
+        assert a["input_ids_sha256"] == b["input_ids_sha256"] and a["generation"] == b["generation"]
+        for name in ("mini", "small"):
+            assert a["answers"][name]["response"]["raw_output_ids"] == b["answers"][name]["response"]["raw_output_ids"]
+        old = a["answers"]["mapped"]["score"]
+        new = b["answers"]["mapped"]["score"]
+        gains += new > old
+        losses += new < old
+    return gains, losses
+
+
 def build(repo, results):
     figures = repo / "docs/inkling/figures"
     official = results / "hillclimb-official/candidates"
@@ -123,6 +144,32 @@ def build(repo, results):
             for x in ("Cache construction", "QuALITY", "RULER", "LongBench v2", "Mean", "Mean output tokens", "At cap")
         )
         learned = f"<p>These variants generated answers for the same 12 development questions, four per task, with the original output budgets. Native Mini and native Small each scored 83.3%.</p><div class='scroll'><table><thead><tr>{head}</tr></thead><tbody>{''.join(dev_table)}</tbody></table></div>"
+    compare = [
+        (
+            "blocks-quarter",
+            "blocks-quarter-matched-readout",
+            "Changing only the Mini gap K/V between identical Small blocks",
+        ),
+        (
+            "mini-key-geometry-joint",
+            "mini-matched-readout-values",
+            "Refitting the values under the same calibrated keys",
+        ),
+        (
+            "mini-matched-readout-values",
+            "anchor-refresh-matched",
+            "Adding learned Small anchor updates to the original-position Mini map",
+        ),
+        (
+            "grid-query-true",
+            "grid-genuine-uniform",
+            "Refitting compact values with the original compact keys and token access",
+        ),
+    ]
+    for before, after, label in compare:
+        if before in candidates and after in candidates:
+            gained, lost = paired_changes(candidates[before], candidates[after])
+            learned += f"<p>{label} improved {gained} question scores and lowered {lost}. The other {12 - gained - lost} scores were identical.</p>"
     clocks = (
         link(figures / "quality-speed-frontier.html", "Matched quality and timing")
         + " · "
