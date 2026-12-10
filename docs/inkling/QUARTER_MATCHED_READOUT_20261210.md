@@ -54,3 +54,26 @@ The first preflight stopped before publishing any tensors because identity was
 passed positionally to a keyword-only validator. Its artifacts were preserved;
 the corrected immutable v2 runtime produced the complete panel above. These
 checks prove cache composition, not generated-answer retention or serving speed.
+
+## Portable answer evaluation
+
+`inkling_quarter_readout_package.py` creates an isolated single-case queue for
+the existing `inkling_dev_decoder_queue` runner. It hardlinks and hashes all 96
+rank tensors, verifies each original question hash, unchanged generation budget
+and eight physical-load receipts in the exact quarter answer control, and
+includes the paired native Mini/Small answers. The package retains all twelve
+items; it does not select questions based on the control outcomes. Five tests
+cover successful matching and rejected token, budget, rank and completeness
+mismatches.
+
+Prepared package: `/home/ubuntu/quality-hillclimb-20261210/quarter-matched-readout-qa-package`.
+Its `queue/READY.json` pins the queue, mappings, controls and all rank-file hashes.
+`CODE_MANIFEST.json` pins source and engine configuration. Only the trained
+candidate needs new decoding; the native and original-quarter answers are
+preserved controls. Moving the package to another host preserves relative queue
+and tensor paths. GPU scheduling remains an independent explicit grant.
+
+The original quarter control scored exactly `5.5 / 12`, tying the previous best
+reference, and therefore failed the preregistered **strictly greater** optional
+RULER100 promotion rule. Half scored `4.75 / 12` and also failed. Neither result
+establishes the new calibrated candidate's quality.
