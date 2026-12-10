@@ -26,6 +26,7 @@ def main():
     p.add_argument("--gpu-memory-utilization", type=float, default=0.9)
     p.add_argument("--engine-config", type=Path)
     p.add_argument("--warmup-tokens", type=int, default=128)
+    p.add_argument("--window", choices=["daytime", "overnight"], default="daytime")
     args = p.parse_args()
     if args.warmup_tokens <= 0:
         raise ValueError("warmup tokens must be positive")
@@ -34,7 +35,7 @@ def main():
     rows = json.loads(args.inputs.read_text())
     if any(len(r["input_ids"]) >= args.max_model_len for r in rows):
         raise ValueError("prompt exceeds context limit")
-    plan = pilot.prepare_raw(rows, kind="latency")
+    plan = pilot.prepare_raw(rows, kind="latency", window=args.window)
     args.output.mkdir(parents=True)
     if args.native_chunk_tokens == 1024:
         llm, identity = pilot.open_engine(args, args.output, plan)

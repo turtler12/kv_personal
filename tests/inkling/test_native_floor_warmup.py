@@ -19,7 +19,7 @@ def test_native_warmup_is_separate_uncached_and_default_stays128(tmp_path, monke
             assert name == "inkling_placement"
             return [dict(actual_enable_prefix_caching=False, actual_max_num_batched_tokens=1024)]
 
-    monkeypatch.setattr(floor.pilot, "prepare_raw", lambda rows, kind: rows)
+    monkeypatch.setattr(floor.pilot, "prepare_raw", lambda rows, kind, window: rows)
     monkeypatch.setattr(floor.pilot, "open_engine", lambda *_: (Engine(), {"mock": True}))
 
     def generate(engine, ids, generation):
@@ -41,3 +41,13 @@ def test_native_warmup_is_separate_uncached_and_default_stays128(tmp_path, monke
     assert summary["warmup"]["tokens"] == expected
     assert summary["warmup"]["input_ids_sha256"] == floor.digest(original[:expected])
     assert summary["warmup"]["included_in_measured_calls"] is False
+
+
+@pytest.mark.parametrize("length", [524288, 1048575])
+def test_overnight_native_inputs_use_existing_exact_length_policy(length):
+    rows = [dict(id="long", input_ids=[42] * length)]
+    with pytest.raises(ValueError, match="daytime"):
+        floor.pilot.prepare_raw(rows, kind="latency")
+    plan = floor.pilot.prepare_raw(rows, kind="latency", window="overnight")
+    assert plan["window"] == "overnight"
+    assert len(plan["items"][0]["boundary"]["input_ids"]) == length
