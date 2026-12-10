@@ -29,7 +29,8 @@ The client clock includes arena allocation, original Mini prefill, all selected 
 - Client: `scripts/inkling_fixed_blocks_timing.py`.
 - Lease controller: `scripts/inkling_fixed_blocks_window.py`.
 - Host root: `/home/ubuntu/inkling-fixed-block-speed-20261210` on Inkling.
-- Ticket: `bcf6dcf938e1778a857218a1f0f55aa9e6f15c2a66151ca0e0b4dae370f7a1a2`.
+- Ticket: `54888bf1965ffcb383519ed8cc570fad4e2443fd82e7441769f42265f7651448`.
+- Ready: `c7bb08f33e877cdec190dcd13fbafcb3b5f0948a170895f69f7e1cfd5532cf8c`. This pre-lease amendment binds the canary-first resumable reference producer; speed runtime and controller hashes are unchanged.
 - Raw results: `results/<case>/summary.json`; exported states and unchanged generation plans accompany gate cases.
 - CPU recorded-state proof: `cpu-recorded-global-gate.json`.
 - Cloud archive: `r2:onetriangle-research/inkling-2/mini-to-small/inkling-fixed-block-speed-20261210`.
