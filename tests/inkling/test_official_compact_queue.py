@@ -192,3 +192,26 @@ def test_learned_capture_requires_real_mini_depth_and_compressed_small_evidence(
     compact["rank_receipts"][0]["prefix_length"] = n
     with pytest.raises(ValueError, match="rank receipts differ"):
         queue.check_capture_manifest(config, source, physical, mapping, manifest, verify_files=False)
+
+
+def test_genuine_capture_subset_must_preserve_source_items_and_parent():
+    from kvt_vllm.inkling_pilot import freeze_plan
+
+    source, physical, mapping = plans(True, (1073, 2000), True)
+    capture = {k: v for k, v in source.items() if k != "plan_sha256"}
+    capture.update(items=[source["items"][1]], parent_plan_sha256=source["plan_sha256"])
+    capture = freeze_plan(capture)
+    # The parent check happens before the deliberately absent capture metadata.
+    bad = dict(capture, parent_plan_sha256="wrong")
+    bad.pop("plan_sha256")
+    bad = freeze_plan(bad)
+    with pytest.raises(ValueError, match="subset parent differs"):
+        queue.check_capture_manifest({}, source, physical, mapping, {}, verify_files=False, capture_plan=bad)
+    import copy
+
+    bad = copy.deepcopy(capture)
+    bad["items"][0]["generation"]["max_tokens"] = 1
+    bad.pop("plan_sha256")
+    bad = freeze_plan(bad)
+    with pytest.raises(ValueError, match="changed source prompts"):
+        queue.check_capture_manifest({}, source, physical, mapping, {}, verify_files=False, capture_plan=bad)
