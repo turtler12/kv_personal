@@ -49,6 +49,7 @@ def run(a):
             fit=contract["fit"],
             held=contract["held"],
             ridge=0.15,
+            native_state_penalties=[0.25, 1.0],
             positions=contract["positions"],
             features="compact-minus-parent V, intercept, compact-minus-parent K",
             objective="equal document full readout error in native suffix queries, energy-weighted with a 5% floor",
@@ -56,13 +57,17 @@ def run(a):
     )
     gram = torch.zeros(8, 8, 257, 257, dtype=torch.float64)
     cross = torch.zeros(8, 8, 257, 128, dtype=torch.float64)
+    native_gram = torch.zeros_like(gram)
+    native_cross = torch.zeros_like(cross)
     checked = set()
     weights = {}
     rows = []
     for phase, docs in (("fit", tr), ("held", cal)):
         for i, d in enumerate(docs):
             per = {}
-            for b, r, q, bias, sink, target, oracle, k, v, pos, ck, cv, *_ in anchor_inputs(a, d, checked, p, g, w):
+            for b, r, q, bias, sink, target, oracle, k, v, pos, ck, cv, native, *_ in anchor_inputs(
+                a, d, checked, p, g, w
+            ):
                 x = residual_features(k[pos], v[pos], ck, cv)
                 choice = gains[b, r].item()
                 k[pos] = torch.lerp(k[pos], ck, GAINS[choice // 3]).bfloat16().float()
@@ -73,6 +78,10 @@ def run(a):
                     gg, cc = paired_normal(prob @ x, (target - out).flatten(0, 1), target.flatten(0, 1))
                     gram[b, r] += gg
                     cross[b, r] += cc
+                    nv = native[pos, 1]
+                    gg, cc = paired_normal(x, nv - v[pos], nv)
+                    native_gram[b, r] += gg
+                    native_cross[b, r] += cc
                     continue
                 desc = {"parent": (out, v[pos])}
                 for name, ws in weights.items():
@@ -90,10 +99,19 @@ def run(a):
             if (i + 1) % 16 == 0:
                 print(phase, i + 1, flush=True)
         if phase == "fit":
-            for name, width in (("value-only", 129), ("key-and-value", 257)):
+            configurations = (
+                ("value-only", 129, 1.0, 0.0),
+                ("key-and-value", 257, 1.0, 0.0),
+                ("joint-state025", 257, 1.0, 0.25),
+                ("joint-state1", 257, 1.0, 1.0),
+                ("state-only", 257, 0.0, 1.0),
+            )
+            for name, width, readout_weight, state_weight in configurations:
+                gs = readout_weight * gram + state_weight * native_gram
+                cs = readout_weight * cross + state_weight * native_cross
                 solved = [
                     solve(gg[:width, :width], cc[:width], 0.15).bfloat16()
-                    for gg, cc in zip(gram.flatten(0, 1), cross.flatten(0, 1), strict=True)
+                    for gg, cc in zip(gs.flatten(0, 1), cs.flatten(0, 1), strict=True)
                 ]
                 weights[name] = torch.stack(solved).reshape(8, 8, width, 128)
             atomic_write(a.output / "weights.pt", weights, tensor=True)
