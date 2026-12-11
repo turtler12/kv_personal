@@ -1,0 +1,107 @@
+2026-11-10 01:58:57.499 | DEBUG    | tau2.registry:<module>:297 - Voice dependencies not installed, skipping voice user registration
+2026-11-10 01:58:57.544 | INFO     | __main__:run_worker_command:283 - Worker local-0 connecting to http://127.0.0.1:52387 with 3 slot(s)
+0/2 (trial 1/1). Running task 
+[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None], trial 1
+1/2 (trial 1/1). Running task 
+[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard], trial 
+1
+2026-11-10 01:58:59.204 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None], Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 01:58:59.204 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard], Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 01:59:01.957 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None] failed (attempt 1/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 1/3 for task 
+[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None]: Agent 
+'exact_kvt_mapped_agent' has no factory registered. Register a factory with 
+registry.register_agent_factory().
+2026-11-10 01:59:02.088 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard] failed (attempt 1/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 1/3 for task 
+[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard]: Agent 
+'exact_kvt_mapped_agent' has no factory registered. Register a factory with 
+registry.register_agent_factory().
+2026-11-10 01:59:02.981 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None], Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 01:59:03.124 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard], Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 01:59:05.683 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None] failed (attempt 2/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 2/3 for task 
+[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None]: Agent 
+'exact_kvt_mapped_agent' has no factory registered. Register a factory with 
+registry.register_agent_factory().
+2026-11-10 01:59:05.837 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard] failed (attempt 2/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 2/3 for task 
+[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard]: Agent 
+'exact_kvt_mapped_agent' has no factory registered. Register a factory with 
+registry.register_agent_factory().
+2026-11-10 01:59:06.705 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None], Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 01:59:06.865 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard], Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 01:59:09.198 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None] failed (attempt 3/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 3/3 for task 
+[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None]: Agent 
+'exact_kvt_mapped_agent' has no factory registered. Register a factory with 
+registry.register_agent_factory().
+2026-11-10 01:59:09.855 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard] failed (attempt 3/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 3/3 for task 
+[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard]: Agent 
+'exact_kvt_mapped_agent' has no factory registered. Register a factory with 
+registry.register_agent_factory().
+2026-11-10 01:59:10.225 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None], Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 01:59:10.870 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard], Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 01:59:13.316 | ERROR    | tau2.runner.progress:run_with_retry:101 - Task [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None] failed after 4 attempts: Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Task [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None] failed 
+permanently after 4 attempts: Agent 'exact_kvt_mapped_agent' has no factory 
+registered. Register a factory with registry.register_agent_factory().
+2026-11-10 01:59:13.320 | INFO     | __main__:worker_loop:250 - Controller requeued /Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/results/smoke/mapped_sup1k_s2_tok/telecom/en-telecom/[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None]/t0 (infrastructure_error result)
+2026-11-10 01:59:14.227 | ERROR    | tau2.runner.progress:run_with_retry:101 - Task [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard] failed after 4 attempts: Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Task [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard] 
+failed permanently after 4 attempts: Agent 'exact_kvt_mapped_agent' has no 
+factory registered. Register a factory with registry.register_agent_factory().
+2026-11-10 01:59:14.346 | INFO     | __main__:worker_loop:250 - Controller requeued /Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/results/smoke/mapped_sup1k_s2_tok/telecom/en-telecom/[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard]/t0 (infrastructure_error result)
+0/2 (trial 1/1). Running task 
+[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None], trial 1
+2026-11-10 01:59:14.868 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None], Agent: exact_kvt_mapped_agent, User: user_simulator
+1/2 (trial 1/1). Running task 
+[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard], trial 
+1
+2026-11-10 01:59:16.259 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard], Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 01:59:18.145 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None] failed (attempt 1/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 1/3 for task 
+[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None]: Agent 
+'exact_kvt_mapped_agent' has no factory registered. Register a factory with 
+registry.register_agent_factory().
+2026-11-10 01:59:18.692 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard] failed (attempt 1/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 1/3 for task 
+[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard]: Agent 
+'exact_kvt_mapped_agent' has no factory registered. Register a factory with 
+registry.register_agent_factory().
+2026-11-10 01:59:19.171 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None], Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 01:59:19.715 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard], Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 01:59:22.332 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None] failed (attempt 2/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 2/3 for task 
+[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None]: Agent 
+'exact_kvt_mapped_agent' has no factory registered. Register a factory with 
+registry.register_agent_factory().
+2026-11-10 01:59:22.475 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard] failed (attempt 2/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 2/3 for task 
+[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard]: Agent 
+'exact_kvt_mapped_agent' has no factory registered. Register a factory with 
+registry.register_agent_factory().
+2026-11-10 01:59:23.350 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None], Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 01:59:23.507 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard], Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 01:59:26.020 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None] failed (attempt 3/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 3/3 for task 
+[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None]: Agent 
+'exact_kvt_mapped_agent' has no factory registered. Register a factory with 
+registry.register_agent_factory().
+2026-11-10 01:59:26.784 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard] failed (attempt 3/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 3/3 for task 
+[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard]: Agent 
+'exact_kvt_mapped_agent' has no factory registered. Register a factory with 
+registry.register_agent_factory().
+2026-11-10 01:59:27.113 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None], Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 01:59:27.900 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard], Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 01:59:30.065 | ERROR    | tau2.runner.progress:run_with_retry:101 - Task [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None] failed after 4 attempts: Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Task [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None] failed 
+permanently after 4 attempts: Agent 'exact_kvt_mapped_agent' has no factory 
+registered. Register a factory with registry.register_agent_factory().
+2026-11-10 01:59:30.533 | ERROR    | tau2.runner.progress:run_with_retry:101 - Task [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard] failed after 4 attempts: Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Task [mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard] 
+failed permanently after 4 attempts: Agent 'exact_kvt_mapped_agent' has no 
+factory registered. Register a factory with registry.register_agent_factory().
+2026-11-10 01:59:30.539 | INFO     | __main__:worker_loop:265 - Controller reports done; worker exiting

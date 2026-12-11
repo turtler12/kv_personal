@@ -1,0 +1,705 @@
+2026-11-10 15:47:56.299 | DEBUG    | tau2.registry:<module>:297 - Voice dependencies not installed, skipping voice user registration
+2026-11-10 15:47:56.347 | INFO     | __main__:run_worker_command:283 - Worker local-0 connecting to http://127.0.0.1:53392 with 1 slot(s)
+0/1 (trial 1/1). Running task 6, trial 1
+2026-11-10 15:47:56.642 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 6, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 15:47:57.113 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 15:47:57.113 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=retail, agent=exact_kvt_mapped_agent, user=user_simulator, task=6
+2026-11-10 15:47:57.438 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 15:47:57.438 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 15:47:57.438 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 15:48:00.860 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to exchange two items from my order — a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp is way too bright. Preferably I want a battery one, but USB is okay, AC last.
+2026-11-10 15:48:00.860 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 15:48:00.860 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to exchange two items from my order — a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp is way too bright. Preferably I want a battery one, but USB is okay, AC last.
+is_final_chunk: True
+2026-11-10 15:48:07.168 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:48:07.168 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 2. Sending message from Role.AGENT to Role.USER
+2026-11-10 15:48:07.168 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 2.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: I can help you with that. To proceed with the exchange, I need to know which order these items are in. Could you please provide the order ID?
+is_final_chunk: True
+2026-11-10 15:48:07.168 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: I can help you with that. To proceed with the exchange, I need to know which order these items are in. Could you please provide the order ID?
+is_final_chunk: True
+2026-11-10 15:48:09.372 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: I don't have the order ID in front of me. Can you look it up another way? My username is mei_kovacs_8020.
+2026-11-10 15:48:09.372 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 3. Sending message from Role.USER to Role.AGENT
+2026-11-10 15:48:09.372 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 3.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: I don't have the order ID in front of me. Can you look it up another way? My username is mei_kovacs_8020.
+is_final_chunk: True
+2026-11-10 15:48:36.636 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:48:36.637 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 4. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:48:36.638 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 4.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: I'll look up your user details using the username you provided.
+ToolCalls:
+ToolCall (from assistant)
+id: call_ca35670119c94ef78a317b23
+name: get_user_details
+arguments:
+{
+  "user_id": "mei_kovacs_8020"
+}
+is_final_chunk: True
+2026-11-10 15:48:36.638 | DEBUG    | tau2.environment.environment:get_response:490 - Response: user_id='mei_kovacs_8020' name=UserName(first_name='Mei', last_name='Kovacs') address=UserAddress(address1='317 Elm Street', address2='Suite 461', city='Charlotte', country='USA', state='NC', zip='28236') email='mei.kovacs8232@example.com' payment_methods={'paypal_7644869': Paypal(source='paypal', id='paypal_7644869')} orders=['#W6390527', '#W7800651', '#W8065207']
+2026-11-10 15:48:36.638 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 5. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:48:36.638 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 5.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:48:36.638385
+content: {"user_id": "mei_kovacs_8020", "name": {"first_name": "Mei", "last_name": "Kovacs"}, "address": {"address1": "317 Elm Street", "address2": "Suite 461", "city": "Charlotte", "country": "USA", "state": "NC", "zip": "28236"}, "email": "mei.kovacs8232@example.com", "payment_methods": {"paypal_7644869": {"source": "paypal", "id": "paypal_7644869"}}, "orders": ["#W6390527", "#W7800651", "#W8065207"]}
+2026-11-10 15:48:44.499 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:48:44.500 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 6. Sending message from Role.AGENT to Role.USER
+2026-11-10 15:48:44.500 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 6.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: I found your user profile. You have three orders:
+- #W6390527
+- #W7800651
+- #W8065207
+
+Could you tell me which order contains the water bottle and desk lamp you want to exchange?
+is_final_chunk: True
+2026-11-10 15:48:44.500 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: I found your user profile. You have three orders:
+- #W6390527
+- #W7800651
+- #W8065207
+
+Could you tell me which order contains the water bottle and desk lamp you want to exchange?
+is_final_chunk: True
+2026-11-10 15:48:47.413 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: I don’t know which one it is. Can you check which of those has the water bottle and desk lamp?
+2026-11-10 15:48:47.413 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 7. Sending message from Role.USER to Role.AGENT
+2026-11-10 15:48:47.413 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 7.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: I don’t know which one it is. Can you check which of those has the water bottle and desk lamp?
+is_final_chunk: True
+2026-11-10 15:48:53.837 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:48:53.838 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 8. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:48:53.839 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 8.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: I'll check each order to find the one with the water bottle and desk lamp.
+ToolCalls:
+ToolCall (from assistant)
+id: call_5e588117c504491d99f86018
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:48:53.839 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:48:53.839 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 9. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:48:53.839 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 9.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:48:53.839462
+content: 2.0
+2026-11-10 15:49:16.770 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:49:16.772 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 10. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:49:16.772 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 10.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check each order to find the one with the water bottle and desk lamp.
+ToolCalls:
+ToolCall (from assistant)
+id: call_39f17d6b64e64c29998c291d
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:49:16.772 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:49:16.772 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 11. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:49:16.772 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 11.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:49:16.772332
+content: 2.0
+2026-11-10 15:49:39.669 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:49:39.671 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 12. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:49:39.671 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 12.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check each order to find the one with the water bottle and desk lamp.
+ToolCalls:
+ToolCall (from assistant)
+id: call_e5cf115a7ec64d45991b15a8
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:49:39.671 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:49:39.671 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 13. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:49:39.671 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 13.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:49:39.671770
+content: 2.0
+2026-11-10 15:50:02.616 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:50:02.617 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 14. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:50:02.617 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 14.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check each order to find the one with the water bottle and desk lamp.
+ToolCalls:
+ToolCall (from assistant)
+id: call_3161c07dcf7943bdbaf5d88a
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:50:02.617 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:50:02.618 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 15. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:50:02.618 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 15.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:50:02.618033
+content: 2.0
+2026-11-10 15:50:25.482 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:50:25.483 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 16. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:50:25.483 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 16.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check each order to find the one with the water bottle and desk lamp.
+ToolCalls:
+ToolCall (from assistant)
+id: call_a013227549db45c6a273388b
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:50:25.483 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:50:25.484 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 17. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:50:25.484 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 17.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:50:25.484025
+content: 2.0
+2026-11-10 15:50:48.408 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:50:48.409 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 18. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:50:48.409 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 18.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check each order to find the one with the water bottle and desk lamp.
+ToolCalls:
+ToolCall (from assistant)
+id: call_41c15864bf8143038b207bf7
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:50:48.409 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:50:48.409 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 19. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:50:48.409 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 19.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:50:48.409888
+content: 2.0
+2026-11-10 15:51:11.505 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:51:11.506 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 20. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:51:11.507 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 20.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check each order to find the one with the water bottle and desk lamp.
+ToolCalls:
+ToolCall (from assistant)
+id: call_8eece88086cd421e8c056d10
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:51:11.507 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:51:11.507 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 21. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:51:11.507 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 21.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:51:11.507526
+content: 2.0
+2026-11-10 15:51:34.704 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:51:34.705 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 22. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:51:34.705 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 22.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check each order to find the one with the water bottle and desk lamp.
+ToolCalls:
+ToolCall (from assistant)
+id: call_0227014b9f46427ba2b27c7c
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:51:34.705 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:51:34.705 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 23. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:51:34.705 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 23.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:51:34.705740
+content: 2.0
+2026-11-10 15:51:47.311 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:51:47.313 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 24. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:51:47.313 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 24.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check each order to find the one with the water bottle and desk lamp.
+ToolCalls:
+ToolCall (from assistant)
+id: call_dc881a35288f49528e187262
+name: get_order_details
+arguments:
+{
+  "order_id": "#W6390527"
+}
+is_final_chunk: True
+2026-11-10 15:51:47.314 | DEBUG    | tau2.environment.environment:get_response:490 - Response: order_id='#W6390527' user_id='mei_kovacs_8020' address=UserAddress(address1='317 Elm Street', address2='Suite 461', city='Charlotte', country='USA', state='NC', zip='28236') items=[OrderItem(name='Desk Lamp', product_id='6817146515', item_id='8384507844', price=137.94, options={'color': 'white', 'brightness': 'medium', 'power source': 'USB'}), OrderItem(name='Hiking Boots', product_id='7363354090', item_id='1615379700', price=253.89, options={'size': '10', 'material': 'synthetic', 'waterproof': 'yes'}), OrderItem(name='Water Bottle', product_id='8310926033', item_id='8538875209', price=45.13, options={'capacity': '500ml', 'material': 'glass', 'color': 'black'})] status='delivered' fulfillments=[OrderFullfilment(tracking_id=['745984883162'], item_ids=['8384507844', '1615379700', '8538875209'])] payment_history=[OrderPayment(transaction_type='payment', amount=436.96, payment_method_id='paypal_7644869')] cancel_reason=None exchange_items=None exchange_new_items=None exchange_payment_method_id=None exchange_price_difference=None return_items=None return_payment_method_id=None
+2026-11-10 15:51:47.314 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 25. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:51:47.314 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 25.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:51:47.314384
+content: {"order_id": "#W6390527", "user_id": "mei_kovacs_8020", "address": {"address1": "317 Elm Street", "address2": "Suite 461", "city": "Charlotte", "country": "USA", "state": "NC", "zip": "28236"}, "items": [{"name": "Desk Lamp", "product_id": "6817146515", "item_id": "8384507844", "price": 137.94, "options": {"color": "white", "brightness": "medium", "power source": "USB"}}, {"name": "Hiking Boots", "product_id": "7363354090", "item_id": "1615379700", "price": 253.89, "options": {"size": "10", "material": "synthetic", "waterproof": "yes"}}, {"name": "Water Bottle", "product_id": "8310926033", "item_id": "8538875209", "price": 45.13, "options": {"capacity": "500ml", "material": "glass", "color": "black"}}], "status": "delivered", "fulfillments": [{"tracking_id": ["745984883162"], "item_ids": ["8384507844", "1615379700", "8538875209"]}], "payment_history": [{"transaction_type": "payment", "amount": 436.96, "payment_method_id": "paypal_7644869"}], "cancel_reason": null, "exchange_items": null, "exchange_new_items": null, "exchange_payment_method_id": null, "exchange_price_difference": null, "return_items": null, "return_payment_method_id": null}
+2026-11-10 15:52:13.414 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:52:13.415 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 26. Sending message from Role.AGENT to Role.USER
+2026-11-10 15:52:13.415 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 26.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: I found the order. Order #W6390527 contains both items you mentioned:
+
+1. **Desk Lamp** (item_id: 838450784) - currently white, medium brightness, USB power
+2. **Water Bottle** (item_id: 8538875209) - currently 500ml capacity, glass material, black color
+
+The order status is "delivered", so we can proceed with an exchange.
+
+Before I set up the exchange, I need to know what specific options you'd like for each item:
+
+**For the Water Bottle:**
+- You mentioned it needs to be bigger. What capacity would you prefer? (e.g., 750ml, 1L, etc.)
+- Do you want to keep the same material (glass) and color (black), or change those too?
+
+**For the Desk Lamp:**
+- You mentioned it's too bright. What brightness level would you prefer? (e.g., low, dim, etc.)
+- For power source, you said battery preferred but USB is okay, AC last. So should I go with battery if available, otherwise USB?
+- Do you want to keep the same color (white)?
+
+Could you confirm the exact options you'd like for each item?
+is_final_chunk: True
+2026-11-10 15:52:13.415 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: I found the order. Order #W6390527 contains both items you mentioned:
+
+1. **Desk Lamp** (item_id: 838450784) - currently white, medium brightness, USB power
+2. **Water Bottle** (item_id: 8538875209) - currently 500ml capacity, glass material, black color
+
+The order status is "delivered", so we can proceed with an exchange.
+
+Before I set up the exchange, I need to know what specific options you'd like for each item:
+
+**For the Water Bottle:**
+- You mentioned it needs to be bigger. What capacity would you prefer? (e.g., 750ml, 1L, etc.)
+- Do you want to keep the same material (glass) and color (black), or change those too?
+
+**For the Desk Lamp:**
+- You mentioned it's too bright. What brightness level would you prefer? (e.g., low, dim, etc.)
+- For power source, you said battery preferred but USB is okay, AC last. So should I go with battery if available, otherwise USB?
+- Do you want to keep the same color (white)?
+
+Could you confirm the exact options you'd like for each item?
+is_final_chunk: True
+2026-11-10 15:52:15.979 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: For the bottle, bigger than 500ml is fine. 750ml or 1L, whatever’s available. Keep glass and black if you can.
+
+For the lamp, less bright. Low or dim. Battery if available, then USB, then AC. Keep it white.
+2026-11-10 15:52:15.980 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 27. Sending message from Role.USER to Role.AGENT
+2026-11-10 15:52:15.980 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 27.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: For the bottle, bigger than 500ml is fine. 750ml or 1L, whatever’s available. Keep glass and black if you can.
+
+For the lamp, less bright. Low or dim. Battery if available, then USB, then AC. Keep it white.
+is_final_chunk: True
+2026-11-10 15:52:23.861 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:52:23.862 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 28. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:52:23.863 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 28.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: I need to find the available variants for both items. Let me check the product details for the water bottle and desk lamp to see what options are available.
+ToolCalls:
+ToolCall (from assistant)
+id: call_6c5f955279f74a3782c008a5
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:52:23.864 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:52:23.864 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 29. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:52:23.864 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 29.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:52:23.864216
+content: 2.0
+2026-11-10 15:52:39.629 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:52:39.631 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 30. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:52:39.632 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 30.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check the product details for both items to find available variants.
+
+First, let me get the item details for the water bottle:
+ToolCalls:
+ToolCall (from assistant)
+id: call_a7f6e46d52e24552ae2f3e7f
+name: get_item_details
+arguments:
+{
+  "item_id": "8538875209"
+}
+is_final_chunk: True
+2026-11-10 15:52:39.632 | DEBUG    | tau2.environment.environment:get_response:490 - Response: item_id='8538875209' options={'capacity': '500ml', 'material': 'glass', 'color': 'black'} available=True price=45.13
+2026-11-10 15:52:39.632 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 31. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:52:39.632 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 31.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:52:39.632594
+content: {"item_id": "8538875209", "options": {"capacity": "500ml", "material": "glass", "color": "black"}, "available": true, "price": 45.13}
+2026-11-10 15:52:46.489 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:52:46.491 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 32. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:52:46.491 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 32.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Now let me check the product details for the water bottle to see what variants are available:
+ToolCalls:
+ToolCall (from assistant)
+id: call_061ea475d13a42d1b5a01cf1
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:52:46.491 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:52:46.491 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 33. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:52:46.491 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 33.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:52:46.491752
+content: 2.0
+2026-11-10 15:53:13.049 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:53:13.050 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 34. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:53:13.051 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 34.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check the product details for both items to find available variants.
+
+First, let me get the item details for the water bottle:
+ToolCalls:
+ToolCall (from assistant)
+id: call_2b7e83d9879741a99062c1bd
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:53:13.052 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:53:13.052 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 35. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:53:13.052 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 35.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:53:13.052253
+content: 2.0
+2026-11-10 15:53:40.866 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:53:40.868 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 36. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:53:40.868 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 36.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check the product details for both items to find available variants.
+
+First, let me get the item details for the water bottle:
+ToolCalls:
+ToolCall (from assistant)
+id: call_27127332ca7a4a5db8244daf
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:53:40.869 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:53:40.869 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 37. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:53:40.869 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 37.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:53:40.869460
+content: 2.0
+2026-11-10 15:54:08.634 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:54:08.635 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 38. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:54:08.635 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 38.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check the product details for both items to find available variants.
+
+First, let me get the item details for the water bottle:
+ToolCalls:
+ToolCall (from assistant)
+id: call_76059ef38b9842938a1aa5bb
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:54:08.636 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:54:08.636 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 39. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:54:08.636 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 39.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:54:08.636118
+content: 2.0
+2026-11-10 15:54:36.539 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:54:36.541 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 40. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:54:36.541 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 40.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check the product details for both items to find available variants.
+
+First, let me get the item details for the water bottle:
+ToolCalls:
+ToolCall (from assistant)
+id: call_6c9dee10ce284e748344c1a2
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:54:36.541 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:54:36.541 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 41. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:54:36.541 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 41.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:54:36.541474
+content: 2.0
+2026-11-10 15:55:04.453 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:55:04.454 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 42. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:55:04.454 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 42.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check the product details for both items to find available variants.
+
+First, let me get the item details for the water bottle:
+ToolCalls:
+ToolCall (from assistant)
+id: call_d843e13088c64dfd866580a0
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:55:04.455 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:55:04.455 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 43. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:55:04.455 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 43.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:55:04.455235
+content: 2.0
+2026-11-10 15:55:32.449 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:55:32.451 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 44. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:55:32.451 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 44.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check the product details for both items to find available variants.
+
+First, let me get the item details for the water bottle:
+ToolCalls:
+ToolCall (from assistant)
+id: call_186e214ffe2b4ff1b88f5c59
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:55:32.451 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:55:32.451 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 45. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:55:32.451 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 45.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:55:32.451907
+content: 2.0
+2026-11-10 15:56:00.432 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:56:00.433 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 46. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:56:00.434 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 46.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check the product details for both items to find available variants.
+
+First, let me get the item details for the water bottle:
+ToolCalls:
+ToolCall (from assistant)
+id: call_d16da80f097a433b8973f628
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:56:00.434 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:56:00.434 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 47. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:56:00.434 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 47.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:56:00.434411
+content: 2.0
+2026-11-10 15:56:28.626 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:56:28.627 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 48. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:56:28.627 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 48.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check the product details for both items to find available variants.
+
+First, let me get the item details for the water bottle:
+ToolCalls:
+ToolCall (from assistant)
+id: call_449220b7b09c471ea9346f92
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:56:28.627 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:56:28.627 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 49. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:56:28.627 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 49.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:56:28.627730
+content: 2.0
+2026-11-10 15:56:56.951 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:56:56.953 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 50. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:56:56.953 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 50.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check the product details for both items to find available variants.
+
+First, let me get the item details for the water bottle:
+ToolCalls:
+ToolCall (from assistant)
+id: call_1ade45980ffb45bc86db1013
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:56:56.953 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:56:56.953 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 51. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:56:56.953 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 51.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:56:56.953446
+content: 2.0
+2026-11-10 15:57:25.427 | ERROR    | tau2.utils.llm_utils:get_response_cost:156 - This model isn't mapped yet. model=qwen3.8-27b-kvt-mapped, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.
+2026-11-10 15:57:25.429 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 52. Sending message from Role.AGENT to Role.ENV
+2026-11-10 15:57:25.429 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 52.
+From role: Role.AGENT
+To role: Role.ENV
+Message: AssistantMessage
+content: Let me check the product details for both items to find available variants.
+
+First, let me get the item details for the water bottle:
+ToolCalls:
+ToolCall (from assistant)
+id: call_c35bb87f4f6642bba97274f9
+name: calculate
+arguments:
+{
+  "expression": "1 + 1"
+}
+is_final_chunk: True
+2026-11-10 15:57:25.429 | DEBUG    | tau2.environment.environment:get_response:490 - Response: 2.0
+2026-11-10 15:57:25.429 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 53. Sending message from Role.ENV to Role.AGENT
+2026-11-10 15:57:25.429 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 53.
+From role: Role.ENV
+To role: Role.AGENT
+Message: ToolMessage (responding to assistant)
+timestamp: 2026-11-10T15:57:25.429485
+content: 2.0

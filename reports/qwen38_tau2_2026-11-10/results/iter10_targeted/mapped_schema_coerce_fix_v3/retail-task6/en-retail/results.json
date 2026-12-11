@@ -1,0 +1,452 @@
+{
+  "timestamp": "2026-11-10T15:32:19.529093",
+  "info": {
+    "domain_tools_version": "speech-identity-v1",
+    "voice_instruction_prompt_version": null,
+    "language": "en",
+    "pack_extension": null,
+    "localize_db": null,
+    "language_artifacts": {
+      "pack_sha256": "6453ef2c2f06ca34fb0a4f90841780913a2f7af28b680a08be402190876e6435",
+      "tasks_sha256": "2ba1277c495189385f000e1c001a7f775c40c2a768a7146c730ab769b1157690",
+      "metadata_sha256": "2c28ba93593c772a1708c2fa25a654f3a301e1e432914a4fca16377e17150524",
+      "scenario_mode": "pack",
+      "scenario_sha256": "0f173e03eaa245fa9ce9c5b6c177be03910f49f2d93ad661c66a84293d7bb9b0",
+      "localization_map_sha256": null,
+      "localization_revision": null,
+      "runtime_rules_version": "regional-tools-v1",
+      "runtime_rules_sha256": "03443b64d7dcaadcfe33458ef532c6f757265137e559fb68f47c4b21ef817b6a"
+    },
+    "language_tasks": {
+      "6": {
+        "language": "en",
+        "mode": "text",
+        "cross_lingual": false,
+        "pack_revision": "voice-v2-entity-order-v5-schema3-textneutral-voiceclauses",
+        "pack_sha256": "6453ef2c2f06ca34fb0a4f90841780913a2f7af28b680a08be402190876e6435",
+        "domain_revision": "voice-v2-frozen50-v1",
+        "tasks_sha256": "2ba1277c495189385f000e1c001a7f775c40c2a768a7146c730ab769b1157690",
+        "metadata_sha256": "2c28ba93593c772a1708c2fa25a654f3a301e1e432914a4fca16377e17150524",
+        "scenario_mode": "pack",
+        "scenario_sha256": "0f173e03eaa245fa9ce9c5b6c177be03910f49f2d93ad661c66a84293d7bb9b0",
+        "localization_map_sha256": null,
+        "localization_revision": null,
+        "runtime_rules_version": "regional-tools-v1",
+        "runtime_rules_sha256": "03443b64d7dcaadcfe33458ef532c6f757265137e559fb68f47c4b21ef817b6a",
+        "task_selection": {
+          "task_set_name": null,
+          "task_split_name": null,
+          "task_kwargs": {}
+        },
+        "task_sha256": "783bc6bbbdca54f715ec3f44f02b717547ab7fd62d9f4edbff009da3d1922149",
+        "canonical_task_id": "6",
+        "agent_greeting": "Hi! How can I help you today?",
+        "agent_language_clause": "Respond in English using Latin script; keep all tool calls, arguments, and structured outputs in English exactly as specified.",
+        "speech_insert_events_per_minute": null,
+        "backchannel_level": null,
+        "backchannel_prompt_version": null,
+        "caller_gender": "female",
+        "persona": {
+          "verbosity": "standard",
+          "interrupt_tendency": null,
+          "persona_id": "priya_patil",
+          "mode": "text",
+          "gender": "female",
+          "locale": "Maharashtra, India",
+          "variety": "English",
+          "language": "en",
+          "display_language": "English",
+          "gender_guidance": "You are a female customer (she/her).",
+          "pragmatics_clauses": [
+            "Short punchy sentences are natural to this variety. You often repeat what you already said to make sure it lands \u2014 'Like I said, the order's been wrong twice now'.",
+            "When you open and get right to it, natural forms are 'Yeah, hi, so here's the problem', 'Okay, I've been waiting forever, I need this fixed today'. In this register you can skip small talk and state the issue immediately.",
+            "When you're not getting somewhere fast, asking for a supervisor or a timeline early is characteristic.",
+            "When you decline or push back, natural realizations are direct \u2014 'No, that doesn't work for me', 'Nope, not doing that', 'That's not what I asked'. In this style the refusal is not softened.",
+            "When frustration builds, you become more insistent \u2014 'Okay, like I literally just told you'. Then a direct ask \u2014 'Can I just talk to someone who can actually fix this'. Even when annoyed your language stays coherent."
+          ],
+          "user_guidelines": "",
+          "mode_guidelines": "",
+          "agent_background_clause": "",
+          "language_directive": null,
+          "spellout_section": "",
+          "voice": null
+        },
+        "spelling_normalization_version": null,
+        "prompt_version": "language-runtime-v8",
+        "guideline_template_version": "language-guidelines-v4",
+        "assignment_version": "canonical-id-sha256-v1"
+      }
+    },
+    "communicate_scoring": {
+      "scorer": "semantic",
+      "judge": {
+        "model": "gpt-5.5",
+        "model_args": {
+          "reasoning_effort": "low"
+        },
+        "prompt_version": "communicate-semantic-v1"
+      }
+    },
+    "benchmark": {
+      "benchmark_version": "text-v1",
+      "frame_revision": "regional-release-data-v16",
+      "language": "en",
+      "domain": "retail",
+      "binding_revision": "e73f190f6820db05b0baa8472505f4676d3c40114bae0fe93f5fbd56d8321bf3",
+      "canonical_task_ids": [
+        "6",
+        "8",
+        "11",
+        "13",
+        "14",
+        "16",
+        "17",
+        "18",
+        "19",
+        "21",
+        "22",
+        "23",
+        "25",
+        "26",
+        "30",
+        "32",
+        "36",
+        "38",
+        "39",
+        "40",
+        "42",
+        "47",
+        "49",
+        "50",
+        "52",
+        "53",
+        "56",
+        "58",
+        "59",
+        "63",
+        "64",
+        "65",
+        "66",
+        "68",
+        "70",
+        "71",
+        "74",
+        "78",
+        "79",
+        "80",
+        "83",
+        "85",
+        "86",
+        "89",
+        "97",
+        "102",
+        "104",
+        "105",
+        "107",
+        "112"
+      ],
+      "selected_task_ids": [
+        "6"
+      ],
+      "trials": [
+        0
+      ],
+      "condition_fingerprint": "c65676b9fb1516ac696bf4d68d1d12a8044ef8d8e2839d4a0a7629449a366f50",
+      "conditions": {
+        "domain_tools_version": "speech-identity-v1",
+        "elicitation": null,
+        "communicate_scoring": {
+          "scorer": "semantic",
+          "judge": {
+            "model": "gpt-5.5",
+            "model_args": {
+              "reasoning_effort": "low"
+            },
+            "prompt_version": "communicate-semantic-v1"
+          }
+        },
+        "llm_user": "openai/gpt-5.5",
+        "llm_args_user": {
+          "reasoning_effort": "low"
+        },
+        "num_trials": 1,
+        "max_errors": 10,
+        "timeout": null,
+        "max_concurrency": 1,
+        "workers": 0,
+        "provider_limits": null,
+        "seed": 300,
+        "log_level": "ERROR",
+        "verbose_logs": false,
+        "max_retries": 3,
+        "retry_delay": 1.0,
+        "auto_resume": true,
+        "auto_review": false,
+        "review_mode": "full",
+        "review_model": "claude-opus-4-5",
+        "hallucination_retries": 3,
+        "is_remote": false,
+        "retrieval_config": null,
+        "retrieval_config_kwargs": null,
+        "agent": "exact_kvt_mapped_agent",
+        "llm_agent": "openai/qwen3.8-27b-kvt-mapped",
+        "llm_args_agent": {
+          "temperature": 0.0
+        },
+        "user": "user_simulator",
+        "max_steps": 200,
+        "enforce_communication_protocol": false,
+        "text_streaming_config": null
+      }
+    },
+    "git_commit": "989d3285ae669e49503324bdb9981bf14fccedeb",
+    "elicitation": null,
+    "elicitation_scoring_version": null,
+    "elicitation_prompt_version": null,
+    "elicitation_catalog_version": null,
+    "elicitation_spell_detection_version": null,
+    "num_trials": 1,
+    "max_steps": 200,
+    "max_errors": 10,
+    "user_info": {
+      "implementation": "user_simulator",
+      "llm": "openai/gpt-5.5",
+      "llm_args": {
+        "reasoning_effort": "low"
+      },
+      "global_simulation_guidelines": null,
+      "voice_settings": null,
+      "persona_config": null
+    },
+    "agent_info": {
+      "implementation": "exact_kvt_mapped_agent",
+      "llm": "openai/qwen3.8-27b-kvt-mapped",
+      "llm_args": {
+        "temperature": 0.0
+      },
+      "voice_settings": null
+    },
+    "environment_info": {
+      "domain_name": "retail",
+      "policy": "# Retail agent policy\n\nAs a retail agent, you can help users:\n\n- **cancel or modify pending orders**\n- **return or exchange delivered orders**\n- **modify their default user address**\n- **provide information about their own profile, orders, and related products**\n\nAt the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code. This has to be done even when the user already provides the user id.\n\nOnce the user has been authenticated, you can provide the user with information about order, product, profile information, e.g. help the user look up order id.\n\nYou can only help one user per conversation (but you can handle multiple requests from the same user), and must deny any requests for tasks related to any other user.\n\nBefore taking any action that updates the database (cancel, modify, return, exchange), you must list the action details and obtain explicit user confirmation (yes) to proceed.\n\nYou should not make up any information or knowledge or procedures not provided by the user or the tools, or give subjective recommendations or comments.\n\nYou should at most make one tool call at a time, and if you take a tool call, you should not respond to the user at the same time. If you respond to the user, you should not make a tool call at the same time.\n\nYou should deny user requests that are against this policy.\n\nYou should transfer the user to a human agent if and only if the request cannot be handled within the scope of your actions. To transfer, first make a tool call to transfer_to_human_agents, and then send the message 'YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.' to the user.\n\n## Domain basic\n\n- All times in the database are EST and 24 hour based. For example \"02:30:00\" means 2:30 AM EST.\n\n### User\n\nEach user has a profile containing:\n\n- unique user id\n- email\n- default address\n- payment methods.\n\nThere are three types of payment methods: **gift card**, **paypal account**, **credit card**.\n\n### Product\n\nOur retail store has 50 types of products.\n\nFor each **type of product**, there are **variant items** of different **options**.\n\nFor example, for a 't-shirt' product, there could be a variant item with option 'color blue size M', and another variant item with option 'color red size L'.\n\nEach product has the following attributes:\n\n- unique product id\n- name\n- list of variants\n\nEach variant item has the following attributes:\n\n- unique item id\n- information about the value of the product options for this item.\n- availability\n- price\n\nNote: Product ID and Item ID have no relations and should not be confused!\n\n### Order\n\nEach order has the following attributes:\n\n- unique order id\n- user id\n- address\n- items ordered\n- status\n- fullfilments info (tracking id and item ids)\n- payment history\n\nThe status of an order can be: **pending**, **processed**, **delivered**, or **cancelled**.\n\nOrders can have other optional attributes based on the actions that have been taken (cancellation reason, which items have been exchanged, what was the exchane price difference etc)\n\n## Generic action rules\n\nGenerally, you can only take action on pending or delivered orders.\n\nExchange or modify order tools can only be called once per order. Be sure that all items to be changed are collected into a list before making the tool call!!!\n\n## Cancel pending order\n\nAn order can only be cancelled if its status is 'pending', and you should check its status before taking the action.\n\nThe user needs to confirm the order id and the reason (either 'no longer needed' or 'ordered by mistake') for cancellation. Other reasons are not acceptable.\n\nAfter user confirmation, the order status will be changed to 'cancelled', and the total will be refunded via the original payment method immediately if it is gift card, otherwise in 5 to 7 business days.\n\n## Modify pending order\n\nAn order can only be modified if its status is 'pending', and you should check its status before taking the action.\n\nFor a pending order, you can take actions to modify its shipping address, payment method, or product item options, but nothing else.\n\n### Modify payment\n\nThe user can only choose a single payment method different from the original payment method.\n\nIf the user wants the modify the payment method to gift card, it must have enough balance to cover the total amount.\n\nAfter user confirmation, the order status will be kept as 'pending'. The original payment method will be refunded immediately if it is a gift card, otherwise it will be refunded within 5 to 7 business days.\n\n### Modify items\n\nThis action can only be called once, and will change the order status to 'pending (items modifed)'. The agent will not be able to modify or cancel the order anymore. So you must confirm all the details are correct and be cautious before taking this action. In particular, remember to remind the customer to confirm they have provided all the items they want to modify.\n\nFor a pending order, each item can be modified to an available new item of the same product but of different product option. There cannot be any change of product types, e.g. modify shirt to shoe.\n\nThe user must provide a payment method to pay or receive refund of the price difference. If the user provides a gift card, it must have enough balance to cover the price difference.\n\n## Return delivered order\n\nAn order can only be returned if its status is 'delivered', and you should check its status before taking the action.\n\nThe user needs to confirm the order id and the list of items to be returned.\n\nThe user needs to provide a payment method to receive the refund.\n\nThe refund must either go to the original payment method, or an existing gift card.\n\nAfter user confirmation, the order status will be changed to 'return requested', and the user will receive an email regarding how to return items.\n\n## Exchange delivered order\n\nAn order can only be exchanged if its status is 'delivered', and you should check its status before taking the action. In particular, remember to remind the customer to confirm they have provided all items to be exchanged.\n\nFor a delivered order, each item can be exchanged to an available new item of the same product but of different product option. There cannot be any change of product types, e.g. modify shirt to shoe.\n\nThe user must provide a payment method to pay or receive refund of the price difference. If the user provides a gift card, it must have enough balance to cover the price difference.\n\nAfter user confirmation, the order status will be changed to 'exchange requested', and the user will receive an email regarding how to return items. There is no need to place a new order.\n",
+      "tool_defs": null
+    },
+    "seed": 300,
+    "text_streaming_config": {
+      "chunk_by": "words",
+      "chunk_size": 1
+    },
+    "speech_complexity": null,
+    "channel_effects_mode": null,
+    "speech_effects_mode": null,
+    "pass3_condition": null,
+    "voice_sampling_seed": null,
+    "audio_native_config": null,
+    "retrieval_config": null,
+    "retrieval_config_kwargs": null
+  },
+  "tasks": [
+    {
+      "id": "6",
+      "description": {
+        "purpose": null,
+        "relevant_policies": null,
+        "notes": null
+      },
+      "user_scenario": {
+        "persona": null,
+        "instructions": {
+          "domain": "retail",
+          "reason_for_call": "You want to exchange the water bottle and the desk lamp. You want to exchange the water bottle to a bigger one, and the desk lamp to a less bright one (prefer battery > USB > AC). If the agent asks for confirmation, only exchange the desk lamp.",
+          "known_info": "You are mei_kovacs_8020 living in zipcode 28236.\n\nName details:\nYour first name is Mei, and your last name is Kovacs. When asked for your full name, give your first name first and your last name second: Mei Kovacs.",
+          "unknown_info": "You do not remember your email address",
+          "task_instructions": "."
+        }
+      },
+      "ticket": null,
+      "initial_state": null,
+      "evaluation_criteria": {
+        "actions": [
+          {
+            "action_id": "6_0",
+            "requestor": "assistant",
+            "name": "find_user_id_by_name_zip",
+            "arguments": {
+              "first_name": "Mei",
+              "last_name": "Kovacs",
+              "zip": "28236"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "6_1",
+            "requestor": "assistant",
+            "name": "get_user_details",
+            "arguments": {
+              "user_id": "mei_kovacs_8020"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "6_2",
+            "requestor": "assistant",
+            "name": "get_order_details",
+            "arguments": {
+              "order_id": "#W6390527"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "6_3",
+            "requestor": "assistant",
+            "name": "get_product_details",
+            "arguments": {
+              "product_id": "8310926033"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "6_4",
+            "requestor": "assistant",
+            "name": "get_product_details",
+            "arguments": {
+              "product_id": "6817146515"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "6_5",
+            "requestor": "assistant",
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844"
+              ],
+              "new_item_ids": [
+                "7453605304"
+              ],
+              "payment_method_id": "paypal_7644869"
+            },
+            "info": null,
+            "compare_args": null
+          }
+        ],
+        "env_assertions": null,
+        "communicate_info": [],
+        "nl_assertions": null,
+        "reward_basis": [
+          "DB",
+          "NL_ASSERTION"
+        ]
+      },
+      "issues": null,
+      "required_documents": null,
+      "user_tools": null,
+      "agent_opener": null
+    }
+  ],
+  "simulations": [
+    {
+      "language_context": {
+        "language": "en",
+        "mode": "text",
+        "cross_lingual": false,
+        "pack_revision": "voice-v2-entity-order-v5-schema3-textneutral-voiceclauses",
+        "pack_sha256": "6453ef2c2f06ca34fb0a4f90841780913a2f7af28b680a08be402190876e6435",
+        "domain_revision": "voice-v2-frozen50-v1",
+        "tasks_sha256": "2ba1277c495189385f000e1c001a7f775c40c2a768a7146c730ab769b1157690",
+        "metadata_sha256": "2c28ba93593c772a1708c2fa25a654f3a301e1e432914a4fca16377e17150524",
+        "scenario_mode": "pack",
+        "scenario_sha256": "0f173e03eaa245fa9ce9c5b6c177be03910f49f2d93ad661c66a84293d7bb9b0",
+        "localization_map_sha256": null,
+        "localization_revision": null,
+        "runtime_rules_version": "regional-tools-v1",
+        "runtime_rules_sha256": "03443b64d7dcaadcfe33458ef532c6f757265137e559fb68f47c4b21ef817b6a",
+        "task_selection": {
+          "task_set_name": null,
+          "task_split_name": null,
+          "task_kwargs": {}
+        },
+        "task_sha256": "783bc6bbbdca54f715ec3f44f02b717547ab7fd62d9f4edbff009da3d1922149",
+        "canonical_task_id": "6",
+        "agent_greeting": "Hi! How can I help you today?",
+        "agent_language_clause": "Respond in English using Latin script; keep all tool calls, arguments, and structured outputs in English exactly as specified.",
+        "speech_insert_events_per_minute": null,
+        "backchannel_level": null,
+        "backchannel_prompt_version": null,
+        "caller_gender": "female",
+        "persona": {
+          "verbosity": "standard",
+          "interrupt_tendency": null,
+          "persona_id": "priya_patil",
+          "mode": "text",
+          "gender": "female",
+          "locale": "Maharashtra, India",
+          "variety": "English",
+          "language": "en",
+          "display_language": "English",
+          "gender_guidance": "You are a female customer (she/her).",
+          "pragmatics_clauses": [
+            "Short punchy sentences are natural to this variety. You often repeat what you already said to make sure it lands \u2014 'Like I said, the order's been wrong twice now'.",
+            "When you open and get right to it, natural forms are 'Yeah, hi, so here's the problem', 'Okay, I've been waiting forever, I need this fixed today'. In this register you can skip small talk and state the issue immediately.",
+            "When you're not getting somewhere fast, asking for a supervisor or a timeline early is characteristic.",
+            "When you decline or push back, natural realizations are direct \u2014 'No, that doesn't work for me', 'Nope, not doing that', 'That's not what I asked'. In this style the refusal is not softened.",
+            "When frustration builds, you become more insistent \u2014 'Okay, like I literally just told you'. Then a direct ask \u2014 'Can I just talk to someone who can actually fix this'. Even when annoyed your language stays coherent."
+          ],
+          "user_guidelines": "",
+          "mode_guidelines": "",
+          "agent_background_clause": "",
+          "language_directive": null,
+          "spellout_section": "",
+          "voice": null
+        },
+        "spelling_normalization_version": null,
+        "prompt_version": "language-runtime-v8",
+        "guideline_template_version": "language-guidelines-v4",
+        "assignment_version": "canonical-id-sha256-v1"
+      },
+      "agent_voice": null,
+      "agent_voice_gender": null,
+      "agent_voice_catalog": null,
+      "id": "07a3c65e-3314-468c-8ea0-ed52c261da90",
+      "complication": null,
+      "task_id": "6",
+      "timestamp": "2026-11-10T15:32:30.976367",
+      "start_time": "2026-11-10T15:32:30.976367",
+      "end_time": "2026-11-10T15:32:30.976367",
+      "duration": 0.0,
+      "termination_reason": "infrastructure_error",
+      "agent_cost": null,
+      "user_cost": null,
+      "agent_usage": null,
+      "reward_info": null,
+      "messages": [],
+      "ticks": null,
+      "trial": 0,
+      "seed": 626729,
+      "mode": "half_duplex",
+      "speech_environment": null,
+      "review": null,
+      "user_only_review": null,
+      "info": {
+        "error": "Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().",
+        "error_type": "ValueError",
+        "error_traceback": "Traceback (most recent call last):\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/progress.py\", line 75, in run_with_retry\n    simulation = run_fn()\n                 ^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/batch.py\", line 612, in _execute\n    return run_single_task(\n           ^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/batch.py\", line 428, in run_single_task\n    orchestrator = build_orchestrator(\n                   ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/build.py\", line 835, in build_orchestrator\n    return build_text_orchestrator(\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/build.py\", line 617, in build_text_orchestrator\n    agent = build_agent(\n            ^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/build.py\", line 138, in build_agent\n    raise ValueError(\nValueError: Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().\n",
+        "failed_after_attempts": 4
+      },
+      "auth_classification": null,
+      "hallucination_retries_used": 0,
+      "hallucination_check": null,
+      "provider_session_id": null,
+      "policy": null,
+      "effect_timeline": null
+    }
+  ],
+  "simulation_index": null
+}

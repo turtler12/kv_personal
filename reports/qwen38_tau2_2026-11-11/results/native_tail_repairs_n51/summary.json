@@ -1,0 +1,313 @@
+{
+  "n": 51,
+  "passed": 0,
+  "accuracy": 0.0,
+  "rows": [
+    {
+      "domain": "airline",
+      "task_id": "0",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "airline",
+      "task_id": "1",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "airline",
+      "task_id": "2",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "airline",
+      "task_id": "3",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "airline",
+      "task_id": "4",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "airline",
+      "task_id": "5",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "airline",
+      "task_id": "6",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "airline",
+      "task_id": "7",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "airline",
+      "task_id": "8",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "airline",
+      "task_id": "9",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "airline",
+      "task_id": "10",
+      "reward": null,
+      "termination_reason": "timeout"
+    },
+    {
+      "domain": "airline",
+      "task_id": "11",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "airline",
+      "task_id": "12",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "airline",
+      "task_id": "13",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "airline",
+      "task_id": "14",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "airline",
+      "task_id": "15",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "airline",
+      "task_id": "16",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None]",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard]",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]data_saver_mode_on|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_disabled_on[PERSONA:None]",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|user_abroad_roaming_disabled_on[PERSONA:Hard]",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|data_saver_mode_on[PERSONA:Hard]",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]airplane_mode_on|bad_network_preference|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:None]",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[service_issue]airplane_mode_on|lock_sim_card_pin[PERSONA:Easy]",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "retail",
+      "task_id": "6",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "retail",
+      "task_id": "8",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "retail",
+      "task_id": "11",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "retail",
+      "task_id": "13",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "retail",
+      "task_id": "14",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "retail",
+      "task_id": "16",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "retail",
+      "task_id": "17",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "retail",
+      "task_id": "18",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "retail",
+      "task_id": "19",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "retail",
+      "task_id": "21",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "retail",
+      "task_id": "22",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "retail",
+      "task_id": "23",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "retail",
+      "task_id": "25",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "retail",
+      "task_id": "26",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "retail",
+      "task_id": "30",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "retail",
+      "task_id": "32",
+      "reward": null,
+      "termination_reason": "user_stop"
+    },
+    {
+      "domain": "retail",
+      "task_id": "36",
+      "reward": null,
+      "termination_reason": "user_stop"
+    }
+  ]
+}

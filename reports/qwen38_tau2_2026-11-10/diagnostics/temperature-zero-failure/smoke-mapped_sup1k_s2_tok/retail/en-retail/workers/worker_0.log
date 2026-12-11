@@ -1,0 +1,425 @@
+2026-11-10 02:03:26.905 | DEBUG    | tau2.registry:<module>:297 - Voice dependencies not installed, skipping voice user registration
+2026-11-10 02:03:26.954 | INFO     | __main__:run_worker_command:283 - Worker local-0 connecting to http://127.0.0.1:52623 with 3 slot(s)
+0/2 (trial 1/1). Running task 6, trial 1
+2026-11-10 02:03:27.386 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 6, Agent: exact_kvt_mapped_agent, User: user_simulator
+1/2 (trial 1/1). Running task 8, trial 1
+2026-11-10 02:03:27.552 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 8, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:03:28.307 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:03:28.307 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=retail, agent=exact_kvt_mapped_agent, user=user_simulator, task=6
+2026-11-10 02:03:28.466 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:03:28.477 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=retail, agent=exact_kvt_mapped_agent, user=user_simulator, task=8
+2026-11-10 02:03:29.050 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:03:29.050 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:29.050 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:29.076 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:03:29.076 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:29.076 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:31.432 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle and a desk lamp. The bottle’s too small, and the lamp is way too bright.
+2026-11-10 02:03:31.432 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:03:31.432 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle and a desk lamp. The bottle’s too small, and the lamp is way too bright.
+is_final_chunk: True
+2026-11-10 02:03:32.114 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle for a bigger one, and a desk lamp for a brighter one. For the lamp, I'd prefer battery if possible, then USB, then AC.
+2026-11-10 02:03:32.115 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:03:32.115 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle for a bigger one, and a desk lamp for a brighter one. For the lamp, I'd prefer battery if possible, then USB, then AC.
+is_final_chunk: True
+2026-11-10 02:03:32.539 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:32.539 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:03:32.554 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 6 failed (attempt 1/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 1/3 for task 6: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:03:32.873 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:32.873 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:03:32.888 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 8 failed (attempt 1/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 1/3 for task 8: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:03:33.565 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 6, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:03:33.963 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 8, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:03:34.521 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:03:34.523 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=retail, agent=exact_kvt_mapped_agent, user=user_simulator, task=6
+2026-11-10 02:03:34.735 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:03:35.042 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=retail, agent=exact_kvt_mapped_agent, user=user_simulator, task=8
+2026-11-10 02:03:35.266 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:03:35.266 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:35.266 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:35.729 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:03:35.730 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:35.730 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:38.225 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp needs to be brighter.
+2026-11-10 02:03:38.226 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:03:38.226 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp needs to be brighter.
+is_final_chunk: True
+2026-11-10 02:03:38.445 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle for a bigger one, and a desk lamp for something less bright. Battery preferred for the lamp, then USB, then AC.
+2026-11-10 02:03:38.445 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:03:38.445 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle for a bigger one, and a desk lamp for something less bright. Battery preferred for the lamp, then USB, then AC.
+is_final_chunk: True
+2026-11-10 02:03:38.948 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:38.948 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:03:38.961 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 8 failed (attempt 2/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 2/3 for task 8: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:03:39.246 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:39.247 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:03:39.259 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 6 failed (attempt 2/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 2/3 for task 6: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:03:39.971 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 8, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:03:40.628 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 6, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:03:40.797 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:03:40.798 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=retail, agent=exact_kvt_mapped_agent, user=user_simulator, task=8
+2026-11-10 02:03:41.441 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:03:41.441 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=retail, agent=exact_kvt_mapped_agent, user=user_simulator, task=6
+2026-11-10 02:03:41.470 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:03:41.470 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:41.470 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:41.957 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:03:41.957 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:41.957 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:43.961 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to exchange two items — a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp is way too bright.
+2026-11-10 02:03:43.962 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:03:43.962 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to exchange two items — a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp is way too bright.
+is_final_chunk: True
+2026-11-10 02:03:44.474 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle for a bigger one, and a desk lamp for a brighter one. For the lamp, I'd prefer battery if possible, then USB, then AC.
+2026-11-10 02:03:44.474 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:03:44.474 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle for a bigger one, and a desk lamp for a brighter one. For the lamp, I'd prefer battery if possible, then USB, then AC.
+is_final_chunk: True
+2026-11-10 02:03:44.626 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:44.627 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:03:44.639 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 6 failed (attempt 3/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 3/3 for task 6: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:03:45.228 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:45.228 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:03:45.243 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 8 failed (attempt 3/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 3/3 for task 8: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:03:45.649 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 6, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:03:46.276 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 8, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:03:46.782 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:03:46.782 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=retail, agent=exact_kvt_mapped_agent, user=user_simulator, task=6
+2026-11-10 02:03:47.249 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:03:47.251 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=retail, agent=exact_kvt_mapped_agent, user=user_simulator, task=8
+2026-11-10 02:03:47.819 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:03:47.820 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:47.820 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:47.942 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:03:47.943 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:47.943 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:49.905 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle and a desk lamp. The water bottle needs to be bigger, and the lamp is too bright. I need a less bright one.
+2026-11-10 02:03:49.905 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:03:49.905 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle and a desk lamp. The water bottle needs to be bigger, and the lamp is too bright. I need a less bright one.
+is_final_chunk: True
+2026-11-10 02:03:50.301 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp needs to be brighter.
+2026-11-10 02:03:50.302 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:03:50.302 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp needs to be brighter.
+is_final_chunk: True
+2026-11-10 02:03:50.692 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:50.692 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:03:50.705 | ERROR    | tau2.runner.progress:run_with_retry:101 - Task 6 failed after 4 attempts: litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Task 6 failed permanently after 4 attempts: litellm.BadRequestError: 
+OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:50.707 | INFO     | __main__:worker_loop:250 - Controller requeued /Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/results/smoke/mapped_sup1k_s2_tok/retail/en-retail/6/t0 (infrastructure_error result)
+0/2 (trial 1/1). Running task 6, trial 1
+2026-11-10 02:03:51.329 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 6, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:03:51.456 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:51.456 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:03:51.467 | ERROR    | tau2.runner.progress:run_with_retry:101 - Task 8 failed after 4 attempts: litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Task 8 failed permanently after 4 attempts: litellm.BadRequestError: 
+OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:51.471 | INFO     | __main__:worker_loop:250 - Controller requeued /Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/results/smoke/mapped_sup1k_s2_tok/retail/en-retail/8/t0 (infrastructure_error result)
+2026-11-10 02:03:52.307 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:03:52.308 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=retail, agent=exact_kvt_mapped_agent, user=user_simulator, task=6
+1/2 (trial 1/1). Running task 8, trial 1
+2026-11-10 02:03:52.329 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 8, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:03:53.234 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:03:53.234 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:53.234 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:53.418 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:03:53.418 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=retail, agent=exact_kvt_mapped_agent, user=user_simulator, task=8
+2026-11-10 02:03:53.856 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:03:53.856 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:53.856 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:55.633 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to exchange two items — a water bottle for a bigger one, and a desk lamp for one that's less bright.
+2026-11-10 02:03:55.633 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:03:55.633 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to exchange two items — a water bottle for a bigger one, and a desk lamp for one that's less bright.
+is_final_chunk: True
+2026-11-10 02:03:56.299 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:56.299 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:03:56.313 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 6 failed (attempt 1/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 1/3 for task 6: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:03:57.322 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 6, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:03:58.062 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:03:58.063 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=retail, agent=exact_kvt_mapped_agent, user=user_simulator, task=6
+2026-11-10 02:03:58.553 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:03:58.553 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:58.553 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:58.912 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp needs to be brighter. Battery-powered if possible.
+2026-11-10 02:03:58.912 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:03:58.913 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp needs to be brighter. Battery-powered if possible.
+is_final_chunk: True
+2026-11-10 02:03:59.605 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:59.605 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:03:59.617 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 8 failed (attempt 1/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 1/3 for task 8: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:04:00.627 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 8, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:04:01.231 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so I need to do an exchange. The water bottle is too small, and the desk lamp is way too bright. I need the bottle in a bigger size and the lamp in a less bright version.
+2026-11-10 02:04:01.231 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:04:01.231 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so I need to do an exchange. The water bottle is too small, and the desk lamp is way too bright. I need the bottle in a bigger size and the lamp in a less bright version.
+is_final_chunk: True
+2026-11-10 02:04:01.359 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:04:01.359 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=retail, agent=exact_kvt_mapped_agent, user=user_simulator, task=8
+2026-11-10 02:04:01.938 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:04:01.938 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:04:01.938 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:04:02.231 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:04:02.231 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:04:02.245 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 6 failed (attempt 2/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 2/3 for task 6: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:04:03.252 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 6, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:04:04.064 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:04:04.064 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=retail, agent=exact_kvt_mapped_agent, user=user_simulator, task=6
+2026-11-10 02:04:04.323 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:04:04.323 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:04:04.323 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:04:04.801 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp needs to be brighter. Preferably battery-powered if you have it.
+2026-11-10 02:04:04.801 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:04:04.802 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp needs to be brighter. Preferably battery-powered if you have it.
+is_final_chunk: True
+2026-11-10 02:04:05.419 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:04:05.419 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:04:05.432 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 8 failed (attempt 2/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 2/3 for task 8: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:04:06.435 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 8, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:04:06.845 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to exchange two items — a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp is way too bright.
+2026-11-10 02:04:06.856 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:04:06.856 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to exchange two items — a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp is way too bright.
+is_final_chunk: True
+2026-11-10 02:04:07.296 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:04:07.296 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=retail, agent=exact_kvt_mapped_agent, user=user_simulator, task=8
+2026-11-10 02:04:07.852 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:04:07.852 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:04:07.852 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:04:07.941 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:04:07.941 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:04:07.952 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 6 failed (attempt 3/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 3/3 for task 6: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:04:08.960 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 6, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:04:09.790 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:04:09.790 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=retail, agent=exact_kvt_mapped_agent, user=user_simulator, task=6
+2026-11-10 02:04:10.383 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:04:10.383 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:04:10.383 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:04:10.804 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle for a bigger one, and a desk lamp for a brighter one. For the lamp, I'd prefer battery if possible, then USB, then AC.
+2026-11-10 02:04:10.804 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:04:10.804 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle for a bigger one, and a desk lamp for a brighter one. For the lamp, I'd prefer battery if possible, then USB, then AC.
+is_final_chunk: True
+2026-11-10 02:04:11.496 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:04:11.496 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:04:11.507 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 8 failed (attempt 3/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 3/3 for task 8: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:04:12.511 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 8, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:04:13.206 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp is way too bright.
+2026-11-10 02:04:13.206 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:04:13.207 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to exchange two items: a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp is way too bright.
+is_final_chunk: True
+2026-11-10 02:04:13.395 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:04:13.395 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=retail, agent=exact_kvt_mapped_agent, user=user_simulator, task=8
+2026-11-10 02:04:13.659 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:04:13.659 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:04:13.659 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:04:13.892 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:04:13.892 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:04:13.905 | ERROR    | tau2.runner.progress:run_with_retry:101 - Task 6 failed after 4 attempts: litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Task 6 failed permanently after 4 attempts: litellm.BadRequestError: 
+OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:04:16.421 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here’s the problem. I need to exchange two items: a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp needs to be brighter. Preferably battery-powered for the lamp.
+2026-11-10 02:04:16.422 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:04:16.422 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here’s the problem. I need to exchange two items: a water bottle and a desk lamp. The bottle needs to be bigger, and the lamp needs to be brighter. Preferably battery-powered for the lamp.
+is_final_chunk: True
+2026-11-10 02:04:17.087 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:04:17.087 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:04:17.100 | ERROR    | tau2.runner.progress:run_with_retry:101 - Task 8 failed after 4 attempts: litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Task 8 failed permanently after 4 attempts: litellm.BadRequestError: 
+OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:04:17.105 | INFO     | __main__:worker_loop:265 - Controller reports done; worker exiting

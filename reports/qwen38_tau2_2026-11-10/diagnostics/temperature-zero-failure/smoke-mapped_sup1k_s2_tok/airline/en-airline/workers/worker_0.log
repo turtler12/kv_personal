@@ -1,0 +1,425 @@
+2026-11-10 02:02:09.510 | DEBUG    | tau2.registry:<module>:297 - Voice dependencies not installed, skipping voice user registration
+2026-11-10 02:02:09.558 | INFO     | __main__:run_worker_command:283 - Worker local-0 connecting to http://127.0.0.1:52489 with 3 slot(s)
+0/2 (trial 1/1). Running task 0, trial 1
+2026-11-10 02:02:10.674 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: airline, Task: 0, Agent: exact_kvt_mapped_agent, User: user_simulator
+1/2 (trial 1/1). Running task 1, trial 1
+2026-11-10 02:02:10.826 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: airline, Task: 1, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:02:12.684 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:02:12.685 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=airline, agent=exact_kvt_mapped_agent, user=user_simulator, task=0
+2026-11-10 02:02:12.874 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:02:12.882 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=airline, agent=exact_kvt_mapped_agent, user=user_simulator, task=1
+2026-11-10 02:02:14.067 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:02:14.084 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:14.092 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:14.369 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:02:14.370 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:14.370 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:17.128 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Hi there. Yeah, I’m contacting you about a reservation I need to cancel. I was told over the phone that a service agent could help me with it.
+2026-11-10 02:02:17.128 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:02:17.128 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Hi there. Yeah, I’m contacting you about a reservation I need to cancel. I was told over the phone that a service agent could help me with it.
+is_final_chunk: True
+2026-11-10 02:02:17.635 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, I need to cancel a reservation. The code is EHGLP3.
+2026-11-10 02:02:17.635 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:02:17.635 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, I need to cancel a reservation. The code is EHGLP3.
+is_final_chunk: True
+2026-11-10 02:02:18.421 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:02:18.421 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:02:18.437 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 1 failed (attempt 1/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 1/3 for task 1: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:02:18.462 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:02:18.462 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:02:18.473 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 0 failed (attempt 1/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 1/3 for task 0: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:02:19.444 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: airline, Task: 1, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:02:19.489 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: airline, Task: 0, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:02:21.156 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:02:21.164 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=airline, agent=exact_kvt_mapped_agent, user=user_simulator, task=1
+2026-11-10 02:02:21.777 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:02:21.784 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=airline, agent=exact_kvt_mapped_agent, user=user_simulator, task=0
+2026-11-10 02:02:23.016 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:02:23.016 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:23.027 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:23.316 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:02:23.316 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:23.316 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:25.730 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Hi there. I’m contacting you about a reservation I need to cancel. I spoke with someone on the phone earlier, and they said a service agent could help me with it.
+2026-11-10 02:02:25.731 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:02:25.733 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Hi there. I’m contacting you about a reservation I need to cancel. I spoke with someone on the phone earlier, and they said a service agent could help me with it.
+is_final_chunk: True
+2026-11-10 02:02:25.734 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, I need to cancel a reservation today. The confirmation code is EHGLP3.
+2026-11-10 02:02:25.742 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:02:25.742 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, I need to cancel a reservation today. The confirmation code is EHGLP3.
+is_final_chunk: True
+2026-11-10 02:02:26.527 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:02:26.528 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:02:26.528 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:02:26.528 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:02:26.551 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 1 failed (attempt 2/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 2/3 for task 1: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:02:26.552 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 0 failed (attempt 2/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 2/3 for task 0: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:02:27.555 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: airline, Task: 1, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:02:27.555 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: airline, Task: 0, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:02:30.726 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:02:30.734 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=airline, agent=exact_kvt_mapped_agent, user=user_simulator, task=1
+2026-11-10 02:02:30.972 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:02:30.977 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=airline, agent=exact_kvt_mapped_agent, user=user_simulator, task=0
+2026-11-10 02:02:32.257 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:02:32.265 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:32.272 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:33.002 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:02:33.002 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:33.002 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:35.391 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Hi there. Yeah, I recently spoke with someone on the phone and they said a service agent could help me cancel one of my reservations.
+2026-11-10 02:02:35.392 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:02:35.392 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Hi there. Yeah, I recently spoke with someone on the phone and they said a service agent could help me cancel one of my reservations.
+is_final_chunk: True
+2026-11-10 02:02:35.705 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to cancel reservation EHGLP3, and I need to know if I’ll get a refund.
+2026-11-10 02:02:35.705 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:02:35.705 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to cancel reservation EHGLP3, and I need to know if I’ll get a refund.
+is_final_chunk: True
+2026-11-10 02:02:36.245 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:02:36.245 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:02:36.260 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 1 failed (attempt 3/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 3/3 for task 1: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:02:36.426 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:02:36.426 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:02:36.440 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 0 failed (attempt 3/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 3/3 for task 0: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:02:37.267 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: airline, Task: 1, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:02:37.465 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: airline, Task: 0, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:02:39.778 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:02:39.786 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=airline, agent=exact_kvt_mapped_agent, user=user_simulator, task=1
+2026-11-10 02:02:39.984 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:02:39.992 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=airline, agent=exact_kvt_mapped_agent, user=user_simulator, task=0
+2026-11-10 02:02:41.219 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:02:41.219 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:41.236 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:41.961 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:02:41.961 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:41.961 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:44.232 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Hi there. I recently called support and they said a service agent could help me cancel one of my reservations.
+2026-11-10 02:02:44.232 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:02:44.232 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Hi there. I recently called support and they said a service agent could help me cancel one of my reservations.
+is_final_chunk: True
+2026-11-10 02:02:44.877 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to cancel my reservation, confirmation EHGLP3.
+2026-11-10 02:02:44.877 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:02:44.877 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to cancel my reservation, confirmation EHGLP3.
+is_final_chunk: True
+2026-11-10 02:02:44.905 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:02:44.905 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:02:44.918 | ERROR    | tau2.runner.progress:run_with_retry:101 - Task 1 failed after 4 attempts: litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Task 1 failed permanently after 4 attempts: litellm.BadRequestError: 
+OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:02:44.921 | INFO     | __main__:worker_loop:250 - Controller requeued /Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/results/smoke/mapped_sup1k_s2_tok/airline/en-airline/1/t0 (infrastructure_error result)
+1/2 (trial 1/1). Running task 1, trial 1
+2026-11-10 02:02:46.115 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: airline, Task: 1, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:02:46.680 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:02:46.680 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:02:46.692 | ERROR    | tau2.runner.progress:run_with_retry:101 - Task 0 failed after 4 attempts: litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Task 0 failed permanently after 4 attempts: litellm.BadRequestError: 
+OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:02:46.757 | INFO     | __main__:worker_loop:250 - Controller requeued /Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/results/smoke/mapped_sup1k_s2_tok/airline/en-airline/0/t0 (infrastructure_error result)
+2026-11-10 02:02:47.453 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:02:47.460 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=airline, agent=exact_kvt_mapped_agent, user=user_simulator, task=1
+0/2 (trial 1/1). Running task 0, trial 1
+2026-11-10 02:02:48.440 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: airline, Task: 0, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:02:49.693 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:02:49.693 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:49.693 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:50.623 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:02:50.623 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=airline, agent=exact_kvt_mapped_agent, user=user_simulator, task=0
+2026-11-10 02:02:51.592 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:02:51.592 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:51.592 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:52.252 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Hi there, yeah, I’m contacting you about a reservation. I spoke with someone on the phone earlier, and they said a service agent could help me cancel it.
+2026-11-10 02:02:52.254 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:02:52.254 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Hi there, yeah, I’m contacting you about a reservation. I spoke with someone on the phone earlier, and they said a service agent could help me cancel it.
+is_final_chunk: True
+2026-11-10 02:02:52.979 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:02:52.979 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:02:52.995 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 1 failed (attempt 1/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 1/3 for task 1: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:02:53.751 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, I need to cancel a reservation. The confirmation code is EHGLP3.
+2026-11-10 02:02:53.752 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:02:53.752 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, I need to cancel a reservation. The confirmation code is EHGLP3.
+is_final_chunk: True
+2026-11-10 02:02:54.005 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: airline, Task: 1, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:02:55.553 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:02:55.553 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:02:55.564 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 0 failed (attempt 1/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 1/3 for task 0: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:02:55.679 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:02:55.679 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=airline, agent=exact_kvt_mapped_agent, user=user_simulator, task=1
+2026-11-10 02:02:56.621 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: airline, Task: 0, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:02:56.802 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:02:56.816 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:56.824 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:58.043 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:02:58.043 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=airline, agent=exact_kvt_mapped_agent, user=user_simulator, task=0
+2026-11-10 02:02:59.121 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:02:59.121 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:59.121 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:02:59.518 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Hi there. I’m trying to cancel a reservation. I spoke with someone on the phone earlier, and they said a service agent here could help me with it.
+2026-11-10 02:02:59.518 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:02:59.519 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Hi there. I’m trying to cancel a reservation. I spoke with someone on the phone earlier, and they said a service agent here could help me with it.
+is_final_chunk: True
+2026-11-10 02:03:00.161 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:00.161 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:03:00.175 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 1 failed (attempt 2/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 2/3 for task 1: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:03:01.157 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, I need to cancel a reservation. The confirmation code is EHGLP3.
+2026-11-10 02:03:01.157 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:03:01.157 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, I need to cancel a reservation. The confirmation code is EHGLP3.
+is_final_chunk: True
+2026-11-10 02:03:01.184 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: airline, Task: 1, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:03:02.670 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:03:02.675 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=airline, agent=exact_kvt_mapped_agent, user=user_simulator, task=1
+2026-11-10 02:03:02.683 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:02.683 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:03:02.694 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 0 failed (attempt 2/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 2/3 for task 0: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:03:03.701 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: airline, Task: 0, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:03:03.938 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:03:03.938 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:03.938 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:05.117 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:03:05.117 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=airline, agent=exact_kvt_mapped_agent, user=user_simulator, task=0
+2026-11-10 02:03:06.185 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:03:06.185 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:06.185 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:06.600 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Hi there. Yeah, I recently spoke with someone on the phone and they said a service agent could help me cancel one of my reservations.
+2026-11-10 02:03:06.600 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:03:06.600 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Hi there. Yeah, I recently spoke with someone on the phone and they said a service agent could help me cancel one of my reservations.
+is_final_chunk: True
+2026-11-10 02:03:07.221 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:07.221 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:03:07.233 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 1 failed (attempt 3/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 3/3 for task 1: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:03:07.861 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so here's the problem. I need to cancel my reservation, confirmation EHGLP3. I want to make sure I’m getting a refund before I cancel it.
+2026-11-10 02:03:07.863 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:03:07.863 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so here's the problem. I need to cancel my reservation, confirmation EHGLP3. I want to make sure I’m getting a refund before I cancel it.
+is_final_chunk: True
+2026-11-10 02:03:08.242 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: airline, Task: 1, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:03:09.643 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:09.643 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:03:09.654 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 0 failed (attempt 3/4): litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Retry 3/3 for task 0: litellm.BadRequestError: OpenAIException - temperature=0
+is unsupported by the exact local sampler
+2026-11-10 02:03:09.832 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:03:09.832 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=airline, agent=exact_kvt_mapped_agent, user=user_simulator, task=1
+2026-11-10 02:03:10.699 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: airline, Task: 0, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 02:03:11.264 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:03:11.264 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:11.264 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:12.364 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-10 02:03:12.365 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=airline, agent=exact_kvt_mapped_agent, user=user_simulator, task=0
+2026-11-10 02:03:13.017 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-10 02:03:13.017 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:13.017 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-10 02:03:13.768 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Hi there, yeah, I’m contacting you about a reservation. I spoke with someone on the phone earlier and they said a service agent could help me cancel it.
+2026-11-10 02:03:13.768 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:03:13.768 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Hi there, yeah, I’m contacting you about a reservation. I spoke with someone on the phone earlier and they said a service agent could help me cancel it.
+is_final_chunk: True
+2026-11-10 02:03:14.356 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:14.357 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:03:14.371 | ERROR    | tau2.runner.progress:run_with_retry:101 - Task 1 failed after 4 attempts: litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Task 1 failed permanently after 4 attempts: litellm.BadRequestError: 
+OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:15.122 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Yeah, hi, so I need to cancel a reservation. The confirmation is EHGLP3.
+2026-11-10 02:03:15.124 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-10 02:03:15.124 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Yeah, hi, so I need to cancel a reservation. The confirmation is EHGLP3.
+is_final_chunk: True
+2026-11-10 02:03:15.761 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:15.761 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-10 02:03:15.774 | ERROR    | tau2.runner.progress:run_with_retry:101 - Task 0 failed after 4 attempts: litellm.BadRequestError: OpenAIException - temperature=0 is unsupported by the exact local sampler
+  Task 0 failed permanently after 4 attempts: litellm.BadRequestError: 
+OpenAIException - temperature=0 is unsupported by the exact local sampler
+2026-11-10 02:03:15.779 | INFO     | __main__:worker_loop:265 - Controller reports done; worker exiting

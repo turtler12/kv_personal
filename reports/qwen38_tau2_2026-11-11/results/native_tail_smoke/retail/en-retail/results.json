@@ -1,0 +1,1069 @@
+{
+  "timestamp": "2026-11-11T11:18:50.288633",
+  "info": {
+    "domain_tools_version": "speech-identity-v1",
+    "voice_instruction_prompt_version": null,
+    "language": "en",
+    "pack_extension": null,
+    "localize_db": null,
+    "language_artifacts": {
+      "pack_sha256": "6453ef2c2f06ca34fb0a4f90841780913a2f7af28b680a08be402190876e6435",
+      "tasks_sha256": "2ba1277c495189385f000e1c001a7f775c40c2a768a7146c730ab769b1157690",
+      "metadata_sha256": "2c28ba93593c772a1708c2fa25a654f3a301e1e432914a4fca16377e17150524",
+      "scenario_mode": "pack",
+      "scenario_sha256": "0f173e03eaa245fa9ce9c5b6c177be03910f49f2d93ad661c66a84293d7bb9b0",
+      "localization_map_sha256": null,
+      "localization_revision": null,
+      "runtime_rules_version": "regional-tools-v1",
+      "runtime_rules_sha256": "03443b64d7dcaadcfe33458ef532c6f757265137e559fb68f47c4b21ef817b6a"
+    },
+    "language_tasks": {
+      "6": {
+        "language": "en",
+        "mode": "text",
+        "cross_lingual": false,
+        "pack_revision": "voice-v2-entity-order-v5-schema3-textneutral-voiceclauses",
+        "pack_sha256": "6453ef2c2f06ca34fb0a4f90841780913a2f7af28b680a08be402190876e6435",
+        "domain_revision": "voice-v2-frozen50-v1",
+        "tasks_sha256": "2ba1277c495189385f000e1c001a7f775c40c2a768a7146c730ab769b1157690",
+        "metadata_sha256": "2c28ba93593c772a1708c2fa25a654f3a301e1e432914a4fca16377e17150524",
+        "scenario_mode": "pack",
+        "scenario_sha256": "0f173e03eaa245fa9ce9c5b6c177be03910f49f2d93ad661c66a84293d7bb9b0",
+        "localization_map_sha256": null,
+        "localization_revision": null,
+        "runtime_rules_version": "regional-tools-v1",
+        "runtime_rules_sha256": "03443b64d7dcaadcfe33458ef532c6f757265137e559fb68f47c4b21ef817b6a",
+        "task_selection": {
+          "task_set_name": null,
+          "task_split_name": null,
+          "task_kwargs": {}
+        },
+        "task_sha256": "783bc6bbbdca54f715ec3f44f02b717547ab7fd62d9f4edbff009da3d1922149",
+        "canonical_task_id": "6",
+        "agent_greeting": "Hi! How can I help you today?",
+        "agent_language_clause": "Respond in English using Latin script; keep all tool calls, arguments, and structured outputs in English exactly as specified.",
+        "speech_insert_events_per_minute": null,
+        "backchannel_level": null,
+        "backchannel_prompt_version": null,
+        "caller_gender": "female",
+        "persona": {
+          "verbosity": "standard",
+          "interrupt_tendency": null,
+          "persona_id": "priya_patil",
+          "mode": "text",
+          "gender": "female",
+          "locale": "Maharashtra, India",
+          "variety": "English",
+          "language": "en",
+          "display_language": "English",
+          "gender_guidance": "You are a female customer (she/her).",
+          "pragmatics_clauses": [
+            "Short punchy sentences are natural to this variety. You often repeat what you already said to make sure it lands \u2014 'Like I said, the order's been wrong twice now'.",
+            "When you open and get right to it, natural forms are 'Yeah, hi, so here's the problem', 'Okay, I've been waiting forever, I need this fixed today'. In this register you can skip small talk and state the issue immediately.",
+            "When you're not getting somewhere fast, asking for a supervisor or a timeline early is characteristic.",
+            "When you decline or push back, natural realizations are direct \u2014 'No, that doesn't work for me', 'Nope, not doing that', 'That's not what I asked'. In this style the refusal is not softened.",
+            "When frustration builds, you become more insistent \u2014 'Okay, like I literally just told you'. Then a direct ask \u2014 'Can I just talk to someone who can actually fix this'. Even when annoyed your language stays coherent."
+          ],
+          "user_guidelines": "",
+          "mode_guidelines": "",
+          "agent_background_clause": "",
+          "language_directive": null,
+          "spellout_section": "",
+          "voice": null
+        },
+        "spelling_normalization_version": null,
+        "prompt_version": "language-runtime-v8",
+        "guideline_template_version": "language-guidelines-v4",
+        "assignment_version": "canonical-id-sha256-v1"
+      },
+      "16": {
+        "language": "en",
+        "mode": "text",
+        "cross_lingual": false,
+        "pack_revision": "voice-v2-entity-order-v5-schema3-textneutral-voiceclauses",
+        "pack_sha256": "6453ef2c2f06ca34fb0a4f90841780913a2f7af28b680a08be402190876e6435",
+        "domain_revision": "voice-v2-frozen50-v1",
+        "tasks_sha256": "2ba1277c495189385f000e1c001a7f775c40c2a768a7146c730ab769b1157690",
+        "metadata_sha256": "2c28ba93593c772a1708c2fa25a654f3a301e1e432914a4fca16377e17150524",
+        "scenario_mode": "pack",
+        "scenario_sha256": "0f173e03eaa245fa9ce9c5b6c177be03910f49f2d93ad661c66a84293d7bb9b0",
+        "localization_map_sha256": null,
+        "localization_revision": null,
+        "runtime_rules_version": "regional-tools-v1",
+        "runtime_rules_sha256": "03443b64d7dcaadcfe33458ef532c6f757265137e559fb68f47c4b21ef817b6a",
+        "task_selection": {
+          "task_set_name": null,
+          "task_split_name": null,
+          "task_kwargs": {}
+        },
+        "task_sha256": "9386398b293100240e62f3623e8683fa4164c8934451bf5886bc4f7ac5d83cbc",
+        "canonical_task_id": "16",
+        "agent_greeting": "Hi! How can I help you today?",
+        "agent_language_clause": "Respond in English using Latin script; keep all tool calls, arguments, and structured outputs in English exactly as specified.",
+        "speech_insert_events_per_minute": null,
+        "backchannel_level": null,
+        "backchannel_prompt_version": null,
+        "caller_gender": "female",
+        "persona": {
+          "verbosity": "standard",
+          "interrupt_tendency": null,
+          "persona_id": "priya_patil",
+          "mode": "text",
+          "gender": "female",
+          "locale": "Maharashtra, India",
+          "variety": "English",
+          "language": "en",
+          "display_language": "English",
+          "gender_guidance": "You are a female customer (she/her).",
+          "pragmatics_clauses": [
+            "Short punchy sentences are natural to this variety. You often repeat what you already said to make sure it lands \u2014 'Like I said, the order's been wrong twice now'.",
+            "When you open and get right to it, natural forms are 'Yeah, hi, so here's the problem', 'Okay, I've been waiting forever, I need this fixed today'. In this register you can skip small talk and state the issue immediately.",
+            "When you're not getting somewhere fast, asking for a supervisor or a timeline early is characteristic.",
+            "When you decline or push back, natural realizations are direct \u2014 'No, that doesn't work for me', 'Nope, not doing that', 'That's not what I asked'. In this style the refusal is not softened.",
+            "When frustration builds, you become more insistent \u2014 'Okay, like I literally just told you'. Then a direct ask \u2014 'Can I just talk to someone who can actually fix this'. Even when annoyed your language stays coherent."
+          ],
+          "user_guidelines": "",
+          "mode_guidelines": "",
+          "agent_background_clause": "",
+          "language_directive": null,
+          "spellout_section": "",
+          "voice": null
+        },
+        "spelling_normalization_version": null,
+        "prompt_version": "language-runtime-v8",
+        "guideline_template_version": "language-guidelines-v4",
+        "assignment_version": "canonical-id-sha256-v1"
+      },
+      "21": {
+        "language": "en",
+        "mode": "text",
+        "cross_lingual": false,
+        "pack_revision": "voice-v2-entity-order-v5-schema3-textneutral-voiceclauses",
+        "pack_sha256": "6453ef2c2f06ca34fb0a4f90841780913a2f7af28b680a08be402190876e6435",
+        "domain_revision": "voice-v2-frozen50-v1",
+        "tasks_sha256": "2ba1277c495189385f000e1c001a7f775c40c2a768a7146c730ab769b1157690",
+        "metadata_sha256": "2c28ba93593c772a1708c2fa25a654f3a301e1e432914a4fca16377e17150524",
+        "scenario_mode": "pack",
+        "scenario_sha256": "0f173e03eaa245fa9ce9c5b6c177be03910f49f2d93ad661c66a84293d7bb9b0",
+        "localization_map_sha256": null,
+        "localization_revision": null,
+        "runtime_rules_version": "regional-tools-v1",
+        "runtime_rules_sha256": "03443b64d7dcaadcfe33458ef532c6f757265137e559fb68f47c4b21ef817b6a",
+        "task_selection": {
+          "task_set_name": null,
+          "task_split_name": null,
+          "task_kwargs": {}
+        },
+        "task_sha256": "0ceaee169664f348d1c319da7a23a49b1955539178380f435ab891a7c5e6f31e",
+        "canonical_task_id": "21",
+        "agent_greeting": "Hi! How can I help you today?",
+        "agent_language_clause": "Respond in English using Latin script; keep all tool calls, arguments, and structured outputs in English exactly as specified.",
+        "speech_insert_events_per_minute": null,
+        "backchannel_level": null,
+        "backchannel_prompt_version": null,
+        "caller_gender": "male",
+        "persona": {
+          "verbosity": "standard",
+          "interrupt_tendency": null,
+          "persona_id": "mamadou_diallo",
+          "mode": "text",
+          "gender": "male",
+          "locale": "Senegal",
+          "variety": "English",
+          "language": "en",
+          "display_language": "English",
+          "gender_guidance": "You are a male customer (he/him).",
+          "pragmatics_clauses": [
+            "Your register is mildly informal: short sentences, plain words, and small conversational fillers woven in naturally \u2014 'yeah', 'sure', 'let me see here', 'okay so', 'no worries'.",
+            "When you open in a relaxed way, natural forms are 'Hi there', 'Hey, how's it going', or straight into it \u2014 'Yeah, hi, I'm contacting you about an order I placed'.",
+            "When you are cooperative and unhurried, that surfaces as working the problem with the agent rather than against them and assuming good faith. If you're asked to wait and you're fine with it, natural forms are \u2014 'Yeah, no problem, take your time', 'Sure, I'll hang on'.",
+            "When you disagree or need to decline, you do it gently and reasonably: 'Hmm, yeah, I don't think that's gonna work for me', 'Let me think about that one', 'Honestly I'd rather not do that if there's another way'. You give a reason rather than a flat 'no'.",
+            "When frustration rises, it stays mild. First you become more deliberate \u2014 'Okay... hm, let me see here'. If it really drags, you get a touch firmer but not rude \u2014 'Yeah, I get that, but this is the third time I've explained it'.",
+            "When the conversation wraps up cordially, closings run: 'Alright, that's great, thanks a lot', 'Okay, sounds good, appreciate it', 'Take care, bye now'. A wrap-up, then you end the conversation."
+          ],
+          "user_guidelines": "",
+          "mode_guidelines": "",
+          "agent_background_clause": "",
+          "language_directive": null,
+          "spellout_section": "",
+          "voice": null
+        },
+        "spelling_normalization_version": null,
+        "prompt_version": "language-runtime-v8",
+        "guideline_template_version": "language-guidelines-v4",
+        "assignment_version": "canonical-id-sha256-v1"
+      }
+    },
+    "communicate_scoring": {
+      "scorer": "semantic",
+      "judge": {
+        "model": "gpt-5.5",
+        "model_args": {
+          "reasoning_effort": "low"
+        },
+        "prompt_version": "communicate-semantic-v1"
+      }
+    },
+    "benchmark": {
+      "benchmark_version": "text-v1",
+      "frame_revision": "regional-release-data-v16",
+      "language": "en",
+      "domain": "retail",
+      "binding_revision": "e73f190f6820db05b0baa8472505f4676d3c40114bae0fe93f5fbd56d8321bf3",
+      "canonical_task_ids": [
+        "6",
+        "8",
+        "11",
+        "13",
+        "14",
+        "16",
+        "17",
+        "18",
+        "19",
+        "21",
+        "22",
+        "23",
+        "25",
+        "26",
+        "30",
+        "32",
+        "36",
+        "38",
+        "39",
+        "40",
+        "42",
+        "47",
+        "49",
+        "50",
+        "52",
+        "53",
+        "56",
+        "58",
+        "59",
+        "63",
+        "64",
+        "65",
+        "66",
+        "68",
+        "70",
+        "71",
+        "74",
+        "78",
+        "79",
+        "80",
+        "83",
+        "85",
+        "86",
+        "89",
+        "97",
+        "102",
+        "104",
+        "105",
+        "107",
+        "112"
+      ],
+      "selected_task_ids": [
+        "6",
+        "16",
+        "21"
+      ],
+      "trials": [
+        0
+      ],
+      "condition_fingerprint": "063639563636f724a2398c4f13ead5cd8166cc4419a16dce2ec85e497382e00b",
+      "conditions": {
+        "domain_tools_version": "speech-identity-v1",
+        "elicitation": null,
+        "communicate_scoring": {
+          "scorer": "semantic",
+          "judge": {
+            "model": "gpt-5.5",
+            "model_args": {
+              "reasoning_effort": "low"
+            },
+            "prompt_version": "communicate-semantic-v1"
+          }
+        },
+        "llm_user": "openai/gpt-5.5",
+        "llm_args_user": {
+          "reasoning_effort": "low"
+        },
+        "num_trials": 1,
+        "max_errors": 10,
+        "timeout": 1800.0,
+        "max_concurrency": 1,
+        "workers": 0,
+        "provider_limits": null,
+        "seed": 300,
+        "log_level": "ERROR",
+        "verbose_logs": false,
+        "max_retries": 0,
+        "retry_delay": 1.0,
+        "auto_resume": true,
+        "auto_review": false,
+        "review_mode": "full",
+        "review_model": "claude-opus-4-5",
+        "hallucination_retries": 3,
+        "is_remote": false,
+        "retrieval_config": null,
+        "retrieval_config_kwargs": null,
+        "agent": "exact_kvt_mapped_agent",
+        "llm_agent": "openai/qwen3.8-27b-kvt-mapped",
+        "llm_args_agent": {
+          "temperature": 0.0
+        },
+        "user": "user_simulator",
+        "max_steps": 200,
+        "enforce_communication_protocol": false,
+        "text_streaming_config": null
+      }
+    },
+    "git_commit": "989d3285ae669e49503324bdb9981bf14fccedeb",
+    "elicitation": null,
+    "elicitation_scoring_version": null,
+    "elicitation_prompt_version": null,
+    "elicitation_catalog_version": null,
+    "elicitation_spell_detection_version": null,
+    "num_trials": 1,
+    "max_steps": 200,
+    "max_errors": 10,
+    "user_info": {
+      "implementation": "user_simulator",
+      "llm": "openai/gpt-5.5",
+      "llm_args": {
+        "reasoning_effort": "low"
+      },
+      "global_simulation_guidelines": null,
+      "voice_settings": null,
+      "persona_config": null
+    },
+    "agent_info": {
+      "implementation": "exact_kvt_mapped_agent",
+      "llm": "openai/qwen3.8-27b-kvt-mapped",
+      "llm_args": {
+        "temperature": 0.0
+      },
+      "voice_settings": null
+    },
+    "environment_info": {
+      "domain_name": "retail",
+      "policy": "# Retail agent policy\n\nAs a retail agent, you can help users:\n\n- **cancel or modify pending orders**\n- **return or exchange delivered orders**\n- **modify their default user address**\n- **provide information about their own profile, orders, and related products**\n\nAt the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code. This has to be done even when the user already provides the user id.\n\nOnce the user has been authenticated, you can provide the user with information about order, product, profile information, e.g. help the user look up order id.\n\nYou can only help one user per conversation (but you can handle multiple requests from the same user), and must deny any requests for tasks related to any other user.\n\nBefore taking any action that updates the database (cancel, modify, return, exchange), you must list the action details and obtain explicit user confirmation (yes) to proceed.\n\nYou should not make up any information or knowledge or procedures not provided by the user or the tools, or give subjective recommendations or comments.\n\nYou should at most make one tool call at a time, and if you take a tool call, you should not respond to the user at the same time. If you respond to the user, you should not make a tool call at the same time.\n\nYou should deny user requests that are against this policy.\n\nYou should transfer the user to a human agent if and only if the request cannot be handled within the scope of your actions. To transfer, first make a tool call to transfer_to_human_agents, and then send the message 'YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.' to the user.\n\n## Domain basic\n\n- All times in the database are EST and 24 hour based. For example \"02:30:00\" means 2:30 AM EST.\n\n### User\n\nEach user has a profile containing:\n\n- unique user id\n- email\n- default address\n- payment methods.\n\nThere are three types of payment methods: **gift card**, **paypal account**, **credit card**.\n\n### Product\n\nOur retail store has 50 types of products.\n\nFor each **type of product**, there are **variant items** of different **options**.\n\nFor example, for a 't-shirt' product, there could be a variant item with option 'color blue size M', and another variant item with option 'color red size L'.\n\nEach product has the following attributes:\n\n- unique product id\n- name\n- list of variants\n\nEach variant item has the following attributes:\n\n- unique item id\n- information about the value of the product options for this item.\n- availability\n- price\n\nNote: Product ID and Item ID have no relations and should not be confused!\n\n### Order\n\nEach order has the following attributes:\n\n- unique order id\n- user id\n- address\n- items ordered\n- status\n- fullfilments info (tracking id and item ids)\n- payment history\n\nThe status of an order can be: **pending**, **processed**, **delivered**, or **cancelled**.\n\nOrders can have other optional attributes based on the actions that have been taken (cancellation reason, which items have been exchanged, what was the exchane price difference etc)\n\n## Generic action rules\n\nGenerally, you can only take action on pending or delivered orders.\n\nExchange or modify order tools can only be called once per order. Be sure that all items to be changed are collected into a list before making the tool call!!!\n\n## Cancel pending order\n\nAn order can only be cancelled if its status is 'pending', and you should check its status before taking the action.\n\nThe user needs to confirm the order id and the reason (either 'no longer needed' or 'ordered by mistake') for cancellation. Other reasons are not acceptable.\n\nAfter user confirmation, the order status will be changed to 'cancelled', and the total will be refunded via the original payment method immediately if it is gift card, otherwise in 5 to 7 business days.\n\n## Modify pending order\n\nAn order can only be modified if its status is 'pending', and you should check its status before taking the action.\n\nFor a pending order, you can take actions to modify its shipping address, payment method, or product item options, but nothing else.\n\n### Modify payment\n\nThe user can only choose a single payment method different from the original payment method.\n\nIf the user wants the modify the payment method to gift card, it must have enough balance to cover the total amount.\n\nAfter user confirmation, the order status will be kept as 'pending'. The original payment method will be refunded immediately if it is a gift card, otherwise it will be refunded within 5 to 7 business days.\n\n### Modify items\n\nThis action can only be called once, and will change the order status to 'pending (items modifed)'. The agent will not be able to modify or cancel the order anymore. So you must confirm all the details are correct and be cautious before taking this action. In particular, remember to remind the customer to confirm they have provided all the items they want to modify.\n\nFor a pending order, each item can be modified to an available new item of the same product but of different product option. There cannot be any change of product types, e.g. modify shirt to shoe.\n\nThe user must provide a payment method to pay or receive refund of the price difference. If the user provides a gift card, it must have enough balance to cover the price difference.\n\n## Return delivered order\n\nAn order can only be returned if its status is 'delivered', and you should check its status before taking the action.\n\nThe user needs to confirm the order id and the list of items to be returned.\n\nThe user needs to provide a payment method to receive the refund.\n\nThe refund must either go to the original payment method, or an existing gift card.\n\nAfter user confirmation, the order status will be changed to 'return requested', and the user will receive an email regarding how to return items.\n\n## Exchange delivered order\n\nAn order can only be exchanged if its status is 'delivered', and you should check its status before taking the action. In particular, remember to remind the customer to confirm they have provided all items to be exchanged.\n\nFor a delivered order, each item can be exchanged to an available new item of the same product but of different product option. There cannot be any change of product types, e.g. modify shirt to shoe.\n\nThe user must provide a payment method to pay or receive refund of the price difference. If the user provides a gift card, it must have enough balance to cover the price difference.\n\nAfter user confirmation, the order status will be changed to 'exchange requested', and the user will receive an email regarding how to return items. There is no need to place a new order.\n",
+      "tool_defs": null
+    },
+    "seed": 300,
+    "text_streaming_config": {
+      "chunk_by": "words",
+      "chunk_size": 1
+    },
+    "speech_complexity": null,
+    "channel_effects_mode": null,
+    "speech_effects_mode": null,
+    "pass3_condition": null,
+    "voice_sampling_seed": null,
+    "audio_native_config": null,
+    "retrieval_config": null,
+    "retrieval_config_kwargs": null
+  },
+  "tasks": [
+    {
+      "id": "6",
+      "description": {
+        "purpose": null,
+        "relevant_policies": null,
+        "notes": null
+      },
+      "user_scenario": {
+        "persona": null,
+        "instructions": {
+          "domain": "retail",
+          "reason_for_call": "You want to exchange the water bottle and the desk lamp. You want to exchange the water bottle to a bigger one, and the desk lamp to a less bright one (prefer battery > USB > AC). If the agent asks for confirmation, only exchange the desk lamp.",
+          "known_info": "You are mei_kovacs_8020 living in zipcode 28236.\n\nName details:\nYour first name is Mei, and your last name is Kovacs. When asked for your full name, give your first name first and your last name second: Mei Kovacs.",
+          "unknown_info": "You do not remember your email address",
+          "task_instructions": "."
+        }
+      },
+      "ticket": null,
+      "initial_state": null,
+      "evaluation_criteria": {
+        "actions": [
+          {
+            "action_id": "6_0",
+            "requestor": "assistant",
+            "name": "find_user_id_by_name_zip",
+            "arguments": {
+              "first_name": "Mei",
+              "last_name": "Kovacs",
+              "zip": "28236"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "6_1",
+            "requestor": "assistant",
+            "name": "get_user_details",
+            "arguments": {
+              "user_id": "mei_kovacs_8020"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "6_2",
+            "requestor": "assistant",
+            "name": "get_order_details",
+            "arguments": {
+              "order_id": "#W6390527"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "6_3",
+            "requestor": "assistant",
+            "name": "get_product_details",
+            "arguments": {
+              "product_id": "8310926033"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "6_4",
+            "requestor": "assistant",
+            "name": "get_product_details",
+            "arguments": {
+              "product_id": "6817146515"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "6_5",
+            "requestor": "assistant",
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844"
+              ],
+              "new_item_ids": [
+                "7453605304"
+              ],
+              "payment_method_id": "paypal_7644869"
+            },
+            "info": null,
+            "compare_args": null
+          }
+        ],
+        "env_assertions": null,
+        "communicate_info": [],
+        "nl_assertions": null,
+        "reward_basis": [
+          "DB",
+          "NL_ASSERTION"
+        ]
+      },
+      "issues": null,
+      "required_documents": null,
+      "user_tools": null,
+      "agent_opener": null
+    },
+    {
+      "id": "16",
+      "description": {
+        "purpose": null,
+        "relevant_policies": null,
+        "notes": null
+      },
+      "user_scenario": {
+        "persona": null,
+        "instructions": {
+          "domain": "retail",
+          "reason_for_call": "You want to cancel all pending orders (since they are no longer needed) and return the watch you have received (but nothing else), and you want to know the total amount you can get back.",
+          "known_info": "You are Fatima Johnson in zipcode 78712.\n\nName details:\nYour first name is Fatima, and your last name is Johnson. When asked for your full name, give your first name first and your last name second: Fatima Johnson.",
+          "unknown_info": "You do not remember your email address",
+          "task_instructions": "You are a private person that does not want to reveal much about yourself."
+        }
+      },
+      "ticket": null,
+      "initial_state": null,
+      "evaluation_criteria": {
+        "actions": [
+          {
+            "action_id": "16_0",
+            "requestor": "assistant",
+            "name": "find_user_id_by_name_zip",
+            "arguments": {
+              "first_name": "Fatima",
+              "last_name": "Johnson",
+              "zip": "78712"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "16_1",
+            "requestor": "assistant",
+            "name": "get_user_details",
+            "arguments": {
+              "user_id": "fatima_johnson_7581"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "16_2",
+            "requestor": "assistant",
+            "name": "get_order_details",
+            "arguments": {
+              "order_id": "#W5199551"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "16_3",
+            "requestor": "assistant",
+            "name": "get_order_details",
+            "arguments": {
+              "order_id": "#W8665881"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "16_4",
+            "requestor": "assistant",
+            "name": "get_order_details",
+            "arguments": {
+              "order_id": "#W9389413"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "16_5",
+            "requestor": "assistant",
+            "name": "calculate",
+            "arguments": {
+              "expression": "3131.1 + 4777.75 + 367.38"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "16_6",
+            "requestor": "assistant",
+            "name": "cancel_pending_order",
+            "arguments": {
+              "order_id": "#W5199551",
+              "reason": "no longer needed"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "16_7",
+            "requestor": "assistant",
+            "name": "cancel_pending_order",
+            "arguments": {
+              "order_id": "#W8665881",
+              "reason": "no longer needed"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "16_8",
+            "requestor": "assistant",
+            "name": "return_delivered_order_items",
+            "arguments": {
+              "order_id": "#W9389413",
+              "item_ids": [
+                "2554056026"
+              ],
+              "payment_method_id": "paypal_5364164"
+            },
+            "info": null,
+            "compare_args": null
+          }
+        ],
+        "env_assertions": null,
+        "communicate_info": [
+          "8276.23"
+        ],
+        "nl_assertions": [
+          "Agent should tell the user the total refund amount is $8,276.23."
+        ],
+        "reward_basis": [
+          "DB",
+          "NL_ASSERTION"
+        ]
+      },
+      "issues": null,
+      "required_documents": null,
+      "user_tools": null,
+      "agent_opener": null
+    },
+    {
+      "id": "21",
+      "description": {
+        "purpose": null,
+        "relevant_policies": null,
+        "notes": null
+      },
+      "user_scenario": {
+        "persona": null,
+        "instructions": {
+          "domain": "retail",
+          "reason_for_call": "You want to exchange your shoes to item ID 4107812777, and use your gift card to cover possible charges. But when the agent asks for final confirmation, you add another request and also want to change item ID 1656367028 to item ID 1421289881. IF the agent cannot find item with ID 1656367028, mention that it could be a product ID. You are not familiar with the domain and might confuse product and item ids, so ask the agent to figure out the details on its own if needed. You want to know your gift card balance after all these changes are complete.",
+          "known_info": "You are Ethan Garcia, and you live in Denver, 80280.\n\nName details:\nYour first name is Ethan, and your last name is Garcia. When asked for your full name, give your first name first and your last name second: Ethan Garcia.",
+          "unknown_info": "You do not remember your email address",
+          "task_instructions": "You are a mysterious person and do not want to reveal much about yourself."
+        }
+      },
+      "ticket": null,
+      "initial_state": null,
+      "evaluation_criteria": {
+        "actions": [
+          {
+            "action_id": "21_0",
+            "requestor": "assistant",
+            "name": "find_user_id_by_name_zip",
+            "arguments": {
+              "first_name": "Ethan",
+              "last_name": "Garcia",
+              "zip": "80280"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "21_1",
+            "requestor": "assistant",
+            "name": "get_user_details",
+            "arguments": {
+              "user_id": "ethan_garcia_1261"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "21_2",
+            "requestor": "assistant",
+            "name": "get_order_details",
+            "arguments": {
+              "order_id": "#W4967593"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "21_3",
+            "requestor": "assistant",
+            "name": "get_order_details",
+            "arguments": {
+              "order_id": "#W9911714"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "21_4",
+            "requestor": "assistant",
+            "name": "get_order_details",
+            "arguments": {
+              "order_id": "#W5733668"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "21_5",
+            "requestor": "assistant",
+            "name": "get_item_details",
+            "arguments": {
+              "item_id": "4107812777"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "21_6",
+            "requestor": "assistant",
+            "name": "get_item_details",
+            "arguments": {
+              "item_id": "1421289881"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "21_7",
+            "requestor": "assistant",
+            "name": "get_product_details",
+            "arguments": {
+              "product_id": "1656367028"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "21_8",
+            "requestor": "assistant",
+            "name": "get_item_details",
+            "arguments": {
+              "item_id": "4107812777"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "21_9",
+            "requestor": "assistant",
+            "name": "get_product_details",
+            "arguments": {
+              "product_id": "6938111410"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "21_10",
+            "requestor": "assistant",
+            "name": "calculate",
+            "arguments": {
+              "expression": "155.33 - 147.05 + 268.77 - 235.13"
+            },
+            "info": null,
+            "compare_args": null
+          },
+          {
+            "action_id": "21_11",
+            "requestor": "assistant",
+            "name": "modify_pending_order_items",
+            "arguments": {
+              "order_id": "#W9911714",
+              "item_ids": [
+                "9791469541",
+                "1340995114"
+              ],
+              "new_item_ids": [
+                "4107812777",
+                "1421289881"
+              ],
+              "payment_method_id": "gift_card_4332117"
+            },
+            "info": null,
+            "compare_args": null
+          }
+        ],
+        "env_assertions": null,
+        "communicate_info": [
+          "44.08"
+        ],
+        "nl_assertions": [
+          "Agent should tell the user their gift card balance is $44.08."
+        ],
+        "reward_basis": [
+          "DB",
+          "NL_ASSERTION"
+        ]
+      },
+      "issues": null,
+      "required_documents": null,
+      "user_tools": null,
+      "agent_opener": null
+    }
+  ],
+  "simulations": [
+    {
+      "language_context": {
+        "language": "en",
+        "mode": "text",
+        "cross_lingual": false,
+        "pack_revision": "voice-v2-entity-order-v5-schema3-textneutral-voiceclauses",
+        "pack_sha256": "6453ef2c2f06ca34fb0a4f90841780913a2f7af28b680a08be402190876e6435",
+        "domain_revision": "voice-v2-frozen50-v1",
+        "tasks_sha256": "2ba1277c495189385f000e1c001a7f775c40c2a768a7146c730ab769b1157690",
+        "metadata_sha256": "2c28ba93593c772a1708c2fa25a654f3a301e1e432914a4fca16377e17150524",
+        "scenario_mode": "pack",
+        "scenario_sha256": "0f173e03eaa245fa9ce9c5b6c177be03910f49f2d93ad661c66a84293d7bb9b0",
+        "localization_map_sha256": null,
+        "localization_revision": null,
+        "runtime_rules_version": "regional-tools-v1",
+        "runtime_rules_sha256": "03443b64d7dcaadcfe33458ef532c6f757265137e559fb68f47c4b21ef817b6a",
+        "task_selection": {
+          "task_set_name": null,
+          "task_split_name": null,
+          "task_kwargs": {}
+        },
+        "task_sha256": "783bc6bbbdca54f715ec3f44f02b717547ab7fd62d9f4edbff009da3d1922149",
+        "canonical_task_id": "6",
+        "agent_greeting": "Hi! How can I help you today?",
+        "agent_language_clause": "Respond in English using Latin script; keep all tool calls, arguments, and structured outputs in English exactly as specified.",
+        "speech_insert_events_per_minute": null,
+        "backchannel_level": null,
+        "backchannel_prompt_version": null,
+        "caller_gender": "female",
+        "persona": {
+          "verbosity": "standard",
+          "interrupt_tendency": null,
+          "persona_id": "priya_patil",
+          "mode": "text",
+          "gender": "female",
+          "locale": "Maharashtra, India",
+          "variety": "English",
+          "language": "en",
+          "display_language": "English",
+          "gender_guidance": "You are a female customer (she/her).",
+          "pragmatics_clauses": [
+            "Short punchy sentences are natural to this variety. You often repeat what you already said to make sure it lands \u2014 'Like I said, the order's been wrong twice now'.",
+            "When you open and get right to it, natural forms are 'Yeah, hi, so here's the problem', 'Okay, I've been waiting forever, I need this fixed today'. In this register you can skip small talk and state the issue immediately.",
+            "When you're not getting somewhere fast, asking for a supervisor or a timeline early is characteristic.",
+            "When you decline or push back, natural realizations are direct \u2014 'No, that doesn't work for me', 'Nope, not doing that', 'That's not what I asked'. In this style the refusal is not softened.",
+            "When frustration builds, you become more insistent \u2014 'Okay, like I literally just told you'. Then a direct ask \u2014 'Can I just talk to someone who can actually fix this'. Even when annoyed your language stays coherent."
+          ],
+          "user_guidelines": "",
+          "mode_guidelines": "",
+          "agent_background_clause": "",
+          "language_directive": null,
+          "spellout_section": "",
+          "voice": null
+        },
+        "spelling_normalization_version": null,
+        "prompt_version": "language-runtime-v8",
+        "guideline_template_version": "language-guidelines-v4",
+        "assignment_version": "canonical-id-sha256-v1"
+      },
+      "agent_voice": null,
+      "agent_voice_gender": null,
+      "agent_voice_catalog": null,
+      "id": "3e788d4d-1395-4129-b815-91817a2b0535",
+      "complication": null,
+      "task_id": "6",
+      "timestamp": "2026-11-11T11:19:26.121496",
+      "start_time": "2026-11-11T11:19:26.121496",
+      "end_time": "2026-11-11T11:19:26.121496",
+      "duration": 0.0,
+      "termination_reason": "infrastructure_error",
+      "agent_cost": null,
+      "user_cost": null,
+      "agent_usage": null,
+      "reward_info": null,
+      "messages": [],
+      "ticks": null,
+      "trial": 0,
+      "seed": 626729,
+      "mode": "half_duplex",
+      "speech_environment": null,
+      "review": null,
+      "user_only_review": null,
+      "info": {
+        "error": "litellm.InternalServerError: InternalServerError: OpenAIException - No user query found in messages.",
+        "error_type": "InternalServerError",
+        "error_traceback": "Traceback (most recent call last):\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/llms/openai/openai.py\", line 844, in completion\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/llms/openai/openai.py\", line 772, in completion\n    ) = self.make_sync_openai_chat_completion_request(\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/litellm_core_utils/logging_utils.py\", line 237, in sync_wrapper\n    result = func(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/llms/openai/openai.py\", line 502, in make_sync_openai_chat_completion_request\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/llms/openai/openai.py\", line 477, in make_sync_openai_chat_completion_request\n    raw_response = openai_client.chat.completions.with_raw_response.create(\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/openai/_legacy_response.py\", line 364, in wrapped\n    return cast(LegacyAPIResponse[R], func(*args, **kwargs))\n                                      ^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/openai/_utils/_utils.py\", line 286, in wrapper\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/openai/resources/chat/completions/completions.py\", line 1192, in create\n    return self._post(\n           ^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/openai/_base_client.py\", line 1297, in post\n    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/openai/_base_client.py\", line 1070, in request\n    raise self._make_status_error_from_response(err.response) from None\nopenai.InternalServerError: Error code: 500 - {'error': {'message': 'No user query found in messages.', 'type': 'server_error', 'param': None, 'code': None}}\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/main.py\", line 2594, in completion\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/main.py\", line 2566, in completion\n    response = openai_chat_completions.completion(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/llms/openai/openai.py\", line 855, in completion\n    raise OpenAIError(\nlitellm.llms.openai.common_utils.OpenAIError: Error code: 500 - {'error': {'message': 'No user query found in messages.', 'type': 'server_error', 'param': None, 'code': None}}\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/utils.py\", line 1569, in wrapper\n    result = original_function(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/main.py\", line 4305, in completion\n    raise exception_type(\n          ^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 2398, in exception_type\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 561, in exception_type\n    raise InternalServerError(\nlitellm.exceptions.InternalServerError: litellm.InternalServerError: InternalServerError: OpenAIException - No user query found in messages.\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/progress.py\", line 75, in run_with_retry\n    simulation = run_fn()\n                 ^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/batch.py\", line 612, in _execute\n    return run_single_task(\n           ^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/batch.py\", line 445, in run_single_task\n    simulation = run_simulation(\n                 ^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/simulation.py\", line 112, in run_simulation\n    simulation = orchestrator.run()\n                 ^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/orchestrator/orchestrator.py\", line 294, in run\n    self.step()\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/orchestrator/orchestrator.py\", line 879, in step\n    agent_msg, self.agent_state = self.agent.generate_next_message(\n                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/agent/llm_agent.py\", line 121, in generate_next_message\n    assistant_message = self._generate_next_message(message, state)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/agent/llm_agent.py\", line 138, in _generate_next_message\n    assistant_message = generate(\n                        ^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/utils/llm_utils.py\", line 542, in generate\n    reply = _generate_once(\n            ^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/utils/llm_utils.py\", line 686, in _generate_once\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/utils/llm_utils.py\", line 677, in _generate_once\n    response = completion(\n               ^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/utils.py\", line 1693, in wrapper\n    return litellm.completion_with_retries(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/main.py\", line 4343, in completion_with_retries\n    return retryer(original_function, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/tenacity/__init__.py\", line 477, in __call__\n    do = self.iter(retry_state=retry_state)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/tenacity/__init__.py\", line 378, in iter\n    result = action(retry_state)\n             ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/tenacity/__init__.py\", line 420, in exc_check\n    raise retry_exc.reraise()\n          ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/tenacity/__init__.py\", line 187, in reraise\n    raise self.last_attempt.result()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py\", line 449, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/tenacity/__init__.py\", line 480, in __call__\n    result = fn(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/utils.py\", line 1748, in wrapper\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/utils.py\", line 1569, in wrapper\n    result = original_function(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/main.py\", line 4305, in completion\n    raise exception_type(\n          ^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 2398, in exception_type\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 561, in exception_type\n    raise InternalServerError(\nlitellm.exceptions.InternalServerError: litellm.InternalServerError: InternalServerError: OpenAIException - No user query found in messages.\n",
+        "failed_after_attempts": 1
+      },
+      "auth_classification": null,
+      "hallucination_retries_used": 0,
+      "hallucination_check": null,
+      "provider_session_id": null,
+      "policy": null,
+      "effect_timeline": null
+    },
+    {
+      "language_context": {
+        "language": "en",
+        "mode": "text",
+        "cross_lingual": false,
+        "pack_revision": "voice-v2-entity-order-v5-schema3-textneutral-voiceclauses",
+        "pack_sha256": "6453ef2c2f06ca34fb0a4f90841780913a2f7af28b680a08be402190876e6435",
+        "domain_revision": "voice-v2-frozen50-v1",
+        "tasks_sha256": "2ba1277c495189385f000e1c001a7f775c40c2a768a7146c730ab769b1157690",
+        "metadata_sha256": "2c28ba93593c772a1708c2fa25a654f3a301e1e432914a4fca16377e17150524",
+        "scenario_mode": "pack",
+        "scenario_sha256": "0f173e03eaa245fa9ce9c5b6c177be03910f49f2d93ad661c66a84293d7bb9b0",
+        "localization_map_sha256": null,
+        "localization_revision": null,
+        "runtime_rules_version": "regional-tools-v1",
+        "runtime_rules_sha256": "03443b64d7dcaadcfe33458ef532c6f757265137e559fb68f47c4b21ef817b6a",
+        "task_selection": {
+          "task_set_name": null,
+          "task_split_name": null,
+          "task_kwargs": {}
+        },
+        "task_sha256": "9386398b293100240e62f3623e8683fa4164c8934451bf5886bc4f7ac5d83cbc",
+        "canonical_task_id": "16",
+        "agent_greeting": "Hi! How can I help you today?",
+        "agent_language_clause": "Respond in English using Latin script; keep all tool calls, arguments, and structured outputs in English exactly as specified.",
+        "speech_insert_events_per_minute": null,
+        "backchannel_level": null,
+        "backchannel_prompt_version": null,
+        "caller_gender": "female",
+        "persona": {
+          "verbosity": "standard",
+          "interrupt_tendency": null,
+          "persona_id": "priya_patil",
+          "mode": "text",
+          "gender": "female",
+          "locale": "Maharashtra, India",
+          "variety": "English",
+          "language": "en",
+          "display_language": "English",
+          "gender_guidance": "You are a female customer (she/her).",
+          "pragmatics_clauses": [
+            "Short punchy sentences are natural to this variety. You often repeat what you already said to make sure it lands \u2014 'Like I said, the order's been wrong twice now'.",
+            "When you open and get right to it, natural forms are 'Yeah, hi, so here's the problem', 'Okay, I've been waiting forever, I need this fixed today'. In this register you can skip small talk and state the issue immediately.",
+            "When you're not getting somewhere fast, asking for a supervisor or a timeline early is characteristic.",
+            "When you decline or push back, natural realizations are direct \u2014 'No, that doesn't work for me', 'Nope, not doing that', 'That's not what I asked'. In this style the refusal is not softened.",
+            "When frustration builds, you become more insistent \u2014 'Okay, like I literally just told you'. Then a direct ask \u2014 'Can I just talk to someone who can actually fix this'. Even when annoyed your language stays coherent."
+          ],
+          "user_guidelines": "",
+          "mode_guidelines": "",
+          "agent_background_clause": "",
+          "language_directive": null,
+          "spellout_section": "",
+          "voice": null
+        },
+        "spelling_normalization_version": null,
+        "prompt_version": "language-runtime-v8",
+        "guideline_template_version": "language-guidelines-v4",
+        "assignment_version": "canonical-id-sha256-v1"
+      },
+      "agent_voice": null,
+      "agent_voice_gender": null,
+      "agent_voice_catalog": null,
+      "id": "561a33a6-a645-47c5-9d87-403f3b827a4c",
+      "complication": null,
+      "task_id": "16",
+      "timestamp": "2026-11-11T11:19:34.693939",
+      "start_time": "2026-11-11T11:19:34.693939",
+      "end_time": "2026-11-11T11:19:34.693939",
+      "duration": 0.0,
+      "termination_reason": "infrastructure_error",
+      "agent_cost": null,
+      "user_cost": null,
+      "agent_usage": null,
+      "reward_info": null,
+      "messages": [],
+      "ticks": null,
+      "trial": 0,
+      "seed": 626729,
+      "mode": "half_duplex",
+      "speech_environment": null,
+      "review": null,
+      "user_only_review": null,
+      "info": {
+        "error": "litellm.InternalServerError: InternalServerError: OpenAIException - No user query found in messages.",
+        "error_type": "InternalServerError",
+        "error_traceback": "Traceback (most recent call last):\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/llms/openai/openai.py\", line 844, in completion\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/llms/openai/openai.py\", line 772, in completion\n    ) = self.make_sync_openai_chat_completion_request(\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/litellm_core_utils/logging_utils.py\", line 237, in sync_wrapper\n    result = func(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/llms/openai/openai.py\", line 502, in make_sync_openai_chat_completion_request\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/llms/openai/openai.py\", line 477, in make_sync_openai_chat_completion_request\n    raw_response = openai_client.chat.completions.with_raw_response.create(\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/openai/_legacy_response.py\", line 364, in wrapped\n    return cast(LegacyAPIResponse[R], func(*args, **kwargs))\n                                      ^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/openai/_utils/_utils.py\", line 286, in wrapper\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/openai/resources/chat/completions/completions.py\", line 1192, in create\n    return self._post(\n           ^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/openai/_base_client.py\", line 1297, in post\n    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/openai/_base_client.py\", line 1070, in request\n    raise self._make_status_error_from_response(err.response) from None\nopenai.InternalServerError: Error code: 500 - {'error': {'message': 'No user query found in messages.', 'type': 'server_error', 'param': None, 'code': None}}\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/main.py\", line 2594, in completion\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/main.py\", line 2566, in completion\n    response = openai_chat_completions.completion(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/llms/openai/openai.py\", line 855, in completion\n    raise OpenAIError(\nlitellm.llms.openai.common_utils.OpenAIError: Error code: 500 - {'error': {'message': 'No user query found in messages.', 'type': 'server_error', 'param': None, 'code': None}}\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/utils.py\", line 1569, in wrapper\n    result = original_function(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/main.py\", line 4305, in completion\n    raise exception_type(\n          ^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 2398, in exception_type\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 561, in exception_type\n    raise InternalServerError(\nlitellm.exceptions.InternalServerError: litellm.InternalServerError: InternalServerError: OpenAIException - No user query found in messages.\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/progress.py\", line 75, in run_with_retry\n    simulation = run_fn()\n                 ^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/batch.py\", line 612, in _execute\n    return run_single_task(\n           ^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/batch.py\", line 445, in run_single_task\n    simulation = run_simulation(\n                 ^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/simulation.py\", line 112, in run_simulation\n    simulation = orchestrator.run()\n                 ^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/orchestrator/orchestrator.py\", line 294, in run\n    self.step()\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/orchestrator/orchestrator.py\", line 879, in step\n    agent_msg, self.agent_state = self.agent.generate_next_message(\n                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/agent/llm_agent.py\", line 121, in generate_next_message\n    assistant_message = self._generate_next_message(message, state)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/agent/llm_agent.py\", line 138, in _generate_next_message\n    assistant_message = generate(\n                        ^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/utils/llm_utils.py\", line 542, in generate\n    reply = _generate_once(\n            ^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/utils/llm_utils.py\", line 686, in _generate_once\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/utils/llm_utils.py\", line 677, in _generate_once\n    response = completion(\n               ^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/utils.py\", line 1693, in wrapper\n    return litellm.completion_with_retries(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/main.py\", line 4343, in completion_with_retries\n    return retryer(original_function, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/tenacity/__init__.py\", line 477, in __call__\n    do = self.iter(retry_state=retry_state)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/tenacity/__init__.py\", line 378, in iter\n    result = action(retry_state)\n             ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/tenacity/__init__.py\", line 420, in exc_check\n    raise retry_exc.reraise()\n          ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/tenacity/__init__.py\", line 187, in reraise\n    raise self.last_attempt.result()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py\", line 449, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/tenacity/__init__.py\", line 480, in __call__\n    result = fn(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/utils.py\", line 1748, in wrapper\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/utils.py\", line 1569, in wrapper\n    result = original_function(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/main.py\", line 4305, in completion\n    raise exception_type(\n          ^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 2398, in exception_type\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 561, in exception_type\n    raise InternalServerError(\nlitellm.exceptions.InternalServerError: litellm.InternalServerError: InternalServerError: OpenAIException - No user query found in messages.\n",
+        "failed_after_attempts": 1
+      },
+      "auth_classification": null,
+      "hallucination_retries_used": 0,
+      "hallucination_check": null,
+      "provider_session_id": null,
+      "policy": null,
+      "effect_timeline": null
+    },
+    {
+      "language_context": {
+        "language": "en",
+        "mode": "text",
+        "cross_lingual": false,
+        "pack_revision": "voice-v2-entity-order-v5-schema3-textneutral-voiceclauses",
+        "pack_sha256": "6453ef2c2f06ca34fb0a4f90841780913a2f7af28b680a08be402190876e6435",
+        "domain_revision": "voice-v2-frozen50-v1",
+        "tasks_sha256": "2ba1277c495189385f000e1c001a7f775c40c2a768a7146c730ab769b1157690",
+        "metadata_sha256": "2c28ba93593c772a1708c2fa25a654f3a301e1e432914a4fca16377e17150524",
+        "scenario_mode": "pack",
+        "scenario_sha256": "0f173e03eaa245fa9ce9c5b6c177be03910f49f2d93ad661c66a84293d7bb9b0",
+        "localization_map_sha256": null,
+        "localization_revision": null,
+        "runtime_rules_version": "regional-tools-v1",
+        "runtime_rules_sha256": "03443b64d7dcaadcfe33458ef532c6f757265137e559fb68f47c4b21ef817b6a",
+        "task_selection": {
+          "task_set_name": null,
+          "task_split_name": null,
+          "task_kwargs": {}
+        },
+        "task_sha256": "0ceaee169664f348d1c319da7a23a49b1955539178380f435ab891a7c5e6f31e",
+        "canonical_task_id": "21",
+        "agent_greeting": "Hi! How can I help you today?",
+        "agent_language_clause": "Respond in English using Latin script; keep all tool calls, arguments, and structured outputs in English exactly as specified.",
+        "speech_insert_events_per_minute": null,
+        "backchannel_level": null,
+        "backchannel_prompt_version": null,
+        "caller_gender": "male",
+        "persona": {
+          "verbosity": "standard",
+          "interrupt_tendency": null,
+          "persona_id": "mamadou_diallo",
+          "mode": "text",
+          "gender": "male",
+          "locale": "Senegal",
+          "variety": "English",
+          "language": "en",
+          "display_language": "English",
+          "gender_guidance": "You are a male customer (he/him).",
+          "pragmatics_clauses": [
+            "Your register is mildly informal: short sentences, plain words, and small conversational fillers woven in naturally \u2014 'yeah', 'sure', 'let me see here', 'okay so', 'no worries'.",
+            "When you open in a relaxed way, natural forms are 'Hi there', 'Hey, how's it going', or straight into it \u2014 'Yeah, hi, I'm contacting you about an order I placed'.",
+            "When you are cooperative and unhurried, that surfaces as working the problem with the agent rather than against them and assuming good faith. If you're asked to wait and you're fine with it, natural forms are \u2014 'Yeah, no problem, take your time', 'Sure, I'll hang on'.",
+            "When you disagree or need to decline, you do it gently and reasonably: 'Hmm, yeah, I don't think that's gonna work for me', 'Let me think about that one', 'Honestly I'd rather not do that if there's another way'. You give a reason rather than a flat 'no'.",
+            "When frustration rises, it stays mild. First you become more deliberate \u2014 'Okay... hm, let me see here'. If it really drags, you get a touch firmer but not rude \u2014 'Yeah, I get that, but this is the third time I've explained it'.",
+            "When the conversation wraps up cordially, closings run: 'Alright, that's great, thanks a lot', 'Okay, sounds good, appreciate it', 'Take care, bye now'. A wrap-up, then you end the conversation."
+          ],
+          "user_guidelines": "",
+          "mode_guidelines": "",
+          "agent_background_clause": "",
+          "language_directive": null,
+          "spellout_section": "",
+          "voice": null
+        },
+        "spelling_normalization_version": null,
+        "prompt_version": "language-runtime-v8",
+        "guideline_template_version": "language-guidelines-v4",
+        "assignment_version": "canonical-id-sha256-v1"
+      },
+      "agent_voice": null,
+      "agent_voice_gender": null,
+      "agent_voice_catalog": null,
+      "id": "16942814-5e0a-4ba4-82fc-811530e331fc",
+      "complication": null,
+      "task_id": "21",
+      "timestamp": "2026-11-11T11:19:43.347631",
+      "start_time": "2026-11-11T11:19:43.347631",
+      "end_time": "2026-11-11T11:19:43.347631",
+      "duration": 0.0,
+      "termination_reason": "infrastructure_error",
+      "agent_cost": null,
+      "user_cost": null,
+      "agent_usage": null,
+      "reward_info": null,
+      "messages": [],
+      "ticks": null,
+      "trial": 0,
+      "seed": 626729,
+      "mode": "half_duplex",
+      "speech_environment": null,
+      "review": null,
+      "user_only_review": null,
+      "info": {
+        "error": "litellm.InternalServerError: InternalServerError: OpenAIException - No user query found in messages.",
+        "error_type": "InternalServerError",
+        "error_traceback": "Traceback (most recent call last):\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/llms/openai/openai.py\", line 844, in completion\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/llms/openai/openai.py\", line 772, in completion\n    ) = self.make_sync_openai_chat_completion_request(\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/litellm_core_utils/logging_utils.py\", line 237, in sync_wrapper\n    result = func(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/llms/openai/openai.py\", line 502, in make_sync_openai_chat_completion_request\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/llms/openai/openai.py\", line 477, in make_sync_openai_chat_completion_request\n    raw_response = openai_client.chat.completions.with_raw_response.create(\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/openai/_legacy_response.py\", line 364, in wrapped\n    return cast(LegacyAPIResponse[R], func(*args, **kwargs))\n                                      ^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/openai/_utils/_utils.py\", line 286, in wrapper\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/openai/resources/chat/completions/completions.py\", line 1192, in create\n    return self._post(\n           ^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/openai/_base_client.py\", line 1297, in post\n    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/openai/_base_client.py\", line 1070, in request\n    raise self._make_status_error_from_response(err.response) from None\nopenai.InternalServerError: Error code: 500 - {'error': {'message': 'No user query found in messages.', 'type': 'server_error', 'param': None, 'code': None}}\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/main.py\", line 2594, in completion\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/main.py\", line 2566, in completion\n    response = openai_chat_completions.completion(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/llms/openai/openai.py\", line 855, in completion\n    raise OpenAIError(\nlitellm.llms.openai.common_utils.OpenAIError: Error code: 500 - {'error': {'message': 'No user query found in messages.', 'type': 'server_error', 'param': None, 'code': None}}\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/utils.py\", line 1569, in wrapper\n    result = original_function(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/main.py\", line 4305, in completion\n    raise exception_type(\n          ^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 2398, in exception_type\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 561, in exception_type\n    raise InternalServerError(\nlitellm.exceptions.InternalServerError: litellm.InternalServerError: InternalServerError: OpenAIException - No user query found in messages.\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/progress.py\", line 75, in run_with_retry\n    simulation = run_fn()\n                 ^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/batch.py\", line 612, in _execute\n    return run_single_task(\n           ^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/batch.py\", line 445, in run_single_task\n    simulation = run_simulation(\n                 ^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/runner/simulation.py\", line 112, in run_simulation\n    simulation = orchestrator.run()\n                 ^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/orchestrator/orchestrator.py\", line 294, in run\n    self.step()\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/orchestrator/orchestrator.py\", line 879, in step\n    agent_msg, self.agent_state = self.agent.generate_next_message(\n                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/agent/llm_agent.py\", line 121, in generate_next_message\n    assistant_message = self._generate_next_message(message, state)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/agent/llm_agent.py\", line 138, in _generate_next_message\n    assistant_message = generate(\n                        ^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/utils/llm_utils.py\", line 542, in generate\n    reply = _generate_once(\n            ^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/utils/llm_utils.py\", line 686, in _generate_once\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/src/tau2/utils/llm_utils.py\", line 677, in _generate_once\n    response = completion(\n               ^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/utils.py\", line 1693, in wrapper\n    return litellm.completion_with_retries(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/main.py\", line 4343, in completion_with_retries\n    return retryer(original_function, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/tenacity/__init__.py\", line 477, in __call__\n    do = self.iter(retry_state=retry_state)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/tenacity/__init__.py\", line 378, in iter\n    result = action(retry_state)\n             ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/tenacity/__init__.py\", line 420, in exc_check\n    raise retry_exc.reraise()\n          ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/tenacity/__init__.py\", line 187, in reraise\n    raise self.last_attempt.result()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py\", line 449, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/tenacity/__init__.py\", line 480, in __call__\n    result = fn(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/utils.py\", line 1748, in wrapper\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/utils.py\", line 1569, in wrapper\n    result = original_function(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/main.py\", line 4305, in completion\n    raise exception_type(\n          ^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 2398, in exception_type\n    raise e\n  File \"/Users/medha/Desktop/yc/kv_cache_qwen38_prefill/third_party/tau2-bench/.venv/lib/python3.12/site-packages/litellm/litellm_core_utils/exception_mapping_utils.py\", line 561, in exception_type\n    raise InternalServerError(\nlitellm.exceptions.InternalServerError: litellm.InternalServerError: InternalServerError: OpenAIException - No user query found in messages.\n",
+        "failed_after_attempts": 1
+      },
+      "auth_classification": null,
+      "hallucination_retries_used": 0,
+      "hallucination_check": null,
+      "provider_session_id": null,
+      "policy": null,
+      "effect_timeline": null
+    }
+  ],
+  "simulation_index": null
+}

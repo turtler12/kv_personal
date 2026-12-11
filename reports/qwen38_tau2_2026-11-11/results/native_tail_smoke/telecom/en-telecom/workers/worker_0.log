@@ -1,0 +1,37 @@
+2026-11-11 11:19:55.128 | DEBUG    | tau2.registry:<module>:297 - Voice dependencies not installed, skipping voice user registration
+2026-11-11 11:19:55.176 | INFO     | __main__:run_worker_command:283 - Worker local-0 connecting to http://127.0.0.1:50578 with 1 slot(s)
+0/1 (trial 1/1). Running task 
+[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None], trial 1
+2026-11-11 11:19:55.765 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None], Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-11 11:19:57.186 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-11 11:19:57.186 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=telecom, agent=exact_kvt_mapped_agent, user=user_simulator, task=[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None]
+2026-11-11 11:19:58.419 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 0. Sending message from Role.AGENT to Role.USER
+2026-11-11 11:19:58.419 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 0.
+From role: Role.AGENT
+To role: Role.USER
+Message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-11 11:19:58.419 | DEBUG    | tau2.user.user_simulator:_generate_next_message:181 - User responds to message: AssistantMessage
+content: Hi! How can I help you today?
+is_final_chunk: True
+2026-11-11 11:20:00.932 | DEBUG    | tau2.user.user_simulator:_generate_next_message:203 - Response: Hi there. My mobile data isn’t working right — it either stops working or gets really slow. I don’t have Wi-Fi available, so I need to get the mobile internet working properly, ideally excellent speed.
+2026-11-11 11:20:00.932 | DEBUG    | tau2.orchestrator.orchestrator:step:850 - Step 1. Sending message from Role.USER to Role.AGENT
+2026-11-11 11:20:00.933 | DEBUG    | tau2.orchestrator.orchestrator:step:853 - Step 1.
+From role: Role.USER
+To role: Role.AGENT
+Message: UserMessage
+content: Hi there. My mobile data isn’t working right — it either stops working or gets really slow. I don’t have Wi-Fi available, so I need to get the mobile internet working properly, ideally excellent speed.
+is_final_chunk: True
+2026-11-11 11:20:05.435 | ERROR    | tau2.utils.llm_utils:_generate_once:685 - litellm.InternalServerError: InternalServerError: OpenAIException - No user query found in messages.
+2026-11-11 11:20:05.435 | WARNING  | tau2.orchestrator.orchestrator:run:301 - Simulation loop exited with an exception — running emergency cleanup
+2026-11-11 11:20:05.454 | ERROR    | tau2.runner.progress:run_with_retry:101 - Task [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None] failed after 1 attempts: litellm.InternalServerError: InternalServerError: OpenAIException - No user query found in messages.
+  Task [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None] failed 
+permanently after 1 attempts: litellm.InternalServerError: InternalServerError: 
+OpenAIException - No user query found in messages.
+2026-11-11 11:20:05.457 | INFO     | __main__:worker_loop:250 - Controller requeued /Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-11/results/native_tail_smoke/telecom/en-telecom/[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None]/t0 (infrastructure_error result)
+0/1 (trial 1/1). Running task 
+[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None], trial 1
+2026-11-11 11:20:06.343 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: telecom, Task: [mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None], Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-11 11:20:08.226 | INFO     | tau2.orchestrator.orchestrator:_validate_mode_compatibility:494 - Orchestrator initialized in HALF_DUPLEX mode (turn-based) with agent=ExactKvtMappedAgent, user=UserSimulator
+2026-11-11 11:20:08.226 | DEBUG    | tau2.runner.build:build_text_orchestrator:657 - Built text orchestrator: domain=telecom, agent=exact_kvt_mapped_agent, user=user_simulator, task=[mobile_data_issue]airplane_mode_on|data_mode_off[PERSONA:None]

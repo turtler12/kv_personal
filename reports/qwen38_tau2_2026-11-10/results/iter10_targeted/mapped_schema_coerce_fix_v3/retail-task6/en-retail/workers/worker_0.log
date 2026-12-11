@@ -1,0 +1,40 @@
+2026-11-10 15:32:21.230 | DEBUG    | tau2.registry:<module>:297 - Voice dependencies not installed, skipping voice user registration
+2026-11-10 15:32:21.274 | INFO     | __main__:run_worker_command:283 - Worker local-0 connecting to http://127.0.0.1:52900 with 1 slot(s)
+0/1 (trial 1/1). Running task 6, trial 1
+2026-11-10 15:32:21.556 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 6, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 15:32:21.897 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 6 failed (attempt 1/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 1/3 for task 6: Agent 'exact_kvt_mapped_agent' has no factory 
+registered. Register a factory with registry.register_agent_factory().
+2026-11-10 15:32:22.902 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 6, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 15:32:23.370 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 6 failed (attempt 2/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 2/3 for task 6: Agent 'exact_kvt_mapped_agent' has no factory 
+registered. Register a factory with registry.register_agent_factory().
+2026-11-10 15:32:24.380 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 6, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 15:32:24.757 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 6 failed (attempt 3/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 3/3 for task 6: Agent 'exact_kvt_mapped_agent' has no factory 
+registered. Register a factory with registry.register_agent_factory().
+2026-11-10 15:32:25.765 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 6, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 15:32:26.137 | ERROR    | tau2.runner.progress:run_with_retry:101 - Task 6 failed after 4 attempts: Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Task 6 failed permanently after 4 attempts: Agent 'exact_kvt_mapped_agent' has
+no factory registered. Register a factory with 
+registry.register_agent_factory().
+2026-11-10 15:32:26.139 | INFO     | __main__:worker_loop:250 - Controller requeued /Users/medha/Desktop/yc/kv_cache_qwen38_prefill/reports/qwen38_tau2_2026-11-10/results/iter10_targeted/mapped_schema_coerce_fix_v3/retail-task6/en-retail/6/t0 (infrastructure_error result)
+0/1 (trial 1/1). Running task 6, trial 1
+2026-11-10 15:32:26.393 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 6, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 15:32:26.729 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 6 failed (attempt 1/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 1/3 for task 6: Agent 'exact_kvt_mapped_agent' has no factory 
+registered. Register a factory with registry.register_agent_factory().
+2026-11-10 15:32:27.735 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 6, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 15:32:28.217 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 6 failed (attempt 2/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 2/3 for task 6: Agent 'exact_kvt_mapped_agent' has no factory 
+registered. Register a factory with registry.register_agent_factory().
+2026-11-10 15:32:29.220 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 6, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 15:32:29.587 | WARNING  | tau2.runner.progress:run_with_retry:97 - Task 6 failed (attempt 3/4): Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Retry 3/3 for task 6: Agent 'exact_kvt_mapped_agent' has no factory 
+registered. Register a factory with registry.register_agent_factory().
+2026-11-10 15:32:30.597 | INFO     | tau2.runner.batch:run_single_task:409 - STARTING SIMULATION: Domain: retail, Task: 6, Agent: exact_kvt_mapped_agent, User: user_simulator
+2026-11-10 15:32:30.975 | ERROR    | tau2.runner.progress:run_with_retry:101 - Task 6 failed after 4 attempts: Agent 'exact_kvt_mapped_agent' has no factory registered. Register a factory with registry.register_agent_factory().
+  Task 6 failed permanently after 4 attempts: Agent 'exact_kvt_mapped_agent' has
+no factory registered. Register a factory with 
+registry.register_agent_factory().
+2026-11-10 15:32:30.980 | INFO     | __main__:worker_loop:265 - Controller reports done; worker exiting
