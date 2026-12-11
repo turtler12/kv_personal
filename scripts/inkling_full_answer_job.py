@@ -67,7 +67,7 @@ def commands(args, manifest):
                     "--batch", str(args.teacher_batch)],
         "donor": [str(args.vllm_python), "-m", DONOR, "serve", "--role", "mini", "--model", str(args.mini),
                   "--revision", manifest["models"]["mini"]["revision"], "--tp", "8", "--max-model-len", "32768",
-                  "--kv-bytes", str(args.donor_kv_bytes), "--batch-tokens", "2048", "--gpu-memory-utilization", "0.9",
+                  "--kv-bytes", str(args.donor_kv_bytes), "--batch-tokens", "8192", "--gpu-memory-utilization", "0.9",
                   "--port", str(args.mini_port), "--directory", str(args.directory),
                   "--engine-config", str(args.engine_config)],
         "features": [str(args.vllm_python), "-m", PREPARE, "features", *common, "--directory", str(args.directory),
