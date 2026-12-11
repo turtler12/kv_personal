@@ -13,3 +13,5 @@ The distribution report is at [docs/inkling/figures/cache-distributions.html](ht
 [restored-refs.tsv](restored-refs.tsv) maps the 81 branch tips and 55 tags to their original IDs and the corresponding IDs in the browsable repository. The `recovery/qwen38-worktree` branch includes the 505 benchmark files from the separate prefill checkout. Three additional delivery snapshots preserve material recovered from ZIP files, including the 2.435 GB mapper weight on `recovery/qwen-customer-delivery-20261108`.
 
 To restore the original IDs and file bytes, use the release’s `restore.py` in a new empty directory, as described in the release README. GitHub-hosted issues, discussions, pull-request state, and repository settings are separate from the recovered Git history.
+
+[large-files.tsv](large-files.tsv) lists each full-sized file stored as an archival pointer in the browsable history, its byte count, and one historical path. In the exact restored checkout, use `git cat-file blob ORIGINAL_GIT_BLOB > output-file` to extract any listed version directly. A normal GitHub clone can also read the smaller project files directly from their branches and tags.
