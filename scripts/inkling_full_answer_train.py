@@ -16,6 +16,7 @@ from pathlib import Path
 import torch
 
 from kvt_vllm.inkling_full_answer_mapper import FullAnswerMapper
+from kvt_vllm.inkling_full_answer_parity import native_cache_parity
 from kvt_vllm.inkling_full_answer_receiver import forward_kl, load_receiver
 from kvt_vllm.inkling_transfer import atomic_write, digest, file_digest
 from scripts.inkling_ridge_fit import output_lock
@@ -188,7 +189,8 @@ def run(args, *, receiver=None):
         else:
             state = dict(run_spec=run_spec, step=0, best_step=0, best_kl=math.inf, stale=0, validation=[])
         first = load_example(args.manifest.parent, train[0])
-        parity = receiver.parity_canary(first["original_prefix_ids"][:96], first["suffix_ids"][:8])
+        parity = native_cache_parity(receiver, first["original_prefix_ids"][:96], first["suffix_ids"][:8],
+                                     report_path=args.output / "native-parity.json")
         atomic_write(args.output / "native-parity.json", parity)
         check = gradient_check(mapper, receiver, first)
         atomic_write(args.output / "gradient-check.json", dict(run_spec_sha256=digest(run_spec), **check))

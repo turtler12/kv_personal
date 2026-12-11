@@ -169,7 +169,8 @@ def canary_complete(root, spec):
     prior, status, complete, parity, gradient = [json.loads(path.read_text()) for path in paths]
     if prior["inputs"] != spec["inputs"] or prior["runtime"] != spec["runtime"]:
         return False
-    if (status["status"] != "complete" or not complete.get("complete") or parity["tokens"] < 2
+    if (status["status"] != "complete" or not complete.get("complete") or parity.get("format") != "inkling-native-cache-parity-v2"
+            or parity.get("passed") is not True or parity["tokens"] < 2
             or not all(math.isfinite(parity[key]) for key in ("max_absolute_error", "kl", "argmax_agreement"))):
         return False
     norms = gradient["gradient_norms"]["b"]
@@ -186,7 +187,7 @@ def execute(args):
     plan = commands(args, manifest)
     files = [args.data, args.parent / "index.json", args.engine_config,
              *[args.repo / "scripts" / f"inkling_full_answer_{name}.py" for name in ("job", "prepare", "train")],
-             *[args.repo / "kvt_vllm" / f"inkling_full_answer_{name}.py" for name in ("mapper", "receiver", "packed")]]
+             *[args.repo / "kvt_vllm" / f"inkling_full_answer_{name}.py" for name in ("mapper", "receiver", "packed", "parity")]]
     if args.hf_source:
         files += [args.hf_source / "src" / "transformers" / name for name in (
             "cache_utils.py", "core_model_loading.py", "conversion_mapping.py",

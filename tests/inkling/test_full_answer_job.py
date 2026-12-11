@@ -184,7 +184,7 @@ def test_full_job_automatically_runs_and_reuses_canary(args, monkeypatch):
                 output = Path(command[command.index("--output") + 1])
                 output.mkdir(parents=True)
                 job.write(output / "complete.json", {"complete": True})
-                job.write(output / "native-parity.json", dict(tokens=8, max_absolute_error=0.0, kl=0.0,
+                job.write(output / "native-parity.json", dict(format="inkling-native-cache-parity-v2", passed=True, tokens=8, max_absolute_error=0.0, kl=0.0,
                                                                argmax_agreement=1.0))
                 job.write(output / "gradient-check.json", dict(full_vocabulary=True, parameters=131328,
                                                                 gradient_norms={"b": [[0.1, 0.2]] * 8}))
