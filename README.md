@@ -9,3 +9,7 @@ The regular branches are for browsing and cloning. Some historical files exceed 
 The distribution report is at [docs/inkling/figures/cache-distributions.html](https://github.com/turtler12/kv_personal/blob/recovery/inkling/docs/inkling/figures/cache-distributions.html). Its plots work from a local checkout. The token inspector additionally reads the sibling baseline input directory and, for full per-token coordinates, the separate coordinate store.
 
 [cached-remote-refs.tsv](cached-remote-refs.tsv) records the branch pointers last seen from the original GitHub server and the four configured project machines. All their referenced commit IDs are present in the local recovery history.
+
+[restored-refs.tsv](restored-refs.tsv) maps the 81 branch tips and 55 tags to their original IDs and the corresponding IDs in the browsable repository. The `recovery/qwen38-worktree` branch includes the 505 benchmark files from the separate prefill checkout. Three additional delivery snapshots preserve material recovered from ZIP files, including the 2.435 GB mapper weight on `recovery/qwen-customer-delivery-20261108`.
+
+To restore the original IDs and file bytes, use the release’s `restore.py` in a new empty directory, as described in the release README. GitHub-hosted issues, discussions, pull-request state, and repository settings are separate from the recovered Git history.
