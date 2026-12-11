@@ -259,7 +259,7 @@ def parser():
     p.add_argument("--prefill-chunk-size", type=int, default=256)
     p.add_argument("--adapter-device", default="cuda:0")
     p.add_argument("--mini-port", type=int, default=19992)
-    p.add_argument("--donor-kv-bytes", type=int, default=2 * 1024**3)
+    p.add_argument("--donor-kv-bytes", type=int, default=8 * 1024**3)
     p.add_argument("--teacher-batch", type=int, choices=(8,), default=8,
                    help="native teacher policy stays fixed across reusable canary/pilot/full receipts")
     p.add_argument("--train-batch", type=int, default=8)

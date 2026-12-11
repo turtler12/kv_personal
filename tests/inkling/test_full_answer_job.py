@@ -49,6 +49,7 @@ def test_command_contracts_and_budget_defaults(args, phase, steps, batch, every,
     plan = job.commands(args, manifest)
     donor = plan["donor"]
     assert donor[donor.index("--batch-tokens") + 1] == "8192"
+    assert int(donor[donor.index("--kv-bytes") + 1]) == 8 * 1024**3
     train = plan["train"]
     assert train[train.index("--steps") + 1] == str(steps)
     assert train[train.index("--batch") + 1] == str(batch)
