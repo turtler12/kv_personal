@@ -7,3 +7,5 @@
 The regular branches are for browsing and cloning. Some historical files exceed GitHub’s regular Git size limit. Their pointers identify the original Git blobs. The recovery release restores the original object bytes, branch and tag IDs, and local Git LFS payload. The original checkout had a shallow boundary at `b45c63bd07d937e52ede57e7c52513af003c8d15`. Its parent `cb72d84bd30c34cdc69da7dce6049ef3f1d7fae4` was absent from the available backups.
 
 The distribution report is at [docs/inkling/figures/cache-distributions.html](https://github.com/turtler12/kv_personal/blob/recovery/inkling/docs/inkling/figures/cache-distributions.html). Its plots work from a local checkout. The token inspector additionally reads the sibling baseline input directory and, for full per-token coordinates, the separate coordinate store.
+
+[cached-remote-refs.tsv](cached-remote-refs.tsv) records the branch pointers last seen from the original GitHub server and the four configured project machines. All their referenced commit IDs are present in the local recovery history.
