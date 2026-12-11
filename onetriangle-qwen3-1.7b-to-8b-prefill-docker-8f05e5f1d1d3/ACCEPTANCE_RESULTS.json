@@ -1,0 +1,48 @@
+{
+  "health_status": 200,
+  "unauthorized_status": 401,
+  "models_status": 200,
+  "model_ids": [
+    "kvt-qwen3-1.7b-to-8b"
+  ],
+  "completion": {
+    "status": 200,
+    "latency_seconds": 0.1877,
+    "content": "The capital of France is Paris.",
+    "fingerprint": "kvt-b77057a5a59c"
+  },
+  "stream": {
+    "status": 200,
+    "done": true,
+    "events": 11,
+    "latency_seconds": 0.1744
+  },
+  "long_context": {
+    "status": 200,
+    "latency_seconds": 0.5465,
+    "prompt_tokens": 13837,
+    "retrieved": true,
+    "content": "The retrieval code is AMBER-7421."
+  },
+  "malformed_status": 400,
+  "wrong_model_status": 400,
+  "over_context_status": 400,
+  "concurrent_requests": [
+    {
+      "status": 200,
+      "latency_seconds": 0.0642
+    },
+    {
+      "status": 200,
+      "latency_seconds": 0.1203
+    },
+    {
+      "status": 200,
+      "latency_seconds": 0.2513
+    },
+    {
+      "status": 200,
+      "latency_seconds": 0.3069
+    }
+  ]
+}

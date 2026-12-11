@@ -1,0 +1,50 @@
+services:
+  runtime:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: onetriangle/qwen3-1p7b-to-8b-prefill:2026-11-12
+    restart: unless-stopped
+    environment:
+      MAPPER_URL: ${MAPPER_URL:-}
+      HF_TOKEN: ${HF_TOKEN:-}
+      LOCAL_FILES_ONLY: ${LOCAL_FILES_ONLY:-0}
+      MAX_NEW_TOKENS: ${MAX_NEW_TOKENS:-1024}
+      CUDA_VISIBLE_DEVICES: "0"
+    volumes:
+      - ${MAPPER_DIR:-./models}:/models:ro
+      - mapper-cache:/cache/mapper
+      - ${HF_CACHE_DIR:-hf-cache}:/cache/huggingface
+    expose:
+      - "8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${GPU_DEVICE_ID:-0}"]
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+      start_period: 20m
+
+  api:
+    image: nginx:1.27.5-alpine
+    restart: unless-stopped
+    depends_on:
+      runtime:
+        condition: service_healthy
+    environment:
+      API_KEY: ${API_KEY:?Set API_KEY in .env}
+    volumes:
+      - ./proxy/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./proxy/40-require-api-key.sh:/docker-entrypoint.d/40-require-api-key.sh:ro
+    ports:
+      - "${API_PORT:-8000}:8080"
+
+volumes:
+  hf-cache:
+  mapper-cache:

@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "package_name": "OneTriangle-Qwen3-1p7B-to-8B-Public-Docker-2026-11-12",
+  "created_date": "2026-11-11",
+  "launch_date": "2026-11-12",
+  "runtime": {
+    "source_git_commit": "3efa8e6e561f6ac46dfb9d01f139007d8df6c4c6",
+    "snapshot_path": "kvt",
+    "snapshot_method": "git archive HEAD kvt",
+    "launch_command": "python3 -m kvt serve"
+  },
+  "pair": {
+    "source_model_id": "Qwen/Qwen3-1.7B",
+    "source_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "target_model_id": "Qwen/Qwen3-8B",
+    "target_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "api_model_id": "kvt-qwen3-1.7b-to-8b",
+    "max_context_tokens": 32768
+  },
+  "mapper": {
+    "included": false,
+    "filename": "G2n8sup1k.safetensors",
+    "mount_path": "/models/G2n8sup1k.safetensors",
+    "file_sha256": "9cb42f6e83a5804c8e33966d579ffcd41b9ad4ab82df7f1d8efc5a5179e4fab6",
+    "semantic_digest": "b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a",
+    "public_url": "https://huggingface.co/turtler12/onetriangle-qwen3-1.7b-to-8b-prefill-mapper/resolve/main/G2n8sup1k.safetensors"
+  },
+  "environment": {
+    "cuda_image": "nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04",
+    "torch": "2.9.1+cu128",
+    "transformers": "4.57.3",
+    "safetensors": "0.7.0",
+    "numpy": "2.3.5",
+    "accelerate": "1.12.0",
+    "gosu": "Ubuntu 24.04 package",
+    "nginx_image": "nginx:1.27.5-alpine"
+  },
+  "security": {
+    "public_paths": ["/health"],
+    "bearer_authenticated_prefixes": ["/v1/"],
+    "credentials_included": false,
+    "model_weights_included": false
+  },
+  "primary_files": [
+    "Dockerfile",
+    "docker-compose.yml",
+    "start.sh",
+    "stop.sh",
+    "README.md",
+    ".env.example",
+    ".gitignore",
+    ".dockerignore",
+    "CUSTOMER_GUIDE.md",
+    "QUICKSTART.md",
+    "VALIDATION_REPORT.md",
+    "ACCEPTANCE_RESULTS.json",
+    "LICENSE",
+    "NOTICE",
+    "SOURCE_GIT_COMMIT",
+    "proxy/default.conf.template",
+    "proxy/40-require-api-key.sh",
+    "scripts/runtime-entrypoint.sh",
+    "scripts/smoke_test.sh",
+    "scripts/generate_sha256s.sh",
+    "examples/curl.sh",
+    "examples/python_openai.py",
+    "SHA256SUMS"
+  ],
+  "validation_note": "Built and acceptance-tested on NVIDIA H100 80 GB. See VALIDATION_REPORT.md and ACCEPTANCE_RESULTS.json for the exact observed customer-boundary results."
+}
