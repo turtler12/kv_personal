@@ -1,0 +1,1101 @@
+{
+  "cases": {
+    "long": {
+      "alternating_order": true,
+      "equality": {
+        "all_logits_bitwise_equal": true,
+        "all_tokens_equal": true,
+        "max_abs_logit_error": 0.0,
+        "token": 785
+      },
+      "prompt_tokens": 13336,
+      "rows": [
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 94.064198
+          },
+          "candidate_minus_current_ms": 2.6938530000000043,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 91.370345
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 0
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 89.272671
+          },
+          "candidate_minus_current_ms": -7.800257000000002,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 97.072928
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 1
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 53.065625
+          },
+          "candidate_minus_current_ms": -19.520970000000005,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 72.586595
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 2
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 68.188439
+          },
+          "candidate_minus_current_ms": -34.459757999999994,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 102.648197
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 3
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 98.690823
+          },
+          "candidate_minus_current_ms": 35.927383999999996,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 62.763439
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 4
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 102.207085
+          },
+          "candidate_minus_current_ms": 11.67813000000001,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 90.528955
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 5
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 90.967797
+          },
+          "candidate_minus_current_ms": -10.10331099999999,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 101.071108
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 6
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 102.497169
+          },
+          "candidate_minus_current_ms": 8.024118000000001,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 94.473051
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 7
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 89.873835
+          },
+          "candidate_minus_current_ms": 0.3706949999999978,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 89.50314
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 8
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 110.929477
+          },
+          "candidate_minus_current_ms": 11.098667000000006,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 99.83081
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 9
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 101.360374
+          },
+          "candidate_minus_current_ms": 9.112583999999998,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 92.24779
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 10
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 102.762738
+          },
+          "candidate_minus_current_ms": 3.5445919999999944,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 99.218146
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 11
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 94.657104
+          },
+          "candidate_minus_current_ms": 1.6168460000000096,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 93.040258
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 12
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 90.31454
+          },
+          "candidate_minus_current_ms": -1.4387950000000131,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 91.753335
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 13
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 64.867163
+          },
+          "candidate_minus_current_ms": 10.499666000000005,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 54.367497
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 14
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 106.643556
+          },
+          "candidate_minus_current_ms": 2.3999310000000094,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 104.243625
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 15
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 102.617473
+          },
+          "candidate_minus_current_ms": 7.778728000000001,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 94.838745
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 16
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 92.497429
+          },
+          "candidate_minus_current_ms": -10.851617000000005,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 103.349046
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 17
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 95.176142
+          },
+          "candidate_minus_current_ms": 1.4431519999999978,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 93.73299
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 18
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 106.461575
+          },
+          "candidate_minus_current_ms": 6.802970000000002,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 99.658605
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 19
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 142.507178
+          },
+          "candidate_minus_current_ms": 51.89473100000001,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 90.612447
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 20
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 63.846398
+          },
+          "candidate_minus_current_ms": 6.375152,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 57.471246
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 21
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 100.672218
+          },
+          "candidate_minus_current_ms": 6.498346999999995,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 94.173871
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 22
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 100.983047
+          },
+          "candidate_minus_current_ms": 7.181901999999994,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 93.801145
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 23
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 104.753134
+          },
+          "candidate_minus_current_ms": 9.110219,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 95.642915
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 24
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 91.260112
+          },
+          "candidate_minus_current_ms": -7.774440999999996,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 99.034553
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 25
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 94.01467
+          },
+          "candidate_minus_current_ms": -4.071931000000006,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 98.086601
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 26
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 100.585477
+          },
+          "candidate_minus_current_ms": 5.592119999999994,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 94.993357
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 27
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 95.058777
+          },
+          "candidate_minus_current_ms": -3.6941699999999997,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 98.752947
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 28
+        },
+        {
+          "candidate_item_sync": {
+            "token": 785,
+            "wall_ms": 93.908922
+          },
+          "candidate_minus_current_ms": 8.52554400000001,
+          "current_explicit_sync": {
+            "token": 785,
+            "wall_ms": 85.383378
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 29
+        }
+      ],
+      "trials_per_arm": 30,
+      "wall": {
+        "candidate_item_sync": {
+          "count": 30,
+          "max_ms": 142.507178,
+          "mean_ms": 94.82350486666668,
+          "min_ms": 53.065625,
+          "p50_ms": 95.1174595,
+          "p95_ms": 110.929477
+        },
+        "current_explicit_sync": {
+          "count": 30,
+          "max_ms": 104.243625,
+          "mean_ms": 91.20836883333332,
+          "min_ms": 54.367497,
+          "p50_ms": 94.32346100000001,
+          "p95_ms": 103.349046
+        },
+        "paired_savings_ms": {
+          "count": 30,
+          "max_ms": 34.459757999999994,
+          "mean_ms": -3.6151360333333344,
+          "min_ms": -51.89473100000001,
+          "p50_ms": -4.568355999999994,
+          "p95_ms": 19.520970000000005
+        },
+        "percentile_savings": {
+          "p50_saved_ms": -0.7939984999999865,
+          "p50_saved_percent": -0.8417826186424462,
+          "p95_saved_ms": -7.580431000000004,
+          "p95_saved_percent": -7.334785654431686
+        }
+      },
+      "warmups": 5
+    },
+    "short": {
+      "alternating_order": true,
+      "equality": {
+        "all_logits_bitwise_equal": true,
+        "all_tokens_equal": true,
+        "max_abs_logit_error": 0.0,
+        "token": 3966
+      },
+      "prompt_tokens": 22,
+      "rows": [
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 99.834376
+          },
+          "candidate_minus_current_ms": 8.056778000000008,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 91.777598
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 0
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 102.002162
+          },
+          "candidate_minus_current_ms": -4.319028000000003,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 106.32119
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 1
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 93.424544
+          },
+          "candidate_minus_current_ms": 3.2697160000000025,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 90.154828
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 2
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 100.957426
+          },
+          "candidate_minus_current_ms": 2.9085659999999933,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 98.04886
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 3
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 91.688713
+          },
+          "candidate_minus_current_ms": -14.400374,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 106.089087
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 4
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 98.200731
+          },
+          "candidate_minus_current_ms": -1.8518029999999897,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 100.052534
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 5
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 103.105157
+          },
+          "candidate_minus_current_ms": 7.032982000000004,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 96.072175
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 6
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 95.52115
+          },
+          "candidate_minus_current_ms": 3.134399000000002,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 92.386751
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 7
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 96.399688
+          },
+          "candidate_minus_current_ms": -5.917794000000001,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 102.317482
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 8
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 98.627477
+          },
+          "candidate_minus_current_ms": -3.939824999999999,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 102.567302
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 9
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 96.883444
+          },
+          "candidate_minus_current_ms": -0.40052300000000685,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 97.283967
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 10
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 95.376629
+          },
+          "candidate_minus_current_ms": -9.284908999999999,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 104.661538
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 11
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 88.972022
+          },
+          "candidate_minus_current_ms": -3.524158,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 92.49618
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 12
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 99.629418
+          },
+          "candidate_minus_current_ms": 4.718889000000004,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 94.910529
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 13
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 101.325745
+          },
+          "candidate_minus_current_ms": 1.3955239999999947,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 99.930221
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 14
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 88.825959
+          },
+          "candidate_minus_current_ms": -3.9146180000000044,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 92.740577
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 15
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 87.1551
+          },
+          "candidate_minus_current_ms": -20.24672299999999,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 107.401823
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 16
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 81.39674
+          },
+          "candidate_minus_current_ms": 23.22959999999999,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 58.16714
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 17
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 101.039701
+          },
+          "candidate_minus_current_ms": 20.224334999999996,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 80.815366
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 18
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 99.12448
+          },
+          "candidate_minus_current_ms": 2.789026000000007,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 96.335454
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 19
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 90.47267
+          },
+          "candidate_minus_current_ms": -15.427244000000002,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 105.899914
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 20
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 95.477264
+          },
+          "candidate_minus_current_ms": 1.5483770000000021,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 93.928887
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 21
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 98.577327
+          },
+          "candidate_minus_current_ms": -1.36918,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 99.946507
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 22
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 102.300386
+          },
+          "candidate_minus_current_ms": 34.216262,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 68.084124
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 23
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 104.557641
+          },
+          "candidate_minus_current_ms": -12.290989999999994,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 116.848631
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 24
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 93.871706
+          },
+          "candidate_minus_current_ms": -7.431690000000003,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 101.303396
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 25
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 95.618578
+          },
+          "candidate_minus_current_ms": 0.011262000000002104,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 95.607316
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 26
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 99.956319
+          },
+          "candidate_minus_current_ms": 12.965972999999991,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 86.990346
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 27
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 71.832804
+          },
+          "candidate_minus_current_ms": 20.726052999999993,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 51.106751
+          },
+          "order": [
+            "current_explicit_sync",
+            "candidate_item_sync"
+          ],
+          "repetition": 28
+        },
+        {
+          "candidate_item_sync": {
+            "token": 3966,
+            "wall_ms": 92.80588
+          },
+          "candidate_minus_current_ms": -6.393455000000003,
+          "current_explicit_sync": {
+            "token": 3966,
+            "wall_ms": 99.199335
+          },
+          "order": [
+            "candidate_item_sync",
+            "current_explicit_sync"
+          ],
+          "repetition": 29
+        }
+      ],
+      "trials_per_arm": 30,
+      "wall": {
+        "candidate_item_sync": {
+          "count": 30,
+          "max_ms": 104.557641,
+          "mean_ms": 95.4987079,
+          "min_ms": 71.832804,
+          "p50_ms": 96.641566,
+          "p95_ms": 103.105157
+        },
+        "current_explicit_sync": {
+          "count": 30,
+          "max_ms": 116.848631,
+          "mean_ms": 94.31486029999999,
+          "min_ms": 51.106751,
+          "p50_ms": 96.8097105,
+          "p95_ms": 107.401823
+        },
+        "paired_savings_ms": {
+          "count": 30,
+          "max_ms": 20.24672299999999,
+          "mean_ms": -1.1838476,
+          "min_ms": -34.216262,
+          "p50_ms": 0.19463050000000237,
+          "p95_ms": 15.427244000000002
+        },
+        "percentile_savings": {
+          "p50_saved_ms": 0.1681444999999968,
+          "p50_saved_percent": 0.17368557258519723,
+          "p95_saved_ms": 4.296665999999988,
+          "p95_saved_percent": 4.00055220664177
+        }
+      },
+      "warmups": 5
+    }
+  },
+  "environment": {
+    "cuda": "12.8",
+    "gpu": "NVIDIA H200",
+    "python": "3.12.3",
+    "torch": "2.8.0+cu128"
+  },
+  "load_seconds": 14.609117307991255,
+  "probe": "target_boundary_explicit_sync_vs_item_sync",
+  "runtime": {
+    "busy": false,
+    "cancelled_requests": 0,
+    "chat_template_digest": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "completed_requests": 0,
+    "device": "cuda:0",
+    "dtype": "bfloat16",
+    "failed_requests": 0,
+    "gpu_serialized": true,
+    "limits": {
+      "max_context_tokens": 32768,
+      "max_new_tokens": 1024
+    },
+    "loaded_at": 1792628925.7787678,
+    "mapper": {
+      "digest": "b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a",
+      "fused": true,
+      "path": "/opt/kvt-artifacts/G2n8sup1k.safetensors"
+    },
+    "model": "kvt-qwen3-1.7b-to-8b",
+    "source": {
+      "model_id": "Qwen/Qwen3-1.7B",
+      "name": "1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+    },
+    "status": "ready",
+    "target": {
+      "model_id": "Qwen/Qwen3-8B",
+      "name": "8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+    },
+    "tokenizer_digest": "8f69e7e0b56b8bc284018da04d3536a7b76ed917acca2a72daebb7ff8d11a931"
+  },
+  "sequences": {
+    "candidate_item_sync": "run_on_prefix; argmax.item",
+    "current_explicit_sync": "run_on_prefix; cuda.synchronize; argmax.item"
+  }
+}
