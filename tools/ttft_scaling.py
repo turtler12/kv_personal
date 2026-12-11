@@ -118,7 +118,7 @@ def transfer_ttft(src, tgt, tok, n: int, reps: int) -> dict:
     w_k = torch.randn(s_kv * s_hd, t_kv * t_hd, dtype=torch.bfloat16, device=device) * 0.02
     w_v = torch.randn(s_kv * s_hd, t_kv * t_hd, dtype=torch.bfloat16, device=device) * 0.02
 
-    rows = {"prefill_ms": [], "map_ms": [], "boundary_ms": [], "total_ms": []}
+    rows = {"prefill_ms": [], "map_ms": [], "move_ms": [], "decode_ms": [], "total_ms": []}
     for rep in range(reps + 1):
         out, t_pre = timed(lambda: src(input_ids=ids, use_cache=True))
         cache = out.past_key_values
@@ -126,20 +126,27 @@ def transfer_ttft(src, tgt, tok, n: int, reps: int) -> dict:
         n_src = len(pairs)
 
         def do_map():
-            legacy = []
+            # matmul only, on the source device
+            mapped = []
             for ti in range(t_layers):
                 si = min(int(ti * n_src / t_layers), n_src - 1)
                 k, v = pairs[si]
                 wk = w_k.to(k.device)
                 wv = w_v.to(v.device)
                 b, _, t, _ = k.shape
-                dev = layer_device(ti)
-                k2 = (k.transpose(1, 2).reshape(b, t, -1) @ wk).view(b, t, t_kv, t_hd).transpose(1, 2).to(dev, non_blocking=True)
-                v2 = (v.transpose(1, 2).reshape(b, t, -1) @ wv).view(b, t, t_kv, t_hd).transpose(1, 2).to(dev, non_blocking=True)
-                legacy.append((k2, v2))
-            return legacy
+                k2 = (k.transpose(1, 2).reshape(b, t, -1) @ wk).view(b, t, t_kv, t_hd).transpose(1, 2)
+                v2 = (v.transpose(1, 2).reshape(b, t, -1) @ wv).view(b, t, t_kv, t_hd).transpose(1, 2)
+                mapped.append((k2, v2))
+            return mapped
 
-        legacy, t_map = timed(do_map)
+        mapped, t_map = timed(do_map)
+
+        def do_move():
+            # copy mapped KV onto each target layer's device
+            return [(k.to(layer_device(i), non_blocking=True), v.to(layer_device(i), non_blocking=True))
+                    for i, (k, v) in enumerate(mapped)]
+
+        legacy, t_move = timed(do_move)
 
         def boundary():
             tgt_device = tgt.get_input_embeddings().weight.device
@@ -165,13 +172,14 @@ def transfer_ttft(src, tgt, tok, n: int, reps: int) -> dict:
             return tgt(input_ids=tok_ids, past_key_values=kv, cache_position=pos, use_cache=True).logits
 
         _, t_tok = timed(boundary)
-        del legacy, cache, out
+        del legacy, mapped, cache, out
         gc.collect(); torch.cuda.empty_cache()
         if rep:
             rows["prefill_ms"].append(t_pre)
             rows["map_ms"].append(t_map)
-            rows["boundary_ms"].append(t_tok)
-            rows["total_ms"].append(t_pre + t_map + t_tok)
+            rows["move_ms"].append(t_move)
+            rows["decode_ms"].append(t_tok)
+            rows["total_ms"].append(t_pre + t_map + t_move + t_tok)
     del ids, w_k, w_v
     gc.collect(); torch.cuda.empty_cache()
     return rows
