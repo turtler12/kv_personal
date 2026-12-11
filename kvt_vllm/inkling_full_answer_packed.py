@@ -94,6 +94,40 @@ def _module_device(name, layers, devices):
     return devices[0] if name.startswith("model.embed_tokens.") else devices[-1]
 
 
+def balanced_layer_ranges(layer_bytes, fixed_bytes, devices, limits, reserve_bytes):
+    """Minimize peak resident bytes over contiguous, nonempty decoder ranges.
+
+    Fixed endpoint weights count against their actual device. Every candidate
+    also respects that device's available bytes after the activation reserve.
+    Dynamic programming is exact for this small ordered partition problem.
+    """
+    count, shards = len(layer_bytes), len(devices)
+    if not 1 <= shards <= count or any(value < 0 for value in layer_bytes):
+        raise ValueError("receiver needs one or more decoder layers per device")
+    prefix = [0]
+    for value in layer_bytes:
+        prefix.append(prefix[-1] + value)
+    previous = {0: (0, ())}
+    for index, device in enumerate(devices):
+        current = {}
+        available = limits.get(str(device), float("inf")) - reserve_bytes
+        for end in range(index + 1, count - (shards - index - 1) + 1):
+            for begin, (peak, cuts) in previous.items():
+                if begin >= end:
+                    continue
+                size = fixed_bytes[str(device)] + prefix[end] - prefix[begin]
+                if size > available:
+                    continue
+                candidate = (max(peak, size), (*cuts, end))
+                if end not in current or candidate < current[end]:
+                    current[end] = candidate
+        previous = current
+    if count not in previous:
+        raise ValueError("receiver weight budget cannot fit contiguous layers plus fixed weights and reserve")
+    cuts = (0, *previous[count][1])
+    return {str(device): (cuts[i], cuts[i + 1]) for i, device in enumerate(devices)}
+
+
 def load_packed_receiver(path, *, devices, expert_storage="cpu", max_memory=None, reserve_bytes=8 * 1024**3):
     """Load a local released Small checkpoint without a dense expert checkpoint.
 
@@ -125,17 +159,16 @@ def load_packed_receiver(path, *, devices, expert_storage="cpu", max_memory=None
     transforms = get_checkpoint_conversion_mapping("inkling2_text")
     renames = [t for t in transforms if isinstance(t, WeightRenaming)]
     converters = [t for t in transforms if isinstance(t, WeightConverter)]
-    layers = {i: devices[min(i * len(devices) // len(model.model.layers), len(devices) - 1)]
-              for i in range(len(model.model.layers))}
+    layer_bytes = [0] * len(model.model.layers)
     expected = model.state_dict()
     fp32 = model._keep_in_fp32_modules_strict
     dense, expert_items, seen = [], {}, set()
-    resident = dict.fromkeys(map(str, devices), 0)
+    fixed_bytes = dict.fromkeys(map(str, devices), 0)
     packed_bytes = 0
     for item in items:
         if item["expert"]:
             layer = int(item["key"].split(".")[3])
-            if layer not in layers:
+            if not 0 <= layer < len(layer_bytes):
                 raise ValueError("checkpoint expert layer is outside Small")
             kind = "gate_up" if item["key"].endswith("w13_weight") else "down"
             target = f"model.layers.{layer}.mlp.experts." + ("gate_up_proj" if kind == "gate_up" else "down_proj")
@@ -147,9 +180,9 @@ def load_packed_receiver(path, *, devices, expert_storage="cpu", max_memory=None
                 size = info["data_offsets"][1] - info["data_offsets"][0]
                 packed_bytes += size
                 if expert_storage == "device":
-                    resident[str(layers[layer])] += size
-                elif "cpu" in resident:
-                    resident["cpu"] += size
+                    layer_bytes[layer] += size
+                elif "cpu" in fixed_bytes:
+                    fixed_bytes["cpu"] += size
             seen.add(target)
             continue
         target, matched = rename_source_key(item["key"], renames, converters)
@@ -158,23 +191,28 @@ def load_packed_receiver(path, *, devices, expert_storage="cpu", max_memory=None
         if matched is not None and target != "lm_head.weight":
             raise ValueError(f"unhandled dense weight conversion for {target}")
         dtype = torch.float32 if any(part in target for part in fp32) else torch.bfloat16
-        device = _module_device(target, layers, devices)
-        resident[str(device)] += expected[target].numel() * torch.empty((), dtype=dtype).element_size()
-        dense.append((item["key"], target, dtype, device))
+        size = expected[target].numel() * torch.empty((), dtype=dtype).element_size()
+        if target.startswith("model.layers."):
+            layer_bytes[int(target.split(".")[2])] += size
+        else:
+            fixed_bytes[str(_module_device(target, {}, devices))] += size
+        dense.append((item["key"], target, dtype))
         seen.add(target)
-    if seen != set(expected) or set(expert_items) != {(i, k) for i in layers for k in ("gate_up", "down")}:
+    if seen != set(expected) or set(expert_items) != {(i, k) for i in range(len(layer_bytes)) for k in ("gate_up", "down")}:
         raise ValueError(f"checkpoint does not cover the native text model; missing {sorted(set(expected) - seen)[:8]}")
     limits = {str(torch.device(k)): v for k, v in (max_memory or {}).items()}
     for device in devices:
         key = str(device)
         if key not in limits and device.type == "cuda":
             limits[key] = torch.cuda.mem_get_info(device)[0]
-        if key in limits and resident[key] + reserve_bytes > limits[key]:
-            raise ValueError(f"receiver weight budget exceeds {key}: {resident[key]} + reserve {reserve_bytes} > {limits[key]}")
+    ranges = balanced_layer_ranges(layer_bytes, fixed_bytes, devices, limits, reserve_bytes)
+    layers = {i: device for device in devices for i in range(*ranges[str(device)])}
+    resident = {str(device): fixed_bytes[str(device)] + sum(layer_bytes[slice(*ranges[str(device)])]) for device in devices}
     with ExitStack() as stack:
         files = {name: stack.enter_context(safe_open(path / name, framework="pt", device="cpu"))
                  for name in sorted({mapping[x] for item in items for x in item["sources"]})}
-        for source, target, dtype, device in dense:
+        for source, target, dtype in dense:
+            device = _module_device(target, layers, devices)
             tensor = files[mapping[source]].get_tensor(source)
             if target == "lm_head.weight":
                 tensor = tensor[:config.unpadded_vocab_size]
@@ -210,6 +248,8 @@ def load_packed_receiver(path, *, devices, expert_storage="cpu", max_memory=None
     model.packed_load_report = {
         "format": "inkling-packed-frozen-input-gradient-v1", "expert_storage": expert_storage,
         "resident_weight_bytes": resident, "packed_expert_bytes": packed_bytes, "reserve_bytes": reserve_bytes,
+        "layer_ranges": ranges, "layer_weight_bytes": layer_bytes, "fixed_weight_bytes": fixed_bytes,
+        "memory_limits": limits,
         "cpu_offloaded_packed_bytes": packed_bytes if expert_storage == "cpu" else 0,
         "dense_expert_weight_bytes_saved_for_backward": 0,
         "largest_dense_expert_bytes": max(item["bytes"] // item["shape"][0] for item in items if item["expert"]),

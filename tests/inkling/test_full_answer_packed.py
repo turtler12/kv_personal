@@ -128,3 +128,41 @@ def test_packed_loader_matches_upstream_checkpoint_conversion(tmp_path):
     tokens = torch.tensor([[1, 3, 4, 5, 6]])
     with torch.no_grad():
         torch.testing.assert_close(native(tokens).logits, packed(tokens).logits, rtol=0, atol=0)
+
+
+def test_balanced_contiguous_ranges_include_fixed_endpoints_and_reserve():
+    from kvt_vllm.inkling_full_answer_packed import balanced_layer_ranges
+    devices = ("cuda:0", "cuda:1")
+    layers, fixed = [4, 4, 4, 8, 8, 8], {"cuda:0": 2, "cuda:1": 6}
+    ranges = balanced_layer_ranges(layers, fixed, devices, dict.fromkeys(devices, 26), 2)
+    assert ranges == {"cuda:0": (0, 4), "cuda:1": (4, 6)}
+    assert max(fixed[d] + sum(layers[slice(*ranges[d])]) for d in devices) == 22
+    with pytest.raises(ValueError, match="weight budget"):
+        balanced_layer_ranges(layers, fixed, devices, dict.fromkeys(devices, 23), 2)
+
+
+def test_balanced_ranges_match_bruteforce_optimum():
+    import itertools
+    import random
+
+    from kvt_vllm.inkling_full_answer_packed import balanced_layer_ranges
+    rng = random.Random(9)
+    devices = ("cuda:0", "cuda:1", "cuda:2")
+    for _ in range(25):
+        layers = [rng.randint(1, 9) for _ in range(7)]
+        fixed = {device: rng.randint(0, 12) for device in devices}
+        limits = {device: rng.randint(16, 30) for device in devices}
+        feasible = []
+        for middle in itertools.combinations(range(1, len(layers)), 2):
+            cuts = (0, *middle, len(layers))
+            loads = [fixed[d] + sum(layers[cuts[i]:cuts[i + 1]]) for i, d in enumerate(devices)]
+            if all(load + 2 <= limits[d] for load, d in zip(loads, devices, strict=True)):
+                feasible.append(max(loads))
+        if not feasible:
+            with pytest.raises(ValueError, match="weight budget"):
+                balanced_layer_ranges(layers, fixed, devices, limits, 2)
+        else:
+            ranges = balanced_layer_ranges(layers, fixed, devices, limits, 2)
+            assert [index for d in devices for index in range(*ranges[d])] == list(range(len(layers)))
+            peak = max(fixed[d] + sum(layers[slice(*ranges[d])]) for d in devices)
+            assert peak == min(feasible)
