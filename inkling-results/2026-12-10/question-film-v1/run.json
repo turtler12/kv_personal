@@ -1,0 +1,34 @@
+{
+  "command": [
+    "-um",
+    "scripts.inkling_question_film_fit",
+    "--data",
+    "/home/ubuntu/inkling-reading-capture-20261210-v4/captures",
+    "--prepared",
+    "/home/ubuntu/quality-hillclimb-20261210/receiver-logit-prepared",
+    "--sidecar",
+    "/home/ubuntu/quality-hillclimb-20261210/v4-query-position-sidecar.json",
+    "--model",
+    "/home/ubuntu/inkling-day1/models/Mini",
+    "--output",
+    "/home/ubuntu/quality-hillclimb-20261210/candidates/question-film-v1",
+    "--threads",
+    "16"
+  ],
+  "image": "sha256:05721c25041d22cfdd62be17e7691569eb2b0b246f06699ff7f04e186a10ae34",
+  "cpu_set": "92-107",
+  "runtime": "runc",
+  "state": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-12-10T13:10:36.839082539Z",
+    "FinishedAt": "2026-12-10T13:12:12.294587571Z"
+  }
+}

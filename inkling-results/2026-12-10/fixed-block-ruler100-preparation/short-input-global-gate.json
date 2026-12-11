@@ -1,0 +1,20 @@
+{
+  "uid": "ruler@off:4096-qa_2-248",
+  "counts": {
+    "thread_tensors": 2304,
+    "thread_equal": 2304,
+    "global_tensors": 128,
+    "global_equal": 128,
+    "scratch_groups": 2176,
+    "scratch_zero": 2176
+  },
+  "global_exact": true,
+  "thread_exact": true,
+  "mandatory_native_terminal_overwrite": true,
+  "full_merged_serving_gate": "pending actual native terminal capture",
+  "roots": [
+    "/home/ubuntu/quality-hillclimb-20261210/fixed-block-ruler100-smoke16",
+    "/home/ubuntu/quality-hillclimb-20261210/fixed-block-ruler100-base",
+    "/home/ubuntu/quality-hillclimb-20261210/fixed-block-ruler100-globals"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "official-fixed-block-base6",
+  "global_only": true,
+  "global_runtime_sha256": "87ddcd20996e0eef4d91c73a72bf943a49d4a76acc6f01174b101a599cc618ac",
+  "native_terminal_required": true,
+  "purpose": "official_evaluation_only",
+  "base_index_sha256": "c41860a92a571b4dcffd4287c43deb87065ee6ac2b449532c34efde3b1b8a575",
+  "base_mapper_digest": "9e9bbdc6d838f0af60800fd78586ab03c1a070c7fbc331fae43c49de4a9d4e20",
+  "plan_sha256": "80c27fef23da7ffa18e111896a31a971e2ed7b3c6a92185c2b93be3c620c0570",
+  "original_input_ids_and_generation_unchanged": true,
+  "arithmetic": "CPU BF16; existing translate,8192 row blocks",
+  "source_visits_used": 6,
+  "retained_source_states": 48,
+  "selector": false,
+  "all_original_positions": true,
+  "mode_selection": "separate dev12-only half/quarter decision; no official scores",
+  "code_sha256": "4e3d16d8bd064a66e54fbcb550a15cda8b2e9efc6624efe310ed0ad2ff02a116",
+  "retained_records_digest": "2bac0e9e9ebf0d7d8654fe5399a834569b674e6fe47f481e9e42032fda583124"
+}

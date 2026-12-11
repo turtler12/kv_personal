@@ -1,0 +1,29 @@
+{
+  "n": 100,
+  "complete": true,
+  "native_terminal_required": true,
+  "preterminal_not_decodable": true,
+  "mapping_sha256": "0899d0ee5215dfbbf610e7c896dc9108c9cb4894682f6f7b13c96a3a5ee0b886",
+  "recipe_digest": "b0920527a66b6e7bf3f5c65e3c1b2368c1c30f0d3bd645870fb3dc0af803dd65",
+  "shards": [
+    {
+      "path": "/home/ubuntu/quality-hillclimb-20261210/fixed-block-ruler100-shards/0",
+      "summary_sha256": "c2e667cc693d3cd423e2bebc6ea475cffe7570bbed74331ee4680e4a1e573cce"
+    },
+    {
+      "path": "/home/ubuntu/quality-hillclimb-20261210/fixed-block-ruler100-shards/1",
+      "summary_sha256": "7847f27cb4fc19da23c4ae4573aeba3625a60a3479cdfb3d086ffa755dc187db"
+    },
+    {
+      "path": "/home/ubuntu/quality-hillclimb-20261210/fixed-block-ruler100-shards/2",
+      "summary_sha256": "5f32ccf75a5fe06143083f42a41904666f796ff7f81ad2626d249035290d39dd"
+    },
+    {
+      "path": "/home/ubuntu/quality-hillclimb-20261210/fixed-block-ruler100-shards/3",
+      "summary_sha256": "bdfbca8c0711936ce5ea9d4fedd12fed14a2395ba304351f6d3355c76d2b1bca"
+    }
+  ],
+  "all_input_ids_and_generation_unchanged": true,
+  "actual_gpu_calls": 0,
+  "bytes": 47626049120
+}

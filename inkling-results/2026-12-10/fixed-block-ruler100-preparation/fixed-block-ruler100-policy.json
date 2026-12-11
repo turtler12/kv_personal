@@ -1,0 +1,197 @@
+{
+  "purpose": "official_evaluation_only",
+  "candidate_modes": [
+    "half",
+    "quarter"
+  ],
+  "selection_data": "/home/ubuntu/inkling-fixed-block-dev-20261210/run/blocks-{mode}/summary.json",
+  "required_development_count": 12,
+  "rule": "Among modes with valid measured serving evidence, maximize complete development mean. If neither has timing evidence, maximize complete development mean and label quality-only/speed pending. Exact quality tie chooses quarter.",
+  "timing_evidence": "Complete end-to-end64K result, matching recipe, tuned native control and strict signed-bit final-cache parity; otherwise require separate full-budget QA for that changed mapping arithmetic.",
+  "speed_goal": 3.0,
+  "report_below_goal_honestly": true,
+  "excluded": [
+    "all-native",
+    "official-answer-based selection",
+    "selectors",
+    "partial dev denominators"
+  ],
+  "original_official_dataset": "ruler@off",
+  "official_count": 100,
+  "official_generation_budget": 2048,
+  "native_terminal_completion_required": true,
+  "gpu_launch_requires_separate_coordinated_lease": true,
+  "nomination": null,
+  "promotion_reference_sha256": "aee3fec94b5fad6aa09c6c7597ba320b2ef5d74eac37a10c3b6c94a7899bef00",
+  "promotion_reference": {
+    "variant": "small11-native-query-k-refit-v",
+    "path": "/Users/medha/Desktop/yc/inkling-results/2026-12-10/hillclimb/replication-dev12/answers/small11-native-query-k-refit-v/answer-data/small11-native-query-k-refit-v/paired.jsonl",
+    "sha256": "ea1498d1c1d119c9cf5361e9f7e5124ecab942c67a4c7db8fa01781e02d8ff76",
+    "n": 12,
+    "mean_exact": 0.4583333333333333,
+    "score_sum": 5.5,
+    "rows": [
+      {
+        "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+        "input_ids_sha256": "a81bc693502e0a36164732e84cf090cf4e193bc7fe2b1714d8b6171bd7166daf",
+        "generation": {
+          "temperature": 0,
+          "seed": 42,
+          "max_tokens": 2048,
+          "reasoning_effort": "none",
+          "chat_template_kwargs": {
+            "reasoning_effort": "none"
+          }
+        },
+        "score": 0.0
+      },
+      {
+        "uid": "longbench2_chat@off:66ebe0fb5a08c7b9b35e14f5",
+        "input_ids_sha256": "670d74c2cb268dcbe577b2ceda3b2fc858ae79ed9083c4ad17a6de7c5ae69078",
+        "generation": {
+          "max_tokens": 2048,
+          "seed": 42,
+          "temperature": 0
+        },
+        "score": 0.0
+      },
+      {
+        "uid": "longbench2_chat@off:66fb5f73bb02136c067c7ae7",
+        "input_ids_sha256": "d8a740a3e7429b4e9eb2044083f0c5c44d46bd4b73fff56335ce9c1d80189f72",
+        "generation": {
+          "temperature": 0,
+          "seed": 42,
+          "max_tokens": 2048,
+          "reasoning_effort": "none",
+          "chat_template_kwargs": {
+            "reasoning_effort": "none"
+          }
+        },
+        "score": 1.0
+      },
+      {
+        "uid": "longbench2_chat@off:66ec0f3c821e116aacb19d70",
+        "input_ids_sha256": "40eda7844e8487a4725e04c69801ef14aba90aa8d3978d2813c63040e67f8897",
+        "generation": {
+          "temperature": 0,
+          "seed": 42,
+          "max_tokens": 2048,
+          "reasoning_effort": "none",
+          "chat_template_kwargs": {
+            "reasoning_effort": "none"
+          }
+        },
+        "score": 0.0
+      },
+      {
+        "uid": "quality_chat@off:20073_3CP51ZI3_8",
+        "input_ids_sha256": "464330a7b3daf7ec9a4e1f8511fbc8ef49f8741ad3fb97257a5c73053b3c8a41",
+        "generation": {
+          "temperature": 0,
+          "seed": 42,
+          "max_tokens": 2048,
+          "reasoning_effort": "none",
+          "chat_template_kwargs": {
+            "reasoning_effort": "none"
+          }
+        },
+        "score": 0.0
+      },
+      {
+        "uid": "quality_chat@off:99922_ELKW21SF_7",
+        "input_ids_sha256": "0005a86c5b766bcd49cc65788c6ae86635b7f6b6925c13e38135e9cdc668a928",
+        "generation": {
+          "temperature": 0,
+          "seed": 42,
+          "max_tokens": 2048,
+          "reasoning_effort": "none",
+          "chat_template_kwargs": {
+            "reasoning_effort": "none"
+          }
+        },
+        "score": 0.0
+      },
+      {
+        "uid": "quality_chat@off:32665_BFH6JK2Z_3",
+        "input_ids_sha256": "dc29632d59b86b39870aafa46ec2503361bba053f2635e484cdedb40ccb2f28b",
+        "generation": {
+          "temperature": 0,
+          "seed": 42,
+          "max_tokens": 2048,
+          "reasoning_effort": "none",
+          "chat_template_kwargs": {
+            "reasoning_effort": "none"
+          }
+        },
+        "score": 1.0
+      },
+      {
+        "uid": "quality_chat@off:51320_4G14XR5O_3",
+        "input_ids_sha256": "dc456ed0c21db3a461a8691b85b0f6797429bdc382cba9f860a27d31c9d4c3f2",
+        "generation": {
+          "temperature": 0,
+          "seed": 42,
+          "max_tokens": 2048,
+          "reasoning_effort": "none",
+          "chat_template_kwargs": {
+            "reasoning_effort": "none"
+          }
+        },
+        "score": 0.0
+      },
+      {
+        "uid": "ruler@off:niah_multivalue-8192-00047",
+        "input_ids_sha256": "a2d79317b3794c08456570c13f1021f1823be299b94f1bb2dfc6b9cf167a2a77",
+        "generation": {
+          "temperature": 0,
+          "seed": 42,
+          "max_tokens": 2048,
+          "reasoning_effort": "none",
+          "chat_template_kwargs": {
+            "reasoning_effort": "none"
+          }
+        },
+        "score": 0.5
+      },
+      {
+        "uid": "ruler@off:niah_multikey_1-8192-00007",
+        "input_ids_sha256": "5fe24cf38ab43d81fbd9e49771620ce68c43691388cff7908f061bb1ce32831d",
+        "generation": {
+          "max_tokens": 2048,
+          "seed": 42,
+          "temperature": 0
+        },
+        "score": 1.0
+      },
+      {
+        "uid": "ruler@off:niah_multiquery-8192-00003",
+        "input_ids_sha256": "ddc780b07304166479e6ff582d076907bee56786bfc2b2db92f1d6a79ffc21b6",
+        "generation": {
+          "temperature": 0,
+          "seed": 42,
+          "max_tokens": 2048,
+          "reasoning_effort": "none",
+          "chat_template_kwargs": {
+            "reasoning_effort": "none"
+          }
+        },
+        "score": 1.0
+      },
+      {
+        "uid": "ruler@off:niah_single_2-8192-00014",
+        "input_ids_sha256": "59fbb5cee6586ae71134ea809bb72fce0cb211f6b63c7042201a3994612e2eab",
+        "generation": {
+          "temperature": 0,
+          "seed": 42,
+          "max_tokens": 2048,
+          "reasoning_effort": "none",
+          "chat_template_kwargs": {
+            "reasoning_effort": "none"
+          }
+        },
+        "score": 1.0
+      }
+    ]
+  },
+  "activation_rule": "Nominated half/quarter mean must strictly exceed the exact sum of12 frozen paired reference scores divided by12, with identical inputs/budgets and full-state native overwrite gate. Passing only permits consideration for a separate official QA lease."
+}

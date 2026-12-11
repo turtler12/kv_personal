@@ -1,0 +1,43 @@
+{
+  "5": {
+    "legal_train": {
+      "n": 5,
+      "parent_readout": 0.10776308333276705,
+      "ablated_readout": 0.09409140338248108,
+      "wins": 5
+    },
+    "quality_train": {
+      "n": 14,
+      "parent_readout": 0.09165667123239954,
+      "ablated_readout": 0.086862353572115,
+      "wins": 14
+    },
+    "wiki_train": {
+      "n": 13,
+      "parent_readout": 0.14256688648870644,
+      "ablated_readout": 0.1284159982907103,
+      "wins": 13
+    }
+  },
+  "11": {
+    "legal_train": {
+      "n": 5,
+      "parent_readout": 0.08901170908454029,
+      "ablated_readout": 0.07833442828026212,
+      "wins": 5
+    },
+    "quality_train": {
+      "n": 14,
+      "parent_readout": 0.08501433741037631,
+      "ablated_readout": 0.07869276704739259,
+      "wins": 14
+    },
+    "wiki_train": {
+      "n": 13,
+      "parent_readout": 0.12047383399812342,
+      "ablated_readout": 0.10955523014471953,
+      "wins": 13
+    }
+  },
+  "note": "Calibration-only descriptive strata, selected alpha=.5 on these same documents; not independent answer quality."
+}

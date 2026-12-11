@@ -1,0 +1,156 @@
+{
+  "complete": true,
+  "uid": "longbench2_chat@off:66ec1de5821e116aacb1adca",
+  "prefix_length": 14499,
+  "native_head": 12,
+  "gemm_row_shapes": [
+    8192,
+    6295
+  ],
+  "global_tensors": 128,
+  "bitwise_equal": 128,
+  "passed": true,
+  "full_reference_mapping_sha256": "cbd5975fb475248b2006a1721594b0636c6b1d78c30fe554ff5b8fe04f47648c",
+  "source_export_sha256": "8c2117167f64f5d25faa9df4c45252334914781c376e3c932dc926941f154718",
+  "source_refs": {
+    "embeddings": {
+      "bytes": 133624890,
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/embeddings.pt",
+      "sha256": "e6902dcbde3d7e7fb729f42e27aa68858a508ed47c319494f398e7afbc254e4d"
+    },
+    "head": [
+      {
+        "bytes": 3128649,
+        "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/head.rank0.pt",
+        "rank": 0,
+        "sha256": "1ca831674d95128543e0a4fba53dcd6af828f3c997ff0bfcf077d0b4c132378d"
+      },
+      {
+        "bytes": 3128649,
+        "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/head.rank1.pt",
+        "rank": 1,
+        "sha256": "0a40628cd45cc91c96736f2ea1a5173cd8d21f726e54fc54fb318c0c9fbbb391"
+      },
+      {
+        "bytes": 3128649,
+        "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/head.rank2.pt",
+        "rank": 2,
+        "sha256": "bf665dfb039f09ffa5b9a8b1b05050c2b7959d1e3fa965ff6dfde60aa1ab5a73"
+      },
+      {
+        "bytes": 3128649,
+        "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/head.rank3.pt",
+        "rank": 3,
+        "sha256": "bbc1501fb674bbdf16c0ac394bf2855b6be5e59ad3055e70f85b4d62d26d53ae"
+      },
+      {
+        "bytes": 3128649,
+        "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/head.rank4.pt",
+        "rank": 4,
+        "sha256": "57d0f77c364d6b898aa6637f59afc20ebb20c7ccfca99cef23795310a6d41743"
+      },
+      {
+        "bytes": 3128649,
+        "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/head.rank5.pt",
+        "rank": 5,
+        "sha256": "dbae074cf4c7780586b34c2fcb1a26f71e2597c08fa3cec6fa83c7d4404d5b2e"
+      },
+      {
+        "bytes": 3128649,
+        "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/head.rank6.pt",
+        "rank": 6,
+        "sha256": "ca3090436f68185ea27da8dbe22b378b8bdd9c303bf08a27a15828b9fd35bbb7"
+      },
+      {
+        "bytes": 3128649,
+        "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/head.rank7.pt",
+        "rank": 7,
+        "sha256": "da7117303fb946cd74e53d944064f7a12d0b99e032093534cb67c0832b173879"
+      }
+    ],
+    "source": [
+      {
+        "bytes": 81846805,
+        "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/source.rank0.pt",
+        "rank": 0,
+        "sha256": "d688139b55296f5a88ed90ba23d4c75cd591be6bb45dfbb8633f5feee63d6c45"
+      },
+      {
+        "bytes": 81846805,
+        "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/source.rank1.pt",
+        "rank": 1,
+        "sha256": "19a4b3b0bf591ecc203c3b403e96ed1c6e5582b026af26292de06db95f2d68c4"
+      },
+      {
+        "bytes": 81846805,
+        "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/source.rank2.pt",
+        "rank": 2,
+        "sha256": "a07b2a64366aeb327a00c794650062d1e0fab0bd3044404c1153ce298c8c7770"
+      },
+      {
+        "bytes": 81846805,
+        "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/source.rank3.pt",
+        "rank": 3,
+        "sha256": "4fd90f8607240d4897f0b44c18527ab29c517ada4471421c0f99b0d5132f9181"
+      },
+      {
+        "bytes": 81846805,
+        "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/source.rank4.pt",
+        "rank": 4,
+        "sha256": "049fd89eccb1316cd26ceaf29d29adfb9dd4d8ea8e2db63423d87205a72bfc92"
+      },
+      {
+        "bytes": 81846805,
+        "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/source.rank5.pt",
+        "rank": 5,
+        "sha256": "2f0961e11a9e3fc0fc91bb5774c5b294e55fb486b80e428e1baf18dc5dc91684"
+      },
+      {
+        "bytes": 81846805,
+        "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/source.rank6.pt",
+        "rank": 6,
+        "sha256": "097213e1d14612b410f5b2a297a84bf8a6859c54fe662e5ef745075113645c17"
+      },
+      {
+        "bytes": 81846805,
+        "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/dev12-exports/56139215368a84fd21b63c4b4210b78203c920d8a478d555f709999b326db113/source.rank7.pt",
+        "rank": 7,
+        "sha256": "5c6975598ee5643a774ddf85b59470d87fc3863bca68865410f6ce3d814c0d34"
+      }
+    ]
+  },
+  "mapper": {
+    "source_identity": {
+      "config_sha256": "44a00a7ff4f2b4f3ac2cb2055343c0c5e22f147bd088855aa36ae5ea64cb2fad",
+      "model": "/models/Mini",
+      "model_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "precision": "torch.bfloat16",
+      "runtime": "0.35.0rc1.dev376+g899943466",
+      "world": 8
+    },
+    "target_identity": {
+      "config_sha256": "091eb3fbf05dabe6560d6e36870c668a4a99393e67a561a524049b07e7936a0a",
+      "model": "/models/Small",
+      "model_revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
+      "precision": "torch.bfloat16",
+      "runtime": "0.35.0rc1.dev376+g899943466",
+      "world": 8
+    },
+    "source_visit_limit": 6,
+    "source_input_ids_sha256": "fc30c0e5a4816e95e76d6f277fb025d0c13504b2d9752a3098b9b4f0a6d09743",
+    "target_input_ids_sha256": "fc30c0e5a4816e95e76d6f277fb025d0c13504b2d9752a3098b9b4f0a6d09743",
+    "native_head_input_ids_sha256": "33045263c0a6b20d3d50d1120ea55bdc5a6aa6693e1dd7f952183eca5e6cdbb8",
+    "global_maps": 16,
+    "weight_dtype": "torch.bfloat16",
+    "batch_rows": 8192,
+    "resident_weight_bytes": 218103808,
+    "native_terminal_required": true,
+    "scratch_states": "all40localKV and all48x4shortconv; must overwrite",
+    "preterminal_not_decodable": true,
+    "mapper_source_sha256": "bd4a2af9d0cfbb757187ee0dd747cd93c0262339858a648f19c80d0fec211f38",
+    "checkpoint_index_sha256": "c41860a92a571b4dcffd4287c43deb87065ee6ac2b449532c34efde3b1b8a575"
+  },
+  "seconds": 48.6012603979907,
+  "actual_gpu_calls": 0,
+  "native_terminal_required": true
+}

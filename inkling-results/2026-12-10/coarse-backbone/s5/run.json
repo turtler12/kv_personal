@@ -1,0 +1,31 @@
+{
+  "command": [
+    "-um",
+    "scripts.inkling_coarse_backbone_fit",
+    "--data",
+    "/home/ubuntu/inkling-reading-capture-20261210-v4/captures",
+    "--sidecar",
+    "/home/ubuntu/quality-hillclimb-20261210/v4-query-position-sidecar.json",
+    "--parent",
+    "/home/ubuntu/inkling-global-student-20261210/head-mixed-values-5",
+    "--output",
+    "/home/ubuntu/quality-hillclimb-20261210/candidates/coarse-backbone-s5-v1",
+    "--threads",
+    "16"
+  ],
+  "state": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-12-10T13:17:24.192652934Z",
+    "FinishedAt": "2026-12-10T13:22:45.391902265Z"
+  },
+  "image": "sha256:05721c25041d22cfdd62be17e7691569eb2b0b246f06699ff7f04e186a10ae34",
+  "cpus": "92-107"
+}

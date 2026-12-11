@@ -1,0 +1,87 @@
+{
+  "complete": true,
+  "checkpoint_sha256": "c0bc6e5ead2d258f04e468203986afc41e7d34486d61cee0683f653d2cfa48c6",
+  "question_boundaries_sha256": "ec99beed81386111f2b104926f4e91421738bda5372f1a5172af95e98459cf88",
+  "n": 32,
+  "by_family": {
+    "legal_train": {
+      "frozen": 0.10496217068066471,
+      "unconditional": 0.10489044185087551,
+      "question": 0.10516297132780891
+    },
+    "quality_train": {
+      "frozen": 0.08522310418918876,
+      "unconditional": 0.08507422975328284,
+      "question": 0.08522781198962548
+    },
+    "wiki_train": {
+      "frozen": 0.11707645258033714,
+      "unconditional": 0.11693260134185178,
+      "question": 0.11733625164582079
+    }
+  },
+  "paired_question_minus_unconditional": {
+    "mean": 0.0002737578951581554,
+    "bootstrap95": [
+      0.00013322118098813007,
+      0.00043018683325612983
+    ],
+    "question_wins": 10,
+    "question_losses": 22
+  },
+  "question_boundaries_verified": 160,
+  "answer_containing_rows_safely_masked": 80,
+  "uncertain_conditioners": 0,
+  "spot_checks": [
+    {
+      "uid": "inkling-reading-v4/calibration/wiki-999a1390de0dbb90e6ab6e",
+      "family": "wiki_train",
+      "question": "In the document, what quantity appears immediately after \"It has a 15 @-@ metre (\"? Return the quantity exactly as written, without explanation.",
+      "decoded_conditioner": "In the document, what quantity appears immediately after \"It has a 15 @-@ metre (\"? Return the quantity exactly as written, without explanation.",
+      "original_question_char_span": [
+        34535,
+        34679
+      ],
+      "question_positions": [
+        8205,
+        8236
+      ],
+      "teacher_continuation_present": false,
+      "teacher_continuation_excluded": true
+    },
+    {
+      "uid": "inkling-reading-v4/calibration/quality-20019",
+      "family": "quality_train",
+      "question": "Who thinks the majority of lawmakers have been bribed regarding gambling regulations?\nA. Terrance Lanni\nB. Bob Miller\nC. James Dobson\nD. Bill Bible\nAnswer with the letter of the best option.",
+      "decoded_conditioner": "Who thinks the majority of lawmakers have been bribed regarding gambling regulations?\nA. Terrance Lanni\nB. Bob Miller\nC. James Dobson\nD. Bill Bible\nAnswer with the letter of the best option.",
+      "original_question_char_span": [
+        17098,
+        17288
+      ],
+      "question_positions": [
+        4017,
+        4066
+      ],
+      "teacher_continuation_present": true,
+      "teacher_continuation_excluded": true
+    },
+    {
+      "uid": "inkling-reading-v4/fit/contract-45fdeb1876d7c3c9c567e4",
+      "family": "legal_train",
+      "question": "Using only the document above, quote the complete sentence containing the phrase \"broadly interpreted to include, without limitation\". Return only that sentence, verbatim.",
+      "decoded_conditioner": "Using only the document above, quote the complete sentence containing the phrase \"broadly interpreted to include, without limitation\". Return only that sentence, verbatim.",
+      "original_question_char_span": [
+        6408,
+        6579
+      ],
+      "question_positions": [
+        1264,
+        1296
+      ],
+      "teacher_continuation_present": false,
+      "teacher_continuation_excluded": true
+    }
+  ],
+  "conclusion": "No heldout readout improvement; no downstream quality nomination or GPU arm. Native-query readout surrogate only.",
+  "conditioner_tokens_total": 9024
+}

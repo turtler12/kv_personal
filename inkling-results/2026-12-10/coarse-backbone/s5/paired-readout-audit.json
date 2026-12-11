@@ -1,0 +1,21 @@
+{
+  "parent": {
+    "mean_difference": -0.011455363250109128,
+    "bootstrap95": [
+      -0.014997970068277154,
+      -0.008588697526452692
+    ],
+    "wins": 32,
+    "losses": 0
+  },
+  "ablated-0.5": {
+    "mean_difference": -0.0014728509510665156,
+    "bootstrap95": [
+      -0.0020440120722631577,
+      -0.0007821360089954868
+    ],
+    "wins": 29,
+    "losses": 3
+  },
+  "note": "Descriptive paired bootstrap; scale was selected on these32 calibration documents, not an untouched test."
+}
