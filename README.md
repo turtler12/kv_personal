@@ -21,3 +21,5 @@ To restore the original IDs and file bytes, use the release’s `restore.py` in 
 [large-files.tsv](large-files.tsv) lists each full-sized file stored as an archival pointer in the browsable history, its byte count, and one historical path. In the exact restored checkout, use `git cat-file blob ORIGINAL_GIT_BLOB > output-file` to extract any listed version directly. A normal GitHub clone can also read the smaller project files directly from their branches and tags.
 
 [Offline token-inspector data](https://github.com/turtler12/kv_personal/releases/tag/inkling-inspector-data-v1) contains the tokenizer, saved documents, and all eight visits of full key/value coordinates. The release includes its installation steps and checksums.
+
+[Mapper checkpoint inventory](CHECKPOINTS.md) lists the verified model pairs, the release containing each mapper, and known gaps.
