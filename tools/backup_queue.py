@@ -326,7 +326,13 @@ def push_commits(conn):
             if sha == row["verified_sha"]:
                 continue
             backup_run.GitHub()  # Verify current destination visibility before writing.
-            git(row["repo"], "push", GIT_URL, sha + ":" + row["ref"])
+            # Use the named origin when it resolves to the pinned URL so Git also advances
+            # the checkout's tracking ref. A custom push URL must never redirect the backup.
+            endpoints = git(
+                row["repo"], "remote", "get-url", "--push", "--all", "origin"
+            ).splitlines()
+            destination = "origin" if endpoints == [GIT_URL] else GIT_URL
+            git(row["repo"], "push", destination, sha + ":" + row["ref"])
             remote = git(row["repo"], "ls-remote", "--refs", GIT_URL, row["ref"])
             if remote.split() != [sha, row["ref"]]:
                 raise ValueError("Remote verification failed for " + row["ref"])
