@@ -1,6 +1,6 @@
 # Saving KV runs
 
-New Inkling development uses [work/inkling](https://github.com/turtler12/kv_personal/tree/work/inkling). On Medha’s Mac the working checkout is `~/Desktop/yc/kv_personal_work`. The login worker pushes commits on that branch and checks the commit ID returned by GitHub. Each completed artifact snapshot gets a private release with a manifest, file paths and SHA-256 checksums.
+New Inkling development uses [work/inkling](https://github.com/turtler12/kv_personal/tree/work/inkling). On Medha’s Mac the working checkout is `~/Desktop/yc/kv_personal_work`. The login worker pushes commits on registered `work/` and `experiment/` branches and checks the commit ID returned by GitHub. Each completed artifact snapshot gets a private release with a manifest, file paths and SHA-256 checksums.
 
 ## When a run finishes
 

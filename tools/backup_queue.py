@@ -293,8 +293,8 @@ def git(repo, *arguments):
 
 def track(conn, args):
     repo = str(Path(args.repo).resolve(strict=True))
-    if not args.branch.startswith("work/"):
-        raise ValueError("Choose a work/ branch for scheduled pushes.")
+    if not args.branch.startswith(("work/", "experiment/")):
+        raise ValueError("Choose a work/ or experiment/ branch for scheduled pushes.")
     git(repo, "check-ref-format", "--branch", args.branch)
     remote = git(repo, "remote", "get-url", "origin")
     if remote.removesuffix(".git") not in (
