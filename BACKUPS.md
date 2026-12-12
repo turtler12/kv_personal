@@ -1,0 +1,41 @@
+# Saving KV runs
+
+New Inkling development uses [work/inkling](https://github.com/turtler12/kv_personal/tree/work/inkling). On Medha’s Mac the working checkout is `~/Desktop/yc/kv_personal_work`. The login worker pushes commits on that branch and checks the commit ID returned by GitHub. Each completed artifact snapshot gets a private release with a manifest, file paths and SHA-256 checksums.
+
+## When a run finishes
+
+Finish writing the weights, optimizer or resume state, configs, indices, evaluation outputs, and unique inputs needed to reproduce the run. Record the source commit and upstream model and tokenizer revisions with those files. Close every output before writing the completion marker.
+
+The Mac checks registered project directories every 15 minutes while logged in. It recognizes a final `complete.json`, an `index.json` with `"complete": true`, or a `.kv-backup-ready` file. A marker must have been stable for two minutes. The installed watches include the local KV results trees, the Inkling run directories on the training GPU, and its shared KV artifacts directory. Run `kv-save status` to see the exact coverage and last successful scans.
+
+A run outside those directories can be queued directly. The SSH form uses an existing trusted host and a private staging directory on the Mac. Keep the source available until the status is `verified`.
+
+```sh
+~/.local/bin/kv-save add --tag my-run-id --root /absolute/path/to/finished-run
+~/.local/bin/kv-save add --tag another-run-id --ssh user@training-host --root /absolute/remote/run
+~/.local/bin/kv-save drain
+~/.local/bin/kv-save status
+```
+
+Use a fresh tag for a changed run. Offline hosts and interrupted uploads stay in the queue. A tag is bound to the snapshot’s manifest. The backup worker rejects source changes and records the verified remote release URL. Keep machine credentials out of run directories. External file dependencies need their own identified snapshot or downloadable, checksum-pinned upstream revision.
+
+## Restore
+
+From a checkout of this branch, restore a run into a new or empty folder with Python 3.10 or later, `requests`, and private repository access through the Git credential helper or `GH_TOKEN`.
+
+```sh
+python3 tools/backup_run.py restore --tag my-run-id --output ./restored-run
+```
+
+Restoration verifies each downloaded chunk and reconstructed file. The queue packs directories with many small files into a deterministic `run-files.tar` when the per-file layout could exceed GitHub’s release asset limit. Extract that tar inside a new directory. The historical repository and bulk checkpoint releases have their own manifests and restore tools attached to each release.
+
+## Set up a replacement Mac
+
+```sh
+python3 tools/install_macos_backup.py
+~/.local/bin/kv-save track --repo /absolute/path/to/checkout --branch work/inkling
+~/.local/bin/kv-save watch --root /absolute/path/to/project/results
+~/.local/bin/kv-save watch --ssh user@training-host --root /absolute/path/to/project/runs
+```
+
+The queue and receipts live in `~/Library/Application Support/KV Personal Backup`. Logs are under `~/Library/Logs/KV Personal Backup`. The login worker retries pending work after a restart. On Linux or a GPU host with suitable private repository credentials, `python3 tools/backup_run.py publish --tag my-run-id --root /path/to/finished-run` uploads directly. Very large GPU backfills can use a short-lived repository-scoped job to upload directly from the training machine.

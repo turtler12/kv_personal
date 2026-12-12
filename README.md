@@ -1,5 +1,7 @@
 # KV cache recovery
 
+[Backup settings and restore instructions](BACKUPS.md) cover new runs, the private release queue, and the active [Inkling working branch](https://github.com/turtler12/kv_personal/tree/work/inkling).
+
 [Recovered Inkling working tree](https://github.com/turtler12/kv_personal/tree/recovery/inkling) · [Original branch list](https://github.com/turtler12/kv_personal/branches) · [Original-object archive](https://github.com/turtler12/kv_personal/releases/tag/kv-recovery-archive-v1)
 
 `inkling` is the last cached upstream branch. `recovery/inkling` adds the 292 local commits and 55 working files, including the cache distribution report and token inspector. The recovered Inkling working tree has the same Git tree ID as the source. Additional recovery branches preserve work from the benchmark, customer delivery, and long-context checkouts.
