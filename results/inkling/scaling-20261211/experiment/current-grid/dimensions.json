@@ -1,0 +1,282 @@
+[
+  {
+    "id": "inkling-reading-v4/calibration/wiki-999a1390de0dbb90e6ab6e",
+    "split": "calibration",
+    "family": "wiki_train",
+    "prefix_length": 8141,
+    "native_head": 12,
+    "original_length": 8238,
+    "compact_prefix_length": 1028,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/calibration/quality-20019",
+    "split": "calibration",
+    "family": "quality_train",
+    "prefix_length": 3953,
+    "native_head": 12,
+    "original_length": 4069,
+    "compact_prefix_length": 500,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/fit/quality-99902",
+    "split": "fit",
+    "family": "quality_train",
+    "prefix_length": 6072,
+    "native_head": 12,
+    "original_length": 6225,
+    "compact_prefix_length": 764,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/calibration/contract-820737dab92f84ec699204",
+    "split": "calibration",
+    "family": "legal_train",
+    "prefix_length": 1924,
+    "native_head": 12,
+    "original_length": 2066,
+    "compact_prefix_length": 244,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/fit/quality-60995",
+    "split": "fit",
+    "family": "quality_train",
+    "prefix_length": 4231,
+    "native_head": 12,
+    "original_length": 4361,
+    "compact_prefix_length": 535,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/calibration/contract-5217e624acb6b14ebcba48",
+    "split": "calibration",
+    "family": "legal_train",
+    "prefix_length": 830,
+    "native_head": 12,
+    "original_length": 968,
+    "compact_prefix_length": 108,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/fit/wiki-70334fdfbd4d1f07fc378d",
+    "split": "fit",
+    "family": "wiki_train",
+    "prefix_length": 5845,
+    "native_head": 12,
+    "original_length": 5989,
+    "compact_prefix_length": 740,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/fit/quality-50668",
+    "split": "fit",
+    "family": "quality_train",
+    "prefix_length": 8182,
+    "native_head": 12,
+    "original_length": 8312,
+    "compact_prefix_length": 1028,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/fit/quality-99920",
+    "split": "fit",
+    "family": "quality_train",
+    "prefix_length": 3387,
+    "native_head": 12,
+    "original_length": 3554,
+    "compact_prefix_length": 428,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/calibration/quality-24247",
+    "split": "calibration",
+    "family": "quality_train",
+    "prefix_length": 8217,
+    "native_head": 12,
+    "original_length": 8389,
+    "compact_prefix_length": 1036,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/fit/quality-58733",
+    "split": "fit",
+    "family": "quality_train",
+    "prefix_length": 4433,
+    "native_head": 12,
+    "original_length": 4596,
+    "compact_prefix_length": 564,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/fit/quality-61052",
+    "split": "fit",
+    "family": "quality_train",
+    "prefix_length": 5295,
+    "native_head": 12,
+    "original_length": 5428,
+    "compact_prefix_length": 668,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/fit/wiki-fbab2d5e671ad39118b183",
+    "split": "fit",
+    "family": "wiki_train",
+    "prefix_length": 4045,
+    "native_head": 12,
+    "original_length": 4196,
+    "compact_prefix_length": 516,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/calibration/quality-20071",
+    "split": "calibration",
+    "family": "quality_train",
+    "prefix_length": 2908,
+    "native_head": 12,
+    "original_length": 3063,
+    "compact_prefix_length": 372,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/calibration/quality-20015",
+    "split": "calibration",
+    "family": "quality_train",
+    "prefix_length": 3086,
+    "native_head": 12,
+    "original_length": 3201,
+    "compact_prefix_length": 396,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/calibration/quality-20069",
+    "split": "calibration",
+    "family": "quality_train",
+    "prefix_length": 2773,
+    "native_head": 12,
+    "original_length": 2893,
+    "compact_prefix_length": 356,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/calibration/quality-20043",
+    "split": "calibration",
+    "family": "quality_train",
+    "prefix_length": 2807,
+    "native_head": 12,
+    "original_length": 2973,
+    "compact_prefix_length": 356,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/calibration/wiki-a1befea5c7e301eb50ef4f",
+    "split": "calibration",
+    "family": "wiki_train",
+    "prefix_length": 2344,
+    "native_head": 12,
+    "original_length": 2440,
+    "compact_prefix_length": 300,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/calibration/wiki-df8da2fe7a4d1f857a1599",
+    "split": "calibration",
+    "family": "wiki_train",
+    "prefix_length": 4045,
+    "native_head": 12,
+    "original_length": 4183,
+    "compact_prefix_length": 516,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  },
+  {
+    "id": "inkling-reading-v4/calibration/contract-6f95c773ff64e91b2d4a64",
+    "split": "calibration",
+    "family": "legal_train",
+    "prefix_length": 1143,
+    "native_head": 12,
+    "original_length": 1281,
+    "compact_prefix_length": 148,
+    "first_bank_q_shape": [
+      32,
+      6,
+      128
+    ]
+  }
+]

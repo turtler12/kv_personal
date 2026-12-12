@@ -1,0 +1,50 @@
+[
+  {
+    "uid": "locomo@off:conv-30-29",
+    "variant": "key-scaled",
+    "raw_token_count": 2048,
+    "validated_rank_files": 8,
+    "original_record_sha256": "5461a0e0c55c72e5aa2877257eff95c25cf691918de59297e862f70abdee0b72",
+    "repaired_record_sha256": "a908812d0a3612338a6dd7dfa1b602a4c8e21bc731f0b5ded95257729354e433"
+  },
+  {
+    "uid": "quality_chat@off:32665_BFH6JK2Z_3",
+    "variant": "key-scaled",
+    "raw_token_count": 169,
+    "validated_rank_files": 8,
+    "original_record_sha256": "ea7a9d720a77ef1992ab3b4a9ff812dfb8b4f9f5c2900d54e5ecee1746835ccc",
+    "repaired_record_sha256": "a5dafea7ac8f684bf86fd3a2087ba24461193aae9523614ceb48995fee1fdf78"
+  },
+  {
+    "uid": "zebralogic@off:lgp-test-5x2-23#mc-7",
+    "variant": "key-scaled",
+    "raw_token_count": 876,
+    "validated_rank_files": 8,
+    "original_record_sha256": "70ca4c5ae462e467edf22f9d4a6e47c58df4fe56cbaa149390599d403fe6c9b4",
+    "repaired_record_sha256": "5039adaff93b172335cc61a645e853118b1b9ed2dc5c7c01476387381136ed72"
+  },
+  {
+    "uid": "ruler@off:niah_multikey_1-8192-00001",
+    "variant": "key-scaled",
+    "raw_token_count": 89,
+    "validated_rank_files": 8,
+    "original_record_sha256": "ab8955a163a3408977e0ee36e5fdf5c321c966475d6d555a8b7e3f476464e187",
+    "repaired_record_sha256": "d75468a4bdc167d31988d71bfa736e2bb605058f0625f6bac2f0ca351b73b033"
+  },
+  {
+    "uid": "longbench2_chat@off:66ebee0a5a08c7b9b35e1d05",
+    "variant": "key-scaled",
+    "raw_token_count": 7,
+    "validated_rank_files": 8,
+    "original_record_sha256": "293a047e26c0bfe3cf4dcb3c36d6f2d460649cfe90e56e822517c773b04c97a7",
+    "repaired_record_sha256": "4e0305e5e830d53e193c3c48368e792ccc78148cfde1cd311784ac1d19770cc0"
+  },
+  {
+    "uid": "arc_chat@off:TIMSS_2011_8_pg102",
+    "variant": "key-scaled",
+    "raw_token_count": 788,
+    "validated_rank_files": 8,
+    "original_record_sha256": "c90d6099c7d50ec0d9f8a29ca5630ea022cd68fbef20b1c9773a0f015eb757da",
+    "repaired_record_sha256": "3ed189ff8ed65880fd2c5e9247e753cf0b4524ec42209907089b9106fbd27922"
+  }
+]

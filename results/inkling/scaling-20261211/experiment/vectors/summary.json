@@ -1,0 +1,27 @@
+{
+  "checkpoint": "485065f8099b4abf9582553f2a25f38e1f4af20c69e90f548d2d57f596ff4b80",
+  "geometry_sha256": "3d08dde975987083b1c2974324fe6ce0c1680a3241e7a8658cd9eb1da11b8866",
+  "documents": [
+    "inkling-day1-code-04",
+    "inkling-day1-dialogue-04",
+    "inkling-day1-web-04",
+    "inkling-day1-puzzle-04",
+    "inkling-day1-chat-04",
+    "inkling-day1-multichat-04"
+  ],
+  "measure": "Squared coordinate error summed over tokens/heads/coordinates divided by native energy per document and visit. Mean over six documents and eight global visits. Identity and scaled states are BF16.",
+  "crossfit": "Fit one nonnegative scalar per KV head/visit on the five other documents by document-normalized least squares. Every held-out document uses a different set of gains.",
+  "baseline": "Original ridge. These six documents were previously examined but excluded from the original fit and from the frozen gain calibration.",
+  "metrics": {
+    "k": {
+      "identity": 0.2876729302377272,
+      "frozen_attention_gain": 0.2977842826728778,
+      "crossfit_vector_gain": 0.28492516914267324
+    },
+    "v": {
+      "identity": 0.4998500664900801,
+      "frozen_attention_gain": 0.5075244250926167,
+      "crossfit_vector_gain": 0.48615106123774676
+    }
+  }
+}

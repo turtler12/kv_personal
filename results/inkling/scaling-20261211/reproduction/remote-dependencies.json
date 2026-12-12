@@ -1,0 +1,2971 @@
+{
+  "host": "ubuntu@68.209.106.122",
+  "private_backup_verified": false,
+  "reason": "Authorized GitHub repository currently public and R2 denies access",
+  "models": {
+    "mini": {
+      "model": "/models/Mini",
+      "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
+    },
+    "small": {
+      "model": "/models/Small",
+      "revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c"
+    },
+    "tokenizer": {
+      "id": "thinkingmachines/Inkling-2-Mini",
+      "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
+    }
+  },
+  "dependencies": [
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/0.cached_k.pt",
+      "sha256": "15c83be028888acd2a2cba56f62d2e34741b3cf5aabf832b7349462924f631f7",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/0.cached_v.pt",
+      "sha256": "7affd1725e61a6209f352a2b41610e19d62c1b33c4c0039599d59a9ebbd03825",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/0.conv_attn.pt",
+      "sha256": "4d21f7f987a48b9cd577b425d00e469336817ec93821fde16336db64ad3584ee",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/0.conv_k.pt",
+      "sha256": "82889e795497faf8004b6a93ac09cef74515ede41fedd9c505c3e2035be842f6",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/0.conv_mlp.pt",
+      "sha256": "0887ec2a01f30849adb4c38e4046bc5abe54f6f1d5fba5a23b2c59e6325a8506",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/0.conv_v.pt",
+      "sha256": "bf2500e686595430fe12e44bf82a41a570cc25ce26e76ff0a9fbec868b5b19fc",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/1.cached_k.pt",
+      "sha256": "8e8ec70aa949b297dd7f0c5d31fab97116b3a6c27c4dda310d317524bcdaa4fc",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/1.cached_v.pt",
+      "sha256": "798c20d35db3f63495751d2b723572dd8276737915bf89cd7b0724e773d9d594",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/1.conv_attn.pt",
+      "sha256": "2f9cff9028b942fa651de28cd43dcb68441919d9acce30626f65db8bb9098d55",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/1.conv_k.pt",
+      "sha256": "b8fb545d06ddb12a471d12e6817652be2ea20c5853ae5c94f1ba01cb1d4d551f",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/1.conv_mlp.pt",
+      "sha256": "a1a1925a057ae09113d046b482c104df9f0fcf821d32403f11a79437491b8ae8",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/1.conv_v.pt",
+      "sha256": "e875fe44c0fba696f401009760c569140be4718479c170909d60f83d6cf96a8c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/10.cached_k.pt",
+      "sha256": "5843f71daadcf601d1a3b5fd62cffbc83010d2473fb2acbcc7e3793b1bbd23ed",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/10.cached_v.pt",
+      "sha256": "5311007b30717609b81b97184e6e9e73b7905a454301619b43e11c0f60a66cbc",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/10.conv_attn.pt",
+      "sha256": "ceb52e3a469667174ccb393eb830023892f822fcbf9fe5a8bd9cf73c8ef3f74c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/10.conv_k.pt",
+      "sha256": "8e1e2eb49d37b0891d12d93c3f04d2e10833019977cde6d812073b5152419b55",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/10.conv_mlp.pt",
+      "sha256": "a760e77f182102e65272497e44d0c440ac15c83bb8b1faa7d1a500f032b52425",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/10.conv_v.pt",
+      "sha256": "1d96ffc3daee1cb54c880762274d6df05abdd6b0645091afab1482e8a80dd389",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/11.cached_k.pt",
+      "sha256": "37ec55e305ba2275d2e29feb948f30773515af7a10127ae600d5eb6a9af567c5",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/11.cached_v.pt",
+      "sha256": "7b4a4c0631cabfd3b83b9f01c2b7173c880c6112bd5a5a17a3db94b3dbd518a7",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/11.conv_attn.pt",
+      "sha256": "62e7ef6dbb53c3d58eff174390fa51a1c55b7c6166e932081001d3b17c92198e",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/11.conv_k.pt",
+      "sha256": "25e9f82b3bc14eae9ba1d85dd83b2b4e37206cdecca637339135181cf7552e28",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/11.conv_mlp.pt",
+      "sha256": "08c0fdea6b9d8e9d7338d9c61ac71ad87feae22c1b6338dfa5e59eabee2919bc",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/11.conv_v.pt",
+      "sha256": "1c0dc4388f93ac6eefed6aed59d7a0276d11ba2e37e190e8f7402bb9af55eb10",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/12.cached_k.pt",
+      "sha256": "8f718ba023ba743aaf394b40253849ff1734f890585fae03e8f8edff7ed10e3b",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/12.cached_v.pt",
+      "sha256": "4b326c1616e183a9704d5bd8e8c129e5d42051d17f7f14100e1142eaef5fcdda",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/12.conv_attn.pt",
+      "sha256": "92d26d34d5c2f0d4fe180aead8919feedef3a0b59a5e89d858f1328ecd1917f9",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/12.conv_k.pt",
+      "sha256": "fe2281df66dd7ab02ce9cc0d710d9da4ff577709354fe8ebd1b690ada450b86f",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/12.conv_mlp.pt",
+      "sha256": "a2895ae3966e229a364be7335d2c692257be9cc5640effdf8bb8b24e4dc60028",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/12.conv_v.pt",
+      "sha256": "229e28104e4ac81bc3f97bd079145d9e6d8ccc2136e5a57105e3b64ced45decc",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/13.cached_k.pt",
+      "sha256": "c28e834e940e2fcf5c262436f69c6b0abc9ec537e67ed357d31b5c63f4f69fe1",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/13.cached_v.pt",
+      "sha256": "a192b3d530a55baa411ff9fa68b5879d71bb71f2874d5aee5e91457b32df578d",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/13.conv_attn.pt",
+      "sha256": "f8ea12a7ef86b6e86d8b7f1c334aff73cdcd79c828b6fd56ded774dab584c7ef",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/13.conv_k.pt",
+      "sha256": "d81353f9d44005e1356a766e374cdf11eb7e6b930cec263427d188c185a374de",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/13.conv_mlp.pt",
+      "sha256": "3508b640f3a6a289a3ecdd9ae30d8e8ee20e9e829936ea142f69f2b7c50cce62",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/13.conv_v.pt",
+      "sha256": "50f5d1f8e5f718f6298a4a12311aa1e59cc7d35c17bdae6c4194fa3da7d74b84",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/14.cached_k.pt",
+      "sha256": "a87746d878e918a34c3e359e5daceab904aa4322b772ddc82e90c66fbcfa8954",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/14.cached_v.pt",
+      "sha256": "3a9ed43228edc9513e9312c5afbc76548eaff1d3d46ea8c6ac76c6f6b8b6c2be",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/14.conv_attn.pt",
+      "sha256": "5d552aa13c360b5a381fbb786758fa409ed217d48a7f2e98fe63ad8e80cc3632",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/14.conv_k.pt",
+      "sha256": "ddbe346171a56a37f817d061a8be933844be6a7f30f761dbf2ea94f79d13b0d2",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/14.conv_mlp.pt",
+      "sha256": "12cdb2208dfc01eb8ace26f8d3f2647710623916a68f3d2ffed88a451353dd5f",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/14.conv_v.pt",
+      "sha256": "c5fc3119193a9ed7a454f79e22a4824a7138eab1a5a73b77b08e84a230505a83",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/15.cached_k.pt",
+      "sha256": "c7f93e0935aa5a5e6d8eb2f2094b5a048b5a51efce3e25b01af397b6dfe50f7f",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/15.cached_v.pt",
+      "sha256": "4980b7dd62f576d1577627b0c126de7a9844b8e79067fba75d0d6584a650c67f",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/15.conv_attn.pt",
+      "sha256": "620333d1b2dfe17d9cbec859172c310908e938e44fdcd7dc6750410271131d44",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/15.conv_k.pt",
+      "sha256": "aaf5a010519fe51c55425ce8563efd57039b501bb715acf8726ec401eec42bab",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/15.conv_mlp.pt",
+      "sha256": "79aa2d42c42e966321dcf2b570c3396f8299787468452a584374553ce7212797",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/15.conv_v.pt",
+      "sha256": "a7c3112b4c6935390e57f92eaaf36d5b057a7c077cbc462e57adaa29fe6d44b2",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/16.cached_k.pt",
+      "sha256": "171dcc7b12af95ab967d0570880fdb1d1b82a0509852078709f0748fbe6fe9f0",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/16.cached_v.pt",
+      "sha256": "76101df3bdf7ab7fb07f1b32b651665ae6dacfaf35d2b4e36fc16eb45a1ea441",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/16.conv_attn.pt",
+      "sha256": "b2e530eb238b29c60457ba1c343afa4f371cc93b7fbedae8a076857b87a75c82",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/16.conv_k.pt",
+      "sha256": "b3bd2fe0693e21d666729f84d6be4472f4c193263899b9efab6c510b774f3836",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/16.conv_mlp.pt",
+      "sha256": "a64465ba88401cc7db821eb277d1d6c7d6c648ea885223b307926118d6128e0b",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/16.conv_v.pt",
+      "sha256": "ed9a2583e2a73f30c7c6c5b65365c762a9370325f273ea4e9e2b99d54953e89b",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/17.cached_k.pt",
+      "sha256": "7d3cabd2b37d2f191ca7437e0186cd8b3f9cc31e4ff9820fd03fb11142b6eda7",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/17.cached_v.pt",
+      "sha256": "80149e68c7511c5914ba584fea7ba1de772823cf575979c865d96c1c6b92b598",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/17.conv_attn.pt",
+      "sha256": "f43bd47ad47080f2344f02cb3b633ff8f201609efab49cfd3707b0e1e8274c0d",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/17.conv_k.pt",
+      "sha256": "2577e299338d6441ce7cb8c58b152756c41e23f0255aff96cf65a16cb39fe826",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/17.conv_mlp.pt",
+      "sha256": "7640cf4f4adac1e932a9a04346bc3016e501f13f192c6b0aab821c09c78cf6f2",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/17.conv_v.pt",
+      "sha256": "79a0d50c7423a678de4a7c7454aad263d39d7ea221f1f0c6526fcbef92289f7c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/18.cached_k.pt",
+      "sha256": "54276722123537ef8988be04a1992331ed7dacb01a8480a2107815e73e2c73f2",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/18.cached_v.pt",
+      "sha256": "7872063bb5dbaf52e1d8ecfb12b2cb56c69cbe63ac6cf82417350956a7f8ce3a",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/18.conv_attn.pt",
+      "sha256": "9ce1a3e89f75a6395fd6c82bc6105d6d68d3eb820ab433941d6959d5f89dc518",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/18.conv_k.pt",
+      "sha256": "0fd8d864a08957a8592688d76f3d6df7a8a5e2e258f4ff6a5afb8f8635ae5ce0",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/18.conv_mlp.pt",
+      "sha256": "71b1f5ceb416d1cdac0b9b479d66b79244fda8da010dcdecaf449714de0a2f18",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/18.conv_v.pt",
+      "sha256": "7fcb75f61beb1ad7e108a7418999cf124de38200e001e7cd11cac67a67f0d356",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/19.cached_k.pt",
+      "sha256": "1091974c7e996691bf0fae44f6ecb65554585f519f4ee04e34788e988f98ed9b",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/19.cached_v.pt",
+      "sha256": "c530643a0ac8986dff7305a49c1ef9858c13c7c9e8cb16c006dade28ca7217f0",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/19.conv_attn.pt",
+      "sha256": "bf7642ce3541272929789baba76bf66f635af62e03ebb28fc824ec3ed48de682",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/19.conv_k.pt",
+      "sha256": "54a11822548314c170f5b3594110254e7fade45508a671d79395b3831184539c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/19.conv_mlp.pt",
+      "sha256": "3304154d7dc3895efdbfe13ed38f29ea0cf48b27539895595e53f081b70be45c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/19.conv_v.pt",
+      "sha256": "38eae66614684251e92e00ab031e84dcb6c48408e954c1acfc9d330bf92de6f5",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/2.cached_k.pt",
+      "sha256": "ab0e558bfc5ab73661ac8c72ad1786d436862c1ee417b580151434f8c218f8ba",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/2.cached_v.pt",
+      "sha256": "2f5b01807ba3813ef964a8d9722b3cb04fb2b7166b0595eee4e0717832048f34",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/2.conv_attn.pt",
+      "sha256": "065f069b81a6edb4b39a0e0ae9c7eaf29d4bb72a05e58c3f4e94aaf289ac3b00",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/2.conv_k.pt",
+      "sha256": "25821c32588a32a2996f9009388b93b90167d679a84cce5c0c617abcbd981b0a",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/2.conv_mlp.pt",
+      "sha256": "057f576f208d605f19dd798d909f78a5be10b1bdb25e1e3a1d8645f480fed8b0",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/2.conv_v.pt",
+      "sha256": "8e5342a5c6e3f1ebbcab5e5a183dc7d1413844f107055375e11ae984069854ce",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/20.cached_k.pt",
+      "sha256": "64dd69a77257f443fdf46586ef9433cb3ce75189f379d6f199909b92f06bd531",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/20.cached_v.pt",
+      "sha256": "89f4403de1904924e4152c0dbaf70fd883b7b8a28f766916849844e3d9928ccf",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/20.conv_attn.pt",
+      "sha256": "4958c90fe15550ad4aadff09273c0d82a9269e1b6832ccb24f1865c0117c81e0",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/20.conv_k.pt",
+      "sha256": "82fddcf326a3bec2650813ca506bc57a61895f29327bbf7ff2bebb10cfa5cd04",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/20.conv_mlp.pt",
+      "sha256": "ba88bfbe6eac3d318a3d7e2cdc94c02052596e1359130c9b5340ef8aed8f8957",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/20.conv_v.pt",
+      "sha256": "d069a09681510632df995a80e9cc2bfc5a89c6e7b7cc9507351043a6da409567",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/21.cached_k.pt",
+      "sha256": "a8a017c4e729498a47b3f025a4ac77be53ab0cbfaba8afeb8ef6bcf5fdf31c63",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/21.cached_v.pt",
+      "sha256": "4e3ab4d34fb860e38984d6c27adca40c4c47f65aa7a029a3cf76c61bc492fc60",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/21.conv_attn.pt",
+      "sha256": "91aac30748a2f66c15677d0afc8f9dc1a0a130be5062d6a07032f1fd64030ef5",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/21.conv_k.pt",
+      "sha256": "f7db07bebaeac33dc86e55c14bfec1d2bf837ee43602f1e6e5af4bf011c7bd1b",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/21.conv_mlp.pt",
+      "sha256": "7caafac2adec03bdbc0c8b1ab6c5b7f337b80a36f5373742dcfb6091dea1b346",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/21.conv_v.pt",
+      "sha256": "5b581651f49f68a4c27f0252a7ded103c4a2f246b8fe69ebaa540a446917f9a5",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/22.cached_k.pt",
+      "sha256": "eaf68d17872db324342f39a8ec3440dc61534dc3df9909a21da7140413dd7bf9",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/22.cached_v.pt",
+      "sha256": "29d42ce0127dc6043900c0fe2c2facb4f6073d9842046697f7ea1b43802e2014",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/22.conv_attn.pt",
+      "sha256": "1b9dbc4dd7dac365852109d5d3a5483805848c76f82a60b288a2896970f387c6",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/22.conv_k.pt",
+      "sha256": "387c10366eb5201ef842ab102c3b210036d1986e3a32508fa44812020d6607fe",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/22.conv_mlp.pt",
+      "sha256": "33c10c5e4c1101c18bf335931d0d1c18f0362f1820835472ff48071be45f7c3e",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/22.conv_v.pt",
+      "sha256": "f618fa568e310371cfa5e8eb0da7003475d76d77072a820bd303ec927af860a3",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/23.cached_k.pt",
+      "sha256": "8de5e77eb4a7628a5f5889aa9495b418961330941898197493612b94111fa88b",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/23.cached_v.pt",
+      "sha256": "56a06cdcdca378ee16d942db9d0591d3a28927b46156377b690f2b1a2df044bb",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/23.conv_attn.pt",
+      "sha256": "122e2e24720f63a87f44c7efec4b890d10b630ebada55f2af9586dd0bee9c0a1",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/23.conv_k.pt",
+      "sha256": "b4218150ea1af67fe0e6a391f398cd3e96bff6283f7acf9537d60d3969f1d76d",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/23.conv_mlp.pt",
+      "sha256": "8bfd986041701f4872196a8e3821e2645aff5002176e881414f314f17968bb47",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/23.conv_v.pt",
+      "sha256": "d931a18ee54f9538759832f9c62d001f755073a1f168d2e60020d8e65a55e1f9",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/24.cached_k.pt",
+      "sha256": "ac7d01a3a0a3de7a56366b19dd753d5d58cc3c24f00c565406fa1cb3f32d5738",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/24.cached_v.pt",
+      "sha256": "023dea8feb3cb83f1ba068ea2456ca74c42b291e65fbe20e5b890692bc3a5b09",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/24.conv_attn.pt",
+      "sha256": "72f9937bda25742f89875a37e522a81bd4fa388d67703cd64b7cb4ade73f622c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/24.conv_k.pt",
+      "sha256": "d69e8f812acafb0b0bc3de82e96b47c4b794895f0c071828531af94774f1bd2b",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/24.conv_mlp.pt",
+      "sha256": "cb574bbbb12cff6021e4dc812f14afabf85b09e112590bd5cbc311ff88edad9d",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/24.conv_v.pt",
+      "sha256": "cf29ceba0fd83d95a4e7b6c08f92c87d675e1a56b952363d77e5cd1735f4a082",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/25.cached_k.pt",
+      "sha256": "3397380966cc7ecaa9d1745eee2b62b5f77ed789f318e8dbfc50bdf8838ee293",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/25.cached_v.pt",
+      "sha256": "ab0fe2ee396a4818610c0a137e860ad955750c4d43d0236b3caf2a2d397c76e7",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/25.conv_attn.pt",
+      "sha256": "be8d5013b1c62cfaf815018d18fdeae20629787d8f59f799274e1e09cfa5390e",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/25.conv_k.pt",
+      "sha256": "613bda58a97860d82c85e4592af7dbb38dc75488670e8c45cd7ebb5f573dd137",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/25.conv_mlp.pt",
+      "sha256": "421cc26e5e3e999da91baa68a258a2e9761517b61ca2a4464d710a98720ac88b",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/25.conv_v.pt",
+      "sha256": "29995092025e173ca32b2cb4a51666d006a1d5884510736e8548532d4ac067cf",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/26.cached_k.pt",
+      "sha256": "66dfbdd43cd5a5d5af2c3797d39faa3c76e90a7e084e51c9b560f05f8ba33258",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/26.cached_v.pt",
+      "sha256": "2ddca0183535c32ebb735d4bf99790d7d7b7935351f04552b32d4fe3a14c3439",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/26.conv_attn.pt",
+      "sha256": "e5357bd5661766b0043db975533b9d5193a08e0d5a7056ee658a4b04aa9261b6",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/26.conv_k.pt",
+      "sha256": "90f45d2c271e6f5cb56d0046875ddddd3311db589005ef587138cf804066be75",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/26.conv_mlp.pt",
+      "sha256": "db2aa4dd2b36e6691632d2218d185fe7cab8c1391c09d2bddbe29982b3bf8122",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/26.conv_v.pt",
+      "sha256": "99df54d205b97820a8c584a9f27187994c772463bd8cd6923a66865c04e9781f",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/27.cached_k.pt",
+      "sha256": "3d0d1ff003f97048de08242843af231d6bc5f5448fe46d54f92ba0667bbcc81d",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/27.cached_v.pt",
+      "sha256": "e130e68720e44bb7f32f07ff74a7f0344f087a24f7d2e39a5a64a81c4ad9453c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/27.conv_attn.pt",
+      "sha256": "4c306cf6cda953e96c34364a00d7f4659dc850014f0160020ef6431ea46437c7",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/27.conv_k.pt",
+      "sha256": "79b25802dc47d85f4f5bb16e936f497e55d247f988842d513352a4b387767227",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/27.conv_mlp.pt",
+      "sha256": "da80f059a8c574f3e92e6083eccfbae96d4baae5c26a5f2cda3a4bb7389c5a0a",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/27.conv_v.pt",
+      "sha256": "a3ba6420f2b1f3e681b63026a18956990dc14e219f31dc9d6ea0d97a11e3a287",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/28.cached_k.pt",
+      "sha256": "c5b0f4b3d932140ca848415bb188678a5cee7daaa0c2fa79016945c51a8a26cb",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/28.cached_v.pt",
+      "sha256": "a9b4d42aaa62d689757aca697963586049f5dfadcabee4eb1c68a1c40292b1e7",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/28.conv_attn.pt",
+      "sha256": "a8feba8a538adbb0ecd312ef888675ae51e4d63bdf14f4558f928fa350cb4ffa",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/28.conv_k.pt",
+      "sha256": "3c86b40b4d7722e011baaaa51f19edbbf42c8dab1a7e145ac975d90f5a965bdb",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/28.conv_mlp.pt",
+      "sha256": "bb9261b2ebd9bfae4680e6f9e278402db2e295eedfeb4f7349d0a6d3905ac20e",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/28.conv_v.pt",
+      "sha256": "29aaccc5b5ccf94d3a5fac432e1f00192239b6cec5f736b432ea2a4e213ae410",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/29.cached_k.pt",
+      "sha256": "f85e2e6a3a47e1cf0aca5c6b797b4af87b7cb56ba8d8e1e7f929a58273ae7acc",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/29.cached_v.pt",
+      "sha256": "ab3770d55ec27a7603b3300feeded24e0c92176ff27290279ec07d06a6994d91",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/29.conv_attn.pt",
+      "sha256": "eaf1f05f7591c401b12361113502e60efc763b9d96284b2e8435b9697c221527",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/29.conv_k.pt",
+      "sha256": "6824fafff42d27826298cca3d94968c93efe020b6eede1ff81c31b67d1bcbe0f",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/29.conv_mlp.pt",
+      "sha256": "9ad2fd40e66f303a5b517a5626e28f6bbc0a3d69aa9470a940674915c39029fa",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/29.conv_v.pt",
+      "sha256": "bc531dbfb392f18070f3ba3fae9a791dfbfa5f3b76ed6a150798990c8c90b80b",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/3.cached_k.pt",
+      "sha256": "54c2b5aad7c6cfa3a23a9cead6ea60af05ca5d79f319ee59aab7b2b2298850ce",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/3.cached_v.pt",
+      "sha256": "1cf715cb21761fd8b7612307fe1050630df9b32380a6ef64ac565faade820788",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/3.conv_attn.pt",
+      "sha256": "d8dc726d3c76cdb9d3f056400eee28b6c3bf61409604a3f4b93ecfa6843a1eb1",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/3.conv_k.pt",
+      "sha256": "5ee36aa315b74077dfaf4441955efacde4fccb927ec508729f58eee751d969f1",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/3.conv_mlp.pt",
+      "sha256": "c52f0f43f972e4ea27ac0289379c2d70fae0f8177fe864689ac4d6b10cf43cfa",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/3.conv_v.pt",
+      "sha256": "14ea3ebd641820c256fa6be0121c56d3965351f55677c3680df7fe1cae1d2c13",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/30.cached_k.pt",
+      "sha256": "a26a7d55e3aa77b16034650b96cebcb0bb82641e7e87a800aa586422afcdeedb",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/30.cached_v.pt",
+      "sha256": "4c467bf2b89d3d5b3e17ebbbd34a57262ea5fff98d44b65b2acd3d71e68cdc36",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/30.conv_attn.pt",
+      "sha256": "b2792909dc461e9d4ecc11ff4d4817642bfc2ffc6c0afdc76f32938ee2a7423a",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/30.conv_k.pt",
+      "sha256": "6c9844edf61bef224237b416da89d2548e8f11d2bde85e414a6f1b1ef2078ffa",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/30.conv_mlp.pt",
+      "sha256": "33048df5b536f9f164c8cc7c4304905578568ad9c3233aa6baecc4a2587e8878",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/30.conv_v.pt",
+      "sha256": "adda3a3d614a1b18e7702b0b38e232d7aa1989bc156d2b267675a7a1072105a1",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/31.cached_k.pt",
+      "sha256": "8b981991b319b18b2fededf932655c9a57d0523c5292aa6824b9cfb1a9a4fb9f",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/31.cached_v.pt",
+      "sha256": "08a31619e58368d6fe2a67afa00a6ef9b5db64b6e2127b2dcede803f2b33b205",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/31.conv_attn.pt",
+      "sha256": "10655d3613fc3721b65c8515d289b17bc6061279968adbb66af3c15d6098014c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/31.conv_k.pt",
+      "sha256": "029ce95acfde94dd97aa38afc7f7988086af9e28bcbb3ba4f74ace7a023615be",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/31.conv_mlp.pt",
+      "sha256": "d58e4e95a5030a144208d489553df93f2d3502a924d7e20de9ea77211db36ca4",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/31.conv_v.pt",
+      "sha256": "cd476888b3a996e9525c78d0f65a3d5a9197a50c9e23b9591f329667116dc36c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/32.cached_k.pt",
+      "sha256": "ad8ed70a31b91a252e360b60c7d5332e0c5ce8123ce750a68c49a2c43bbfe204",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/32.cached_v.pt",
+      "sha256": "c12178c8174342c7aee118c06f091870e59c66e50d9e0ec6cada7006c51aecbb",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/32.conv_attn.pt",
+      "sha256": "b626bc00a839cd21f544d0828d47eb177efe6085caedd30cec668abc4683f094",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/32.conv_k.pt",
+      "sha256": "06b01985927a74b519f46a84b7dec33ca741d2f7d11b53f8905f6b2baed22cf8",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/32.conv_mlp.pt",
+      "sha256": "d7f0a2af9672e48ee9b9cde802ab0c7037cf476e5b2a29f108c22e3de02259af",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/32.conv_v.pt",
+      "sha256": "c390d4683d73d8db6e0fb21b35ad52ccc664ef659c06430ed0ae5cae4776d786",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/33.cached_k.pt",
+      "sha256": "8ff05f32fdeb30ca0c8c237ed2375dd13c2ae7d2d8a31c963759dc5755165e74",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/33.cached_v.pt",
+      "sha256": "a8075e3dd10861c397f3080f6f8e895936c1b61da2c2695c235a14151a6583da",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/33.conv_attn.pt",
+      "sha256": "d55e3402bc89b76548239ea9d451428003d77cabcaf74437b438e69b6215af60",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/33.conv_k.pt",
+      "sha256": "d2f84af36db807bdd01baeef6a10dc66be45a24540e4c41482e850600ec34ce4",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/33.conv_mlp.pt",
+      "sha256": "8b45c3cf2c145fb642627f17837f9fac4a60d545915e1c115710b7fd5c29870e",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/33.conv_v.pt",
+      "sha256": "7dfa6c2ea34eb9f0b322a18228e4e178c9d36992b0c3c9e410cd37b65fa8d979",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/34.cached_k.pt",
+      "sha256": "14df1299e3234bf77cf774dd2ecdb000de33071e3639281d76d80f33834572b8",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/34.cached_v.pt",
+      "sha256": "2fcbcfe7ee42ff92266164cd332cbf0bbdf5152a27eee9a3a815585b54d8e323",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/34.conv_attn.pt",
+      "sha256": "e787b10d369e7e0abd7f055a4e439373cdcdd329a30c12a90d5d0aea8d330182",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/34.conv_k.pt",
+      "sha256": "fbb28aac206685cd189c31dd63da6c1735371c5b079eb2b23ef42bed1c254ee6",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/34.conv_mlp.pt",
+      "sha256": "92bebc0ac04362927e9a82231758ac4e6b143159714a001fe2a4ae3bd5a5c56e",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/34.conv_v.pt",
+      "sha256": "0d9871754465f8c35e149138e0137f771ee368ed3d030d8c7cb7c16dca65c60c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/35.cached_k.pt",
+      "sha256": "f25df57dc9a1df524bbc067f63ef16498444d3cb3c4227460d49bb412411886b",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/35.cached_v.pt",
+      "sha256": "66a52f155a189fb05ba274bd232a0ae8bce03b8bc4a4a40b48517fd16774c7e2",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/35.conv_attn.pt",
+      "sha256": "f1513fc64012a3332b2f821748df3eb0e45f0fa95270d485c248ae420688c029",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/35.conv_k.pt",
+      "sha256": "ba86a18aae2da142793aec3ee66cc3c6eab55c24fae2def52648edfc021eee65",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/35.conv_mlp.pt",
+      "sha256": "079824203733eb1ab70b35f7423017c4e1d380436192d5b3f1a58ca63a9023b1",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/35.conv_v.pt",
+      "sha256": "8318eac6c365717f3954fee646156170c90c8aa27e4b850da1a6e49cf703e253",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/36.cached_k.pt",
+      "sha256": "272122db32e841c09efc3f54f4df9d32830e2a22560370fe5188bf7687da51b0",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/36.cached_v.pt",
+      "sha256": "0122a3171449e2456f3b439ffec2a651b35b1f5db781762765d830002c8afc47",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/36.conv_attn.pt",
+      "sha256": "bd4a5b150e761c1db6f99ab8c7373078b83eeaeee21ce8da43d2227676621b59",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/36.conv_k.pt",
+      "sha256": "15909bccbd99869a7e6dc624d844505377b25cbbb35a700b6cb6ed0f948c2553",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/36.conv_mlp.pt",
+      "sha256": "32a1da2676ca08537c8fbe941dc6ecb387643081d0c6581baec4ad4f9d5b9f27",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/36.conv_v.pt",
+      "sha256": "b8dfcc619307d109243914b13b354cf9cc5a7504d52c5a791b0fb8699bf43e9a",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/37.cached_k.pt",
+      "sha256": "809fbeafbf8762975c37dfd855d95c03bfb244411a3ccc3f09c8ad2915f302ea",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/37.cached_v.pt",
+      "sha256": "30f1f709c3abdea75461308d741984c14088b70adbe26c5e273cc7ee18747ca3",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/37.conv_attn.pt",
+      "sha256": "34bcb504c9410dbb43328a96750deda8d98327681a9cc004772f27a02eac6744",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/37.conv_k.pt",
+      "sha256": "53c65e5032f0cc109dc476ff47eb2738d51418ac9fd990abb8440290906b995d",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/37.conv_mlp.pt",
+      "sha256": "73b5f8bfcc86ad34eef954338c9e2a25c244fab974afd2ee69928fa9335a013c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/37.conv_v.pt",
+      "sha256": "ac4854c5577e6c6a19d1484c5f5220fe3fa5f7806183744a085262fe02f1d8bf",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/38.cached_k.pt",
+      "sha256": "60b81c101144e22c99ea1103d67ee6c33aa76fb608b797bc78d0621623d6c85b",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/38.cached_v.pt",
+      "sha256": "bcc57fa42028937e10335ab7fdfe06ce2809e9c90018cf7db34264581d6d3b03",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/38.conv_attn.pt",
+      "sha256": "6d90a2b793191deaefa5bdc92a514e6e6ead4a5b933ff034bef1383c2794ec22",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/38.conv_k.pt",
+      "sha256": "f6b875bccb48e0a86b3e079aa4b0386e5321db9d274dcd5a08c06b507a3a0650",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/38.conv_mlp.pt",
+      "sha256": "60495d8e18bcfe225a78b4ff8456c200193c674b82cae4bc3ac8fe8b6495c367",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/38.conv_v.pt",
+      "sha256": "d04e8b7b8aae6982d62c0c6cd31068a7ec988b9e94bc5f6245598d3c9cce03c2",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/39.cached_k.pt",
+      "sha256": "8d1216de9fcfff41073711c518f8830c8811f3ace405580680d4fbc1316bf35a",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/39.cached_v.pt",
+      "sha256": "2c6f4d46f0e185f3553342a8d977cd4e69865ec37f1dba1d144eb773b48612de",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/39.conv_attn.pt",
+      "sha256": "35627425cceab1a03319a13bdc615287676c7e650e108375c21d4066778c1b00",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/39.conv_k.pt",
+      "sha256": "18edc77aa15208af3b4267e2c2ab07e15572210df570e388326eed859273899c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/39.conv_mlp.pt",
+      "sha256": "17c9390475cd2fc9f4ccd4174b1789b600cd5bc004a0143012344ded3882c883",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/39.conv_v.pt",
+      "sha256": "25fcec673c945317dc1754d0e54ebe4a9adca6a9f6da7b676d3d4091fe920d99",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/4.cached_k.pt",
+      "sha256": "086902b3ec8113a762a1f2a6276799fef809da49e107ca9bb0c813b1ade3b973",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/4.cached_v.pt",
+      "sha256": "d5ac84544359f295c0d8e0577efb29a562e32392bb83519905ddc8808880266e",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/4.conv_attn.pt",
+      "sha256": "e6d409e0a16a84be01dc90c1665b82264b2c2485bf0aae8322562c45fde2029d",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/4.conv_k.pt",
+      "sha256": "b2d7e89918110ff926af75583833ca1325d7fe5218785bb7703ea68129be7b76",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/4.conv_mlp.pt",
+      "sha256": "fbd6c7cd367f063f48caa2561fd3db2547827fc58a7b9b19092770bc06844fd0",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/4.conv_v.pt",
+      "sha256": "6eeb15d4a02fc75a5153723789edd6396a4c8f2a7f5d10eaa2f073d6e4acf36d",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/40.cached_k.pt",
+      "sha256": "6f4f184885aa862759a9268bb6d3a1623e0740a037a7f6adbe3948c19bd36e46",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/40.cached_v.pt",
+      "sha256": "4d93bec15565d82deb777df9ce602ad0a06855e022e68f5a9ac07e2b55bee299",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/40.conv_attn.pt",
+      "sha256": "f0bfa3ed003183fbd39a47452aa3e69ac8636cc855fc7e84cd9e4eaee3b060ef",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/40.conv_k.pt",
+      "sha256": "261938459bb46328f899148285e29297ce8a71e8749652e182f4720961fc64e0",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/40.conv_mlp.pt",
+      "sha256": "5b6cb2b7a638248754e378499016656fe1455d7da7b7fa1168f4ffc0081576e1",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/40.conv_v.pt",
+      "sha256": "2f2b83e619788c8e8f790593b8b5d5a445634ae96f22d22d7576fe69cda000d8",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/41.cached_k.pt",
+      "sha256": "958a05b9afb750303b254d3b60840ca58cbbf827fe16d298cd07ca2c5e89f4f9",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/41.cached_v.pt",
+      "sha256": "da2a779225cb2f7332a8f06cf60b785aeaebb3ed1aeb7ac79eb782fcd8380dd7",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/41.conv_attn.pt",
+      "sha256": "55f8bb6c3b374a115ded41e27931e65ad2a6f515535cfee806b331e85b68d04a",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/41.conv_k.pt",
+      "sha256": "2ee3e08e0ef1d7d5826dbefd1dbf33c3cb02a75b9b9b26148aab6abf8dff6f4c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/41.conv_mlp.pt",
+      "sha256": "3feeb97dda5962b06d2ca20fba496895dabcf69471b38544e189cb75bf300e75",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/41.conv_v.pt",
+      "sha256": "abd66b00ad077d3b264eb127561e52fe1caed9702c6131d7750f076480a330eb",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/42.cached_k.pt",
+      "sha256": "6d103254c26494df39b2810a4ae68956a2e99dc826e85cbdceebdc6f21b14609",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/42.cached_v.pt",
+      "sha256": "0361a29b650d3217e28f7bc735cceabd78e35c6629b0bb2ac3e54900f1267678",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/42.conv_attn.pt",
+      "sha256": "c071217bc3de9093ff80cecde3831c2cbf9d4294237e2ecaba6888a7eb7e4537",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/42.conv_k.pt",
+      "sha256": "f246b33b5c80e08459ed92523ad90d00dd113bb731a9c7b9d1bf0ee7d89c430c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/42.conv_mlp.pt",
+      "sha256": "f442d4439c1904359d4fc9150fbffbf33d0f07478deabd7ef8a04146836492e2",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/42.conv_v.pt",
+      "sha256": "ae89c38908ac665a4eb9f3b5e0d75bce5c46d4af2fbf55cbc1be5762f77f70da",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/43.cached_k.pt",
+      "sha256": "b46bcbb539549d7bc0287ec84b3f5e6a6b5e69a374fbee9e42994b7fcfa27e8c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/43.cached_v.pt",
+      "sha256": "d9897ff08c6456ad8454e3877fe65b53215d65c6dce194bda32dbc5d1f95e371",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/43.conv_attn.pt",
+      "sha256": "85afe921ae078808f4d2cd2f9a17226bbc577464c057feb618ff0fc8e7ccaa08",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/43.conv_k.pt",
+      "sha256": "461488a5cb0b244d3b935752f0a888e9809d4f466486c188065cf574fefab7f3",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/43.conv_mlp.pt",
+      "sha256": "0d4b7e08d043594ce06ebf25d62f3e43323ca38a5fcd8aed5e8c316f74a64c94",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/43.conv_v.pt",
+      "sha256": "5b1c4b0ba065a3c8f9a883f2eff46322543af9a75c6bbe806fc834c7251015ee",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/44.cached_k.pt",
+      "sha256": "c4ee4529363437b5f5bb1c2beb682e09bd38365832fb781592b628caf573c983",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/44.cached_v.pt",
+      "sha256": "79d81f2362b3ab174399725cd6898869789157e5eb1231d9e6eef778391aa6cd",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/44.conv_attn.pt",
+      "sha256": "343481731c84527ac14c9bbcd45c31169a005c89ddb6de1ca5a1139a73451c44",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/44.conv_k.pt",
+      "sha256": "62682e5b20f49bcaf50f223d40f4f3968c8caf979fc0e421fe76723def9cc94c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/44.conv_mlp.pt",
+      "sha256": "9b0cda4498f5b2580af46fd27e13111a6683f5480c27e0a7e1f8d3165f1630ff",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/44.conv_v.pt",
+      "sha256": "a625b31978b4cf952ca48981349c9c96e3868535b8c5360d6b6bf7816f5e22be",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/45.cached_k.pt",
+      "sha256": "98656f872025755c6461de2c89400ba796b05df39119db2d805069ee45afd3e0",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/45.cached_v.pt",
+      "sha256": "9d83c66196604a10ab0adb6e1d1b653af93c0c05a127c03ce3bbef5c27818980",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/45.conv_attn.pt",
+      "sha256": "eea8b8526911a646033be3b6bfdf317a69a073c90d1da12e48950ab396a78618",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/45.conv_k.pt",
+      "sha256": "483f2e2a04708f2988153a11d42c86ffa263d1fdaed26b333dbc1769453cae7e",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/45.conv_mlp.pt",
+      "sha256": "4f247851888c5d1b2bfcaa548df08fea61614a8d59a1a3dede5119460a56331c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/45.conv_v.pt",
+      "sha256": "6174ba0817b0e15ef61694dbf390811d736d22d808b85f6efab209ddaa749939",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/46.cached_k.pt",
+      "sha256": "9eef1f758cef1793cdfc000ead7f31fe44529c48f780a22a2ae94fe3e09e991c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/46.cached_v.pt",
+      "sha256": "074a30ebb4f155a07e50fbdd7e4cfbae700bdb9927cbc336380c1d8b4b5d8e5d",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/46.conv_attn.pt",
+      "sha256": "b4e06521ccd193997addcfbe02d6935cdc7ee516581007848b2a7ace96d91931",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/46.conv_k.pt",
+      "sha256": "809289988bd4eddb8541207bd34a652efda11c394507a88b4bba69fd0af4e745",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/46.conv_mlp.pt",
+      "sha256": "537bad7481321ad775b36e56e99e3a62c1721f377ff93b96d2636b17e1e97dcb",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/46.conv_v.pt",
+      "sha256": "1358c813ee01aa4a069c5ce1aaf0eed751171bf26479aec16e9aa7219b9e1d3b",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/47.cached_k.pt",
+      "sha256": "5f30164991f07a7051cd80f353ccdab1a0a1d4dc079f2faad40c7ac65cc84a3e",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/47.cached_v.pt",
+      "sha256": "838c72430e9bbb71053ec5ae970630b8a5f7c7ead39bdb9bb0f2ba0a0db3e0be",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/47.conv_attn.pt",
+      "sha256": "390040a7b549a1a7413e9e1d188744e0cbe4ef5400138a348e55d44d6f07a0cf",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/47.conv_k.pt",
+      "sha256": "98e34d77884cb344be31fd0d788f04efc6254c9f2e1fee34812282b41751f5a0",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/47.conv_mlp.pt",
+      "sha256": "3e87784b0d9a97030347e1ae94daa39638cc8382063aae64a24e3c56f10cbb6b",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/47.conv_v.pt",
+      "sha256": "10ce116dcc71152b785c2b3c02bb470c1d75a0fb456eeee6ea18aad535b733e9",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/5.cached_k.pt",
+      "sha256": "ddd268a65679191bbbd5ddda0aa5257eed4c21d38ebba89bd3f2e9377c21de02",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/5.cached_v.pt",
+      "sha256": "8cf3b3ae9bf1114a95986822b1db3daf2bf4cd2f8c9081b06cdb7605844b86f5",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/5.conv_attn.pt",
+      "sha256": "a603cb27b523b26a1664fda5e7bc483aea758f5d875837944386c76a87599494",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/5.conv_k.pt",
+      "sha256": "d99541e9d89ce058d125456749a00d4517f3e30d069e2bd541d50ac7e86efbcf",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/5.conv_mlp.pt",
+      "sha256": "1fa6713628eddf7b285401c6178f27e6cfe8230ebea776fc7a49e36f4e5ef8e9",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/5.conv_v.pt",
+      "sha256": "2a0ecb4f2316d3883d36e755e2959aaabf9c7ff48fa1936ff52beceaf41adbbe",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/6.cached_k.pt",
+      "sha256": "410353e2af26b36a27bafd21039cf534f5e4df6f3b609df189b2a0757b39f777",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/6.cached_v.pt",
+      "sha256": "8ed973114e807b66c4577d22b4b54e3a2e36219a0d4a065e4258a7e0c75f373c",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/6.conv_attn.pt",
+      "sha256": "b7ca685ea76c537e39553c2cb2d21290b67f10d6f0c408dced8b78b2363f8443",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/6.conv_k.pt",
+      "sha256": "ca649fbfacf7373aab6f12f8d1fba5f496bdae81a83e885b1132f401a44d4601",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/6.conv_mlp.pt",
+      "sha256": "8ef48b51956f2c7ff8aa4c327307754ff0acef75aa9c46b2a01d72ec27c18d43",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/6.conv_v.pt",
+      "sha256": "926d14eaba658a15a65fe0e052e53ecad70d6ddba92c59b48156bb5cc3f33e49",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/7.cached_k.pt",
+      "sha256": "e9a644e34572e57ef912f8992535b0968e825e3c5827c6ae49ea1c82fa7f16b0",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/7.cached_v.pt",
+      "sha256": "53f271c608aa172376505902abc9e40572738106d35a8b3f8dde243be0f20c2e",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/7.conv_attn.pt",
+      "sha256": "9e5e40e57f3feb4210ca203386dea3e70d7295f86818338f53c61124141decab",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/7.conv_k.pt",
+      "sha256": "e965d8c6f70bb43249fa301cbc1460610697e0f84d77823ee45acacc4b136e00",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/7.conv_mlp.pt",
+      "sha256": "08d92ea91b14d41ccb2fb0be826debb5804795a0053a56a6ba9563a6237496a6",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/7.conv_v.pt",
+      "sha256": "9c1d4b998c5034efc3d8474a9711b6c2c60f2ad63af984346a0b6f48f29a426a",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/8.cached_k.pt",
+      "sha256": "d5c930dc7e08ecd0b698dae59b72661b8cea253f2e9b8d2b6c578add59c43dd7",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/8.cached_v.pt",
+      "sha256": "341bb0ebfcdd3d338a430070543e26b4b287596c16411baca921f47691bd0cd0",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/8.conv_attn.pt",
+      "sha256": "9c4172ece8b872c28a445738dbdaaf9a64971eddea25de07aa8324cf642893c1",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/8.conv_k.pt",
+      "sha256": "be67a1e0ce2fbe40000aad7d7ca016c5f447454b483d0819faa502c3c0e708db",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/8.conv_mlp.pt",
+      "sha256": "ecba283485bedc05e6978a37efe3e895aed1e0bb92260fe11ea4805197e174d7",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/8.conv_v.pt",
+      "sha256": "81559f34758e2f0da5a5e209afe0bb6c11b4509ef54c61e824ac57b2a4e37698",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/9.cached_k.pt",
+      "sha256": "4011209aae28ddca2692e72cfc71c1a7b7ec03a970def278980706bed3c0e924",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/9.cached_v.pt",
+      "sha256": "753442549a8b8dca01787883286239c2ab9a12456cc731de2809a027cd8e4298",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/9.conv_attn.pt",
+      "sha256": "5da3510480da7a0b3efb442041e1b55c8e839c7a5f6401054e02c0f9105fba2f",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/9.conv_k.pt",
+      "sha256": "05802be9955b65701c3d2f3f53d56192f1ddc4cbdf07f9ae6e07ca2e335948ec",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/9.conv_mlp.pt",
+      "sha256": "0945947323e02175e7ce66279d12615f4cfebc74f6cc099f12e77256e0874dd8",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day1/logs/inkling-day1-train-20261207T2140Z/ridge/9.conv_v.pt",
+      "sha256": "4769eb63edd103928de7d46db654163c46123b737118fbd973f4bdb887b0e8dc",
+      "role": "ridge mapper"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065/11.cached_k.pt",
+      "sha256": "9fcab090365fcd8460e435c651edb48bdfe26e8c5b9ea61f5f4549e965c6103b",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065/11.cached_v.pt",
+      "sha256": "08a1ff3853ceff7d629904832a41b609002e4927fad340884331e449a378b3c6",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065/17.cached_k.pt",
+      "sha256": "e0930bfd2e21a9a21ab645fa3a812d9ac3c10dda3878ae2f2b37571ee3b6d823",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065/17.cached_v.pt",
+      "sha256": "25d262ae7f48a47c7f1d417716cf671324f9c2d94b6aabe4f56eb2bd9233e768",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065/23.cached_k.pt",
+      "sha256": "5f6b0ff592d848bbb01739761458373b15082f2a2e9f8ac6285399bda8e6c4dd",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065/23.cached_v.pt",
+      "sha256": "fc1099d64487b34a82fcab37af86b509ce7c9e01918d1205e800533792e20c2d",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065/29.cached_k.pt",
+      "sha256": "71a7332bc7af758c2821e12ecd0dd36b7528bb6685a89d228bc19ae678b3f139",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065/29.cached_v.pt",
+      "sha256": "69044de25cec74f0331e4debbde42a7ca6d316d26a987ca87ca0df695baca04f",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065/35.cached_k.pt",
+      "sha256": "c8bc909ae28c008aa20eae02ec1a017124b54fb2eeec9d90ef8c7a4847c5d79b",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065/35.cached_v.pt",
+      "sha256": "e652f45128244faa24346c059e2b7f3b7d757c39ccf1e26cf6f644f331b8a193",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065/41.cached_k.pt",
+      "sha256": "39d6d6e81a5aead9b74cb7cfb6bdb3869ac19da8db417d5793020e61fb0a3236",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065/41.cached_v.pt",
+      "sha256": "ce6f2395ee3e5db91925f4ea236887af182bba1b12a4173d8c6491762022b5ac",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065/47.cached_k.pt",
+      "sha256": "41675ac146f55bdb2b9558367396a406e34b42d6926d7c794c6c23814d698e9d",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065/47.cached_v.pt",
+      "sha256": "6aa521a3b9df841e2c871e409f6301d8da6567f5dc3e52a6de777b2ae9401b87",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065/5.cached_k.pt",
+      "sha256": "85007ab58dbebb5bd447eae0159ae502de71742c083e762147d4c569e9edb124",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065/5.cached_v.pt",
+      "sha256": "cd82e734bfac675b1a31f98a4292b8c66de92822a30add9365c72dd4dbd8f496",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065/shared.pt",
+      "sha256": "75096fd3df586451dc0a33fa36a8a27ff39b23acd842ca776def713b6bebdc3b",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3/11.cached_k.pt",
+      "sha256": "d140385002714348b6f05c27162b9b6570500defff9164340cc82e360ccc5f73",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3/11.cached_v.pt",
+      "sha256": "0d0111faadbf2cfd6377fda4e739f051b090eb03b3f4d30aa3b8e2d039abd22b",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3/17.cached_k.pt",
+      "sha256": "96f5c428da2fcc089538e36175d51d3e261c55ba6ec212cd3d8fce0e4eeb126d",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3/17.cached_v.pt",
+      "sha256": "ba5aa3e0abed521b5b6bbf1f3fbbf89fbce75c284cd1c6afb4d4310adcde6130",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3/23.cached_k.pt",
+      "sha256": "67cfa18211a2bf902f59b13884a9f1e29a316fe3ab1dcfc9f988f84fd3e8e3a8",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3/23.cached_v.pt",
+      "sha256": "7e6743de2424b0ebda537bb722e41db200997941d0d85890337571bba204e88c",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3/29.cached_k.pt",
+      "sha256": "7fb505f839355cfbe72c7442a6db9d2535b422203cd68d989fa85bfc6d3840b2",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3/29.cached_v.pt",
+      "sha256": "89a2a96ce9933ee54cb4e1689da2ac02834c50e65833e64108659e73925fed5f",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3/35.cached_k.pt",
+      "sha256": "d81c80b26ddcb4f68b0a20095fe6ee3612eab4761e4928839f4ae55594f74be4",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3/35.cached_v.pt",
+      "sha256": "efee5d0ce38a9d6f57c4f94f4bd7c5a528f2d48cc894f877155be940a4a38897",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3/41.cached_k.pt",
+      "sha256": "c64a87023561a5d4509dbd3f2a8452bbebe3cd0e586adfa1e6abfd2ecf03aa99",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3/41.cached_v.pt",
+      "sha256": "4ee54be1ad2bfe7df0e2f4976cc3af7b0c8b41aed2098ad60cf591c57ffdd9c4",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3/47.cached_k.pt",
+      "sha256": "293ea2570b7e0fb9fafd062b4f0f9261806be92f00f297c49294c9d18c60533b",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3/47.cached_v.pt",
+      "sha256": "b4b76cf03ba2a51c2190d0e4cc3fc75aa84834b063117ad95c254c5bd92736c7",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3/5.cached_k.pt",
+      "sha256": "6d7bb41fd7cea3446fc0e6321eb88328a0850ed3555d5e728041bb2b00ec4db0",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3/5.cached_v.pt",
+      "sha256": "7a175ae177515d08db82dfb66b65792e3c5eaae55bfe4de684f90744e0c99015",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3/shared.pt",
+      "sha256": "c7f434df4aa541396e53fc1892e81ad04a3d05a21e11dc198586532c0c9d07d2",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9/11.cached_k.pt",
+      "sha256": "1309ac831df9bfb03c78ffd29b63d3d6146be880b5fdbe2620ad2880e600b8be",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9/11.cached_v.pt",
+      "sha256": "d1e558a09d228b8815e47d80275784901e0fe45a9a72fc21f73f8755e79c4b74",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9/17.cached_k.pt",
+      "sha256": "5f1cee4325b45962ef1e155cb37f7c28a4e4066caf42579bd68549c19b39e0e1",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9/17.cached_v.pt",
+      "sha256": "21c3f63a820741f13347c5e9f96474645ff6811d5b5afccd989d7907edfa3f3d",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9/23.cached_k.pt",
+      "sha256": "ff85ee7d0a046ac8624278d5ffe3847c79092c68f2d3f40eecfb354cff910ff7",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9/23.cached_v.pt",
+      "sha256": "324bd83a64f9aac1164bc3c07214e3c79803ce7b042d58cbc3195086b8edcb44",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9/29.cached_k.pt",
+      "sha256": "e74d0468c6c923910b843db53899eb69adc7d2ee447565a36d6c21a790ed232e",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9/29.cached_v.pt",
+      "sha256": "7829b03478554591b257cbf98b7eb5eb0b09e3c6af327c923bec8d911091aaf3",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9/35.cached_k.pt",
+      "sha256": "a3091b931453e1906b9433994bd0e25c2f190ae68cd904eedec7fc974e9cae66",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9/35.cached_v.pt",
+      "sha256": "9a66c0a61f8dbfc70120eba13e00d1f8044cd4e299aaa493e47a6127a3f2cf53",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9/41.cached_k.pt",
+      "sha256": "366bf22cb7392f3abb64ee16cf17cb3ad9580d37d3b7b7d638c5806bdfafae54",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9/41.cached_v.pt",
+      "sha256": "2795a73a881ec57b036274dabd78c53896d6af560cd727a7fac029caf51698a9",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9/47.cached_k.pt",
+      "sha256": "fed2cdc0024f80fced7bb98eb4bafc7cf4da58b3fc850e8047c31b6c934ff00a",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9/47.cached_v.pt",
+      "sha256": "e7cabec9e2a2fad72f25ff74dab9a9bf7bc09d027a56b83d1c193b86196170cd",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9/5.cached_k.pt",
+      "sha256": "2d960bc0079a2ff656dcd3abc3184e7669ad6c2848d82dd5652d267e4813d4f7",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9/5.cached_v.pt",
+      "sha256": "6319152e1d9914ab1a4974c670e923a560e3139a34c8e2eb2749fc683b28fa3e",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9/shared.pt",
+      "sha256": "ea674e130c168cca740fb28cd059a428a08f2667f0c31a19543350d36138d8fa",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3/11.cached_k.pt",
+      "sha256": "003fb674e41e74e272c57a378e7f5edc4e2989552abdf24850155f54f73fb45f",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3/11.cached_v.pt",
+      "sha256": "95a68f68350a8023518c1f1868db7b5ef5dfbb278bba5f451b0025e11c462ac1",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3/17.cached_k.pt",
+      "sha256": "3a4245cf729f75bbb56692e15c4f58d97063fdf3a497ffae24852d9d1d110f3e",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3/17.cached_v.pt",
+      "sha256": "7a0a6cf7c116e8b0e4765c73bcf93131b848146729fb69014f598769c1457394",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3/23.cached_k.pt",
+      "sha256": "1a4261bc3b12a58b84d49d55d9415d58ac59b77ed7dc358ca4c02512e7883889",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3/23.cached_v.pt",
+      "sha256": "b948dffc3fc98807c4dd078bf0f30044d0b7a2a3a2d8e7381122d2cb1ade04d2",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3/29.cached_k.pt",
+      "sha256": "c8957c137660bf42d2c95bd1519c72a3ec0ba95689bc99f2152e27c272a6e499",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3/29.cached_v.pt",
+      "sha256": "7a3a7b5d4bb26f4a8617dc55212cf4c2be5ac6e6c481206d16f800204508297d",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3/35.cached_k.pt",
+      "sha256": "7a690d3dc76609a3164ff25ca14437209a8f50fb2d4d270bdb6b93b60a319aa7",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3/35.cached_v.pt",
+      "sha256": "656ad1c75356f1aa412c5ad4cc51dbb0cfa66f93b9aea68d0474e552cf133baa",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3/41.cached_k.pt",
+      "sha256": "434aa7f8f4a5f697d8e36e09610a867931fb2a8684b0a49dd3aa3ec525740ae3",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3/41.cached_v.pt",
+      "sha256": "173a958ef140c5f0acf66335c159b184fa2280cbff170e034c772f0e2e54aa08",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3/47.cached_k.pt",
+      "sha256": "a2a60f1a251f4a1998452f4c0f0caa2484dd13842239752d4dcb9807c242995b",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3/47.cached_v.pt",
+      "sha256": "507f9000490f452b5bd2bcf9037940b9ef4b1743ea7672ff18762ef94fae8999",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3/5.cached_k.pt",
+      "sha256": "3763ff383b20f422ef903c81fab3d3e587c0af5350d20e8c9ab3546beee5918d",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3/5.cached_v.pt",
+      "sha256": "e53da0c41843385ad86f8266c737a60eedcb993a3929e8bba85ff41b952a043d",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3/shared.pt",
+      "sha256": "d432191f7f5b87b85fbc88e9d4690fa3d041ff6047bd5d4c4252f194ff0d46f1",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec/11.cached_k.pt",
+      "sha256": "7b1579780fc971d008237b0a9636fb1afe7d56492b4476d1b926abb1a0a20bbf",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec/11.cached_v.pt",
+      "sha256": "964feeac73dc4d079647c02219a68aeacee7be5c4557fc53b1ff9c5f113252b8",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec/17.cached_k.pt",
+      "sha256": "4071b5aed6f5ad00e6dabb309d0a5a79036823d870a580ffcdadfe6a9f5f17a9",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec/17.cached_v.pt",
+      "sha256": "ed6979248fea6d57ef210ea211051690c5e6d9009719847b40316b85eca63103",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec/23.cached_k.pt",
+      "sha256": "dec8a9befd49355e68b49f8f13062eafeb16c3d2fae2c4010e35917b49181fbf",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec/23.cached_v.pt",
+      "sha256": "3171324e9d57867fba5492051e2c0d80a14d56f0e5b6cce6a15609604c63cb0d",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec/29.cached_k.pt",
+      "sha256": "be11a82601226214e21d45b7bba37ce33b9e57b554fe2e0e45de40ddd73c60f8",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec/29.cached_v.pt",
+      "sha256": "fec191d1a20716f9915c7681488179ac82f37f5a6e8799b8e520c7b79aed9db3",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec/35.cached_k.pt",
+      "sha256": "5a7dc0a1b041d1089d75dadad4c867c836a05a4881aa5688841f96de356280fe",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec/35.cached_v.pt",
+      "sha256": "c8adc3feba94c7779e819a8c4c0a516a84051b4209d2f5bf6a0db3a2e176e5b2",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec/41.cached_k.pt",
+      "sha256": "5973bca1950947e75a7ff8784e48afe0cbd2f3485f6ba46b5656d4b4c0b620be",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec/41.cached_v.pt",
+      "sha256": "bf7b20a882022fbc712d2ca64efc2adbd51a8a9cd500d387baab2ec904cff251",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec/47.cached_k.pt",
+      "sha256": "fdd4040b7a6c4b22bfb25c9033221908d2155dc484166e311a82127607009f1c",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec/47.cached_v.pt",
+      "sha256": "38b74ef301ffab02b65d3f671e931c430ab63cf853901e8289a57369bab390b7",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec/5.cached_k.pt",
+      "sha256": "22165762858d7a164cbcc8fd134ede7f206d62f7b6af2504ee3bc9f14bd0da66",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec/5.cached_v.pt",
+      "sha256": "2aac1485a2673ec7864e63cf5114af73e420a559380e915cc8eddf608034e5de",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec/shared.pt",
+      "sha256": "ef80d7a0672c4a90a6f4716fa8a79a7dfbfd2b2874599f1a598c7587d863afa9",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668/11.cached_k.pt",
+      "sha256": "3e33ebc21e71f511eb8684fdb5a8f096b4130f0b8f4ca12224792c77a9cd8fc8",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668/11.cached_v.pt",
+      "sha256": "bd89ca06d2572bcca1080560653681acfe03f5cbe4b471e68565872942a8a609",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668/17.cached_k.pt",
+      "sha256": "c11d5d190d052a907cf0facabbc63c0d7e4b66955870ced9d9b0e76939e331e9",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668/17.cached_v.pt",
+      "sha256": "b814bdc7e73e1a839e006e739811f2684b80466c45f477e021c58be814e81fa7",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668/23.cached_k.pt",
+      "sha256": "5a92751ab5d4c9f107cd6a3e799d40b348d0df1f79b7e658b284af738c3bf59f",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668/23.cached_v.pt",
+      "sha256": "61f67d306bed59450d9d02ec876b22e56bb26a7acdbb5714033d97e863842a68",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668/29.cached_k.pt",
+      "sha256": "8cc266951ed03dabddc1bed2f1cb8f3f1e3da83512bf16dc6a213a597e2875ca",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668/29.cached_v.pt",
+      "sha256": "7c2205b361f65bfd4c72c02276c0d0746d3125571adf42efecfbf23b5a268db5",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668/35.cached_k.pt",
+      "sha256": "dfb96031493d7c285ffce913110dd60e555177c7ad726831793ea799c62288e2",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668/35.cached_v.pt",
+      "sha256": "5c13b93b27d6e44923c9bb673a0ebdc5055ba905350beededf1508a3c1a79326",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668/41.cached_k.pt",
+      "sha256": "f9c36d573b0d897aba9cc6b81d8070a499bbaca2c093940a9b8195ddda6f8633",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668/41.cached_v.pt",
+      "sha256": "49d8f690232d7192f0e57b0502744d8ea4299389d58d783344998855aeb162bc",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668/47.cached_k.pt",
+      "sha256": "b80efce186999c02f523f2c57d73c7483329ec5d6a314b3c8b74dbad258def35",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668/47.cached_v.pt",
+      "sha256": "e760175831e4b92c2277786c103cddaafa4bc92a3bb9c31c971f4c9b3b37c5ab",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668/5.cached_k.pt",
+      "sha256": "36a1b4d30168a8da8601c7e509317323b08ceda4232262ef12b44b0ffa4ff159",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668/5.cached_v.pt",
+      "sha256": "5b716eef68ba343028d1ec1549e4c486dd7e985beffe239e448f84a19d78296b",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/heldout/features/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668/shared.pt",
+      "sha256": "c49506a78f889543412ee96b2bccaa601aa5f2209c09e6ef5d2294f90b3b2a4e",
+      "role": "attention replay"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/03ec5e8053dac2e9663a948742a4e02d24920972742703a72a2febb9ca00d147.all-global.pt",
+      "sha256": "39ebdd4a4d30b2a79f893aa0b85cc67beb72964df87206f8dda6bff0c4da1069",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/03ec5e8053dac2e9663a948742a4e02d24920972742703a72a2febb9ca00d147.periodic.pt",
+      "sha256": "7fd817b30edf1e46dffeb3c0418419610238703a0a764009e243714c4b94a4a1",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/1acab9dcdeb129897d3fd3efb4949af1670355bf58dce9b0918c24673c6db85e.all-global.pt",
+      "sha256": "02ff607cd79ece82d6d98daf659410e0fa57ab36cd1527c9c6400a57ddcf30af",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/1acab9dcdeb129897d3fd3efb4949af1670355bf58dce9b0918c24673c6db85e.periodic.pt",
+      "sha256": "7adfb2aaa481e4cb20cd82dc01401972a733137e853164e5fd59719641014bfe",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/2010c00ba7628e2da844ded0eb55a058cca5abd2cd9052f7fa6743c5e6332a9c.all-global.pt",
+      "sha256": "ccfc06de63eb560730ee00b793bb18c8c07cceca1475d10da0dc33a642729b3f",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/2010c00ba7628e2da844ded0eb55a058cca5abd2cd9052f7fa6743c5e6332a9c.periodic.pt",
+      "sha256": "7ce3215052abfd8ad9da75e484b2ba4a2b949635f285b711c07bd3d827b538d9",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/33cc9f6e761f7926e52c6b1770739646fd787647851e7accf486a35caad35a3e.all-global.pt",
+      "sha256": "45d5b25fbea56d07e1806e889e8fe3fc69b6c9450b34922faf4038a97cd4fd02",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/33cc9f6e761f7926e52c6b1770739646fd787647851e7accf486a35caad35a3e.periodic.pt",
+      "sha256": "d25eebffb286654db03154e1a15214212cd32e595ea0d4a3b3649ec57769a8cb",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/3f5881947e1ab948b67654c96aecf58825e832aaf40b064c6a80554394a41267.all-global.pt",
+      "sha256": "78b9c472642f872dd63f0ab77883f29763e5bc59f96c7c0f098ba93c490141b1",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/3f5881947e1ab948b67654c96aecf58825e832aaf40b064c6a80554394a41267.periodic.pt",
+      "sha256": "4b0be4690ae8d1c78925c838870a5cf0a2327db712b20eae747936ac1b5b56aa",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/5190110b479e136bfffac14f950976aaef630d313102306de5687d123df2f164.all-global.pt",
+      "sha256": "d5ec55150d30cd394f0fcdc3ee132821118a52cffe5cd40739a8f5eb3e912be4",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/5190110b479e136bfffac14f950976aaef630d313102306de5687d123df2f164.periodic.pt",
+      "sha256": "a50813cb606c46ffbfbf058d65c7f1428527f3e499277af26c1bb04a6277fe92",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/625c9a3822f876164ede0eb1aa8058fc457f58599fe9dba079c74d7155add34a.all-global.pt",
+      "sha256": "e76e60672269be7f6089781649d2df470d15b5d7ef75ac81ed74705efa7bea60",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/625c9a3822f876164ede0eb1aa8058fc457f58599fe9dba079c74d7155add34a.periodic.pt",
+      "sha256": "634cfc48666f41fa1256da2d8304d61044b69ccb6a9d6220b637dd5eae34313c",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/824fa5ef7b93f913ad7dc38d303de86b24f508dbdc0f50c68f067e7e086a239b.all-global.pt",
+      "sha256": "02eca1a0fad195118056470a223ee0f01d08e72a27a9d5f2017f755a74305baa",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/824fa5ef7b93f913ad7dc38d303de86b24f508dbdc0f50c68f067e7e086a239b.periodic.pt",
+      "sha256": "9bd15b4e3b69120b8cf2eae9b6aee6e5619deceaba59a1197e05552232428a85",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/827725f2aed99fab9b3ce564ac492dcf2f5fffbdc0172403fe93166029fedf62.all-global.pt",
+      "sha256": "c862fdfdcc89ba7121d605d98ea7ec3a4b46f9718aaffe0af8c7322779890760",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/827725f2aed99fab9b3ce564ac492dcf2f5fffbdc0172403fe93166029fedf62.periodic.pt",
+      "sha256": "966a778b4add06aada71fce9d330dd137104e3bfff463aaa710870cb89a1cb4d",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/82fca967c2836f6cae77b88c86227ca5dafdef4dd6de2a0a14bbe617ed456960.all-global.pt",
+      "sha256": "56db7884eedbf7ee8d409c78871053d0809a341c966361e7a5ccdcf8e3172bb4",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/82fca967c2836f6cae77b88c86227ca5dafdef4dd6de2a0a14bbe617ed456960.periodic.pt",
+      "sha256": "b7af95e4b935baab3ac1f53a13c2d0b607b8e69811cfc4e5e13ffcf47a700a38",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/8774138cb55535c383c78075257fbd0bef3820f7680944e6f96f7bfeb88f022c.all-global.pt",
+      "sha256": "da5937dd796f515042f59b14576abb37480fc6dadde275fd621d4c20d10f0de3",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/8774138cb55535c383c78075257fbd0bef3820f7680944e6f96f7bfeb88f022c.periodic.pt",
+      "sha256": "cc3ba8fde0ac7459e1139a38fe994edfc5e1c1acde0989143a82cf70ae68373d",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/90f703854ea29af1796e05f38deae114f93c16a7cd67a19505b924115107f719.all-global.pt",
+      "sha256": "cc84615f515eaa95b7b6b20a4274bfd0e40c91ea5041bc5eee80dd2f149f8bc0",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/90f703854ea29af1796e05f38deae114f93c16a7cd67a19505b924115107f719.periodic.pt",
+      "sha256": "e91c25a593ffd37f9d7eff576323313b68ff02674699c56eb4f7016eb03960d9",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/91784cbfa40db35633d44348c0d403d15ea1ee2ad51843242eb6356053b6b5fc.all-global.pt",
+      "sha256": "abd3832d6f9a1c2cabe3c7953a12d56b82312a35cbfedaac62bf96ce0c6f4d18",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/91784cbfa40db35633d44348c0d403d15ea1ee2ad51843242eb6356053b6b5fc.periodic.pt",
+      "sha256": "409bcf5f389231c70f3488c89c7d8b49175c90fccf9e6d6d03beef9e3f4be912",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/a137f4509f4bfb978bba615b3ae9e02620bb3c3ff4b918be186db3efbc7ec7eb.all-global.pt",
+      "sha256": "7db61cafef04447a4dc4bdbfcb4b2829529b85b97f4c3d39050b7abd4c818820",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/a137f4509f4bfb978bba615b3ae9e02620bb3c3ff4b918be186db3efbc7ec7eb.periodic.pt",
+      "sha256": "790b09d0aeff77f1bdb693f3c22640220b8d629933ad5ccaed76d63d45ad48b4",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/a5d9d42f414ad4353d8a03bd2c633ac3ce9c547f2accfb8cedd9fad6e248ecc7.all-global.pt",
+      "sha256": "502aa0551eae69cf7f56003acfa3c3022eb23f96d0e1bcf9aff39729ae3ae85f",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/a5d9d42f414ad4353d8a03bd2c633ac3ce9c547f2accfb8cedd9fad6e248ecc7.periodic.pt",
+      "sha256": "1da14802371a717faa0d09455127a0e85def8954a5541a3b3a32654ce0a1f0a1",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/e4539745c2c640bd461e15b380770ea7ba4ef001ccc9d5c1e58d7b167489fd39.all-global.pt",
+      "sha256": "d42b76a073ff3555102bb4dd5a63351e34a118596a595653fb29c876af3da42d",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/e4539745c2c640bd461e15b380770ea7ba4ef001ccc9d5c1e58d7b167489fd39.periodic.pt",
+      "sha256": "b182149389adfbb41e9aac091696448ec8008ab728d7459481e6c6be62d47fd7",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/e717a7fba4f6e4247d468222a05d43be01dd450d2604549c0a02f17c6789cf6c.all-global.pt",
+      "sha256": "759c7cb4539206d00ee8fa01b8607883c40fd63b4dc3e09dccd441685f5ccc5f",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/e717a7fba4f6e4247d468222a05d43be01dd450d2604549c0a02f17c6789cf6c.periodic.pt",
+      "sha256": "7338e874ef617540aea3dcc66dc356158753602a85c5089dcb11eb22dc2e0c6b",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/ef14e1ee70e0e4d24289c7e9692cdf5ff136f9b83c20c173661691934aa4b69a.all-global.pt",
+      "sha256": "bd23c7c56bc427c19c3df10325340ca0a21d01807079e84b12dc242d4775e15f",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/ef14e1ee70e0e4d24289c7e9692cdf5ff136f9b83c20c173661691934aa4b69a.periodic.pt",
+      "sha256": "b26fd86f29d987b584c2c73c736019b8b99f8fe53cc955bed9109857f49ecd20",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/ef8d334abcca1ba238f391b358239fe9d7a8b3ed1ffbddeae33133da647b5b83.all-global.pt",
+      "sha256": "1fde6fdf85aee0fee1f32e2588dab9f88fc70abffdb26c367e289d725f8e3c1f",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/ef8d334abcca1ba238f391b358239fe9d7a8b3ed1ffbddeae33133da647b5b83.periodic.pt",
+      "sha256": "ffb7b52fce19914d26f3d95f179ea689556942e40602d7b8412b685b85c47e82",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/f51402f2a965e1cfef9b3bff1f443581011121b6c47f97056a1ff973d70a4309.all-global.pt",
+      "sha256": "de89d839b27e3a468d4ebc6fb66e89fe7aa3190291cc84c15105dc1664edda1c",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/f51402f2a965e1cfef9b3bff1f443581011121b6c47f97056a1ff973d70a4309.periodic.pt",
+      "sha256": "07e7a81cab0f16e18e0d5dd634afa4f203bf9abff4e175059928f48bcd126b74",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/03ec5e8053dac2e9663a948742a4e02d24920972742703a72a2febb9ca00d147/b1ff2601ba2102cdb2abd202d2b323c32217d94dd5989647f8c15aab48daeba0.rank0.pt",
+      "sha256": "19f382d85da5f7d9b208faea04e90da441891e9ca072dd49aa522567a9f222ae",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/03ec5e8053dac2e9663a948742a4e02d24920972742703a72a2febb9ca00d147/b1ff2601ba2102cdb2abd202d2b323c32217d94dd5989647f8c15aab48daeba0.rank1.pt",
+      "sha256": "7eb345d360c4342b7b4863047115343edf3ec163b96a36058897f15ce9c041c1",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/03ec5e8053dac2e9663a948742a4e02d24920972742703a72a2febb9ca00d147/b1ff2601ba2102cdb2abd202d2b323c32217d94dd5989647f8c15aab48daeba0.rank2.pt",
+      "sha256": "22fa16bfcbb1284dbba402208849047def09d26613560478628e2d6454facb90",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/03ec5e8053dac2e9663a948742a4e02d24920972742703a72a2febb9ca00d147/b1ff2601ba2102cdb2abd202d2b323c32217d94dd5989647f8c15aab48daeba0.rank3.pt",
+      "sha256": "7c35e0c7863a99f952b874ad3f1db1ef8339ab2c3def679bcfcb7315287b2c5d",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/03ec5e8053dac2e9663a948742a4e02d24920972742703a72a2febb9ca00d147/b1ff2601ba2102cdb2abd202d2b323c32217d94dd5989647f8c15aab48daeba0.rank4.pt",
+      "sha256": "d5e98c380eea302434ff5767db3c6ec49898eb89a845115c0ed47bef6f71220c",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/03ec5e8053dac2e9663a948742a4e02d24920972742703a72a2febb9ca00d147/b1ff2601ba2102cdb2abd202d2b323c32217d94dd5989647f8c15aab48daeba0.rank5.pt",
+      "sha256": "fd4c21fd5fb61f18b3d626e34805a1f4d6e79874ebc2b10568cd68198af952af",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/03ec5e8053dac2e9663a948742a4e02d24920972742703a72a2febb9ca00d147/b1ff2601ba2102cdb2abd202d2b323c32217d94dd5989647f8c15aab48daeba0.rank6.pt",
+      "sha256": "cccc9fd1310f5c447850a9a0387ab1d3f1990bc969d56c559b4e9867fca6d594",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/03ec5e8053dac2e9663a948742a4e02d24920972742703a72a2febb9ca00d147/b1ff2601ba2102cdb2abd202d2b323c32217d94dd5989647f8c15aab48daeba0.rank7.pt",
+      "sha256": "95b60a1e7e1800fd9aa09dfab0bce8ed2f28beb436f9ac4cf16dd9c3eea30fad",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/1acab9dcdeb129897d3fd3efb4949af1670355bf58dce9b0918c24673c6db85e/dffe1ce667ada98e909558c0f0272f898c3c224d3db68cb550eb56e7c4c847de.rank0.pt",
+      "sha256": "5ddd4995ff89a97216a005ea9aa123f5b9dcb0e6ff7b736f1c53cd68cd0c0dee",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/1acab9dcdeb129897d3fd3efb4949af1670355bf58dce9b0918c24673c6db85e/dffe1ce667ada98e909558c0f0272f898c3c224d3db68cb550eb56e7c4c847de.rank1.pt",
+      "sha256": "77fd6638a803b4adb3960b8bf812d5bf47592917de70148fe2ae23ab1fe7de9e",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/1acab9dcdeb129897d3fd3efb4949af1670355bf58dce9b0918c24673c6db85e/dffe1ce667ada98e909558c0f0272f898c3c224d3db68cb550eb56e7c4c847de.rank2.pt",
+      "sha256": "81d3edcf23696cfd79adc8d48023a712973033353cdbaa2d5589cceb12f82bdf",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/1acab9dcdeb129897d3fd3efb4949af1670355bf58dce9b0918c24673c6db85e/dffe1ce667ada98e909558c0f0272f898c3c224d3db68cb550eb56e7c4c847de.rank3.pt",
+      "sha256": "d04c855a6e9602c76f8ef18f97bdea1bb26fc8a4ff0d48ba906037fb2de16a35",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/1acab9dcdeb129897d3fd3efb4949af1670355bf58dce9b0918c24673c6db85e/dffe1ce667ada98e909558c0f0272f898c3c224d3db68cb550eb56e7c4c847de.rank4.pt",
+      "sha256": "c35d665278d4b9c39ea79c11998d4492745aabd0107bc2256b87b2b4a307aa2c",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/1acab9dcdeb129897d3fd3efb4949af1670355bf58dce9b0918c24673c6db85e/dffe1ce667ada98e909558c0f0272f898c3c224d3db68cb550eb56e7c4c847de.rank5.pt",
+      "sha256": "ca5ef10656911f15829b81cb813136ce04853ed46cd2c71c8fe33360acff02e8",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/1acab9dcdeb129897d3fd3efb4949af1670355bf58dce9b0918c24673c6db85e/dffe1ce667ada98e909558c0f0272f898c3c224d3db68cb550eb56e7c4c847de.rank6.pt",
+      "sha256": "1758fb69da30e25dd467cbd7ccf137142188d1cdfdbc7bd4a73a75513de01377",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/1acab9dcdeb129897d3fd3efb4949af1670355bf58dce9b0918c24673c6db85e/dffe1ce667ada98e909558c0f0272f898c3c224d3db68cb550eb56e7c4c847de.rank7.pt",
+      "sha256": "bcbbf92710a6c3e29be8e4656fc4c6e8e8dc7da1fd3b9a7e1374303c8937cd03",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/2010c00ba7628e2da844ded0eb55a058cca5abd2cd9052f7fa6743c5e6332a9c/c25510c06a77d02e050cf54e92bb652f1e1cb0725e70a16ab60c58efb89ba89b.rank0.pt",
+      "sha256": "0cea1c316ff9101d295a26c512ff5b1655698a7c9009f3a0ee91455f4b94e5e2",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/2010c00ba7628e2da844ded0eb55a058cca5abd2cd9052f7fa6743c5e6332a9c/c25510c06a77d02e050cf54e92bb652f1e1cb0725e70a16ab60c58efb89ba89b.rank1.pt",
+      "sha256": "cf51535c81d0040d9d2e86e1d9b5b68db8e8c861c25bbd132805e0c52f6412e9",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/2010c00ba7628e2da844ded0eb55a058cca5abd2cd9052f7fa6743c5e6332a9c/c25510c06a77d02e050cf54e92bb652f1e1cb0725e70a16ab60c58efb89ba89b.rank2.pt",
+      "sha256": "8af400ef73a1a5f2901cd53402740469890fad08e9d4d0564c0476897c5a2a57",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/2010c00ba7628e2da844ded0eb55a058cca5abd2cd9052f7fa6743c5e6332a9c/c25510c06a77d02e050cf54e92bb652f1e1cb0725e70a16ab60c58efb89ba89b.rank3.pt",
+      "sha256": "236a9b54897de3549d6ccffa0823ae8700fab106e5561c8e9f286bd4fc144bb8",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/2010c00ba7628e2da844ded0eb55a058cca5abd2cd9052f7fa6743c5e6332a9c/c25510c06a77d02e050cf54e92bb652f1e1cb0725e70a16ab60c58efb89ba89b.rank4.pt",
+      "sha256": "f659e2215708b501a5065d99dec551bdaea73d79a3c34b68bac84417e8b1feb0",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/2010c00ba7628e2da844ded0eb55a058cca5abd2cd9052f7fa6743c5e6332a9c/c25510c06a77d02e050cf54e92bb652f1e1cb0725e70a16ab60c58efb89ba89b.rank5.pt",
+      "sha256": "934de54708f996cd98576884a60ea1ebb60364776a9781c1659076d85f111eb8",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/2010c00ba7628e2da844ded0eb55a058cca5abd2cd9052f7fa6743c5e6332a9c/c25510c06a77d02e050cf54e92bb652f1e1cb0725e70a16ab60c58efb89ba89b.rank6.pt",
+      "sha256": "b3e5fbe8f3a7cb0dfa92951dc98890cc6065bee78d5857cb54d395804d00f58f",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/2010c00ba7628e2da844ded0eb55a058cca5abd2cd9052f7fa6743c5e6332a9c/c25510c06a77d02e050cf54e92bb652f1e1cb0725e70a16ab60c58efb89ba89b.rank7.pt",
+      "sha256": "5e361eb0b5e0f48b3fd0dbb5a604a1a5ee3c26bac8675a68a900423328447ddf",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/33cc9f6e761f7926e52c6b1770739646fd787647851e7accf486a35caad35a3e/ee78153c5c2854bb24f93862ce1db4c4122eab0cc27c648eb54ec1ac79340145.rank0.pt",
+      "sha256": "5942ac76314058e2104d90f4fc8eb826d4ae6adcdc183f4a48335bbf7fd2263d",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/33cc9f6e761f7926e52c6b1770739646fd787647851e7accf486a35caad35a3e/ee78153c5c2854bb24f93862ce1db4c4122eab0cc27c648eb54ec1ac79340145.rank1.pt",
+      "sha256": "3e78b5ba4d0e5c8518bf79909ffed2001dce3b55b88175d6cc185e37eb6b6771",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/33cc9f6e761f7926e52c6b1770739646fd787647851e7accf486a35caad35a3e/ee78153c5c2854bb24f93862ce1db4c4122eab0cc27c648eb54ec1ac79340145.rank2.pt",
+      "sha256": "d2d3d723631f548917053aa3b2081c6474adb3ec55159bacafddb76430c69f1a",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/33cc9f6e761f7926e52c6b1770739646fd787647851e7accf486a35caad35a3e/ee78153c5c2854bb24f93862ce1db4c4122eab0cc27c648eb54ec1ac79340145.rank3.pt",
+      "sha256": "e157b91b49640ed2b84922b587562067a34df5dde00fea8581105a5b949be414",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/33cc9f6e761f7926e52c6b1770739646fd787647851e7accf486a35caad35a3e/ee78153c5c2854bb24f93862ce1db4c4122eab0cc27c648eb54ec1ac79340145.rank4.pt",
+      "sha256": "d8a14c6be4cd28168e249cdddded9159ed76730130b1b297f46755154d0c7aa5",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/33cc9f6e761f7926e52c6b1770739646fd787647851e7accf486a35caad35a3e/ee78153c5c2854bb24f93862ce1db4c4122eab0cc27c648eb54ec1ac79340145.rank5.pt",
+      "sha256": "3132b940a579829ee194294a4dbdeb41adc165eab1df55383e6c5f82b385e0b8",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/33cc9f6e761f7926e52c6b1770739646fd787647851e7accf486a35caad35a3e/ee78153c5c2854bb24f93862ce1db4c4122eab0cc27c648eb54ec1ac79340145.rank6.pt",
+      "sha256": "76819592c2acff208f3278ecbd2dd2f69b5fdef38d77d622f8afe71ad8271030",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/33cc9f6e761f7926e52c6b1770739646fd787647851e7accf486a35caad35a3e/ee78153c5c2854bb24f93862ce1db4c4122eab0cc27c648eb54ec1ac79340145.rank7.pt",
+      "sha256": "c2f8b19b41c31018adeefe820bb287e82adfe0bd52d5c3888435ef6c0adc9d02",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/3f5881947e1ab948b67654c96aecf58825e832aaf40b064c6a80554394a41267/feaf6fa7c2c6c92301018cbdd7bb2dfcd595a0dbf55bb43e02d4d958044fdafc.rank0.pt",
+      "sha256": "2c6a62b570d3984f1b58c3ae5757ad2563002725306bccea6510f019c2ad79e8",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/3f5881947e1ab948b67654c96aecf58825e832aaf40b064c6a80554394a41267/feaf6fa7c2c6c92301018cbdd7bb2dfcd595a0dbf55bb43e02d4d958044fdafc.rank1.pt",
+      "sha256": "61fda5665a02cd0d36d7c2921e4f61f9166c4fa26020e708f51ec852c6afc94f",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/3f5881947e1ab948b67654c96aecf58825e832aaf40b064c6a80554394a41267/feaf6fa7c2c6c92301018cbdd7bb2dfcd595a0dbf55bb43e02d4d958044fdafc.rank2.pt",
+      "sha256": "9d255771f3f57b2657af26e2859ebba9e20167cfa693dddc2f15f3a36a6fdfef",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/3f5881947e1ab948b67654c96aecf58825e832aaf40b064c6a80554394a41267/feaf6fa7c2c6c92301018cbdd7bb2dfcd595a0dbf55bb43e02d4d958044fdafc.rank3.pt",
+      "sha256": "e5c28746bc5dd6a9aafbbd5966f27f8696843f2950cd4279815a0882f100471c",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/3f5881947e1ab948b67654c96aecf58825e832aaf40b064c6a80554394a41267/feaf6fa7c2c6c92301018cbdd7bb2dfcd595a0dbf55bb43e02d4d958044fdafc.rank4.pt",
+      "sha256": "2fe2aa49c4418b196c6eb776e3a9dedde11b00da5aae29054370c97bf0a84ebc",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/3f5881947e1ab948b67654c96aecf58825e832aaf40b064c6a80554394a41267/feaf6fa7c2c6c92301018cbdd7bb2dfcd595a0dbf55bb43e02d4d958044fdafc.rank5.pt",
+      "sha256": "5afc4f9a5b83dfd68600194919fe4d0fd9f54ecaaf1f54f22e52d945a4d5ca0a",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/3f5881947e1ab948b67654c96aecf58825e832aaf40b064c6a80554394a41267/feaf6fa7c2c6c92301018cbdd7bb2dfcd595a0dbf55bb43e02d4d958044fdafc.rank6.pt",
+      "sha256": "59d6b0ae21aa203da5cd6924ca592ee999bdbc4c8245b8cf9bb1bb0030e03b63",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/3f5881947e1ab948b67654c96aecf58825e832aaf40b064c6a80554394a41267/feaf6fa7c2c6c92301018cbdd7bb2dfcd595a0dbf55bb43e02d4d958044fdafc.rank7.pt",
+      "sha256": "2e22bba47b025fba018c9f1e4f00355c548f645af04673a7d739e4a6da6c145d",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/5190110b479e136bfffac14f950976aaef630d313102306de5687d123df2f164/c5018d5c5b442ca4416a24d4db9a8899ae863e075b3286b93eeda4b04864b7c2.rank0.pt",
+      "sha256": "ee0a1369af05fb790203bc8a480fbefc0362ad553af909cb994814128fe1fb2c",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/5190110b479e136bfffac14f950976aaef630d313102306de5687d123df2f164/c5018d5c5b442ca4416a24d4db9a8899ae863e075b3286b93eeda4b04864b7c2.rank1.pt",
+      "sha256": "104f3d0730d04df5f730730b284751db8929db9294b5e737498dc66a84552e0f",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/5190110b479e136bfffac14f950976aaef630d313102306de5687d123df2f164/c5018d5c5b442ca4416a24d4db9a8899ae863e075b3286b93eeda4b04864b7c2.rank2.pt",
+      "sha256": "76563b4f992f4778a50ae19340f1d2a13b7e410c2f58f5dbbfea29e4e65a1bf7",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/5190110b479e136bfffac14f950976aaef630d313102306de5687d123df2f164/c5018d5c5b442ca4416a24d4db9a8899ae863e075b3286b93eeda4b04864b7c2.rank3.pt",
+      "sha256": "bd45a5364a2027e8dcdb44fe70c9eeec73f278c975414b007e0b889c37240e05",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/5190110b479e136bfffac14f950976aaef630d313102306de5687d123df2f164/c5018d5c5b442ca4416a24d4db9a8899ae863e075b3286b93eeda4b04864b7c2.rank4.pt",
+      "sha256": "cbdb07192b5a3808feb31bb36a7bf41e018297a0ae7f3a53264805c582e73863",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/5190110b479e136bfffac14f950976aaef630d313102306de5687d123df2f164/c5018d5c5b442ca4416a24d4db9a8899ae863e075b3286b93eeda4b04864b7c2.rank5.pt",
+      "sha256": "452c0e094caed4e1486394bdf69dd6d5248316c2cb8f69eddbea7749c79cf123",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/5190110b479e136bfffac14f950976aaef630d313102306de5687d123df2f164/c5018d5c5b442ca4416a24d4db9a8899ae863e075b3286b93eeda4b04864b7c2.rank6.pt",
+      "sha256": "f01907cfd70eba384df74710b396017c0e3883b6cb8e073775dce9f4eb43ff16",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/5190110b479e136bfffac14f950976aaef630d313102306de5687d123df2f164/c5018d5c5b442ca4416a24d4db9a8899ae863e075b3286b93eeda4b04864b7c2.rank7.pt",
+      "sha256": "8a2b50393cd5e4ce3b5341bb7157d1e2c3bb416993273a01b75cc1053f21a796",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/625c9a3822f876164ede0eb1aa8058fc457f58599fe9dba079c74d7155add34a/2c4528af1c95ca5624e532ed3fefbf7870d22e5308d0fc40c1137524430b6d85.rank0.pt",
+      "sha256": "815a5c6f3f59c3a6754bfde4deefa2d4f70327ab8bfbefb26c22addf020a8099",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/625c9a3822f876164ede0eb1aa8058fc457f58599fe9dba079c74d7155add34a/2c4528af1c95ca5624e532ed3fefbf7870d22e5308d0fc40c1137524430b6d85.rank1.pt",
+      "sha256": "471d3dbcd01753ad5fcf825cc236eb28c74a4a4f6db0d3cfe63f6a048f468dbc",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/625c9a3822f876164ede0eb1aa8058fc457f58599fe9dba079c74d7155add34a/2c4528af1c95ca5624e532ed3fefbf7870d22e5308d0fc40c1137524430b6d85.rank2.pt",
+      "sha256": "8530981675e6fd4af73ac4a2108d96536d67a7d4132dc04052325df4e0a49295",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/625c9a3822f876164ede0eb1aa8058fc457f58599fe9dba079c74d7155add34a/2c4528af1c95ca5624e532ed3fefbf7870d22e5308d0fc40c1137524430b6d85.rank3.pt",
+      "sha256": "5adfd326046a9d6dd8bcb6d082898c96ea65c2615dff96fcef0e5c17db9b92c9",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/625c9a3822f876164ede0eb1aa8058fc457f58599fe9dba079c74d7155add34a/2c4528af1c95ca5624e532ed3fefbf7870d22e5308d0fc40c1137524430b6d85.rank4.pt",
+      "sha256": "e92971b7e8febcf6674ef494d5b8e22d9f4a625ed304a0d700cdc7a005f36754",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/625c9a3822f876164ede0eb1aa8058fc457f58599fe9dba079c74d7155add34a/2c4528af1c95ca5624e532ed3fefbf7870d22e5308d0fc40c1137524430b6d85.rank5.pt",
+      "sha256": "75080d815350462ae1b7e300bd773c13226f00a36f908a98f1d00482adbe6575",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/625c9a3822f876164ede0eb1aa8058fc457f58599fe9dba079c74d7155add34a/2c4528af1c95ca5624e532ed3fefbf7870d22e5308d0fc40c1137524430b6d85.rank6.pt",
+      "sha256": "36487170e794d29918b491f298ee9ddec559f611c2fc944eb3568075b3d91216",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/625c9a3822f876164ede0eb1aa8058fc457f58599fe9dba079c74d7155add34a/2c4528af1c95ca5624e532ed3fefbf7870d22e5308d0fc40c1137524430b6d85.rank7.pt",
+      "sha256": "571f342c4e082eb7072fd91b959bb73d8660d7e9b8dd0651cac4d8415f07388b",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/824fa5ef7b93f913ad7dc38d303de86b24f508dbdc0f50c68f067e7e086a239b/581329938676563a6e46c7abf19225d886b3f8f1345dc5f69c97e4286ce35703.rank0.pt",
+      "sha256": "9656f2d23e22625f0aeb73749d55a18212ad4b1798308f5ae11bfeae5f0e998e",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/824fa5ef7b93f913ad7dc38d303de86b24f508dbdc0f50c68f067e7e086a239b/581329938676563a6e46c7abf19225d886b3f8f1345dc5f69c97e4286ce35703.rank1.pt",
+      "sha256": "240c83408a86b4362ab49008e6c91d3b102daaf06dbfeb8047aff9d094dfb2e5",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/824fa5ef7b93f913ad7dc38d303de86b24f508dbdc0f50c68f067e7e086a239b/581329938676563a6e46c7abf19225d886b3f8f1345dc5f69c97e4286ce35703.rank2.pt",
+      "sha256": "39605c613a46a89c13f311cd304ca3709fc254f415ef29bd96e989c01681e806",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/824fa5ef7b93f913ad7dc38d303de86b24f508dbdc0f50c68f067e7e086a239b/581329938676563a6e46c7abf19225d886b3f8f1345dc5f69c97e4286ce35703.rank3.pt",
+      "sha256": "d488abda93bd98673f7379e08d2dbf07f28fa7ae528d32bdd0479a019bc0f546",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/824fa5ef7b93f913ad7dc38d303de86b24f508dbdc0f50c68f067e7e086a239b/581329938676563a6e46c7abf19225d886b3f8f1345dc5f69c97e4286ce35703.rank4.pt",
+      "sha256": "c97273188bf59c3de0d8cd8cf468fca66c9ba9895160d103f6e699dc6904db9a",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/824fa5ef7b93f913ad7dc38d303de86b24f508dbdc0f50c68f067e7e086a239b/581329938676563a6e46c7abf19225d886b3f8f1345dc5f69c97e4286ce35703.rank5.pt",
+      "sha256": "c31b5957755f57e3a1dac10af6df774671e6836c617b6337f4688f5372033045",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/824fa5ef7b93f913ad7dc38d303de86b24f508dbdc0f50c68f067e7e086a239b/581329938676563a6e46c7abf19225d886b3f8f1345dc5f69c97e4286ce35703.rank6.pt",
+      "sha256": "f290355eae641cd680b5c43b22188e9acc139429e17010107cc752b3158057c9",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/824fa5ef7b93f913ad7dc38d303de86b24f508dbdc0f50c68f067e7e086a239b/581329938676563a6e46c7abf19225d886b3f8f1345dc5f69c97e4286ce35703.rank7.pt",
+      "sha256": "7b43681dbe15c88ffd2d8e30221dd7e7041973afc01bc82a4d2750d7752087dc",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/827725f2aed99fab9b3ce564ac492dcf2f5fffbdc0172403fe93166029fedf62/f2c2f7be9fa640da77104e05afa764ba628e7cd661ecc2a3895531af0b680fb3.rank0.pt",
+      "sha256": "39fa3a3e357f05879a15807d8e009c253347cb83b2152de521ce3079c94233be",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/827725f2aed99fab9b3ce564ac492dcf2f5fffbdc0172403fe93166029fedf62/f2c2f7be9fa640da77104e05afa764ba628e7cd661ecc2a3895531af0b680fb3.rank1.pt",
+      "sha256": "3d2eccfbd1656dcd78d076ef6458b24637910e6845f037cc1dbe4fc8f507001f",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/827725f2aed99fab9b3ce564ac492dcf2f5fffbdc0172403fe93166029fedf62/f2c2f7be9fa640da77104e05afa764ba628e7cd661ecc2a3895531af0b680fb3.rank2.pt",
+      "sha256": "6dd8ddd87c57555bde8e949e5c6ed9fb03c6143d8eb42fffb4b00cf2ef7bee6d",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/827725f2aed99fab9b3ce564ac492dcf2f5fffbdc0172403fe93166029fedf62/f2c2f7be9fa640da77104e05afa764ba628e7cd661ecc2a3895531af0b680fb3.rank3.pt",
+      "sha256": "2eb5b8fe3523c3341f0b4827f6b20459ce82f9df5a35f8f3efe6a67ba2cc87de",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/827725f2aed99fab9b3ce564ac492dcf2f5fffbdc0172403fe93166029fedf62/f2c2f7be9fa640da77104e05afa764ba628e7cd661ecc2a3895531af0b680fb3.rank4.pt",
+      "sha256": "4ffef0b1819df388de369e9199d04ab3b5a43c864df0d5af4bfb18fd5aaab4fc",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/827725f2aed99fab9b3ce564ac492dcf2f5fffbdc0172403fe93166029fedf62/f2c2f7be9fa640da77104e05afa764ba628e7cd661ecc2a3895531af0b680fb3.rank5.pt",
+      "sha256": "bccb1aef3fc78dd285cb033ea7deacd2aa2d033c29d59e6033b7ee6fa2790ea6",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/827725f2aed99fab9b3ce564ac492dcf2f5fffbdc0172403fe93166029fedf62/f2c2f7be9fa640da77104e05afa764ba628e7cd661ecc2a3895531af0b680fb3.rank6.pt",
+      "sha256": "4a944c3990cec03e15125d9f5bf4e0fb0f836445b026b695c15d9c441f7f6567",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/827725f2aed99fab9b3ce564ac492dcf2f5fffbdc0172403fe93166029fedf62/f2c2f7be9fa640da77104e05afa764ba628e7cd661ecc2a3895531af0b680fb3.rank7.pt",
+      "sha256": "97c16c494c747e38b3ac03ee95d1a347fa77a5ec93e9e5615c0e3d357c91993a",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/82fca967c2836f6cae77b88c86227ca5dafdef4dd6de2a0a14bbe617ed456960/907a44018bb3f626fff95d1a33c67ca47c6889b467f8d27bfa4d3ee81459fc6a.rank0.pt",
+      "sha256": "17130ed87e45366e6ebb730b3cc30273c286e4064104ce678befd7f50ee65653",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/82fca967c2836f6cae77b88c86227ca5dafdef4dd6de2a0a14bbe617ed456960/907a44018bb3f626fff95d1a33c67ca47c6889b467f8d27bfa4d3ee81459fc6a.rank1.pt",
+      "sha256": "7fafad3bb53d2ce10d960676fa0bbb2cfaeff87317091ee6e0bbc3f66babca39",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/82fca967c2836f6cae77b88c86227ca5dafdef4dd6de2a0a14bbe617ed456960/907a44018bb3f626fff95d1a33c67ca47c6889b467f8d27bfa4d3ee81459fc6a.rank2.pt",
+      "sha256": "4dbd9d2a4886fa892e262cec89f61f77c04164cbc9dcd98d48030a7ca00980d1",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/82fca967c2836f6cae77b88c86227ca5dafdef4dd6de2a0a14bbe617ed456960/907a44018bb3f626fff95d1a33c67ca47c6889b467f8d27bfa4d3ee81459fc6a.rank3.pt",
+      "sha256": "6d48f762c3b80fa94980b6dfa231b625aa43e59e740cf7780d10364eff9dd217",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/82fca967c2836f6cae77b88c86227ca5dafdef4dd6de2a0a14bbe617ed456960/907a44018bb3f626fff95d1a33c67ca47c6889b467f8d27bfa4d3ee81459fc6a.rank4.pt",
+      "sha256": "c9b2e5b6b4093b5c2702466158790e1b6c9fea31d575fe46f96a8eeb33329a04",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/82fca967c2836f6cae77b88c86227ca5dafdef4dd6de2a0a14bbe617ed456960/907a44018bb3f626fff95d1a33c67ca47c6889b467f8d27bfa4d3ee81459fc6a.rank5.pt",
+      "sha256": "0030c3ed5442236cec873d9249e31020cfa9c63c204369d2431ad7b11f63cd29",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/82fca967c2836f6cae77b88c86227ca5dafdef4dd6de2a0a14bbe617ed456960/907a44018bb3f626fff95d1a33c67ca47c6889b467f8d27bfa4d3ee81459fc6a.rank6.pt",
+      "sha256": "68980e0bde2f56ec0f0a77e3a8ef01415e354bb465def3c895bfbad02e9c0ad5",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/82fca967c2836f6cae77b88c86227ca5dafdef4dd6de2a0a14bbe617ed456960/907a44018bb3f626fff95d1a33c67ca47c6889b467f8d27bfa4d3ee81459fc6a.rank7.pt",
+      "sha256": "946e484f54315e147672da952a29fd0725db34fae38c08fd6b464fc759d22405",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/8774138cb55535c383c78075257fbd0bef3820f7680944e6f96f7bfeb88f022c/af58b4d25de44560977b4af7db7fb95b79bfcc1c17200a0d0587c3e3ec3694b5.rank0.pt",
+      "sha256": "638229acaf01f17701fba80a57e10d4cd4c094915317b119f0194c9d4e03f94b",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/8774138cb55535c383c78075257fbd0bef3820f7680944e6f96f7bfeb88f022c/af58b4d25de44560977b4af7db7fb95b79bfcc1c17200a0d0587c3e3ec3694b5.rank1.pt",
+      "sha256": "207fad5c345f57d54dd8112541b034c1e9edb32666412456990a55db21efcd04",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/8774138cb55535c383c78075257fbd0bef3820f7680944e6f96f7bfeb88f022c/af58b4d25de44560977b4af7db7fb95b79bfcc1c17200a0d0587c3e3ec3694b5.rank2.pt",
+      "sha256": "7b2ceca7b8d90abdcdfdfd888f610d215fc7afc9d6a80ae175d575d535c373d5",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/8774138cb55535c383c78075257fbd0bef3820f7680944e6f96f7bfeb88f022c/af58b4d25de44560977b4af7db7fb95b79bfcc1c17200a0d0587c3e3ec3694b5.rank3.pt",
+      "sha256": "394a498ece014eb7d0f3dd87c17c04c24befe2362dd64ccba40967b85ff63d08",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/8774138cb55535c383c78075257fbd0bef3820f7680944e6f96f7bfeb88f022c/af58b4d25de44560977b4af7db7fb95b79bfcc1c17200a0d0587c3e3ec3694b5.rank4.pt",
+      "sha256": "b8c0fb1d00826582fdd81c827d4d9d73ab05efc2f7c6f9b6510e4046466a1f25",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/8774138cb55535c383c78075257fbd0bef3820f7680944e6f96f7bfeb88f022c/af58b4d25de44560977b4af7db7fb95b79bfcc1c17200a0d0587c3e3ec3694b5.rank5.pt",
+      "sha256": "f36e14a30b68b3d75968b5c1f85b9a10af8950c47a0896e36e88d841169f249e",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/8774138cb55535c383c78075257fbd0bef3820f7680944e6f96f7bfeb88f022c/af58b4d25de44560977b4af7db7fb95b79bfcc1c17200a0d0587c3e3ec3694b5.rank6.pt",
+      "sha256": "b43d71000648ee4421c7230bdd880001f6fa36f370ea63764cf104a1487d8513",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/8774138cb55535c383c78075257fbd0bef3820f7680944e6f96f7bfeb88f022c/af58b4d25de44560977b4af7db7fb95b79bfcc1c17200a0d0587c3e3ec3694b5.rank7.pt",
+      "sha256": "100de974d0b74d2f822beae6ec873c3b438272fffd853ffbe3f0faffb386df0e",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/90f703854ea29af1796e05f38deae114f93c16a7cd67a19505b924115107f719/d737e7fc36156df8ce143fb93ee27d0f5c332838eb1e0b7cf23d4b16444ff1d8.rank0.pt",
+      "sha256": "9dc960825cdde0a53313528eda41d170b2bb5aa614e2f00027da31be5ff3309c",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/90f703854ea29af1796e05f38deae114f93c16a7cd67a19505b924115107f719/d737e7fc36156df8ce143fb93ee27d0f5c332838eb1e0b7cf23d4b16444ff1d8.rank1.pt",
+      "sha256": "0486e266f94989840806d74bf9c2c058ac39a2c284a4101d77376555cdf0b906",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/90f703854ea29af1796e05f38deae114f93c16a7cd67a19505b924115107f719/d737e7fc36156df8ce143fb93ee27d0f5c332838eb1e0b7cf23d4b16444ff1d8.rank2.pt",
+      "sha256": "e60f33f6b67ed64a127ba9d71a35e0460a23f98e47cf0ed92fb5d8e92901a779",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/90f703854ea29af1796e05f38deae114f93c16a7cd67a19505b924115107f719/d737e7fc36156df8ce143fb93ee27d0f5c332838eb1e0b7cf23d4b16444ff1d8.rank3.pt",
+      "sha256": "3392d0d9024f671fc34186d3048ce18a995a0d97db2c67d6b89d715d576ada91",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/90f703854ea29af1796e05f38deae114f93c16a7cd67a19505b924115107f719/d737e7fc36156df8ce143fb93ee27d0f5c332838eb1e0b7cf23d4b16444ff1d8.rank4.pt",
+      "sha256": "763ea1549eb54c761a7211729162f30f707e0d8094cedb53eafc001a1d90b141",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/90f703854ea29af1796e05f38deae114f93c16a7cd67a19505b924115107f719/d737e7fc36156df8ce143fb93ee27d0f5c332838eb1e0b7cf23d4b16444ff1d8.rank5.pt",
+      "sha256": "14237ef859c83beae10dcbef421d5198c343218764bd9b03e24a5bd5c85e2acb",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/90f703854ea29af1796e05f38deae114f93c16a7cd67a19505b924115107f719/d737e7fc36156df8ce143fb93ee27d0f5c332838eb1e0b7cf23d4b16444ff1d8.rank6.pt",
+      "sha256": "2b75f878cf39d3620964fa01f298c44bf818734d56ef464ddf618a64d8f878dd",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/90f703854ea29af1796e05f38deae114f93c16a7cd67a19505b924115107f719/d737e7fc36156df8ce143fb93ee27d0f5c332838eb1e0b7cf23d4b16444ff1d8.rank7.pt",
+      "sha256": "cc8ae8c9cc2c9e61aa7c77aae717120441ff6601b9e450221e38211f52385003",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/91784cbfa40db35633d44348c0d403d15ea1ee2ad51843242eb6356053b6b5fc/b5940b966717a32231e551158aaca4d342e43e972494a4d5d6d74be64709e402.rank0.pt",
+      "sha256": "fcd1c1eb0224cb59e2862a9bb02baaf1361c7e6582bcc33c0cab6bd7093a30be",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/91784cbfa40db35633d44348c0d403d15ea1ee2ad51843242eb6356053b6b5fc/b5940b966717a32231e551158aaca4d342e43e972494a4d5d6d74be64709e402.rank1.pt",
+      "sha256": "03c5b146bf5f5c09507a0800267c13f08ad0e4ba55daadb905cecc5cb101d409",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/91784cbfa40db35633d44348c0d403d15ea1ee2ad51843242eb6356053b6b5fc/b5940b966717a32231e551158aaca4d342e43e972494a4d5d6d74be64709e402.rank2.pt",
+      "sha256": "23b8da1d20c4d6976ec70126a6fe3f8ddd14b2c7bd8127009c33c847751cf848",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/91784cbfa40db35633d44348c0d403d15ea1ee2ad51843242eb6356053b6b5fc/b5940b966717a32231e551158aaca4d342e43e972494a4d5d6d74be64709e402.rank3.pt",
+      "sha256": "1bc0a838ea4ca7ec2299a8b9b2ae89eabf097c97c18d7778ca195f21e0dc70a4",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/91784cbfa40db35633d44348c0d403d15ea1ee2ad51843242eb6356053b6b5fc/b5940b966717a32231e551158aaca4d342e43e972494a4d5d6d74be64709e402.rank4.pt",
+      "sha256": "9277c4504bda702f96933adc2d0945756c55486fc94ee40a8a514b149485c612",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/91784cbfa40db35633d44348c0d403d15ea1ee2ad51843242eb6356053b6b5fc/b5940b966717a32231e551158aaca4d342e43e972494a4d5d6d74be64709e402.rank5.pt",
+      "sha256": "dbec501fc98ef46dde587f5c4c5566f89269834e4b9e1f8feb59bb24338f615b",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/91784cbfa40db35633d44348c0d403d15ea1ee2ad51843242eb6356053b6b5fc/b5940b966717a32231e551158aaca4d342e43e972494a4d5d6d74be64709e402.rank6.pt",
+      "sha256": "5f71b56aa5a034f08b2b83d8c84a2f3c2272b7ca7118d220f7bcf90a6ea88cfd",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/91784cbfa40db35633d44348c0d403d15ea1ee2ad51843242eb6356053b6b5fc/b5940b966717a32231e551158aaca4d342e43e972494a4d5d6d74be64709e402.rank7.pt",
+      "sha256": "a613c3bff2f41e8e39f68ebf54d7b39d216da193464c521b3663de80e608205f",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/a137f4509f4bfb978bba615b3ae9e02620bb3c3ff4b918be186db3efbc7ec7eb/36e46bf3bf9ac972f816f2b018898849a3d55509d194f3401024abe2278e8626.rank0.pt",
+      "sha256": "a9d3a9dc148d0f706d580a9821828524ac9519b7ed9c3dff04da2008b55026a7",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/a137f4509f4bfb978bba615b3ae9e02620bb3c3ff4b918be186db3efbc7ec7eb/36e46bf3bf9ac972f816f2b018898849a3d55509d194f3401024abe2278e8626.rank1.pt",
+      "sha256": "4ba7242f54b773e130e3886b813a06440982a6c4162378d04b2949f4a66dd861",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/a137f4509f4bfb978bba615b3ae9e02620bb3c3ff4b918be186db3efbc7ec7eb/36e46bf3bf9ac972f816f2b018898849a3d55509d194f3401024abe2278e8626.rank2.pt",
+      "sha256": "1bade5df76f345713d9fdd9ca9b975c9c568d5ac5ba67ab3ca762d00e570232d",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/a137f4509f4bfb978bba615b3ae9e02620bb3c3ff4b918be186db3efbc7ec7eb/36e46bf3bf9ac972f816f2b018898849a3d55509d194f3401024abe2278e8626.rank3.pt",
+      "sha256": "6df823060af363dd827a157f867bbee074490cabd46f7e1bab6094f6554a7913",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/a137f4509f4bfb978bba615b3ae9e02620bb3c3ff4b918be186db3efbc7ec7eb/36e46bf3bf9ac972f816f2b018898849a3d55509d194f3401024abe2278e8626.rank4.pt",
+      "sha256": "a4f3c6f6af7d5db64c111afd23279f44a2bb60dcefcec29608952bf6b6c22b7f",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/a137f4509f4bfb978bba615b3ae9e02620bb3c3ff4b918be186db3efbc7ec7eb/36e46bf3bf9ac972f816f2b018898849a3d55509d194f3401024abe2278e8626.rank5.pt",
+      "sha256": "0c9fa2b6495ab4164f0302216c6319944b4a5d06585da941c524fa35e9992485",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/a137f4509f4bfb978bba615b3ae9e02620bb3c3ff4b918be186db3efbc7ec7eb/36e46bf3bf9ac972f816f2b018898849a3d55509d194f3401024abe2278e8626.rank6.pt",
+      "sha256": "59f214072c461fce0d825f4a0435e10cde0b2b1f05b8ba3a67ed22b607d84aac",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/a137f4509f4bfb978bba615b3ae9e02620bb3c3ff4b918be186db3efbc7ec7eb/36e46bf3bf9ac972f816f2b018898849a3d55509d194f3401024abe2278e8626.rank7.pt",
+      "sha256": "1fab829e06fb31fcb923f311e5c392f62069319d0f2bf3c4b886db505d1f9f73",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/a5d9d42f414ad4353d8a03bd2c633ac3ce9c547f2accfb8cedd9fad6e248ecc7/a4e632469341aca46eb4ae594fa8778d8cc3b90ecb51e93bf6149011121cc79b.rank0.pt",
+      "sha256": "b64eb897db7ed9f1b682db1e686439e5720c762976266175ed32e44e83015dd3",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/a5d9d42f414ad4353d8a03bd2c633ac3ce9c547f2accfb8cedd9fad6e248ecc7/a4e632469341aca46eb4ae594fa8778d8cc3b90ecb51e93bf6149011121cc79b.rank1.pt",
+      "sha256": "63d6d729f756701ae5c418a4b5c19362442fa57d286424b863b34b7c641bbb8f",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/a5d9d42f414ad4353d8a03bd2c633ac3ce9c547f2accfb8cedd9fad6e248ecc7/a4e632469341aca46eb4ae594fa8778d8cc3b90ecb51e93bf6149011121cc79b.rank2.pt",
+      "sha256": "e9030dd39caff7af22358817498555e4d1379023dfa6b8ff6bf9f17c2026f4a3",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/a5d9d42f414ad4353d8a03bd2c633ac3ce9c547f2accfb8cedd9fad6e248ecc7/a4e632469341aca46eb4ae594fa8778d8cc3b90ecb51e93bf6149011121cc79b.rank3.pt",
+      "sha256": "3f02a78ab80ab8b7a4012e484d83e29bd114368babdc11e61346fb8f9fad3092",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/a5d9d42f414ad4353d8a03bd2c633ac3ce9c547f2accfb8cedd9fad6e248ecc7/a4e632469341aca46eb4ae594fa8778d8cc3b90ecb51e93bf6149011121cc79b.rank4.pt",
+      "sha256": "54baa871d4118757c484f131778f28f470e272875ef4d717afc26de236095f1a",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/a5d9d42f414ad4353d8a03bd2c633ac3ce9c547f2accfb8cedd9fad6e248ecc7/a4e632469341aca46eb4ae594fa8778d8cc3b90ecb51e93bf6149011121cc79b.rank5.pt",
+      "sha256": "aa970841ba1f56b7807506d5e8801c10ebcef89f26a1800b3ffcbd63728562ac",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/a5d9d42f414ad4353d8a03bd2c633ac3ce9c547f2accfb8cedd9fad6e248ecc7/a4e632469341aca46eb4ae594fa8778d8cc3b90ecb51e93bf6149011121cc79b.rank6.pt",
+      "sha256": "c28fc6b302e113f1cc65a9811972a8b16c456c2425a26e94b15d14e77520b486",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/a5d9d42f414ad4353d8a03bd2c633ac3ce9c547f2accfb8cedd9fad6e248ecc7/a4e632469341aca46eb4ae594fa8778d8cc3b90ecb51e93bf6149011121cc79b.rank7.pt",
+      "sha256": "59c7a5c72afdfbce7676bf753550d4741a42c3dcdf619369ad46b2e2f0fe7d69",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/e4539745c2c640bd461e15b380770ea7ba4ef001ccc9d5c1e58d7b167489fd39/2306fb803bb0155861fa79708ad7a103f2ddde36a478dce2ee47d772b994a1db.rank0.pt",
+      "sha256": "095d4e0bb3c9647a0c140af0e4bdd84e314c6d9fbf523a42be6564ec22d76e30",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/e4539745c2c640bd461e15b380770ea7ba4ef001ccc9d5c1e58d7b167489fd39/2306fb803bb0155861fa79708ad7a103f2ddde36a478dce2ee47d772b994a1db.rank1.pt",
+      "sha256": "637d5bdd7b4c365f2e8d93e14985dbb2519a18b9bd65eec55c532b60cc6caf6e",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/e4539745c2c640bd461e15b380770ea7ba4ef001ccc9d5c1e58d7b167489fd39/2306fb803bb0155861fa79708ad7a103f2ddde36a478dce2ee47d772b994a1db.rank2.pt",
+      "sha256": "ef89c49d6adfc1e5c3713ca73eb26d23a0645318217fdc3b7f7e81a7d673db62",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/e4539745c2c640bd461e15b380770ea7ba4ef001ccc9d5c1e58d7b167489fd39/2306fb803bb0155861fa79708ad7a103f2ddde36a478dce2ee47d772b994a1db.rank3.pt",
+      "sha256": "c82dfe14dbdbfcc35fe607e83c7bbf1f4558d89a05bc518545339a2110e27497",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/e4539745c2c640bd461e15b380770ea7ba4ef001ccc9d5c1e58d7b167489fd39/2306fb803bb0155861fa79708ad7a103f2ddde36a478dce2ee47d772b994a1db.rank4.pt",
+      "sha256": "8382a9e265e1764ae2727336a93076fe3fce760e91d54a2eb915b8bb1f7dcca9",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/e4539745c2c640bd461e15b380770ea7ba4ef001ccc9d5c1e58d7b167489fd39/2306fb803bb0155861fa79708ad7a103f2ddde36a478dce2ee47d772b994a1db.rank5.pt",
+      "sha256": "e7b7318c5670f78bc9ef90213b04a245f38b81749f47fff961cbd656bb3586f9",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/e4539745c2c640bd461e15b380770ea7ba4ef001ccc9d5c1e58d7b167489fd39/2306fb803bb0155861fa79708ad7a103f2ddde36a478dce2ee47d772b994a1db.rank6.pt",
+      "sha256": "a1d0d84a86a0ce32cee5a928f9030de75064c1606ba6df43849bd9bb361d804e",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/e4539745c2c640bd461e15b380770ea7ba4ef001ccc9d5c1e58d7b167489fd39/2306fb803bb0155861fa79708ad7a103f2ddde36a478dce2ee47d772b994a1db.rank7.pt",
+      "sha256": "a2c6d4d54f10e2153bdb58e9717de661ac3166e89d503fa0387fc8b87a3a3d76",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/e717a7fba4f6e4247d468222a05d43be01dd450d2604549c0a02f17c6789cf6c/b12110f7ec7a795992460f2586736e320c8a52509e753480f2849b825d0820e2.rank0.pt",
+      "sha256": "57a70e63a40398ee28db4ad15fb18c9bca6bee1c3c0369423b49c39f73017795",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/e717a7fba4f6e4247d468222a05d43be01dd450d2604549c0a02f17c6789cf6c/b12110f7ec7a795992460f2586736e320c8a52509e753480f2849b825d0820e2.rank1.pt",
+      "sha256": "dfb412e29cbbe7868fb0530447d7996f40fb19e12e38694bd61f586249026256",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/e717a7fba4f6e4247d468222a05d43be01dd450d2604549c0a02f17c6789cf6c/b12110f7ec7a795992460f2586736e320c8a52509e753480f2849b825d0820e2.rank2.pt",
+      "sha256": "a2b786c42eab20192fa8629f0b8503ea12adb24f1ac5255560ea8de6d6b77d35",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/e717a7fba4f6e4247d468222a05d43be01dd450d2604549c0a02f17c6789cf6c/b12110f7ec7a795992460f2586736e320c8a52509e753480f2849b825d0820e2.rank3.pt",
+      "sha256": "510a9c4d6730e35cb83dd98c278c7d9bbe5792c234a5261ce364b87e6dcdc0b8",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/e717a7fba4f6e4247d468222a05d43be01dd450d2604549c0a02f17c6789cf6c/b12110f7ec7a795992460f2586736e320c8a52509e753480f2849b825d0820e2.rank4.pt",
+      "sha256": "57dc00cf0e2e26d7ed2872a5cce63423bca83b0af7bdc27a57d585913a131696",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/e717a7fba4f6e4247d468222a05d43be01dd450d2604549c0a02f17c6789cf6c/b12110f7ec7a795992460f2586736e320c8a52509e753480f2849b825d0820e2.rank5.pt",
+      "sha256": "aecf3ae3228a3b92859fbb475b021a629c619fd527ef893b90a50bbfe4495be3",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/e717a7fba4f6e4247d468222a05d43be01dd450d2604549c0a02f17c6789cf6c/b12110f7ec7a795992460f2586736e320c8a52509e753480f2849b825d0820e2.rank6.pt",
+      "sha256": "19fec1b91c5bf4791eba6057ab6a6fbe7e5997d6be8c7ef016b733b8f22c1c74",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/e717a7fba4f6e4247d468222a05d43be01dd450d2604549c0a02f17c6789cf6c/b12110f7ec7a795992460f2586736e320c8a52509e753480f2849b825d0820e2.rank7.pt",
+      "sha256": "c270f66a46439c67055e7a2a16074431e249d2d29123059c80b4dedb614d0334",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/ef14e1ee70e0e4d24289c7e9692cdf5ff136f9b83c20c173661691934aa4b69a/ea55e18aa363a9be9cddc91b9b391f7a233f659f9bf9d8978c0bc80a0b8379b6.rank0.pt",
+      "sha256": "0171030c7ff9a374203eeea4f5aba8f1a2bff57a6b2933d44dd36f1f5d091526",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/ef14e1ee70e0e4d24289c7e9692cdf5ff136f9b83c20c173661691934aa4b69a/ea55e18aa363a9be9cddc91b9b391f7a233f659f9bf9d8978c0bc80a0b8379b6.rank1.pt",
+      "sha256": "78a02d0881cf7eb269168152d3c80383014126405d1acab62c29c261926075fe",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/ef14e1ee70e0e4d24289c7e9692cdf5ff136f9b83c20c173661691934aa4b69a/ea55e18aa363a9be9cddc91b9b391f7a233f659f9bf9d8978c0bc80a0b8379b6.rank2.pt",
+      "sha256": "236ebc2b3c1d56a2c70b35abc387e4a4b0f36fcdb844e8a862365cedd59b7b08",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/ef14e1ee70e0e4d24289c7e9692cdf5ff136f9b83c20c173661691934aa4b69a/ea55e18aa363a9be9cddc91b9b391f7a233f659f9bf9d8978c0bc80a0b8379b6.rank3.pt",
+      "sha256": "dd00858f8b1fe36e33fef78bd2982446c68a5bba5092ff7e8824aa3cd07a3a3f",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/ef14e1ee70e0e4d24289c7e9692cdf5ff136f9b83c20c173661691934aa4b69a/ea55e18aa363a9be9cddc91b9b391f7a233f659f9bf9d8978c0bc80a0b8379b6.rank4.pt",
+      "sha256": "60d69c77da3b88932bba0f24d2f12d676041b8ca83b458acd9307934b0ec0c26",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/ef14e1ee70e0e4d24289c7e9692cdf5ff136f9b83c20c173661691934aa4b69a/ea55e18aa363a9be9cddc91b9b391f7a233f659f9bf9d8978c0bc80a0b8379b6.rank5.pt",
+      "sha256": "0acf428fb00f31f651cc4065b25c7fbacd03fd31733c6d725b2f658b02483500",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/ef14e1ee70e0e4d24289c7e9692cdf5ff136f9b83c20c173661691934aa4b69a/ea55e18aa363a9be9cddc91b9b391f7a233f659f9bf9d8978c0bc80a0b8379b6.rank6.pt",
+      "sha256": "2c99f5818d63018ffae5d21c1b1f49a94f774b7bf39c03b0c1412993dd4889b1",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/ef14e1ee70e0e4d24289c7e9692cdf5ff136f9b83c20c173661691934aa4b69a/ea55e18aa363a9be9cddc91b9b391f7a233f659f9bf9d8978c0bc80a0b8379b6.rank7.pt",
+      "sha256": "d6426ab279f6e9bb3dae337b4113a1acb2908763bc847b8be02be6965036c036",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/ef8d334abcca1ba238f391b358239fe9d7a8b3ed1ffbddeae33133da647b5b83/5a4b110b65232599e61c2654baeb5d13cd2c6cc453d3c4ef3309baab6325b61e.rank0.pt",
+      "sha256": "2575826e799c4bf996c55a7cb9605be1ae65e03c0e78231e5e646ce7f2466549",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/ef8d334abcca1ba238f391b358239fe9d7a8b3ed1ffbddeae33133da647b5b83/5a4b110b65232599e61c2654baeb5d13cd2c6cc453d3c4ef3309baab6325b61e.rank1.pt",
+      "sha256": "dcf10b3b8d1de40b346f3c5e13d3d7ebed3766497af10808cb2aa8115845ca98",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/ef8d334abcca1ba238f391b358239fe9d7a8b3ed1ffbddeae33133da647b5b83/5a4b110b65232599e61c2654baeb5d13cd2c6cc453d3c4ef3309baab6325b61e.rank2.pt",
+      "sha256": "8bbe9eb6b73ee422e7c27fac0828248cdc8e7cabd32744610a3cf8599d5482b8",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/ef8d334abcca1ba238f391b358239fe9d7a8b3ed1ffbddeae33133da647b5b83/5a4b110b65232599e61c2654baeb5d13cd2c6cc453d3c4ef3309baab6325b61e.rank3.pt",
+      "sha256": "1847f4d7cc894cec6c2fc3d293e6d0cd9f46d445b70220496fb385d32e5cebf0",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/ef8d334abcca1ba238f391b358239fe9d7a8b3ed1ffbddeae33133da647b5b83/5a4b110b65232599e61c2654baeb5d13cd2c6cc453d3c4ef3309baab6325b61e.rank4.pt",
+      "sha256": "ba97c7b14f1dcbd3c850428a55ecae7e6013644cbe58663d8743eda2813bacf0",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/ef8d334abcca1ba238f391b358239fe9d7a8b3ed1ffbddeae33133da647b5b83/5a4b110b65232599e61c2654baeb5d13cd2c6cc453d3c4ef3309baab6325b61e.rank5.pt",
+      "sha256": "eb46dd8a04aaaa5fb4444801f7d3938940dd41257ed7668809741c8745d581ce",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/ef8d334abcca1ba238f391b358239fe9d7a8b3ed1ffbddeae33133da647b5b83/5a4b110b65232599e61c2654baeb5d13cd2c6cc453d3c4ef3309baab6325b61e.rank6.pt",
+      "sha256": "52a5dc4497fa14ce9ac0ffd93f50936fcf21ba82e951047db5a4814240b90f2a",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/ef8d334abcca1ba238f391b358239fe9d7a8b3ed1ffbddeae33133da647b5b83/5a4b110b65232599e61c2654baeb5d13cd2c6cc453d3c4ef3309baab6325b61e.rank7.pt",
+      "sha256": "5134f75efadd73cac46d08e87d000d662ac6de1083493731550dcf5566e57a37",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/f51402f2a965e1cfef9b3bff1f443581011121b6c47f97056a1ff973d70a4309/9c3eef3dff9493ae3d55594c91cd487fcfc132d52e123f5b0189c217f1a38236.rank0.pt",
+      "sha256": "25bd594e949dfed209f8a1ed12c7d491e8169939b0eabec026ba39532c8e38a4",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/f51402f2a965e1cfef9b3bff1f443581011121b6c47f97056a1ff973d70a4309/9c3eef3dff9493ae3d55594c91cd487fcfc132d52e123f5b0189c217f1a38236.rank1.pt",
+      "sha256": "c9e3d6dbff0a5b16b2f999b531d2457ffa218d32cb2749e31f297af5df6b3d2f",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/f51402f2a965e1cfef9b3bff1f443581011121b6c47f97056a1ff973d70a4309/9c3eef3dff9493ae3d55594c91cd487fcfc132d52e123f5b0189c217f1a38236.rank2.pt",
+      "sha256": "86c5c6058e849154bd9a433c1a902478e50ebd21527c891deaa27803a062b90f",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/f51402f2a965e1cfef9b3bff1f443581011121b6c47f97056a1ff973d70a4309/9c3eef3dff9493ae3d55594c91cd487fcfc132d52e123f5b0189c217f1a38236.rank3.pt",
+      "sha256": "d36e1f3c9408bc30c6ee17763d3cb09db4bebfa7aea707accdefe9b3ff2198b4",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/f51402f2a965e1cfef9b3bff1f443581011121b6c47f97056a1ff973d70a4309/9c3eef3dff9493ae3d55594c91cd487fcfc132d52e123f5b0189c217f1a38236.rank4.pt",
+      "sha256": "14c726816fc8b68b14af89c009ae515524b483e655942353f8793c0ba73ebf3c",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/f51402f2a965e1cfef9b3bff1f443581011121b6c47f97056a1ff973d70a4309/9c3eef3dff9493ae3d55594c91cd487fcfc132d52e123f5b0189c217f1a38236.rank5.pt",
+      "sha256": "35a94f95f77e88880e1ba0a6a1b62d796869d5d95a89f9a6d32702ea85fd31a2",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/f51402f2a965e1cfef9b3bff1f443581011121b6c47f97056a1ff973d70a4309/9c3eef3dff9493ae3d55594c91cd487fcfc132d52e123f5b0189c217f1a38236.rank6.pt",
+      "sha256": "e80ad0af37ee8f6319defc82710a953340bc4ab87f7dc709d5e8ada0c3e29b03",
+      "role": "compact-grid selected data/query"
+    },
+    {
+      "path": "/home/ubuntu/inkling-reading-capture-20261210-v4/captures/query-shards/f51402f2a965e1cfef9b3bff1f443581011121b6c47f97056a1ff973d70a4309/9c3eef3dff9493ae3d55594c91cd487fcfc132d52e123f5b0189c217f1a38236.rank7.pt",
+      "sha256": "b713a7a18766be81b5afb97aab7be648728d5640efd273968734b9c05c468499",
+      "role": "compact-grid selected data/query"
+    }
+  ]
+}

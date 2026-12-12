@@ -1,0 +1,3739 @@
+{
+  "run": {
+    "format": "inkling-ridge-checkpoint-v1",
+    "manifest_sha256": "bc7544bb5fe4133a6fec1dbe4435fc8d892c2d9f8ee989a3df056c231bedeb99",
+    "provenance": {
+      "mini": {
+        "model": "/models/Mini",
+        "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
+      },
+      "small": {
+        "model": "/models/Small",
+        "revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c"
+      },
+      "tokenizer": {
+        "id": "thinkingmachines/Inkling-2-Mini",
+        "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
+      },
+      "capture": {
+        "revision": "bbf266856380e2a9425631f28014975517cfe15ba682f735e82a5f4d685417d7",
+        "precision": "{\"mini\": \"native packed-vLLM BF16 persistent states; exact BF16 hidden replicas\", \"small\": \"native packed-vLLM BF16 persistent states; exact BF16 hidden replicas\"}",
+        "settings": {
+          "mini": {
+            "format": "inkling-ridge-capture-v1",
+            "role": "mini",
+            "model": {
+              "model": "/models/Mini",
+              "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
+            },
+            "tokenizer": "thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+            "stride": 16,
+            "chunk_size": 1024,
+            "runtime": {
+              "config_sha256": "44a00a7ff4f2b4f3ac2cb2055343c0c5e22f147bd088855aa36ae5ea64cb2fad",
+              "model": "/models/Mini",
+              "model_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+              "precision": "torch.bfloat16",
+              "runtime": "0.35.0rc1.dev376+g899943466",
+              "world": 1
+            },
+            "config_sha256": "44a00a7ff4f2b4f3ac2cb2055343c0c5e22f147bd088855aa36ae5ea64cb2fad",
+            "capture_revision": "6788ac3678b5c6eea44941783571b3bdeb00c85bdc6e8e3899b15e9536022aa5",
+            "precision": "native packed-vLLM BF16 persistent states; exact BF16 hidden replicas"
+          },
+          "small": {
+            "format": "inkling-ridge-capture-v1",
+            "role": "small",
+            "model": {
+              "model": "/models/Small",
+              "revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c"
+            },
+            "tokenizer": "thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+            "stride": 16,
+            "chunk_size": 1024,
+            "runtime": {
+              "config_sha256": "091eb3fbf05dabe6560d6e36870c668a4a99393e67a561a524049b07e7936a0a",
+              "model": "/models/Small",
+              "model_revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
+              "precision": "torch.bfloat16",
+              "runtime": "0.35.0rc1.dev376+g899943466",
+              "world": 8
+            },
+            "config_sha256": "091eb3fbf05dabe6560d6e36870c668a4a99393e67a561a524049b07e7936a0a",
+            "capture_revision": "441b082ccd32b3b06269ef03222dfcd75f2f81fb1a4293388d22f7150efdf7bd",
+            "precision": "native packed-vLLM BF16 persistent states; exact BF16 hidden replicas"
+          },
+          "visits": {
+            "mini": [
+              {
+                "physical_layer": 0,
+                "cache_slot": 0,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 1,
+                "cache_slot": 1,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 2,
+                "cache_slot": 2,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 3,
+                "cache_slot": 3,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 4,
+                "cache_slot": 4,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 5,
+                "cache_slot": 5,
+                "type": "full_attention"
+              },
+              {
+                "physical_layer": 6,
+                "cache_slot": 6,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 7,
+                "cache_slot": 7,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 8,
+                "cache_slot": 8,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 9,
+                "cache_slot": 9,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 10,
+                "cache_slot": 10,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 11,
+                "cache_slot": 11,
+                "type": "full_attention"
+              },
+              {
+                "physical_layer": 12,
+                "cache_slot": 12,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 13,
+                "cache_slot": 13,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 14,
+                "cache_slot": 14,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 15,
+                "cache_slot": 15,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 16,
+                "cache_slot": 16,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 17,
+                "cache_slot": 17,
+                "type": "full_attention"
+              },
+              {
+                "physical_layer": 6,
+                "cache_slot": 18,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 7,
+                "cache_slot": 19,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 8,
+                "cache_slot": 20,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 9,
+                "cache_slot": 21,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 10,
+                "cache_slot": 22,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 11,
+                "cache_slot": 23,
+                "type": "full_attention"
+              },
+              {
+                "physical_layer": 12,
+                "cache_slot": 24,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 13,
+                "cache_slot": 25,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 14,
+                "cache_slot": 26,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 15,
+                "cache_slot": 27,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 16,
+                "cache_slot": 28,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 17,
+                "cache_slot": 29,
+                "type": "full_attention"
+              },
+              {
+                "physical_layer": 6,
+                "cache_slot": 30,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 7,
+                "cache_slot": 31,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 8,
+                "cache_slot": 32,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 9,
+                "cache_slot": 33,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 10,
+                "cache_slot": 34,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 11,
+                "cache_slot": 35,
+                "type": "full_attention"
+              },
+              {
+                "physical_layer": 12,
+                "cache_slot": 36,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 13,
+                "cache_slot": 37,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 14,
+                "cache_slot": 38,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 15,
+                "cache_slot": 39,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 16,
+                "cache_slot": 40,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 17,
+                "cache_slot": 41,
+                "type": "full_attention"
+              },
+              {
+                "physical_layer": 18,
+                "cache_slot": 42,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 19,
+                "cache_slot": 43,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 20,
+                "cache_slot": 44,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 21,
+                "cache_slot": 45,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 22,
+                "cache_slot": 46,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 23,
+                "cache_slot": 47,
+                "type": "full_attention"
+              }
+            ],
+            "small": [
+              {
+                "physical_layer": 0,
+                "cache_slot": 0,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 1,
+                "cache_slot": 1,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 2,
+                "cache_slot": 2,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 3,
+                "cache_slot": 3,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 4,
+                "cache_slot": 4,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 5,
+                "cache_slot": 5,
+                "type": "full_attention"
+              },
+              {
+                "physical_layer": 6,
+                "cache_slot": 6,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 7,
+                "cache_slot": 7,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 8,
+                "cache_slot": 8,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 9,
+                "cache_slot": 9,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 10,
+                "cache_slot": 10,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 11,
+                "cache_slot": 11,
+                "type": "full_attention"
+              },
+              {
+                "physical_layer": 12,
+                "cache_slot": 12,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 13,
+                "cache_slot": 13,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 14,
+                "cache_slot": 14,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 15,
+                "cache_slot": 15,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 16,
+                "cache_slot": 16,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 17,
+                "cache_slot": 17,
+                "type": "full_attention"
+              },
+              {
+                "physical_layer": 18,
+                "cache_slot": 18,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 19,
+                "cache_slot": 19,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 20,
+                "cache_slot": 20,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 21,
+                "cache_slot": 21,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 22,
+                "cache_slot": 22,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 23,
+                "cache_slot": 23,
+                "type": "full_attention"
+              },
+              {
+                "physical_layer": 24,
+                "cache_slot": 24,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 25,
+                "cache_slot": 25,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 26,
+                "cache_slot": 26,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 27,
+                "cache_slot": 27,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 28,
+                "cache_slot": 28,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 29,
+                "cache_slot": 29,
+                "type": "full_attention"
+              },
+              {
+                "physical_layer": 30,
+                "cache_slot": 30,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 31,
+                "cache_slot": 31,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 32,
+                "cache_slot": 32,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 33,
+                "cache_slot": 33,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 34,
+                "cache_slot": 34,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 35,
+                "cache_slot": 35,
+                "type": "full_attention"
+              },
+              {
+                "physical_layer": 36,
+                "cache_slot": 36,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 37,
+                "cache_slot": 37,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 38,
+                "cache_slot": 38,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 39,
+                "cache_slot": 39,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 40,
+                "cache_slot": 40,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 41,
+                "cache_slot": 41,
+                "type": "full_attention"
+              },
+              {
+                "physical_layer": 42,
+                "cache_slot": 42,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 43,
+                "cache_slot": 43,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 44,
+                "cache_slot": 44,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 45,
+                "cache_slot": 45,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 46,
+                "cache_slot": 46,
+                "type": "sliding_attention"
+              },
+              {
+                "physical_layer": 47,
+                "cache_slot": 47,
+                "type": "full_attention"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "lambda": 0.01,
+    "lambda_scale": "sum",
+    "center": false,
+    "intercept": false,
+    "solve_dtype": "float64",
+    "weight_dtype": "float32",
+    "input_order": [
+      "mini_visit_0",
+      "mini_visit_1",
+      "mini_embedding_t",
+      "mini_embedding_t_minus_1"
+    ]
+  },
+  "maps": {
+    "0.cached_k": {
+      "path": "0.cached_k.pt",
+      "sha256": "15c83be028888acd2a2cba56f62d2e34741b3cf5aabf832b7349462924f631f7",
+      "training_rows": 49152,
+      "training_sse": 3632723.166842386,
+      "training_target_sq": 77364063.869501,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "1.conv_k": {
+      "path": "1.conv_k.pt",
+      "sha256": "b8fb545d06ddb12a471d12e6817652be2ea20c5853ae5c94f1ba01cb1d4d551f",
+      "training_rows": 49152,
+      "training_sse": 19885973.410019726,
+      "training_target_sq": 137254647.62125733,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "2.conv_attn": {
+      "path": "2.conv_attn.pt",
+      "sha256": "065f069b81a6edb4b39a0e0ae9c7eaf29d4bb72a05e58c3f4e94aaf289ac3b00",
+      "training_rows": 49152,
+      "training_sse": 2032176.32351112,
+      "training_target_sq": 8429050.125479363,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "4.cached_k": {
+      "path": "4.cached_k.pt",
+      "sha256": "086902b3ec8113a762a1f2a6276799fef809da49e107ca9bb0c813b1ade3b973",
+      "training_rows": 49152,
+      "training_sse": 8529058.23436518,
+      "training_target_sq": 98965225.56211881,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "5.conv_k": {
+      "path": "5.conv_k.pt",
+      "sha256": "d99541e9d89ce058d125456749a00d4517f3e30d069e2bd541d50ac7e86efbcf",
+      "training_rows": 49152,
+      "training_sse": 6984284.318892673,
+      "training_target_sq": 52687230.984239444,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "6.conv_attn": {
+      "path": "6.conv_attn.pt",
+      "sha256": "b7ca685ea76c537e39553c2cb2d21290b67f10d6f0c408dced8b78b2363f8443",
+      "training_rows": 49152,
+      "training_sse": 879801.7673684303,
+      "training_target_sq": 3537751.769617482,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "8.cached_k": {
+      "path": "8.cached_k.pt",
+      "sha256": "d5c930dc7e08ecd0b698dae59b72661b8cea253f2e9b8d2b6c578add59c43dd7",
+      "training_rows": 49152,
+      "training_sse": 25253330.46452707,
+      "training_target_sq": 181585018.51178828,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "9.conv_k": {
+      "path": "9.conv_k.pt",
+      "sha256": "05802be9955b65701c3d2f3f53d56192f1ddc4cbdf07f9ae6e07ca2e335948ec",
+      "training_rows": 49152,
+      "training_sse": 16207371.508839078,
+      "training_target_sq": 69714454.00729719,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "10.conv_attn": {
+      "path": "10.conv_attn.pt",
+      "sha256": "ceb52e3a469667174ccb393eb830023892f822fcbf9fe5a8bd9cf73c8ef3f74c",
+      "training_rows": 49152,
+      "training_sse": 3617560.862448781,
+      "training_target_sq": 10947172.984675182,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "12.cached_k": {
+      "path": "12.cached_k.pt",
+      "sha256": "8f718ba023ba743aaf394b40253849ff1734f890585fae03e8f8edff7ed10e3b",
+      "training_rows": 49152,
+      "training_sse": 33743362.909566104,
+      "training_target_sq": 158976626.9447633,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "13.conv_k": {
+      "path": "13.conv_k.pt",
+      "sha256": "d81353f9d44005e1356a766e374cdf11eb7e6b930cec263427d188c185a374de",
+      "training_rows": 49152,
+      "training_sse": 11735999.755216964,
+      "training_target_sq": 49301036.56173337,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "14.conv_attn": {
+      "path": "14.conv_attn.pt",
+      "sha256": "5d552aa13c360b5a381fbb786758fa409ed217d48a7f2e98fe63ad8e80cc3632",
+      "training_rows": 49152,
+      "training_sse": 1934404.44544558,
+      "training_target_sq": 4769531.998641089,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "16.cached_k": {
+      "path": "16.cached_k.pt",
+      "sha256": "171dcc7b12af95ab967d0570880fdb1d1b82a0509852078709f0748fbe6fe9f0",
+      "training_rows": 49152,
+      "training_sse": 24069875.54924375,
+      "training_target_sq": 124029371.4526242,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "17.conv_k": {
+      "path": "17.conv_k.pt",
+      "sha256": "2577e299338d6441ce7cb8c58b152756c41e23f0255aff96cf65a16cb39fe826",
+      "training_rows": 49152,
+      "training_sse": 12622102.92884878,
+      "training_target_sq": 62148617.865819074,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "18.conv_attn": {
+      "path": "18.conv_attn.pt",
+      "sha256": "9ce1a3e89f75a6395fd6c82bc6105d6d68d3eb820ab433941d6959d5f89dc518",
+      "training_rows": 49152,
+      "training_sse": 474646.8473643819,
+      "training_target_sq": 1321355.7707725954,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "20.cached_k": {
+      "path": "20.cached_k.pt",
+      "sha256": "64dd69a77257f443fdf46586ef9433cb3ce75189f379d6f199909b92f06bd531",
+      "training_rows": 49152,
+      "training_sse": 29947782.278934166,
+      "training_target_sq": 148944679.1559235,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "21.conv_k": {
+      "path": "21.conv_k.pt",
+      "sha256": "f7db07bebaeac33dc86e55c14bfec1d2bf837ee43602f1e6e5af4bf011c7bd1b",
+      "training_rows": 49152,
+      "training_sse": 15365748.28653986,
+      "training_target_sq": 62863706.46982583,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "22.conv_attn": {
+      "path": "22.conv_attn.pt",
+      "sha256": "1b9dbc4dd7dac365852109d5d3a5483805848c76f82a60b288a2896970f387c6",
+      "training_rows": 49152,
+      "training_sse": 3166193.1471272632,
+      "training_target_sq": 7094961.539567725,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "24.cached_k": {
+      "path": "24.cached_k.pt",
+      "sha256": "ac7d01a3a0a3de7a56366b19dd753d5d58cc3c24f00c565406fa1cb3f32d5738",
+      "training_rows": 49152,
+      "training_sse": 43405519.1745542,
+      "training_target_sq": 182798797.5237842,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "25.conv_k": {
+      "path": "25.conv_k.pt",
+      "sha256": "613bda58a97860d82c85e4592af7dbb38dc75488670e8c45cd7ebb5f573dd137",
+      "training_rows": 49152,
+      "training_sse": 15839722.172667772,
+      "training_target_sq": 71286086.86386381,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "26.conv_attn": {
+      "path": "26.conv_attn.pt",
+      "sha256": "e5357bd5661766b0043db975533b9d5193a08e0d5a7056ee658a4b04aa9261b6",
+      "training_rows": 49152,
+      "training_sse": 2021464.805526645,
+      "training_target_sq": 4104757.399110863,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "28.cached_k": {
+      "path": "28.cached_k.pt",
+      "sha256": "c5b0f4b3d932140ca848415bb188678a5cee7daaa0c2fa79016945c51a8a26cb",
+      "training_rows": 49152,
+      "training_sse": 33261185.16287917,
+      "training_target_sq": 181761762.07981083,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "29.conv_k": {
+      "path": "29.conv_k.pt",
+      "sha256": "6824fafff42d27826298cca3d94968c93efe020b6eede1ff81c31b67d1bcbe0f",
+      "training_rows": 49152,
+      "training_sse": 17442166.58634527,
+      "training_target_sq": 88354168.28406404,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "30.conv_attn": {
+      "path": "30.conv_attn.pt",
+      "sha256": "b2792909dc461e9d4ecc11ff4d4817642bfc2ffc6c0afdc76f32938ee2a7423a",
+      "training_rows": 49152,
+      "training_sse": 1207424.7628651843,
+      "training_target_sq": 3519712.001989444,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "32.cached_k": {
+      "path": "32.cached_k.pt",
+      "sha256": "ad8ed70a31b91a252e360b60c7d5332e0c5ce8123ce750a68c49a2c43bbfe204",
+      "training_rows": 49152,
+      "training_sse": 38566553.09938097,
+      "training_target_sq": 200696890.4905936,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "33.conv_k": {
+      "path": "33.conv_k.pt",
+      "sha256": "d2f84af36db807bdd01baeef6a10dc66be45a24540e4c41482e850600ec34ce4",
+      "training_rows": 49152,
+      "training_sse": 15355855.32991711,
+      "training_target_sq": 59280921.992992304,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "34.conv_attn": {
+      "path": "34.conv_attn.pt",
+      "sha256": "e787b10d369e7e0abd7f055a4e439373cdcdd329a30c12a90d5d0aea8d330182",
+      "training_rows": 49152,
+      "training_sse": 2431051.4999311185,
+      "training_target_sq": 4763247.63746894,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "36.cached_k": {
+      "path": "36.cached_k.pt",
+      "sha256": "272122db32e841c09efc3f54f4df9d32830e2a22560370fe5188bf7687da51b0",
+      "training_rows": 49152,
+      "training_sse": 41471177.02374372,
+      "training_target_sq": 198970548.88130832,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "37.conv_k": {
+      "path": "37.conv_k.pt",
+      "sha256": "53c65e5032f0cc109dc476ff47eb2738d51418ac9fd990abb8440290906b995d",
+      "training_rows": 49152,
+      "training_sse": 12523125.006596163,
+      "training_target_sq": 49824069.89954562,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "38.conv_attn": {
+      "path": "38.conv_attn.pt",
+      "sha256": "6d90a2b793191deaefa5bdc92a514e6e6ead4a5b933ff034bef1383c2794ec22",
+      "training_rows": 49152,
+      "training_sse": 1108400.4420821436,
+      "training_target_sq": 2520333.6106740003,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "40.cached_k": {
+      "path": "40.cached_k.pt",
+      "sha256": "6f4f184885aa862759a9268bb6d3a1623e0740a037a7f6adbe3948c19bd36e46",
+      "training_rows": 49152,
+      "training_sse": 37428104.46542323,
+      "training_target_sq": 185523924.48349315,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "41.conv_k": {
+      "path": "41.conv_k.pt",
+      "sha256": "2ee3e08e0ef1d7d5826dbefd1dbf33c3cb02a75b9b9b26148aab6abf8dff6f4c",
+      "training_rows": 49152,
+      "training_sse": 10112420.114844233,
+      "training_target_sq": 54053720.33973622,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "42.conv_attn": {
+      "path": "42.conv_attn.pt",
+      "sha256": "c071217bc3de9093ff80cecde3831c2cbf9d4294237e2ecaba6888a7eb7e4537",
+      "training_rows": 49152,
+      "training_sse": 366583.5538201544,
+      "training_target_sq": 1672604.2771357158,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "44.cached_k": {
+      "path": "44.cached_k.pt",
+      "sha256": "c4ee4529363437b5f5bb1c2beb682e09bd38365832fb781592b628caf573c983",
+      "training_rows": 49152,
+      "training_sse": 26287280.79052967,
+      "training_target_sq": 166397845.2971145,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "45.conv_k": {
+      "path": "45.conv_k.pt",
+      "sha256": "483f2e2a04708f2988153a11d42c86ffa263d1fdaed26b333dbc1769453cae7e",
+      "training_rows": 49152,
+      "training_sse": 13973989.688090906,
+      "training_target_sq": 73323525.89811055,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "46.conv_attn": {
+      "path": "46.conv_attn.pt",
+      "sha256": "b4e06521ccd193997addcfbe02d6935cdc7ee516581007848b2a7ace96d91931",
+      "training_rows": 49152,
+      "training_sse": 968828.0421021711,
+      "training_target_sq": 10924336.210522955,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "0.cached_v": {
+      "path": "0.cached_v.pt",
+      "sha256": "7affd1725e61a6209f352a2b41610e19d62c1b33c4c0039599d59a9ebbd03825",
+      "training_rows": 49152,
+      "training_sse": 862158.0851474851,
+      "training_target_sq": 50331806.73791684,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "1.conv_v": {
+      "path": "1.conv_v.pt",
+      "sha256": "e875fe44c0fba696f401009760c569140be4718479c170909d60f83d6cf96a8c",
+      "training_rows": 49152,
+      "training_sse": 22411857.661838382,
+      "training_target_sq": 179205552.28211412,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "2.conv_mlp": {
+      "path": "2.conv_mlp.pt",
+      "sha256": "057f576f208d605f19dd798d909f78a5be10b1bdb25e1e3a1d8645f480fed8b0",
+      "training_rows": 49152,
+      "training_sse": 137239469.78253233,
+      "training_target_sq": 336111457.85947245,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "4.cached_v": {
+      "path": "4.cached_v.pt",
+      "sha256": "d5ac84544359f295c0d8e0577efb29a562e32392bb83519905ddc8808880266e",
+      "training_rows": 49152,
+      "training_sse": 8688712.395459019,
+      "training_target_sq": 50331561.22437916,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "5.conv_v": {
+      "path": "5.conv_v.pt",
+      "sha256": "2a0ecb4f2316d3883d36e755e2959aaabf9c7ff48fa1936ff52beceaf41adbbe",
+      "training_rows": 49152,
+      "training_sse": 3977915.24016292,
+      "training_target_sq": 24847655.397069443,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "6.conv_mlp": {
+      "path": "6.conv_mlp.pt",
+      "sha256": "8ef48b51956f2c7ff8aa4c327307754ff0acef75aa9c46b2a01d72ec27c18d43",
+      "training_rows": 49152,
+      "training_sse": 1156832.0461391378,
+      "training_target_sq": 2306689.3419835884,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "8.cached_v": {
+      "path": "8.cached_v.pt",
+      "sha256": "341bb0ebfcdd3d338a430070543e26b4b287596c16411baca921f47691bd0cd0",
+      "training_rows": 49152,
+      "training_sse": 12964013.273774244,
+      "training_target_sq": 50331300.39669589,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "9.conv_v": {
+      "path": "9.conv_v.pt",
+      "sha256": "4769eb63edd103928de7d46db654163c46123b737118fbd973f4bdb887b0e8dc",
+      "training_rows": 49152,
+      "training_sse": 18504256.63602007,
+      "training_target_sq": 68774831.77941044,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "10.conv_mlp": {
+      "path": "10.conv_mlp.pt",
+      "sha256": "a760e77f182102e65272497e44d0c440ac15c83bb8b1faa7d1a500f032b52425",
+      "training_rows": 49152,
+      "training_sse": 90367320.65490983,
+      "training_target_sq": 152951947.64279342,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "12.cached_v": {
+      "path": "12.cached_v.pt",
+      "sha256": "4b326c1616e183a9704d5bd8e8c129e5d42051d17f7f14100e1142eaef5fcdda",
+      "training_rows": 49152,
+      "training_sse": 14635655.626445673,
+      "training_target_sq": 50331274.78823271,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "13.conv_v": {
+      "path": "13.conv_v.pt",
+      "sha256": "50f5d1f8e5f718f6298a4a12311aa1e59cc7d35c17bdae6c4194fa3da7d74b84",
+      "training_rows": 49152,
+      "training_sse": 9662405.378151264,
+      "training_target_sq": 40390487.050598554,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "14.conv_mlp": {
+      "path": "14.conv_mlp.pt",
+      "sha256": "12cdb2208dfc01eb8ace26f8d3f2647710623916a68f3d2ffed88a451353dd5f",
+      "training_rows": 49152,
+      "training_sse": 168042890.3860846,
+      "training_target_sq": 272673067.9045213,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "16.cached_v": {
+      "path": "16.cached_v.pt",
+      "sha256": "76101df3bdf7ab7fb07f1b32b651665ae6dacfaf35d2b4e36fc16eb45a1ea441",
+      "training_rows": 49152,
+      "training_sse": 12594677.462337747,
+      "training_target_sq": 50331460.161825836,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "17.conv_v": {
+      "path": "17.conv_v.pt",
+      "sha256": "79a0d50c7423a678de4a7c7454aad263d39d7ea221f1f0c6526fcbef92289f7c",
+      "training_rows": 49152,
+      "training_sse": 8080209.888191447,
+      "training_target_sq": 28541676.922927253,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "18.conv_mlp": {
+      "path": "18.conv_mlp.pt",
+      "sha256": "71b1f5ceb416d1cdac0b9b479d66b79244fda8da010dcdecaf449714de0a2f18",
+      "training_rows": 49152,
+      "training_sse": 11673007.059830356,
+      "training_target_sq": 19260152.172487296,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "20.cached_v": {
+      "path": "20.cached_v.pt",
+      "sha256": "89f4403de1904924e4152c0dbaf70fd883b7b8a28f766916849844e3d9928ccf",
+      "training_rows": 49152,
+      "training_sse": 16994475.919436764,
+      "training_target_sq": 50331400.88047503,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "21.conv_v": {
+      "path": "21.conv_v.pt",
+      "sha256": "5b581651f49f68a4c27f0252a7ded103c4a2f246b8fe69ebaa540a446917f9a5",
+      "training_rows": 49152,
+      "training_sse": 14391094.975578398,
+      "training_target_sq": 52399933.4204917,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "22.conv_mlp": {
+      "path": "22.conv_mlp.pt",
+      "sha256": "33c10c5e4c1101c18bf335931d0d1c18f0362f1820835472ff48071be45f7c3e",
+      "training_rows": 49152,
+      "training_sse": 172172664.3429162,
+      "training_target_sq": 259589801.7981746,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "24.cached_v": {
+      "path": "24.cached_v.pt",
+      "sha256": "023dea8feb3cb83f1ba068ea2456ca74c42b291e65fbe20e5b890692bc3a5b09",
+      "training_rows": 49152,
+      "training_sse": 6286675.908285297,
+      "training_target_sq": 50331675.85991975,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "25.conv_v": {
+      "path": "25.conv_v.pt",
+      "sha256": "29995092025e173ca32b2cb4a51666d006a1d5884510736e8548532d4ac067cf",
+      "training_rows": 49152,
+      "training_sse": 11072236.381833307,
+      "training_target_sq": 33088813.458956137,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "26.conv_mlp": {
+      "path": "26.conv_mlp.pt",
+      "sha256": "db2aa4dd2b36e6691632d2218d185fe7cab8c1391c09d2bddbe29982b3bf8122",
+      "training_rows": 49152,
+      "training_sse": 121376197.21292514,
+      "training_target_sq": 171464329.26726216,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "28.cached_v": {
+      "path": "28.cached_v.pt",
+      "sha256": "a9b4d42aaa62d689757aca697963586049f5dfadcabee4eb1c68a1c40292b1e7",
+      "training_rows": 49152,
+      "training_sse": 18685405.960913982,
+      "training_target_sq": 50331352.586112276,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "29.conv_v": {
+      "path": "29.conv_v.pt",
+      "sha256": "bc531dbfb392f18070f3ba3fae9a791dfbfa5f3b76ed6a150798990c8c90b80b",
+      "training_rows": 49152,
+      "training_sse": 4887783.3864338305,
+      "training_target_sq": 14797099.49830673,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "30.conv_mlp": {
+      "path": "30.conv_mlp.pt",
+      "sha256": "33048df5b536f9f164c8cc7c4304905578568ad9c3233aa6baecc4a2587e8878",
+      "training_rows": 49152,
+      "training_sse": 489385038.0160259,
+      "training_target_sq": 811323148.425041,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "32.cached_v": {
+      "path": "32.cached_v.pt",
+      "sha256": "c12178c8174342c7aee118c06f091870e59c66e50d9e0ec6cada7006c51aecbb",
+      "training_rows": 49152,
+      "training_sse": 15836738.150202356,
+      "training_target_sq": 50331272.89545681,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "33.conv_v": {
+      "path": "33.conv_v.pt",
+      "sha256": "7dfa6c2ea34eb9f0b322a18228e4e178c9d36992b0c3c9e410cd37b65fa8d979",
+      "training_rows": 49152,
+      "training_sse": 10985573.865568928,
+      "training_target_sq": 32008029.44856993,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "34.conv_mlp": {
+      "path": "34.conv_mlp.pt",
+      "sha256": "92bebc0ac04362927e9a82231758ac4e6b143159714a001fe2a4ae3bd5a5c56e",
+      "training_rows": 49152,
+      "training_sse": 485953321.9736644,
+      "training_target_sq": 712715516.435812,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "36.cached_v": {
+      "path": "36.cached_v.pt",
+      "sha256": "0122a3171449e2456f3b439ffec2a651b35b1f5db781762765d830002c8afc47",
+      "training_rows": 49152,
+      "training_sse": 14909059.365884997,
+      "training_target_sq": 50331376.09284695,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "37.conv_v": {
+      "path": "37.conv_v.pt",
+      "sha256": "ac4854c5577e6c6a19d1484c5f5220fe3fa5f7806183744a085262fe02f1d8bf",
+      "training_rows": 49152,
+      "training_sse": 7966354.281678595,
+      "training_target_sq": 28512106.088189125,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "38.conv_mlp": {
+      "path": "38.conv_mlp.pt",
+      "sha256": "60495d8e18bcfe225a78b4ff8456c200193c674b82cae4bc3ac8fe8b6495c367",
+      "training_rows": 49152,
+      "training_sse": 461886753.8947059,
+      "training_target_sq": 664887125.854176,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "40.cached_v": {
+      "path": "40.cached_v.pt",
+      "sha256": "4d93bec15565d82deb777df9ce602ad0a06855e022e68f5a9ac07e2b55bee299",
+      "training_rows": 49152,
+      "training_sse": 8911358.922856592,
+      "training_target_sq": 50331383.173827,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "41.conv_v": {
+      "path": "41.conv_v.pt",
+      "sha256": "abd66b00ad077d3b264eb127561e52fe1caed9702c6131d7750f076480a330eb",
+      "training_rows": 49152,
+      "training_sse": 9280174.751392156,
+      "training_target_sq": 38112476.05631066,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "42.conv_mlp": {
+      "path": "42.conv_mlp.pt",
+      "sha256": "f442d4439c1904359d4fc9150fbffbf33d0f07478deabd7ef8a04146836492e2",
+      "training_rows": 49152,
+      "training_sse": 24768183.55613126,
+      "training_target_sq": 41341382.91931898,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "44.cached_v": {
+      "path": "44.cached_v.pt",
+      "sha256": "79d81f2362b3ab174399725cd6898869789157e5eb1231d9e6eef778391aa6cd",
+      "training_rows": 49152,
+      "training_sse": 9366216.599594608,
+      "training_target_sq": 50331258.45016097,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "45.conv_v": {
+      "path": "45.conv_v.pt",
+      "sha256": "6174ba0817b0e15ef61694dbf390811d736d22d808b85f6efab209ddaa749939",
+      "training_rows": 49152,
+      "training_sse": 12382695.677433595,
+      "training_target_sq": 108917755.75115494,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "46.conv_mlp": {
+      "path": "46.conv_mlp.pt",
+      "sha256": "537bad7481321ad775b36e56e99e3a62c1721f377ff93b96d2636b17e1e97dcb",
+      "training_rows": 49152,
+      "training_sse": 99682944.75399175,
+      "training_target_sq": 234230729.438363,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "0.conv_k": {
+      "path": "0.conv_k.pt",
+      "sha256": "82889e795497faf8004b6a93ac09cef74515ede41fedd9c505c3e2035be842f6",
+      "training_rows": 49152,
+      "training_sse": 3759997.3827866763,
+      "training_target_sq": 110550319.03301251,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "1.conv_attn": {
+      "path": "1.conv_attn.pt",
+      "sha256": "2f9cff9028b942fa651de28cd43dcb68441919d9acce30626f65db8bb9098d55",
+      "training_rows": 49152,
+      "training_sse": 1870798.724974649,
+      "training_target_sq": 8758332.632411173,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "3.cached_k": {
+      "path": "3.cached_k.pt",
+      "sha256": "54c2b5aad7c6cfa3a23a9cead6ea60af05ca5d79f319ee59aab7b2b2298850ce",
+      "training_rows": 49152,
+      "training_sse": 15085651.709753782,
+      "training_target_sq": 161064058.18046546,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "4.conv_k": {
+      "path": "4.conv_k.pt",
+      "sha256": "b2d7e89918110ff926af75583833ca1325d7fe5218785bb7703ea68129be7b76",
+      "training_rows": 49152,
+      "training_sse": 11846070.973384008,
+      "training_target_sq": 87703467.73770468,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "5.conv_attn": {
+      "path": "5.conv_attn.pt",
+      "sha256": "a603cb27b523b26a1664fda5e7bc483aea758f5d875837944386c76a87599494",
+      "training_rows": 49152,
+      "training_sse": 4505211.849440988,
+      "training_target_sq": 17692614.361982554,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "7.cached_k": {
+      "path": "7.cached_k.pt",
+      "sha256": "e9a644e34572e57ef912f8992535b0968e825e3c5827c6ae49ea1c82fa7f16b0",
+      "training_rows": 49152,
+      "training_sse": 23603653.59837389,
+      "training_target_sq": 200597605.47798663,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "8.conv_k": {
+      "path": "8.conv_k.pt",
+      "sha256": "be67a1e0ce2fbe40000aad7d7ca016c5f447454b483d0819faa502c3c0e708db",
+      "training_rows": 49152,
+      "training_sse": 15403558.324681759,
+      "training_target_sq": 74277861.14789215,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "9.conv_attn": {
+      "path": "9.conv_attn.pt",
+      "sha256": "5da3510480da7a0b3efb442041e1b55c8e839c7a5f6401054e02c0f9105fba2f",
+      "training_rows": 49152,
+      "training_sse": 2285021.561475837,
+      "training_target_sq": 5691353.379768849,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "11.cached_k": {
+      "path": "11.cached_k.pt",
+      "sha256": "37ec55e305ba2275d2e29feb948f30773515af7a10127ae600d5eb6a9af567c5",
+      "training_rows": 49152,
+      "training_sse": 39777171.41866362,
+      "training_target_sq": 198779393.6017093,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "12.conv_k": {
+      "path": "12.conv_k.pt",
+      "sha256": "fe2281df66dd7ab02ce9cc0d710d9da4ff577709354fe8ebd1b690ada450b86f",
+      "training_rows": 49152,
+      "training_sse": 6895316.847849105,
+      "training_target_sq": 29542461.447814044,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "13.conv_attn": {
+      "path": "13.conv_attn.pt",
+      "sha256": "f8ea12a7ef86b6e86d8b7f1c334aff73cdcd79c828b6fd56ded774dab584c7ef",
+      "training_rows": 49152,
+      "training_sse": 1647313.094732929,
+      "training_target_sq": 4402868.266384567,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "15.cached_k": {
+      "path": "15.cached_k.pt",
+      "sha256": "c7f93e0935aa5a5e6d8eb2f2094b5a048b5a51efce3e25b01af397b6dfe50f7f",
+      "training_rows": 49152,
+      "training_sse": 24505606.50439322,
+      "training_target_sq": 150497124.908528,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "16.conv_k": {
+      "path": "16.conv_k.pt",
+      "sha256": "b3bd2fe0693e21d666729f84d6be4472f4c193263899b9efab6c510b774f3836",
+      "training_rows": 49152,
+      "training_sse": 15668928.538531981,
+      "training_target_sq": 66601610.99927214,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "17.conv_attn": {
+      "path": "17.conv_attn.pt",
+      "sha256": "f43bd47ad47080f2344f02cb3b633ff8f201609efab49cfd3707b0e1e8274c0d",
+      "training_rows": 49152,
+      "training_sse": 3527208.3329251017,
+      "training_target_sq": 10312171.039590467,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "19.cached_k": {
+      "path": "19.cached_k.pt",
+      "sha256": "1091974c7e996691bf0fae44f6ecb65554585f519f4ee04e34788e988f98ed9b",
+      "training_rows": 49152,
+      "training_sse": 25029575.47627157,
+      "training_target_sq": 132674664.02693138,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "20.conv_k": {
+      "path": "20.conv_k.pt",
+      "sha256": "82fddcf326a3bec2650813ca506bc57a61895f29327bbf7ff2bebb10cfa5cd04",
+      "training_rows": 49152,
+      "training_sse": 13057662.531072788,
+      "training_target_sq": 54144293.84704981,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "21.conv_attn": {
+      "path": "21.conv_attn.pt",
+      "sha256": "91aac30748a2f66c15677d0afc8f9dc1a0a130be5062d6a07032f1fd64030ef5",
+      "training_rows": 49152,
+      "training_sse": 2361285.044498728,
+      "training_target_sq": 4895826.415628993,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "23.cached_k": {
+      "path": "23.cached_k.pt",
+      "sha256": "8de5e77eb4a7628a5f5889aa9495b418961330941898197493612b94111fa88b",
+      "training_rows": 49152,
+      "training_sse": 46586246.22916862,
+      "training_target_sq": 201084843.1210173,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "24.conv_k": {
+      "path": "24.conv_k.pt",
+      "sha256": "d69e8f812acafb0b0bc3de82e96b47c4b794895f0c071828531af94774f1bd2b",
+      "training_rows": 49152,
+      "training_sse": 9103923.721520402,
+      "training_target_sq": 33746512.365910344,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "25.conv_attn": {
+      "path": "25.conv_attn.pt",
+      "sha256": "be8d5013b1c62cfaf815018d18fdeae20629787d8f59f799274e1e09cfa5390e",
+      "training_rows": 49152,
+      "training_sse": 1058672.7624288327,
+      "training_target_sq": 2221885.234492631,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "27.cached_k": {
+      "path": "27.cached_k.pt",
+      "sha256": "3d0d1ff003f97048de08242843af231d6bc5f5448fe46d54f92ba0667bbcc81d",
+      "training_rows": 49152,
+      "training_sse": 37068151.41210696,
+      "training_target_sq": 183981665.4236135,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "28.conv_k": {
+      "path": "28.conv_k.pt",
+      "sha256": "3c86b40b4d7722e011baaaa51f19edbbf42c8dab1a7e145ac975d90f5a965bdb",
+      "training_rows": 49152,
+      "training_sse": 14886284.219770588,
+      "training_target_sq": 66399551.20614236,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "29.conv_attn": {
+      "path": "29.conv_attn.pt",
+      "sha256": "eaf1f05f7591c401b12361113502e60efc763b9d96284b2e8435b9697c221527",
+      "training_rows": 49152,
+      "training_sse": 1647549.2172207856,
+      "training_target_sq": 4448541.296667236,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "31.cached_k": {
+      "path": "31.cached_k.pt",
+      "sha256": "8b981991b319b18b2fededf932655c9a57d0523c5292aa6824b9cfb1a9a4fb9f",
+      "training_rows": 49152,
+      "training_sse": 37985218.770698965,
+      "training_target_sq": 200823244.99974185,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "32.conv_k": {
+      "path": "32.conv_k.pt",
+      "sha256": "06b01985927a74b519f46a84b7dec33ca741d2f7d11b53f8905f6b2baed22cf8",
+      "training_rows": 49152,
+      "training_sse": 15831961.669859707,
+      "training_target_sq": 69622839.9197073,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "33.conv_attn": {
+      "path": "33.conv_attn.pt",
+      "sha256": "d55e3402bc89b76548239ea9d451428003d77cabcaf74437b438e69b6215af60",
+      "training_rows": 49152,
+      "training_sse": 1767032.6784877088,
+      "training_target_sq": 3524021.1902727447,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "35.cached_k": {
+      "path": "35.cached_k.pt",
+      "sha256": "f25df57dc9a1df524bbc067f63ef16498444d3cb3c4227460d49bb412411886b",
+      "training_rows": 49152,
+      "training_sse": 39613512.66875273,
+      "training_target_sq": 200558925.8837117,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "36.conv_k": {
+      "path": "36.conv_k.pt",
+      "sha256": "15909bccbd99869a7e6dc624d844505377b25cbbb35a700b6cb6ed0f948c2553",
+      "training_rows": 49152,
+      "training_sse": 14124820.248235628,
+      "training_target_sq": 58870163.87212247,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "37.conv_attn": {
+      "path": "37.conv_attn.pt",
+      "sha256": "34bcb504c9410dbb43328a96750deda8d98327681a9cc004772f27a02eac6744",
+      "training_rows": 49152,
+      "training_sse": 1512032.5673065688,
+      "training_target_sq": 5197329.57787703,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "39.cached_k": {
+      "path": "39.cached_k.pt",
+      "sha256": "8d1216de9fcfff41073711c518f8830c8811f3ace405580680d4fbc1316bf35a",
+      "training_rows": 49152,
+      "training_sse": 31495394.589058533,
+      "training_target_sq": 147476475.78048953,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "40.conv_k": {
+      "path": "40.conv_k.pt",
+      "sha256": "261938459bb46328f899148285e29297ce8a71e8749652e182f4720961fc64e0",
+      "training_rows": 49152,
+      "training_sse": 17996784.516397573,
+      "training_target_sq": 77920112.91403496,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "41.conv_attn": {
+      "path": "41.conv_attn.pt",
+      "sha256": "55f8bb6c3b374a115ded41e27931e65ad2a6f515535cfee806b331e85b68d04a",
+      "training_rows": 49152,
+      "training_sse": 608123.9760619216,
+      "training_target_sq": 3074504.9079746613,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "43.cached_k": {
+      "path": "43.cached_k.pt",
+      "sha256": "b46bcbb539549d7bc0287ec84b3f5e6a6b5e69a374fbee9e42994b7fcfa27e8c",
+      "training_rows": 49152,
+      "training_sse": 43131792.3268877,
+      "training_target_sq": 199516797.50841781,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "44.conv_k": {
+      "path": "44.conv_k.pt",
+      "sha256": "62682e5b20f49bcaf50f223d40f4f3968c8caf979fc0e421fe76723def9cc94c",
+      "training_rows": 49152,
+      "training_sse": 11756040.9206663,
+      "training_target_sq": 60743076.01954848,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "45.conv_attn": {
+      "path": "45.conv_attn.pt",
+      "sha256": "eea8b8526911a646033be3b6bfdf317a69a073c90d1da12e48950ab396a78618",
+      "training_rows": 49152,
+      "training_sse": 1109323.4090993507,
+      "training_target_sq": 6176162.731831121,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "47.cached_k": {
+      "path": "47.cached_k.pt",
+      "sha256": "5f30164991f07a7051cd80f353ccdab1a0a1d4dc079f2faad40c7ac65cc84a3e",
+      "training_rows": 49152,
+      "training_sse": 39428394.154198855,
+      "training_target_sq": 200700390.4519055,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "0.conv_v": {
+      "path": "0.conv_v.pt",
+      "sha256": "bf2500e686595430fe12e44bf82a41a570cc25ce26e76ff0a9fbec868b5b19fc",
+      "training_rows": 49152,
+      "training_sse": 3550857.2389654815,
+      "training_target_sq": 157428143.5505894,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "1.conv_mlp": {
+      "path": "1.conv_mlp.pt",
+      "sha256": "a1a1925a057ae09113d046b482c104df9f0fcf821d32403f11a79437491b8ae8",
+      "training_rows": 49152,
+      "training_sse": 64147178.654860884,
+      "training_target_sq": 200679106.1764619,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "3.cached_v": {
+      "path": "3.cached_v.pt",
+      "sha256": "1cf715cb21761fd8b7612307fe1050630df9b32380a6ef64ac565faade820788",
+      "training_rows": 49152,
+      "training_sse": 7677883.684616774,
+      "training_target_sq": 50331450.166025385,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "4.conv_v": {
+      "path": "4.conv_v.pt",
+      "sha256": "6eeb15d4a02fc75a5153723789edd6396a4c8f2a7f5d10eaa2f073d6e4acf36d",
+      "training_rows": 49152,
+      "training_sse": 13334982.455792025,
+      "training_target_sq": 86671917.18851736,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "5.conv_mlp": {
+      "path": "5.conv_mlp.pt",
+      "sha256": "1fa6713628eddf7b285401c6178f27e6cfe8230ebea776fc7a49e36f4e5ef8e9",
+      "training_rows": 49152,
+      "training_sse": 830079968.872402,
+      "training_target_sq": 2054117458.0590923,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "7.cached_v": {
+      "path": "7.cached_v.pt",
+      "sha256": "53f271c608aa172376505902abc9e40572738106d35a8b3f8dde243be0f20c2e",
+      "training_rows": 49152,
+      "training_sse": 8613514.49239178,
+      "training_target_sq": 50331442.766103745,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "8.conv_v": {
+      "path": "8.conv_v.pt",
+      "sha256": "81559f34758e2f0da5a5e209afe0bb6c11b4509ef54c61e824ac57b2a4e37698",
+      "training_rows": 49152,
+      "training_sse": 17521185.105508946,
+      "training_target_sq": 60455401.9980841,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "9.conv_mlp": {
+      "path": "9.conv_mlp.pt",
+      "sha256": "0945947323e02175e7ce66279d12615f4cfebc74f6cc099f12e77256e0874dd8",
+      "training_rows": 49152,
+      "training_sse": 37903885.763562076,
+      "training_target_sq": 62282218.283705264,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "11.cached_v": {
+      "path": "11.cached_v.pt",
+      "sha256": "7b4a4c0631cabfd3b83b9f01c2b7173c880c6112bd5a5a17a3db94b3dbd518a7",
+      "training_rows": 49152,
+      "training_sse": 15754183.549749576,
+      "training_target_sq": 50331301.45071725,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "12.conv_v": {
+      "path": "12.conv_v.pt",
+      "sha256": "229e28104e4ac81bc3f97bd079145d9e6d8ccc2136e5a57105e3b64ced45decc",
+      "training_rows": 49152,
+      "training_sse": 4838640.933580266,
+      "training_target_sq": 15478542.918627074,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "13.conv_mlp": {
+      "path": "13.conv_mlp.pt",
+      "sha256": "3508b640f3a6a289a3ecdd9ae30d8e8ee20e9e829936ea142f69f2b7c50cce62",
+      "training_rows": 49152,
+      "training_sse": 125410788.85240161,
+      "training_target_sq": 202948230.5033822,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "15.cached_v": {
+      "path": "15.cached_v.pt",
+      "sha256": "4980b7dd62f576d1577627b0c126de7a9844b8e79067fba75d0d6584a650c67f",
+      "training_rows": 49152,
+      "training_sse": 14208098.798180312,
+      "training_target_sq": 50331491.17828715,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "16.conv_v": {
+      "path": "16.conv_v.pt",
+      "sha256": "ed9a2583e2a73f30c7c6c5b65365c762a9370325f273ea4e9e2b99d54953e89b",
+      "training_rows": 49152,
+      "training_sse": 18875473.28744638,
+      "training_target_sq": 95912737.82789975,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "17.conv_mlp": {
+      "path": "17.conv_mlp.pt",
+      "sha256": "7640cf4f4adac1e932a9a04346bc3016e501f13f192c6b0aab821c09c78cf6f2",
+      "training_rows": 49152,
+      "training_sse": 826991789.4111795,
+      "training_target_sq": 1535327025.0259354,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "19.cached_v": {
+      "path": "19.cached_v.pt",
+      "sha256": "c530643a0ac8986dff7305a49c1ef9858c13c7c9e8cb16c006dade28ca7217f0",
+      "training_rows": 49152,
+      "training_sse": 13958189.193186708,
+      "training_target_sq": 50331327.68460014,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "20.conv_v": {
+      "path": "20.conv_v.pt",
+      "sha256": "d069a09681510632df995a80e9cc2bfc5a89c6e7b7cc9507351043a6da409567",
+      "training_rows": 49152,
+      "training_sse": 10327423.535387516,
+      "training_target_sq": 31463218.037368916,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "21.conv_mlp": {
+      "path": "21.conv_mlp.pt",
+      "sha256": "7caafac2adec03bdbc0c8b1ab6c5b7f337b80a36f5373742dcfb6091dea1b346",
+      "training_rows": 49152,
+      "training_sse": 128998828.9629499,
+      "training_target_sq": 194231834.5929773,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "23.cached_v": {
+      "path": "23.cached_v.pt",
+      "sha256": "56a06cdcdca378ee16d942db9d0591d3a28927b46156377b690f2b1a2df044bb",
+      "training_rows": 49152,
+      "training_sse": 22321867.530156657,
+      "training_target_sq": 50331456.28700633,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "24.conv_v": {
+      "path": "24.conv_v.pt",
+      "sha256": "cf29ceba0fd83d95a4e7b6c08f92c87d675e1a56b952363d77e5cd1735f4a082",
+      "training_rows": 49152,
+      "training_sse": 6574145.29009071,
+      "training_target_sq": 27436813.20493482,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "25.conv_mlp": {
+      "path": "25.conv_mlp.pt",
+      "sha256": "421cc26e5e3e999da91baa68a258a2e9761517b61ca2a4464d710a98720ac88b",
+      "training_rows": 49152,
+      "training_sse": 87896126.00785872,
+      "training_target_sq": 128075172.89177583,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "27.cached_v": {
+      "path": "27.cached_v.pt",
+      "sha256": "e130e68720e44bb7f32f07ff74a7f0344f087a24f7d2e39a5a64a81c4ad9453c",
+      "training_rows": 49152,
+      "training_sse": 18502784.863903698,
+      "training_target_sq": 50331301.43315685,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "28.conv_v": {
+      "path": "28.conv_v.pt",
+      "sha256": "29aaccc5b5ccf94d3a5fac432e1f00192239b6cec5f736b432ea2a4e213ae410",
+      "training_rows": 49152,
+      "training_sse": 11831016.618476689,
+      "training_target_sq": 36182227.489523634,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "29.conv_mlp": {
+      "path": "29.conv_mlp.pt",
+      "sha256": "9ad2fd40e66f303a5b517a5626e28f6bbc0a3d69aa9470a940674915c39029fa",
+      "training_rows": 49152,
+      "training_sse": 936985168.0173359,
+      "training_target_sq": 1631696537.2569,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "31.cached_v": {
+      "path": "31.cached_v.pt",
+      "sha256": "08a31619e58368d6fe2a67afa00a6ef9b5db64b6e2127b2dcede803f2b33b205",
+      "training_rows": 49152,
+      "training_sse": 19691439.491544165,
+      "training_target_sq": 50331425.52557082,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "32.conv_v": {
+      "path": "32.conv_v.pt",
+      "sha256": "c390d4683d73d8db6e0fb21b35ad52ccc664ef659c06430ed0ae5cae4776d786",
+      "training_rows": 49152,
+      "training_sse": 9709566.135229487,
+      "training_target_sq": 32049774.79258433,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "33.conv_mlp": {
+      "path": "33.conv_mlp.pt",
+      "sha256": "8b45c3cf2c145fb642627f17837f9fac4a60d545915e1c115710b7fd5c29870e",
+      "training_rows": 49152,
+      "training_sse": 333006006.3700662,
+      "training_target_sq": 476914790.39071804,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "35.cached_v": {
+      "path": "35.cached_v.pt",
+      "sha256": "66a52f155a189fb05ba274bd232a0ae8bce03b8bc4a4a40b48517fd16774c7e2",
+      "training_rows": 49152,
+      "training_sse": 16788852.25553698,
+      "training_target_sq": 50330967.35766895,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "36.conv_v": {
+      "path": "36.conv_v.pt",
+      "sha256": "b8dfcc619307d109243914b13b354cf9cc5a7504d52c5a791b0fb8699bf43e9a",
+      "training_rows": 49152,
+      "training_sse": 8710294.915814985,
+      "training_target_sq": 37364106.27565962,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "37.conv_mlp": {
+      "path": "37.conv_mlp.pt",
+      "sha256": "73b5f8bfcc86ad34eef954338c9e2a25c244fab974afd2ee69928fa9335a013c",
+      "training_rows": 49152,
+      "training_sse": 525876325.650859,
+      "training_target_sq": 772382072.420536,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "39.cached_v": {
+      "path": "39.cached_v.pt",
+      "sha256": "2c6f4d46f0e185f3553342a8d977cd4e69865ec37f1dba1d144eb773b48612de",
+      "training_rows": 49152,
+      "training_sse": 11562083.661371388,
+      "training_target_sq": 50331301.82589107,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "40.conv_v": {
+      "path": "40.conv_v.pt",
+      "sha256": "2f2b83e619788c8e8f790593b8b5d5a445634ae96f22d22d7576fe69cda000d8",
+      "training_rows": 49152,
+      "training_sse": 12623513.593879208,
+      "training_target_sq": 60167214.51285461,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "41.conv_mlp": {
+      "path": "41.conv_mlp.pt",
+      "sha256": "3feeb97dda5962b06d2ca20fba496895dabcf69471b38544e189cb75bf300e75",
+      "training_rows": 49152,
+      "training_sse": 182452687.359065,
+      "training_target_sq": 292584806.546603,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "43.cached_v": {
+      "path": "43.cached_v.pt",
+      "sha256": "d9897ff08c6456ad8454e3877fe65b53215d65c6dce194bda32dbc5d1f95e371",
+      "training_rows": 49152,
+      "training_sse": 10239444.034039922,
+      "training_target_sq": 50331231.469480515,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "44.conv_v": {
+      "path": "44.conv_v.pt",
+      "sha256": "a625b31978b4cf952ca48981349c9c96e3868535b8c5360d6b6bf7816f5e22be",
+      "training_rows": 49152,
+      "training_sse": 10364729.48532892,
+      "training_target_sq": 51890954.400878906,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "45.conv_mlp": {
+      "path": "45.conv_mlp.pt",
+      "sha256": "4f247851888c5d1b2bfcaa548df08fea61614a8d59a1a3dede5119460a56331c",
+      "training_rows": 49152,
+      "training_sse": 99425046.8777174,
+      "training_target_sq": 181600226.81903714,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "47.cached_v": {
+      "path": "47.cached_v.pt",
+      "sha256": "838c72430e9bbb71053ec5ae970630b8a5f7c7ead39bdb9bb0f2ba0a0db3e0be",
+      "training_rows": 49152,
+      "training_sse": 12635984.4124071,
+      "training_target_sq": 50330723.434179336,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "0.conv_attn": {
+      "path": "0.conv_attn.pt",
+      "sha256": "4d21f7f987a48b9cd577b425d00e469336817ec93821fde16336db64ad3584ee",
+      "training_rows": 49152,
+      "training_sse": 482672.91293623624,
+      "training_target_sq": 2684504.776108777,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "2.cached_k": {
+      "path": "2.cached_k.pt",
+      "sha256": "ab0e558bfc5ab73661ac8c72ad1786d436862c1ee417b580151434f8c218f8ba",
+      "training_rows": 49152,
+      "training_sse": 11078777.851097211,
+      "training_target_sq": 131258562.60773717,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "3.conv_k": {
+      "path": "3.conv_k.pt",
+      "sha256": "5ee36aa315b74077dfaf4441955efacde4fccb927ec508729f58eee751d969f1",
+      "training_rows": 49152,
+      "training_sse": 13330777.618555218,
+      "training_target_sq": 107951931.99035871,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "4.conv_attn": {
+      "path": "4.conv_attn.pt",
+      "sha256": "e6d409e0a16a84be01dc90c1665b82264b2c2485bf0aae8322562c45fde2029d",
+      "training_rows": 49152,
+      "training_sse": 3919428.725955507,
+      "training_target_sq": 13008359.695275297,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "6.cached_k": {
+      "path": "6.cached_k.pt",
+      "sha256": "410353e2af26b36a27bafd21039cf534f5e4df6f3b609df189b2a0757b39f777",
+      "training_rows": 49152,
+      "training_sse": 26381196.025838375,
+      "training_target_sq": 162941990.43849677,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "7.conv_k": {
+      "path": "7.conv_k.pt",
+      "sha256": "e965d8c6f70bb43249fa301cbc1460610697e0f84d77823ee45acacc4b136e00",
+      "training_rows": 49152,
+      "training_sse": 11509998.241131112,
+      "training_target_sq": 69380303.68736733,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "8.conv_attn": {
+      "path": "8.conv_attn.pt",
+      "sha256": "9c4172ece8b872c28a445738dbdaaf9a64971eddea25de07aa8324cf642893c1",
+      "training_rows": 49152,
+      "training_sse": 1603051.3142666942,
+      "training_target_sq": 3841876.5273533505,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "10.cached_k": {
+      "path": "10.cached_k.pt",
+      "sha256": "5843f71daadcf601d1a3b5fd62cffbc83010d2473fb2acbcc7e3793b1bbd23ed",
+      "training_rows": 49152,
+      "training_sse": 25711312.551489413,
+      "training_target_sq": 184009570.2100174,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "11.conv_k": {
+      "path": "11.conv_k.pt",
+      "sha256": "25e9f82b3bc14eae9ba1d85dd83b2b4e37206cdecca637339135181cf7552e28",
+      "training_rows": 49152,
+      "training_sse": 8436153.55044531,
+      "training_target_sq": 49278604.1521538,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "12.conv_attn": {
+      "path": "12.conv_attn.pt",
+      "sha256": "92d26d34d5c2f0d4fe180aead8919feedef3a0b59a5e89d858f1328ecd1917f9",
+      "training_rows": 49152,
+      "training_sse": 1746140.4653173191,
+      "training_target_sq": 6095196.884748495,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "14.cached_k": {
+      "path": "14.cached_k.pt",
+      "sha256": "a87746d878e918a34c3e359e5daceab904aa4322b772ddc82e90c66fbcfa8954",
+      "training_rows": 49152,
+      "training_sse": 25964816.162418336,
+      "training_target_sq": 143137672.4816621,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "15.conv_k": {
+      "path": "15.conv_k.pt",
+      "sha256": "aaf5a010519fe51c55425ce8563efd57039b501bb715acf8726ec401eec42bab",
+      "training_rows": 49152,
+      "training_sse": 13548276.397306755,
+      "training_target_sq": 59908314.672023565,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "16.conv_attn": {
+      "path": "16.conv_attn.pt",
+      "sha256": "b2e530eb238b29c60457ba1c343afa4f371cc93b7fbedae8a076857b87a75c82",
+      "training_rows": 49152,
+      "training_sse": 3219307.699810219,
+      "training_target_sq": 8157936.363852916,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "18.cached_k": {
+      "path": "18.cached_k.pt",
+      "sha256": "54276722123537ef8988be04a1992331ed7dacb01a8480a2107815e73e2c73f2",
+      "training_rows": 49152,
+      "training_sse": 18182954.81378284,
+      "training_target_sq": 64339431.078410506,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "19.conv_k": {
+      "path": "19.conv_k.pt",
+      "sha256": "54a11822548314c170f5b3594110254e7fade45508a671d79395b3831184539c",
+      "training_rows": 49152,
+      "training_sse": 10927476.369116135,
+      "training_target_sq": 47191228.05391859,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "20.conv_attn": {
+      "path": "20.conv_attn.pt",
+      "sha256": "4958c90fe15550ad4aadff09273c0d82a9269e1b6832ccb24f1865c0117c81e0",
+      "training_rows": 49152,
+      "training_sse": 2236153.431155758,
+      "training_target_sq": 4815164.231506081,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "22.cached_k": {
+      "path": "22.cached_k.pt",
+      "sha256": "eaf68d17872db324342f39a8ec3440dc61534dc3df9909a21da7140413dd7bf9",
+      "training_rows": 49152,
+      "training_sse": 26482318.00260052,
+      "training_target_sq": 117477066.57589081,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "23.conv_k": {
+      "path": "23.conv_k.pt",
+      "sha256": "b4218150ea1af67fe0e6a391f398cd3e96bff6283f7acf9537d60d3969f1d76d",
+      "training_rows": 49152,
+      "training_sse": 16083813.463852718,
+      "training_target_sq": 75427789.55150229,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "24.conv_attn": {
+      "path": "24.conv_attn.pt",
+      "sha256": "72f9937bda25742f89875a37e522a81bd4fa388d67703cd64b7cb4ade73f622c",
+      "training_rows": 49152,
+      "training_sse": 526671.3259551112,
+      "training_target_sq": 1438529.3311587437,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "26.cached_k": {
+      "path": "26.cached_k.pt",
+      "sha256": "66dfbdd43cd5a5d5af2c3797d39faa3c76e90a7e084e51c9b560f05f8ba33258",
+      "training_rows": 49152,
+      "training_sse": 37276684.58773157,
+      "training_target_sq": 200995569.35552755,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "27.conv_k": {
+      "path": "27.conv_k.pt",
+      "sha256": "79b25802dc47d85f4f5bb16e936f497e55d247f988842d513352a4b387767227",
+      "training_rows": 49152,
+      "training_sse": 15233368.793846406,
+      "training_target_sq": 62111754.90964026,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "28.conv_attn": {
+      "path": "28.conv_attn.pt",
+      "sha256": "a8feba8a538adbb0ecd312ef888675ae51e4d63bdf14f4558f928fa350cb4ffa",
+      "training_rows": 49152,
+      "training_sse": 2775116.472169191,
+      "training_target_sq": 6891899.426748828,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "30.cached_k": {
+      "path": "30.cached_k.pt",
+      "sha256": "a26a7d55e3aa77b16034650b96cebcb0bb82641e7e87a800aa586422afcdeedb",
+      "training_rows": 49152,
+      "training_sse": 33555171.688817084,
+      "training_target_sq": 182250466.79271358,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "31.conv_k": {
+      "path": "31.conv_k.pt",
+      "sha256": "029ce95acfde94dd97aa38afc7f7988086af9e28bcbb3ba4f74ace7a023615be",
+      "training_rows": 49152,
+      "training_sse": 10011442.060445532,
+      "training_target_sq": 47876270.16159956,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "32.conv_attn": {
+      "path": "32.conv_attn.pt",
+      "sha256": "b626bc00a839cd21f544d0828d47eb177efe6085caedd30cec668abc4683f094",
+      "training_rows": 49152,
+      "training_sse": 1664882.024262336,
+      "training_target_sq": 3805968.4536263263,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "34.cached_k": {
+      "path": "34.cached_k.pt",
+      "sha256": "14df1299e3234bf77cf774dd2ecdb000de33071e3639281d76d80f33834572b8",
+      "training_rows": 49152,
+      "training_sse": 33677519.9329882,
+      "training_target_sq": 169838027.0338537,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "35.conv_k": {
+      "path": "35.conv_k.pt",
+      "sha256": "ba86a18aae2da142793aec3ee66cc3c6eab55c24fae2def52648edfc021eee65",
+      "training_rows": 49152,
+      "training_sse": 15867453.51760251,
+      "training_target_sq": 80906763.82541601,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "36.conv_attn": {
+      "path": "36.conv_attn.pt",
+      "sha256": "bd4a5b150e761c1db6f99ab8c7373078b83eeaeee21ce8da43d2227676621b59",
+      "training_rows": 49152,
+      "training_sse": 2098953.4716663156,
+      "training_target_sq": 8795552.308487162,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "38.cached_k": {
+      "path": "38.cached_k.pt",
+      "sha256": "60b81c101144e22c99ea1103d67ee6c33aa76fb608b797bc78d0621623d6c85b",
+      "training_rows": 49152,
+      "training_sse": 45521666.86390373,
+      "training_target_sq": 199394396.65252218,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "39.conv_k": {
+      "path": "39.conv_k.pt",
+      "sha256": "18edc77aa15208af3b4267e2c2ab07e15572210df570e388326eed859273899c",
+      "training_rows": 49152,
+      "training_sse": 18490951.214476645,
+      "training_target_sq": 77311740.58384883,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "40.conv_attn": {
+      "path": "40.conv_attn.pt",
+      "sha256": "f0bfa3ed003183fbd39a47452aa3e69ac8636cc855fc7e84cd9e4eaee3b060ef",
+      "training_rows": 49152,
+      "training_sse": 1256841.1800253633,
+      "training_target_sq": 8390586.82244962,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "42.cached_k": {
+      "path": "42.cached_k.pt",
+      "sha256": "6d103254c26494df39b2810a4ae68956a2e99dc826e85cbdceebdc6f21b14609",
+      "training_rows": 49152,
+      "training_sse": 25251155.106500626,
+      "training_target_sq": 112266273.83382043,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "43.conv_k": {
+      "path": "43.conv_k.pt",
+      "sha256": "461488a5cb0b244d3b935752f0a888e9809d4f466486c188065cf574fefab7f3",
+      "training_rows": 49152,
+      "training_sse": 13154132.549164735,
+      "training_target_sq": 52150952.86100336,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "44.conv_attn": {
+      "path": "44.conv_attn.pt",
+      "sha256": "343481731c84527ac14c9bbcd45c31169a005c89ddb6de1ca5a1139a73451c44",
+      "training_rows": 49152,
+      "training_sse": 884065.3845373499,
+      "training_target_sq": 2786243.204933935,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "46.cached_k": {
+      "path": "46.cached_k.pt",
+      "sha256": "9eef1f758cef1793cdfc000ead7f31fe44529c48f780a22a2ae94fe3e09e991c",
+      "training_rows": 49152,
+      "training_sse": 29361670.356693864,
+      "training_target_sq": 172989403.21803743,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "47.conv_k": {
+      "path": "47.conv_k.pt",
+      "sha256": "98e34d77884cb344be31fd0d788f04efc6254c9f2e1fee34812282b41751f5a0",
+      "training_rows": 49152,
+      "training_sse": 10773158.501363114,
+      "training_target_sq": 61733042.69894146,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "0.conv_mlp": {
+      "path": "0.conv_mlp.pt",
+      "sha256": "0887ec2a01f30849adb4c38e4046bc5abe54f6f1d5fba5a23b2c59e6325a8506",
+      "training_rows": 49152,
+      "training_sse": 7324752.91416638,
+      "training_target_sq": 23291572.601297315,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "2.cached_v": {
+      "path": "2.cached_v.pt",
+      "sha256": "2f5b01807ba3813ef964a8d9722b3cb04fb2b7166b0595eee4e0717832048f34",
+      "training_rows": 49152,
+      "training_sse": 5053917.633528985,
+      "training_target_sq": 50331424.51568034,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "3.conv_v": {
+      "path": "3.conv_v.pt",
+      "sha256": "14ea3ebd641820c256fa6be0121c56d3965351f55677c3680df7fe1cae1d2c13",
+      "training_rows": 49152,
+      "training_sse": 14814397.189331636,
+      "training_target_sq": 115248033.93198146,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "4.conv_mlp": {
+      "path": "4.conv_mlp.pt",
+      "sha256": "fbd6c7cd367f063f48caa2561fd3db2547827fc58a7b9b19092770bc06844fd0",
+      "training_rows": 49152,
+      "training_sse": 306194568.6523911,
+      "training_target_sq": 629795181.6057394,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "6.cached_v": {
+      "path": "6.cached_v.pt",
+      "sha256": "8ed973114e807b66c4577d22b4b54e3a2e36219a0d4a065e4258a7e0c75f373c",
+      "training_rows": 49152,
+      "training_sse": 4270036.8282902315,
+      "training_target_sq": 50331495.23614935,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "7.conv_v": {
+      "path": "7.conv_v.pt",
+      "sha256": "9c1d4b998c5034efc3d8474a9711b6c2c60f2ad63af984346a0b6f48f29a426a",
+      "training_rows": 49152,
+      "training_sse": 13181968.17788732,
+      "training_target_sq": 60418202.26364325,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "8.conv_mlp": {
+      "path": "8.conv_mlp.pt",
+      "sha256": "ecba283485bedc05e6978a37efe3e895aed1e0bb92260fe11ea4805197e174d7",
+      "training_rows": 49152,
+      "training_sse": 18133286.636550203,
+      "training_target_sq": 30311298.925580464,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "10.cached_v": {
+      "path": "10.cached_v.pt",
+      "sha256": "5311007b30717609b81b97184e6e9e73b7905a454301619b43e11c0f60a66cbc",
+      "training_rows": 49152,
+      "training_sse": 12855464.630447127,
+      "training_target_sq": 50331437.18641014,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "11.conv_v": {
+      "path": "11.conv_v.pt",
+      "sha256": "1c0dc4388f93ac6eefed6aed59d7a0276d11ba2e37e190e8f7402bb9af55eb10",
+      "training_rows": 49152,
+      "training_sse": 4492907.572451208,
+      "training_target_sq": 19914007.974798627,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "12.conv_mlp": {
+      "path": "12.conv_mlp.pt",
+      "sha256": "a2895ae3966e229a364be7335d2c692257be9cc5640effdf8bb8b24e4dc60028",
+      "training_rows": 49152,
+      "training_sse": 98526517.94478872,
+      "training_target_sq": 168650269.58858716,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "14.cached_v": {
+      "path": "14.cached_v.pt",
+      "sha256": "3a9ed43228edc9513e9312c5afbc76548eaff1d3d46ea8c6ac76c6f6b8b6c2be",
+      "training_rows": 49152,
+      "training_sse": 13471376.118479326,
+      "training_target_sq": 50331489.237757295,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "15.conv_v": {
+      "path": "15.conv_v.pt",
+      "sha256": "a7c3112b4c6935390e57f92eaaf36d5b057a7c077cbc462e57adaa29fe6d44b2",
+      "training_rows": 49152,
+      "training_sse": 12838146.022591367,
+      "training_target_sq": 46839040.3943413,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "16.conv_mlp": {
+      "path": "16.conv_mlp.pt",
+      "sha256": "a64465ba88401cc7db821eb277d1d6c7d6c648ea885223b307926118d6128e0b",
+      "training_rows": 49152,
+      "training_sse": 266931963.64367753,
+      "training_target_sq": 433788541.0223226,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "18.cached_v": {
+      "path": "18.cached_v.pt",
+      "sha256": "7872063bb5dbaf52e1d8ecfb12b2cb56c69cbe63ac6cf82417350956a7f8ce3a",
+      "training_rows": 49152,
+      "training_sse": 3658979.9286614805,
+      "training_target_sq": 50331664.23796369,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "19.conv_v": {
+      "path": "19.conv_v.pt",
+      "sha256": "38eae66614684251e92e00ab031e84dcb6c48408e954c1acfc9d330bf92de6f5",
+      "training_rows": 49152,
+      "training_sse": 10791156.719283469,
+      "training_target_sq": 39421383.60859235,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "20.conv_mlp": {
+      "path": "20.conv_mlp.pt",
+      "sha256": "ba88bfbe6eac3d318a3d7e2cdc94c02052596e1359130c9b5340ef8aed8f8957",
+      "training_rows": 49152,
+      "training_sse": 91328734.51821181,
+      "training_target_sq": 143289412.7658895,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "22.cached_v": {
+      "path": "22.cached_v.pt",
+      "sha256": "29d42ce0127dc6043900c0fe2c2facb4f6073d9842046697f7ea1b43802e2014",
+      "training_rows": 49152,
+      "training_sse": 18619495.055358987,
+      "training_target_sq": 50331435.69009284,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "23.conv_v": {
+      "path": "23.conv_v.pt",
+      "sha256": "d931a18ee54f9538759832f9c62d001f755073a1f168d2e60020d8e65a55e1f9",
+      "training_rows": 49152,
+      "training_sse": 10605621.290359773,
+      "training_target_sq": 32014717.312876698,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "24.conv_mlp": {
+      "path": "24.conv_mlp.pt",
+      "sha256": "cb574bbbb12cff6021e4dc812f14afabf85b09e112590bd5cbc311ff88edad9d",
+      "training_rows": 49152,
+      "training_sse": 57605824.286836445,
+      "training_target_sq": 86353884.03391786,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "26.cached_v": {
+      "path": "26.cached_v.pt",
+      "sha256": "2ddca0183535c32ebb735d4bf99790d7d7b7935351f04552b32d4fe3a14c3439",
+      "training_rows": 49152,
+      "training_sse": 23538367.42612897,
+      "training_target_sq": 50331200.97101167,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "27.conv_v": {
+      "path": "27.conv_v.pt",
+      "sha256": "a3ba6420f2b1f3e681b63026a18956990dc14e219f31dc9d6ea0d97a11e3a287",
+      "training_rows": 49152,
+      "training_sse": 11597801.406697996,
+      "training_target_sq": 38222743.397526175,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "28.conv_mlp": {
+      "path": "28.conv_mlp.pt",
+      "sha256": "bb9261b2ebd9bfae4680e6f9e278402db2e295eedfeb4f7349d0a6d3905ac20e",
+      "training_rows": 49152,
+      "training_sse": 199980578.15032402,
+      "training_target_sq": 313682622.8472284,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "30.cached_v": {
+      "path": "30.cached_v.pt",
+      "sha256": "4c467bf2b89d3d5b3e17ebbbd34a57262ea5fff98d44b65b2acd3d71e68cdc36",
+      "training_rows": 49152,
+      "training_sse": 10820666.090109952,
+      "training_target_sq": 50330976.51979072,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "31.conv_v": {
+      "path": "31.conv_v.pt",
+      "sha256": "cd476888b3a996e9525c78d0f65a3d5a9197a50c9e23b9591f329667116dc36c",
+      "training_rows": 49152,
+      "training_sse": 5087828.122647598,
+      "training_target_sq": 15150526.112837082,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "32.conv_mlp": {
+      "path": "32.conv_mlp.pt",
+      "sha256": "d7f0a2af9672e48ee9b9cde802ab0c7037cf476e5b2a29f108c22e3de02259af",
+      "training_rows": 49152,
+      "training_sse": 287856305.8249039,
+      "training_target_sq": 411853124.8697181,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "34.cached_v": {
+      "path": "34.cached_v.pt",
+      "sha256": "2fcbcfe7ee42ff92266164cd332cbf0bbdf5152a27eee9a3a815585b54d8e323",
+      "training_rows": 49152,
+      "training_sse": 16550744.399838872,
+      "training_target_sq": 50331458.01811867,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "35.conv_v": {
+      "path": "35.conv_v.pt",
+      "sha256": "8318eac6c365717f3954fee646156170c90c8aa27e4b850da1a6e49cf703e253",
+      "training_rows": 49152,
+      "training_sse": 3875682.8425279167,
+      "training_target_sq": 15960400.265535312,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "36.conv_mlp": {
+      "path": "36.conv_mlp.pt",
+      "sha256": "32a1da2676ca08537c8fbe941dc6ecb387643081d0c6581baec4ad4f9d5b9f27",
+      "training_rows": 49152,
+      "training_sse": 668508762.1815132,
+      "training_target_sq": 1122646412.425135,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "38.cached_v": {
+      "path": "38.cached_v.pt",
+      "sha256": "bcc57fa42028937e10335ab7fdfe06ce2809e9c90018cf7db34264581d6d3b03",
+      "training_rows": 49152,
+      "training_sse": 17795374.25207776,
+      "training_target_sq": 50331244.71448954,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "39.conv_v": {
+      "path": "39.conv_v.pt",
+      "sha256": "25fcec673c945317dc1754d0e54ebe4a9adca6a9f6da7b676d3d4091fe920d99",
+      "training_rows": 49152,
+      "training_sse": 13058252.23118329,
+      "training_target_sq": 67476219.7616826,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "40.conv_mlp": {
+      "path": "40.conv_mlp.pt",
+      "sha256": "5b6cb2b7a638248754e378499016656fe1455d7da7b7fa1168f4ffc0081576e1",
+      "training_rows": 49152,
+      "training_sse": 124269574.11839426,
+      "training_target_sq": 201032753.46764913,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "42.cached_v": {
+      "path": "42.cached_v.pt",
+      "sha256": "0361a29b650d3217e28f7bc735cceabd78e35c6629b0bb2ac3e54900f1267678",
+      "training_rows": 49152,
+      "training_sse": 10525035.395354763,
+      "training_target_sq": 50331604.12678674,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "43.conv_v": {
+      "path": "43.conv_v.pt",
+      "sha256": "5b1c4b0ba065a3c8f9a883f2eff46322543af9a75c6bbe806fc834c7251015ee",
+      "training_rows": 49152,
+      "training_sse": 9341083.767033879,
+      "training_target_sq": 39850062.71294367,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "44.conv_mlp": {
+      "path": "44.conv_mlp.pt",
+      "sha256": "9b0cda4498f5b2580af46fd27e13111a6683f5480c27e0a7e1f8d3165f1630ff",
+      "training_rows": 49152,
+      "training_sse": 69371661.0261915,
+      "training_target_sq": 110698027.53273363,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "46.cached_v": {
+      "path": "46.cached_v.pt",
+      "sha256": "074a30ebb4f155a07e50fbdd7e4cfbae700bdb9927cbc336380c1d8b4b5d8e5d",
+      "training_rows": 49152,
+      "training_sse": 7814361.818536527,
+      "training_target_sq": 50331210.311620064,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "47.conv_v": {
+      "path": "47.conv_v.pt",
+      "sha256": "10ce116dcc71152b785c2b3c02bb470c1d75a0fb456eeee6ea18aad535b733e9",
+      "training_rows": 49152,
+      "training_sse": 1681927.1508700978,
+      "training_target_sq": 11150168.402016176,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "1.cached_k": {
+      "path": "1.cached_k.pt",
+      "sha256": "8e8ec70aa949b297dd7f0c5d31fab97116b3a6c27c4dda310d317524bcdaa4fc",
+      "training_rows": 49152,
+      "training_sse": 18852996.177188218,
+      "training_target_sq": 163384813.32390317,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "2.conv_k": {
+      "path": "2.conv_k.pt",
+      "sha256": "25821c32588a32a2996f9009388b93b90167d679a84cce5c0c617abcbd981b0a",
+      "training_rows": 49152,
+      "training_sse": 11133810.924096376,
+      "training_target_sq": 104358907.64620273,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "3.conv_attn": {
+      "path": "3.conv_attn.pt",
+      "sha256": "d8dc726d3c76cdb9d3f056400eee28b6c3bf61409604a3f4b93ecfa6843a1eb1",
+      "training_rows": 49152,
+      "training_sse": 2808150.5343072694,
+      "training_target_sq": 9125815.777370991,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "5.cached_k": {
+      "path": "5.cached_k.pt",
+      "sha256": "ddd268a65679191bbbd5ddda0aa5257eed4c21d38ebba89bd3f2e9377c21de02",
+      "training_rows": 49152,
+      "training_sse": 27612185.517000645,
+      "training_target_sq": 198485682.3238984,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "6.conv_k": {
+      "path": "6.conv_k.pt",
+      "sha256": "ca649fbfacf7373aab6f12f8d1fba5f496bdae81a83e885b1132f401a44d4601",
+      "training_rows": 49152,
+      "training_sse": 9950032.257249907,
+      "training_target_sq": 59545586.7800783,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "7.conv_attn": {
+      "path": "7.conv_attn.pt",
+      "sha256": "9e5e40e57f3feb4210ca203386dea3e70d7295f86818338f53c61124141decab",
+      "training_rows": 49152,
+      "training_sse": 1205226.3206855655,
+      "training_target_sq": 3090142.5376185714,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "9.cached_k": {
+      "path": "9.cached_k.pt",
+      "sha256": "4011209aae28ddca2692e72cfc71c1a7b7ec03a970def278980706bed3c0e924",
+      "training_rows": 49152,
+      "training_sse": 28303236.52727276,
+      "training_target_sq": 179974567.90485048,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "10.conv_k": {
+      "path": "10.conv_k.pt",
+      "sha256": "8e1e2eb49d37b0891d12d93c3f04d2e10833019977cde6d812073b5152419b55",
+      "training_rows": 49152,
+      "training_sse": 13654905.032371268,
+      "training_target_sq": 67498402.85676144,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "11.conv_attn": {
+      "path": "11.conv_attn.pt",
+      "sha256": "62e7ef6dbb53c3d58eff174390fa51a1c55b7c6166e932081001d3b17c92198e",
+      "training_rows": 49152,
+      "training_sse": 3861161.4051751103,
+      "training_target_sq": 20068563.012453057,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "13.cached_k": {
+      "path": "13.cached_k.pt",
+      "sha256": "c28e834e940e2fcf5c262436f69c6b0abc9ec537e67ed357d31b5c63f4f69fe1",
+      "training_rows": 49152,
+      "training_sse": 20471779.769160345,
+      "training_target_sq": 98019940.50677167,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "14.conv_k": {
+      "path": "14.conv_k.pt",
+      "sha256": "ddbe346171a56a37f817d061a8be933844be6a7f30f761dbf2ea94f79d13b0d2",
+      "training_rows": 49152,
+      "training_sse": 15616851.557270214,
+      "training_target_sq": 69622461.42385954,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "15.conv_attn": {
+      "path": "15.conv_attn.pt",
+      "sha256": "620333d1b2dfe17d9cbec859172c310908e938e44fdcd7dc6750410271131d44",
+      "training_rows": 49152,
+      "training_sse": 2519711.6878722613,
+      "training_target_sq": 6682220.787640874,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "17.cached_k": {
+      "path": "17.cached_k.pt",
+      "sha256": "7d3cabd2b37d2f191ca7437e0186cd8b3f9cc31e4ff9820fd03fb11142b6eda7",
+      "training_rows": 49152,
+      "training_sse": 43050399.45867753,
+      "training_target_sq": 201199382.10644698,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "18.conv_k": {
+      "path": "18.conv_k.pt",
+      "sha256": "0fd8d864a08957a8592688d76f3d6df7a8a5e2e258f4ff6a5afb8f8635ae5ce0",
+      "training_rows": 49152,
+      "training_sse": 7562347.862001371,
+      "training_target_sq": 26292622.3722506,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "19.conv_attn": {
+      "path": "19.conv_attn.pt",
+      "sha256": "bf7642ce3541272929789baba76bf66f635af62e03ebb28fc824ec3ed48de682",
+      "training_rows": 49152,
+      "training_sse": 1577307.623324845,
+      "training_target_sq": 3676216.8342973767,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "21.cached_k": {
+      "path": "21.cached_k.pt",
+      "sha256": "a8a017c4e729498a47b3f025a4ac77be53ab0cbfaba8afeb8ef6bcf5fdf31c63",
+      "training_rows": 49152,
+      "training_sse": 39310587.44656196,
+      "training_target_sq": 181447217.62698647,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "22.conv_k": {
+      "path": "22.conv_k.pt",
+      "sha256": "387c10366eb5201ef842ab102c3b210036d1986e3a32508fa44812020d6607fe",
+      "training_rows": 49152,
+      "training_sse": 15161706.71276936,
+      "training_target_sq": 58024441.67584573,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "23.conv_attn": {
+      "path": "23.conv_attn.pt",
+      "sha256": "122e2e24720f63a87f44c7efec4b890d10b630ebada55f2af9586dd0bee9c0a1",
+      "training_rows": 49152,
+      "training_sse": 2189963.565904558,
+      "training_target_sq": 5276079.526729418,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "25.cached_k": {
+      "path": "25.cached_k.pt",
+      "sha256": "3397380966cc7ecaa9d1745eee2b62b5f77ed789f318e8dbfc50bdf8838ee293",
+      "training_rows": 49152,
+      "training_sse": 38467010.6278595,
+      "training_target_sq": 201130012.88542908,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "26.conv_k": {
+      "path": "26.conv_k.pt",
+      "sha256": "90f45d2c271e6f5cb56d0046875ddddd3311db589005ef587138cf804066be75",
+      "training_rows": 49152,
+      "training_sse": 12620502.174866542,
+      "training_target_sq": 57405643.35510577,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "27.conv_attn": {
+      "path": "27.conv_attn.pt",
+      "sha256": "4c306cf6cda953e96c34364a00d7f4659dc850014f0160020ef6431ea46437c7",
+      "training_rows": 49152,
+      "training_sse": 1881258.6782772616,
+      "training_target_sq": 3964449.3592532044,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "29.cached_k": {
+      "path": "29.cached_k.pt",
+      "sha256": "f85e2e6a3a47e1cf0aca5c6b797b4af87b7cb56ba8d8e1e7f929a58273ae7acc",
+      "training_rows": 49152,
+      "training_sse": 46524899.004155874,
+      "training_target_sq": 201195004.40894285,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "30.conv_k": {
+      "path": "30.conv_k.pt",
+      "sha256": "6c9844edf61bef224237b416da89d2548e8f11d2bde85e414a6f1b1ef2078ffa",
+      "training_rows": 49152,
+      "training_sse": 9688451.597900987,
+      "training_target_sq": 43704558.23471312,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "31.conv_attn": {
+      "path": "31.conv_attn.pt",
+      "sha256": "10655d3613fc3721b65c8515d289b17bc6061279968adbb66af3c15d6098014c",
+      "training_rows": 49152,
+      "training_sse": 1793257.405080794,
+      "training_target_sq": 4010216.49180315,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "33.cached_k": {
+      "path": "33.cached_k.pt",
+      "sha256": "8ff05f32fdeb30ca0c8c237ed2375dd13c2ae7d2d8a31c963759dc5755165e74",
+      "training_rows": 49152,
+      "training_sse": 41881492.5552063,
+      "training_target_sq": 200238906.13531244,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "34.conv_k": {
+      "path": "34.conv_k.pt",
+      "sha256": "fbb28aac206685cd189c31dd63da6c1735371c5b079eb2b23ef42bed1c254ee6",
+      "training_rows": 49152,
+      "training_sse": 14122379.239153922,
+      "training_target_sq": 60645658.375927754,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "35.conv_attn": {
+      "path": "35.conv_attn.pt",
+      "sha256": "f1513fc64012a3332b2f821748df3eb0e45f0fa95270d485c248ae420688c029",
+      "training_rows": 49152,
+      "training_sse": 1590488.9240714135,
+      "training_target_sq": 5636653.821664127,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "37.cached_k": {
+      "path": "37.cached_k.pt",
+      "sha256": "809fbeafbf8762975c37dfd855d95c03bfb244411a3ccc3f09c8ad2915f302ea",
+      "training_rows": 49152,
+      "training_sse": 45359333.6072287,
+      "training_target_sq": 198828177.8144104,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "38.conv_k": {
+      "path": "38.conv_k.pt",
+      "sha256": "f6b875bccb48e0a86b3e079aa4b0386e5321db9d274dcd5a08c06b507a3a0650",
+      "training_rows": 49152,
+      "training_sse": 15465762.936047494,
+      "training_target_sq": 58888685.22457312,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "39.conv_attn": {
+      "path": "39.conv_attn.pt",
+      "sha256": "35627425cceab1a03319a13bdc615287676c7e650e108375c21d4066778c1b00",
+      "training_rows": 49152,
+      "training_sse": 926954.8041616585,
+      "training_target_sq": 2840556.141718586,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "41.cached_k": {
+      "path": "41.cached_k.pt",
+      "sha256": "958a05b9afb750303b254d3b60840ca58cbbf827fe16d298cd07ca2c5e89f4f9",
+      "training_rows": 49152,
+      "training_sse": 38019064.19757366,
+      "training_target_sq": 200207726.06746152,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "42.conv_k": {
+      "path": "42.conv_k.pt",
+      "sha256": "f246b33b5c80e08459ed92523ad90d00dd113bb731a9c7b9d1bf0ee7d89c430c",
+      "training_rows": 49152,
+      "training_sse": 8692587.341232859,
+      "training_target_sq": 37277927.28772494,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "43.conv_attn": {
+      "path": "43.conv_attn.pt",
+      "sha256": "85afe921ae078808f4d2cd2f9a17226bbc577464c057feb618ff0fc8e7ccaa08",
+      "training_rows": 49152,
+      "training_sse": 768086.3907951247,
+      "training_target_sq": 2156350.064891735,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "45.cached_k": {
+      "path": "45.cached_k.pt",
+      "sha256": "98656f872025755c6461de2c89400ba796b05df39119db2d805069ee45afd3e0",
+      "training_rows": 49152,
+      "training_sse": 32589200.819013804,
+      "training_target_sq": 198695770.86623016,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "46.conv_k": {
+      "path": "46.conv_k.pt",
+      "sha256": "809289988bd4eddb8541207bd34a652efda11c394507a88b4bba69fd0af4e745",
+      "training_rows": 49152,
+      "training_sse": 12570252.992886372,
+      "training_target_sq": 64324288.14923281,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "47.conv_attn": {
+      "path": "47.conv_attn.pt",
+      "sha256": "390040a7b549a1a7413e9e1d188744e0cbe4ef5400138a348e55d44d6f07a0cf",
+      "training_rows": 49152,
+      "training_sse": 1337180.777979901,
+      "training_target_sq": 8973940.876263125,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "1.cached_v": {
+      "path": "1.cached_v.pt",
+      "sha256": "798c20d35db3f63495751d2b723572dd8276737915bf89cd7b0724e773d9d594",
+      "training_rows": 49152,
+      "training_sse": 6933007.112991326,
+      "training_target_sq": 50331427.68812006,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "2.conv_v": {
+      "path": "2.conv_v.pt",
+      "sha256": "8e5342a5c6e3f1ebbcab5e5a183dc7d1413844f107055375e11ae984069854ce",
+      "training_rows": 49152,
+      "training_sse": 12698323.021582454,
+      "training_target_sq": 139529635.67842826,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "3.conv_mlp": {
+      "path": "3.conv_mlp.pt",
+      "sha256": "c52f0f43f972e4ea27ac0289379c2d70fae0f8177fe864689ac4d6b10cf43cfa",
+      "training_rows": 49152,
+      "training_sse": 199595043.9499909,
+      "training_target_sq": 427812895.8633918,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "5.cached_v": {
+      "path": "5.cached_v.pt",
+      "sha256": "8cf3b3ae9bf1114a95986822b1db3daf2bf4cd2f8c9081b06cdb7605844b86f5",
+      "training_rows": 49152,
+      "training_sse": 12190350.187998362,
+      "training_target_sq": 50331433.289917745,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "6.conv_v": {
+      "path": "6.conv_v.pt",
+      "sha256": "926d14eaba658a15a65fe0e052e53ecad70d6ddba92c59b48156bb5cc3f33e49",
+      "training_rows": 49152,
+      "training_sse": 11216032.752784088,
+      "training_target_sq": 111148512.19331318,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "7.conv_mlp": {
+      "path": "7.conv_mlp.pt",
+      "sha256": "08d92ea91b14d41ccb2fb0be826debb5804795a0053a56a6ba9563a6237496a6",
+      "training_rows": 49152,
+      "training_sse": 6260529.054268675,
+      "training_target_sq": 11136368.21707849,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "9.cached_v": {
+      "path": "9.cached_v.pt",
+      "sha256": "753442549a8b8dca01787883286239c2ab9a12456cc731de2809a027cd8e4298",
+      "training_rows": 49152,
+      "training_sse": 12752497.503484502,
+      "training_target_sq": 50331432.88730283,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "10.conv_v": {
+      "path": "10.conv_v.pt",
+      "sha256": "1d96ffc3daee1cb54c880762274d6df05abdd6b0645091afab1482e8a80dd389",
+      "training_rows": 49152,
+      "training_sse": 16087760.824739575,
+      "training_target_sq": 63698546.509801745,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "11.conv_mlp": {
+      "path": "11.conv_mlp.pt",
+      "sha256": "08c0fdea6b9d8e9d7338d9c61ac71ad87feae22c1b6338dfa5e59eabee2919bc",
+      "training_rows": 49152,
+      "training_sse": 339659976.2495216,
+      "training_target_sq": 877863473.6629726,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "13.cached_v": {
+      "path": "13.cached_v.pt",
+      "sha256": "a192b3d530a55baa411ff9fa68b5879d71bb71f2874d5aee5e91457b32df578d",
+      "training_rows": 49152,
+      "training_sse": 11354167.798298284,
+      "training_target_sq": 50331486.128481045,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "14.conv_v": {
+      "path": "14.conv_v.pt",
+      "sha256": "c5fc3119193a9ed7a454f79e22a4824a7138eab1a5a73b77b08e84a230505a83",
+      "training_rows": 49152,
+      "training_sse": 14422098.102351189,
+      "training_target_sq": 62352473.99773376,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "15.conv_mlp": {
+      "path": "15.conv_mlp.pt",
+      "sha256": "79aa2d42c42e966321dcf2b570c3396f8299787468452a584374553ce7212797",
+      "training_rows": 49152,
+      "training_sse": 216884848.8828467,
+      "training_target_sq": 357388735.959308,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "17.cached_v": {
+      "path": "17.cached_v.pt",
+      "sha256": "80149e68c7511c5914ba584fea7ba1de772823cf575979c865d96c1c6b92b598",
+      "training_rows": 49152,
+      "training_sse": 18419864.943466783,
+      "training_target_sq": 50331512.224351674,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "18.conv_v": {
+      "path": "18.conv_v.pt",
+      "sha256": "7fcb75f61beb1ad7e108a7418999cf124de38200e001e7cd11cac67a67f0d356",
+      "training_rows": 49152,
+      "training_sse": 8509559.760532796,
+      "training_target_sq": 48403034.15490775,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "19.conv_mlp": {
+      "path": "19.conv_mlp.pt",
+      "sha256": "3304154d7dc3895efdbfe13ed38f29ea0cf48b27539895595e53f081b70be45c",
+      "training_rows": 49152,
+      "training_sse": 42390933.88152899,
+      "training_target_sq": 68100865.32730664,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "21.cached_v": {
+      "path": "21.cached_v.pt",
+      "sha256": "4e3ab4d34fb860e38984d6c27adca40c4c47f65aa7a029a3cf76c61bc492fc60",
+      "training_rows": 49152,
+      "training_sse": 15510839.387836128,
+      "training_target_sq": 50331445.52111545,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "22.conv_v": {
+      "path": "22.conv_v.pt",
+      "sha256": "f618fa568e310371cfa5e8eb0da7003475d76d77072a820bd303ec927af860a3",
+      "training_rows": 49152,
+      "training_sse": 13816793.607200436,
+      "training_target_sq": 45089311.92739126,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "23.conv_mlp": {
+      "path": "23.conv_mlp.pt",
+      "sha256": "8bfd986041701f4872196a8e3821e2645aff5002176e881414f314f17968bb47",
+      "training_rows": 49152,
+      "training_sse": 530565423.05543387,
+      "training_target_sq": 862265578.8763502,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "25.cached_v": {
+      "path": "25.cached_v.pt",
+      "sha256": "ab0fe2ee396a4818610c0a137e860ad955750c4d43d0236b3caf2a2d397c76e7",
+      "training_rows": 49152,
+      "training_sse": 12825309.101313382,
+      "training_target_sq": 50331412.113493145,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "26.conv_v": {
+      "path": "26.conv_v.pt",
+      "sha256": "99df54d205b97820a8c584a9f27187994c772463bd8cd6923a66865c04e9781f",
+      "training_rows": 49152,
+      "training_sse": 7223550.418752793,
+      "training_target_sq": 17681340.24010728,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "27.conv_mlp": {
+      "path": "27.conv_mlp.pt",
+      "sha256": "da80f059a8c574f3e92e6083eccfbae96d4baae5c26a5f2cda3a4bb7389c5a0a",
+      "training_rows": 49152,
+      "training_sse": 164951898.68479797,
+      "training_target_sq": 239405590.01226154,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "29.cached_v": {
+      "path": "29.cached_v.pt",
+      "sha256": "ab3770d55ec27a7603b3300feeded24e0c92176ff27290279ec07d06a6994d91",
+      "training_rows": 49152,
+      "training_sse": 24889961.632528458,
+      "training_target_sq": 50331118.70381459,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "30.conv_v": {
+      "path": "30.conv_v.pt",
+      "sha256": "adda3a3d614a1b18e7702b0b38e232d7aa1989bc156d2b267675a7a1072105a1",
+      "training_rows": 49152,
+      "training_sse": 6308223.4424378835,
+      "training_target_sq": 26920095.440392353,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "31.conv_mlp": {
+      "path": "31.conv_mlp.pt",
+      "sha256": "d58e4e95a5030a144208d489553df93f2d3502a924d7e20de9ea77211db36ca4",
+      "training_rows": 49152,
+      "training_sse": 265037304.7505586,
+      "training_target_sq": 383114666.8480729,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "33.cached_v": {
+      "path": "33.cached_v.pt",
+      "sha256": "a8075e3dd10861c397f3080f6f8e895936c1b61da2c2695c235a14151a6583da",
+      "training_rows": 49152,
+      "training_sse": 16477973.291435346,
+      "training_target_sq": 50331207.54142182,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "34.conv_v": {
+      "path": "34.conv_v.pt",
+      "sha256": "0d9871754465f8c35e149138e0137f771ee368ed3d030d8c7cb7c16dca65c60c",
+      "training_rows": 49152,
+      "training_sse": 11637725.562546019,
+      "training_target_sq": 37185602.40294781,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "35.conv_mlp": {
+      "path": "35.conv_mlp.pt",
+      "sha256": "079824203733eb1ab70b35f7423017c4e1d380436192d5b3f1a58ca63a9023b1",
+      "training_rows": 49152,
+      "training_sse": 842476611.2880147,
+      "training_target_sq": 1464083406.7690718,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "37.cached_v": {
+      "path": "37.cached_v.pt",
+      "sha256": "30f1f709c3abdea75461308d741984c14088b70adbe26c5e273cc7ee18747ca3",
+      "training_rows": 49152,
+      "training_sse": 16491325.301983848,
+      "training_target_sq": 50331231.42703428,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "38.conv_v": {
+      "path": "38.conv_v.pt",
+      "sha256": "d04e8b7b8aae6982d62c0c6cd31068a7ec988b9e94bc5f6245598d3c9cce03c2",
+      "training_rows": 49152,
+      "training_sse": 9563448.234506052,
+      "training_target_sq": 25058848.23675497,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "39.conv_mlp": {
+      "path": "39.conv_mlp.pt",
+      "sha256": "17c9390475cd2fc9f4ccd4174b1789b600cd5bc004a0143012344ded3882c883",
+      "training_rows": 49152,
+      "training_sse": 431472249.43212086,
+      "training_target_sq": 615384343.6785549,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "41.cached_v": {
+      "path": "41.cached_v.pt",
+      "sha256": "da2a779225cb2f7332a8f06cf60b785aeaebb3ed1aeb7ac79eb782fcd8380dd7",
+      "training_rows": 49152,
+      "training_sse": 20195973.883589137,
+      "training_target_sq": 50330854.05268157,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "42.conv_v": {
+      "path": "42.conv_v.pt",
+      "sha256": "ae89c38908ac665a4eb9f3b5e0d75bce5c46d4af2fbf55cbc1be5762f77f70da",
+      "training_rows": 49152,
+      "training_sse": 4956944.693203822,
+      "training_target_sq": 20309948.24902756,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "43.conv_mlp": {
+      "path": "43.conv_mlp.pt",
+      "sha256": "0d4b7e08d043594ce06ebf25d62f3e43323ca38a5fcd8aed5e8c316f74a64c94",
+      "training_rows": 49152,
+      "training_sse": 64476252.94383569,
+      "training_target_sq": 100575999.27997513,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    },
+    "45.cached_v": {
+      "path": "45.cached_v.pt",
+      "sha256": "9d83c66196604a10ab0adb6e1d1b653af93c0c05a127c03ce3bbef5c27818980",
+      "training_rows": 49152,
+      "training_sse": 6915498.935166284,
+      "training_target_sq": 50331524.33643466,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "46.conv_v": {
+      "path": "46.conv_v.pt",
+      "sha256": "1358c813ee01aa4a069c5ce1aaf0eed751171bf26479aec16e9aa7219b9e1d3b",
+      "training_rows": 49152,
+      "training_sse": 12726004.055732042,
+      "training_target_sq": 97341638.71143353,
+      "fit_device": "cuda:0",
+      "mini_state_width": 1024,
+      "small_state_width": 1024,
+      "embedding_width": 2304
+    },
+    "47.conv_mlp": {
+      "path": "47.conv_mlp.pt",
+      "sha256": "3e87784b0d9a97030347e1ae94daa39638cc8382063aae64a24e3c56f10cbb6b",
+      "training_rows": 49152,
+      "training_sse": 224463938.1159389,
+      "training_target_sq": 778474558.164592,
+      "fit_device": "cuda:0",
+      "mini_state_width": 2304,
+      "small_state_width": 4608,
+      "embedding_width": 2304
+    }
+  },
+  "complete": true
+}

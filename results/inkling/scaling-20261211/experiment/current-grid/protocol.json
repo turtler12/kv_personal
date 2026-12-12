@@ -1,0 +1,42 @@
+{
+  "parent_index_sha256": "72412f99919bd610d1e2ad0d932de7076c72f04d131a27617b92747e1fe7f4a5",
+  "manifest_sha256": "8dbbc86b374f236f5274a5f564de39933d6963e46279757c32a5b3290468c6c9",
+  "fit_ids": [
+    "inkling-reading-v4/fit/quality-60995",
+    "inkling-reading-v4/fit/quality-99902",
+    "inkling-reading-v4/fit/wiki-70334fdfbd4d1f07fc378d",
+    "inkling-reading-v4/fit/wiki-fbab2d5e671ad39118b183",
+    "inkling-reading-v4/fit/quality-58733",
+    "inkling-reading-v4/fit/quality-61052",
+    "inkling-reading-v4/fit/quality-50668",
+    "inkling-reading-v4/fit/quality-99920"
+  ],
+  "test_ids": [
+    "inkling-reading-v4/calibration/contract-820737dab92f84ec699204",
+    "inkling-reading-v4/calibration/quality-20069",
+    "inkling-reading-v4/calibration/quality-20019",
+    "inkling-reading-v4/calibration/contract-6f95c773ff64e91b2d4a64",
+    "inkling-reading-v4/calibration/quality-20043",
+    "inkling-reading-v4/calibration/quality-24247",
+    "inkling-reading-v4/calibration/wiki-a1befea5c7e301eb50ef4f",
+    "inkling-reading-v4/calibration/contract-5217e624acb6b14ebcba48",
+    "inkling-reading-v4/calibration/wiki-df8da2fe7a4d1f857a1599",
+    "inkling-reading-v4/calibration/wiki-999a1390de0dbb90e6ab6e",
+    "inkling-reading-v4/calibration/quality-20015",
+    "inkling-reading-v4/calibration/quality-20071"
+  ],
+  "key_scales": [
+    0.8,
+    0.9,
+    0.95,
+    1.0,
+    1.05,
+    1.1,
+    1.2,
+    1.3
+  ],
+  "query_positions_per_head": 8,
+  "scope": "Eight global visits, all KV heads, actual native Small query heads and full causal keys. Parent uses native compact Small K and Mini-conditioned V correction. Whole vector scales affect compact interior only.",
+  "test_status": "Held out from new scalar fit. These calibration documents helped select the frozen parent and were previously examined.",
+  "value_fit": "One scalar per bank/head, equal-document/output-normalized least squares with 1% ridge toward 1 and clamp [0.5,1.5]. Fit with baseline keys; reuse same value gains in both arms."
+}

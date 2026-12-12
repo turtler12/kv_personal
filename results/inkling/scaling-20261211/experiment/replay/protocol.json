@@ -1,0 +1,352 @@
+{
+  "format": "inkling-frozen-scalar-replay-v1",
+  "selector": false,
+  "device": "cpu",
+  "original_ridge_index_sha256": "485065f8099b4abf9582553f2a25f38e1f4af20c69e90f548d2d57f596ff4b80",
+  "feature_manifest_sha256": "0b5bdccdb2bc4c1be218a7abb7df41b8e377e17230c13e8ef0b9cad999e781a9",
+  "scales": {
+    "scales": {
+      "6": {
+        "key": 1.0,
+        "value": [
+          0.9723128577179814,
+          0.9798655279511765,
+          0.9997161724832344,
+          1.008637763580416,
+          1.0036725310850656,
+          1.0248758851585573,
+          0.9952917386420317,
+          1.0193226660166546
+        ]
+      },
+      "12": {
+        "key": 1.05,
+        "value": [
+          1.0088337508602094,
+          1.0069786454933585,
+          1.074587065814996,
+          1.0301279399975167,
+          0.9840542134376882,
+          1.0033020804970496,
+          1.0192416335969092,
+          1.0091446103706951
+        ]
+      },
+      "18": {
+        "key": 1.05,
+        "value": [
+          1.0481053354733216,
+          1.0527475533375492,
+          1.0137770522516927,
+          1.032393109037471,
+          1.0247722833867459,
+          1.0532483185351722,
+          1.0340361863116443,
+          1.0238587831662425
+        ]
+      },
+      "24": {
+        "key": 1.05,
+        "value": [
+          1.0081177094679654,
+          1.073394178688195,
+          1.0668121503421177,
+          1.038825565224241,
+          1.0062528629597227,
+          1.0990467277576228,
+          1.0411336486024825,
+          1.0728862544502797
+        ]
+      },
+      "30": {
+        "key": 1.05,
+        "value": [
+          1.0923647650820407,
+          1.0976408420344017,
+          1.0605311619717768,
+          1.012643082722714,
+          1.054219609877567,
+          1.0855839984593936,
+          1.1165399823032658,
+          1.1148081909146024
+        ]
+      },
+      "36": {
+        "key": 1.1,
+        "value": [
+          1.0249808748800529,
+          1.0669743773091207,
+          1.0518030386972737,
+          1.0407825794755883,
+          1.0244554445933647,
+          1.019293631856101,
+          1.0363898154641427,
+          1.0476227317662752
+        ]
+      },
+      "42": {
+        "key": 1.1,
+        "value": [
+          1.0106954702663806,
+          1.0181891244511017,
+          0.9588720496737069,
+          0.9857788306121316,
+          1.0505188983843854,
+          1.0065591799576277,
+          1.0171742312882792,
+          1.0329525685142713
+        ]
+      },
+      "48": {
+        "key": 1.1,
+        "value": [
+          1.1175153679866048,
+          1.0170156725348924,
+          1.0046055887382093,
+          1.0388261255699587,
+          1.041580492511179,
+          1.0150087973079749,
+          1.0092155836312797,
+          1.0049374170237149
+        ]
+      }
+    },
+    "source": "/Users/medha/Desktop/yc/kv_cache-inkling/docs/inkling/figures/mini-small-kv-geometry.json",
+    "source_sha256": "3d08dde975987083b1c2974324fe6ce0c1680a3241e7a8658cd9eb1da11b8866",
+    "selection": "Previously frozen on separate calibration documents. No current refit."
+  },
+  "code_sha256": {
+    "/home/ubuntu/plato-keys-20261208/code/scripts/inkling_ridge_fit.py": "83afdb9cc50f6db0b1c37496725ad0055a60d6bc9244584d1b88fd932763b788",
+    "/home/ubuntu/plato-keys-20261208/code/scripts/inkling_plato_queries.py": "d860b353625f8155ef45ec2a75e91c6e56d20e9904cffc870c6d373e2b652a41",
+    "/home/ubuntu/inkling-scalar-replay-20261211/run_replay.py": "351b066225249888bfce2625abf759419e869e60947a86a6a3dba095a83fcd31"
+  },
+  "source_queries": [
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065.json",
+      "sha256": "34a99d882f9cc54e0596d9eb0f5570c04a5a39024767b939fba2728c6bfb66e9"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065.rank0.pt",
+      "sha256": "478fd21d98ab29a962f0eb36776641c23811a8ecb488946d7dff6982344e656d"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065.rank1.pt",
+      "sha256": "a2bd8776240e88150096942289d9f0468b11e125c63886f5b45aacc3c6855495"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065.rank2.pt",
+      "sha256": "9ed51cc8b322eacf87c056ef676cea7052d951f4bb722e1a17ba802873ff4118"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065.rank3.pt",
+      "sha256": "04149960bc2dcdbf4e87d2f61ad951434c40716b822d682ab0757ddf785f901d"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065.rank4.pt",
+      "sha256": "0fd89cae5a3eebaaec96664e376818eb9e6f109e3acadf10369624dc2cdf8e84"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065.rank5.pt",
+      "sha256": "893485fe1062a91ff075f5a43e57652aa1ccf1145074a60b30e84ca971b3fbb6"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065.rank6.pt",
+      "sha256": "7ad877e8411f68ec6ee9e9591c56fe1631c57dbdd968f0ddd9cc45a451193dab"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/158c6c53d7ccb89270730084b11e65d9875a106352993688918c2152b61ca065.rank7.pt",
+      "sha256": "f485301c2a6654453c236fc0607b6bb3ceefb450dae8d55253bd3a19a548c0e5"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9.json",
+      "sha256": "0756f28fd44f40fa725d2c6747586503011affeaed774fa2217e011324958769"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9.rank0.pt",
+      "sha256": "c0ba9c4245c54a5b3caa539e0f03e926cec09dd13de568ebcafbb01a9275fed2"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9.rank1.pt",
+      "sha256": "f04882d5b67eafcb0696829f5a088ac247f02584ec1969256c3bec5bcd52323a"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9.rank2.pt",
+      "sha256": "71ce179bf1b591ace04a2e2d663569161fe3fc0ecaed9c7a26c9c915e8e5a526"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9.rank3.pt",
+      "sha256": "6777dcb447fcac490969459cb8901fbb564de07bb6ad87366c76365e96b5d886"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9.rank4.pt",
+      "sha256": "c63d8a1259976f4a484d14143d4874bb89385f96fa85f6c7164bedef3b561b95"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9.rank5.pt",
+      "sha256": "1b30ddf7ac228c7b8230f2c17bed5ade434ca13911b1caf70299c6c17c090851"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9.rank6.pt",
+      "sha256": "e741530650609ce20b9f4376aabac9eb9899dca7f9a7aa44201e8d646d80cd0d"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/9a2162d8e1cf591592923141e70f4aa5738c97dd3f70b0897758a2c8cc1238b9.rank7.pt",
+      "sha256": "b7031c16f80f42ba290ed97a1a70eb31d3f04ae3eb38e897f3684947d525a4f3"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668.json",
+      "sha256": "6e4c1d7f2626a80653b591bd5e05904a4c1af776c19c9e1f5bb32d8ca68e6d9f"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668.rank0.pt",
+      "sha256": "674c1364e9f51071de9a8628838727e6b8c95befee5144cbee272e06b558642f"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668.rank1.pt",
+      "sha256": "0150a6fe1a026b93ac699b150c5577b639fe8f8f10a2b2c12702abca8c8eada8"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668.rank2.pt",
+      "sha256": "43f6b06b5ca584e7e28271fe56192a83a25533b620de36ddd110c5d46edb4a67"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668.rank3.pt",
+      "sha256": "a3558bb2529f74bfa15b1f19c7f4bf1057b5a91113b0784f510fcd3aba51505a"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668.rank4.pt",
+      "sha256": "73ffd25d0ad97ba6cb051bcb36e78b7763df661a73827f1d2e9096cdadd33b08"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668.rank5.pt",
+      "sha256": "897f68d4c0fba009443279939ff58b519384754b8606b7b36abd28243aa64a0c"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668.rank6.pt",
+      "sha256": "22923e9eb5bbe2603844c146e8e288b2c8e16f0f1476ffa55e56bb839b0f0243"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/f4e0b71fd3d189133a517f785de2ecba0591e15e4511b99e69c6a0cc7ac70668.rank7.pt",
+      "sha256": "053f319b9cfa772d468e882cf8082166aa57aba992a179b1b9c5f98938107803"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3.json",
+      "sha256": "c9eb599cd66983ebac81c34397f0a314646040111d8d3ef3c9d44bef009ee1ed"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3.rank0.pt",
+      "sha256": "9ccd3c31726fa1f0e9bf4bd6f642dd7624d2b2617b90600d954773ff00e2497c"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3.rank1.pt",
+      "sha256": "fa3b14e60df9ca44b38fa3965e07c5358939ef6c3cab24328879a6e686d0e90a"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3.rank2.pt",
+      "sha256": "14fa2da14268cb78bbfaf4292fde4feb28e9d4f2621f7fac1bb562288e5c26b0"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3.rank3.pt",
+      "sha256": "60fbe724518688c79d652c686997c1bda10b457bd5b10964e89b8567daa5486d"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3.rank4.pt",
+      "sha256": "dbb8e90f39d9285cb9732136f21e8173ab18e69ede55fa5803aa84c535767c0e"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3.rank5.pt",
+      "sha256": "e71d7a8ace821afc03118635f147f68905235d27cbfc21867e08f05dc13129ed"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3.rank6.pt",
+      "sha256": "f43ffd7f87290ac950d84cdfc0f036eb479ecc2cda007023779932d83c51b906"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/5554fb07b91d59093d6a8115ce75392d3587c5dc576592178836202e0fe8cba3.rank7.pt",
+      "sha256": "5adfc05faf8da4f30fcab210035f71e30c0bab62ac4dd28d98c98eade960ff09"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec.json",
+      "sha256": "9fb21c3d84e0ee327e4d7026dad27ac465e069888bfcb32dd623e0b22f8b46e7"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec.rank0.pt",
+      "sha256": "49515ffdfecc5b4b8070c28be5b88e1f213c882de411ae65f4e83940ac86130c"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec.rank1.pt",
+      "sha256": "4d25f11606c6428d22d10ea090cbe1c7a30f05f1cd390117346e46f372cf37dc"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec.rank2.pt",
+      "sha256": "2527700649ad4390e4b33ba84edc0e92cb95d8db8720fd461002b9f71bf7bf24"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec.rank3.pt",
+      "sha256": "d88c8c8fc9e1fbbb7af5f5ac3d96a807f76a0b62208933a316c8f2b8f10edfdd"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec.rank4.pt",
+      "sha256": "1e2265765180e8e35c802a2d00ae87c042190a4f4f92cb6405382a2b794ac552"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec.rank5.pt",
+      "sha256": "2cbac28e01e6cacf3e8a2419039878853fe229b198627f9b91c607fef72ea9db"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec.rank6.pt",
+      "sha256": "476b609f32b079cc2d2e97c8df903e27fb0ddad2e9531301b30df4466f3c78cf"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/aa0a4cc242ceaa7799db8794c6ef411acc6992a8c5a00dd23f371f9c77587aec.rank7.pt",
+      "sha256": "5ca907af38a27fa6c80c153a860c2cf0cae4431357d65bcd47df744bb80d047c"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3.json",
+      "sha256": "5296c5e90fdeed6bde3c4dde20470bd050dd2f6e72e8e808a211951cfd9c5f02"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3.rank0.pt",
+      "sha256": "0b73e82869e66a3811bfc83ac5fb093be0b91b44135a4c3ca8fda05f5b3c605d"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3.rank1.pt",
+      "sha256": "1f0e2ed8a688fa420923c1edb72d2400bf67a8ccdaa74972f8fa88150328f62d"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3.rank2.pt",
+      "sha256": "c0cd3a1a838f06baa26f82243af866d4fb0db315869dc3054d9c6290e84e11b2"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3.rank3.pt",
+      "sha256": "bb0119071f6e3f2d811f3f3ca3fb30d395e18b010adc6e642b236870c8d71f3a"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3.rank4.pt",
+      "sha256": "d98023bb02dd838576851a5a1e494d788c7503ce08740bb3bc43c7eddf9f9dd7"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3.rank5.pt",
+      "sha256": "7432ea84452da562a018ee8f0b6b5d5343619cf8b6f19a42ca3975e792e8ecab"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3.rank6.pt",
+      "sha256": "6dd969275cfc368d44460ddb7b0e37ba14733e9bb73165aa51e4e40a4ee5034a"
+    },
+    {
+      "path": "/home/ubuntu/inkling-day2/teacher-queries/a700ec68ecb8858cccfc879357c0a960d652d6f8de1ffd718e71f8c12b4b26f3.rank7.pt",
+      "sha256": "bc6fd86b07d15a850c13ff32c7b679c9030cd84b7cdbdd2016a684b4b718d1cc"
+    }
+  ],
+  "documents": [
+    "inkling-day1-code-04",
+    "inkling-day1-dialogue-04",
+    "inkling-day1-web-04",
+    "inkling-day1-puzzle-04",
+    "inkling-day1-chat-04",
+    "inkling-day1-multichat-04"
+  ],
+  "scope": "Eight global visits; native Small saved queries against all sampled causal prefix keys; native learned relative biases and sink. Same six previously examined selection documents.",
+  "arithmetic": "K = BF16(FP32 ridge output * key scale). V = BF16(BF16(FP32 ridge output) * value scale). Identity uses original BF16 ridge outputs. Scales frozen before this run.",
+  "metrics": "readout_relative_mse pools all coordinates per document/visit; readout_per_query_relative_mse first divides each query/head squared residual sum by native energy, floored at 1e-5, then averages. Summary gives equal document and visit weight."
+}

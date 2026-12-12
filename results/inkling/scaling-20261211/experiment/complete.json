@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "scope": "scaling experiment results",
+  "question_count": 6,
+  "fresh_generations": 36,
+  "archived_native_mini": 6,
+  "tensors_verified": 55296,
+  "artifact_sha256": {
+    "README.md": "86d013c23de2feb68fe0c508d928393e5e50e597534d4b636bdebfac075f17df",
+    "qa/paired-answers.jsonl": "25a13cf58158ce8de226c3317228d02307000be1db31e97bbc28090402d4ec26",
+    "qa/summary.json": "8a41bb9c254e3fc15f0c86ddc62803496d667742242389f0c9c9d0c702c38750",
+    "qa/run-records/tensor-formula-audit.json": "153af56eecd718095dbb6b084a54e3ecef1493f1defd5fed87ee178847e89654",
+    "replay/summary.json": "c218be7f2a8302b56388253f70fcb38f3e4f7819b150fb56fa84d53521b063d8",
+    "replay/coordinate-gains/summary.json": "bef1d71f8033650fa2f7ec51e10a508cae33eff46d7b391e79813df6c921e95e",
+    "current-grid/summary.json": "020a36372d2e5e13acfe034b69db0403cfc6d8c010244e485e3f9d70f62e14cf",
+    "vectors/summary.json": "8523db3bd22d2e6ebd4abe7ca21ded22cd07512dc3c7b6fcb3b420d658eccb87",
+    "vectors/qa-vector-gains.json": "32c7bca6e708a08fe4cf82349c1e5939218a4ec6cdaf56d322286688d30f24e8",
+    "inkling-scalar-experiment.canvas.tsx": "45134b7245e8bccc8b2d9cd021987533c7f6bc75e59118f15befd76173d8322e"
+  },
+  "completed_utc": "2026-12-12T00:49:08.743472+00:00"
+}

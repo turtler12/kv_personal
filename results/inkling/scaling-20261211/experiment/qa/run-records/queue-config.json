@@ -1,0 +1,50 @@
+{
+  "cases": [
+    {
+      "name": "native-small",
+      "kind": "native-full",
+      "plan": "/experiment/plan.json",
+      "plan_sha256": "76d8be37f78439dbfa75d7e94b926cf75e0ea0e71632448ad0fea0a34fb0cd6b"
+    },
+    {
+      "name": "baseline",
+      "kind": "mapped",
+      "plan": "/experiment/baseline/plan.json",
+      "plan_sha256": "76d8be37f78439dbfa75d7e94b926cf75e0ea0e71632448ad0fea0a34fb0cd6b",
+      "variant": "/experiment/baseline",
+      "receiver": "/experiment/baseline/small"
+    },
+    {
+      "name": "key-scaled",
+      "kind": "mapped",
+      "plan": "/experiment/key-scaled/plan.json",
+      "plan_sha256": "76d8be37f78439dbfa75d7e94b926cf75e0ea0e71632448ad0fea0a34fb0cd6b",
+      "variant": "/experiment/key-scaled",
+      "receiver": "/experiment/key-scaled/small"
+    },
+    {
+      "name": "value-scaled",
+      "kind": "mapped",
+      "plan": "/experiment/value-scaled/plan.json",
+      "plan_sha256": "76d8be37f78439dbfa75d7e94b926cf75e0ea0e71632448ad0fea0a34fb0cd6b",
+      "variant": "/experiment/value-scaled",
+      "receiver": "/experiment/value-scaled/small"
+    },
+    {
+      "name": "both-scaled",
+      "kind": "mapped",
+      "plan": "/experiment/both-scaled/plan.json",
+      "plan_sha256": "76d8be37f78439dbfa75d7e94b926cf75e0ea0e71632448ad0fea0a34fb0cd6b",
+      "variant": "/experiment/both-scaled",
+      "receiver": "/experiment/both-scaled/small"
+    },
+    {
+      "name": "vector-fit",
+      "kind": "mapped",
+      "plan": "/experiment/vector-fit/plan.json",
+      "plan_sha256": "76d8be37f78439dbfa75d7e94b926cf75e0ea0e71632448ad0fea0a34fb0cd6b",
+      "variant": "/experiment/vector-fit",
+      "receiver": "/experiment/vector-fit/small"
+    }
+  ]
+}

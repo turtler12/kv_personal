@@ -1,0 +1,4 @@
+{'variant': 'key-scaled', 'tensors_verified': 13824, 'changed_coordinates': 377667577, 'all_equal_to_declared_formula': True}
+{'variant': 'value-scaled', 'tensors_verified': 13824, 'changed_coordinates': 422592850, 'all_equal_to_declared_formula': True}
+{'variant': 'both-scaled', 'tensors_verified': 13824, 'changed_coordinates': 800260427, 'all_equal_to_declared_formula': True}
+{'variant': 'vector-fit', 'tensors_verified': 13824, 'changed_coordinates': 863240176, 'all_equal_to_declared_formula': True}

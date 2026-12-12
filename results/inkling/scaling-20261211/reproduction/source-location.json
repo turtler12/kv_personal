@@ -1,0 +1,9 @@
+{
+  "local_experiment": "/Users/medha/Desktop/yc/inkling-results/2026-12-11/scaling",
+  "local_repository": "/Users/medha/Desktop/yc/kv_cache-inkling",
+  "local_code_commit": "33d7c8a87477163574c02744cc660447eb3a5d81",
+  "executed_source": "executed-source.tar.gz",
+  "replay_source": "replay-source.tar.gz",
+  "remote_QA": "ubuntu@68.209.106.122:/home/ubuntu/inkling-scaling-20261211",
+  "container_image": "sha256:05721c25041d22cfdd62be17e7691569eb2b0b246f06699ff7f04e186a10ae34"
+}

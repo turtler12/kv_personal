@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "name": "native-small",
+      "kind": "native-full",
+      "root": "case-00",
+      "plan_sha256": "76d8be37f78439dbfa75d7e94b926cf75e0ea0e71632448ad0fea0a34fb0cd6b",
+      "oracle_only": false,
+      "mapping_sha256": null
+    },
+    {
+      "name": "baseline",
+      "kind": "mapped",
+      "root": "case-01",
+      "plan_sha256": "76d8be37f78439dbfa75d7e94b926cf75e0ea0e71632448ad0fea0a34fb0cd6b",
+      "oracle_only": false,
+      "mapping_sha256": "4dbaa0978ac7267e12df1ce9db10712272f5297b69c21c5f86b68c631988f53c"
+    },
+    {
+      "name": "key-scaled",
+      "kind": "mapped",
+      "root": "case-02",
+      "plan_sha256": "76d8be37f78439dbfa75d7e94b926cf75e0ea0e71632448ad0fea0a34fb0cd6b",
+      "oracle_only": false,
+      "mapping_sha256": "2ae2b4cff9782280692f5dd0693db4879261dc9e040c2a90b01659f867f0bf16"
+    },
+    {
+      "name": "value-scaled",
+      "kind": "mapped",
+      "root": "case-03",
+      "plan_sha256": "76d8be37f78439dbfa75d7e94b926cf75e0ea0e71632448ad0fea0a34fb0cd6b",
+      "oracle_only": false,
+      "mapping_sha256": "1278c87bdb5bd0803152ae1fd8b4c71e06842f156dd8948a6cc433ac9d0be7c0"
+    },
+    {
+      "name": "both-scaled",
+      "kind": "mapped",
+      "root": "case-04",
+      "plan_sha256": "76d8be37f78439dbfa75d7e94b926cf75e0ea0e71632448ad0fea0a34fb0cd6b",
+      "oracle_only": false,
+      "mapping_sha256": "9e96a0378cc84131f1efc6e2fd4ca23d1eba364283226abdf48a5701508a09f9"
+    },
+    {
+      "name": "vector-fit",
+      "kind": "mapped",
+      "root": "case-05",
+      "plan_sha256": "76d8be37f78439dbfa75d7e94b926cf75e0ea0e71632448ad0fea0a34fb0cd6b",
+      "oracle_only": false,
+      "mapping_sha256": "9055990790014c93562374f4b064b45bf4806be33f3b95732b829c7d7f476fbd"
+    }
+  ],
+  "config_sha256": "bff412e66b01260ab9b70cc9df3de783fdddcd85d4a98561715cb61b5c1979fb",
+  "complete": true
+}

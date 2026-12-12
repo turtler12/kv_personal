@@ -1,0 +1,254 @@
+[
+  {
+    "uid": "inkling-reading-v4/calibration/contract-820737dab92f84ec699204",
+    "scores": {
+      "baseline": {
+        "kl": 1.8870851285755634,
+        "readout_nmse": 0.21664943525684066
+      },
+      "keys": {
+        "kl": 1.8892418849281967,
+        "readout_nmse": 0.22277776643750258
+      },
+      "values": {
+        "kl": 1.8870851285755634,
+        "readout_nmse": 0.21771615325997118
+      },
+      "both": {
+        "kl": 1.8892418849281967,
+        "readout_nmse": 0.22398475772934034
+      }
+    }
+  },
+  {
+    "uid": "inkling-reading-v4/calibration/quality-20069",
+    "scores": {
+      "baseline": {
+        "kl": 1.2992581026628613,
+        "readout_nmse": 0.2197333685326157
+      },
+      "keys": {
+        "kl": 1.284449253231287,
+        "readout_nmse": 0.22162702557398006
+      },
+      "values": {
+        "kl": 1.2992581026628613,
+        "readout_nmse": 0.219082977695507
+      },
+      "both": {
+        "kl": 1.284449253231287,
+        "readout_nmse": 0.22187510126968846
+      }
+    }
+  },
+  {
+    "uid": "inkling-reading-v4/calibration/quality-20019",
+    "scores": {
+      "baseline": {
+        "kl": 1.7915872065350413,
+        "readout_nmse": 0.24281220001284964
+      },
+      "keys": {
+        "kl": 1.7862813994288445,
+        "readout_nmse": 0.2483858909981791
+      },
+      "values": {
+        "kl": 1.7915872065350413,
+        "readout_nmse": 0.24519887208589353
+      },
+      "both": {
+        "kl": 1.7862813994288445,
+        "readout_nmse": 0.251896300149383
+      }
+    }
+  },
+  {
+    "uid": "inkling-reading-v4/calibration/contract-6f95c773ff64e91b2d4a64",
+    "scores": {
+      "baseline": {
+        "kl": 1.793532191310078,
+        "readout_nmse": 0.21309711883077398
+      },
+      "keys": {
+        "kl": 1.8012903612107038,
+        "readout_nmse": 0.21812894802133087
+      },
+      "values": {
+        "kl": 1.793532191310078,
+        "readout_nmse": 0.21303548314608634
+      },
+      "both": {
+        "kl": 1.8012903612107038,
+        "readout_nmse": 0.21845413399569225
+      }
+    }
+  },
+  {
+    "uid": "inkling-reading-v4/calibration/quality-20043",
+    "scores": {
+      "baseline": {
+        "kl": 1.0228304821066558,
+        "readout_nmse": 0.1442428012160235
+      },
+      "keys": {
+        "kl": 1.015533340163529,
+        "readout_nmse": 0.14833444223040715
+      },
+      "values": {
+        "kl": 1.0228304821066558,
+        "readout_nmse": 0.14439244051027345
+      },
+      "both": {
+        "kl": 1.015533340163529,
+        "readout_nmse": 0.14879265606577974
+      }
+    }
+  },
+  {
+    "uid": "inkling-reading-v4/calibration/quality-24247",
+    "scores": {
+      "baseline": {
+        "kl": 1.7105914722196758,
+        "readout_nmse": 0.18064518970641075
+      },
+      "keys": {
+        "kl": 1.6981687755323946,
+        "readout_nmse": 0.18229231295117643
+      },
+      "values": {
+        "kl": 1.7105914722196758,
+        "readout_nmse": 0.18212588602182223
+      },
+      "both": {
+        "kl": 1.6981687755323946,
+        "readout_nmse": 0.18379557457228657
+      }
+    }
+  },
+  {
+    "uid": "inkling-reading-v4/calibration/wiki-a1befea5c7e301eb50ef4f",
+    "scores": {
+      "baseline": {
+        "kl": 1.6685625975951552,
+        "readout_nmse": 0.21399695633590454
+      },
+      "keys": {
+        "kl": 1.6631442699581385,
+        "readout_nmse": 0.21807997177529614
+      },
+      "values": {
+        "kl": 1.6685625975951552,
+        "readout_nmse": 0.21595755132875638
+      },
+      "both": {
+        "kl": 1.6631442699581385,
+        "readout_nmse": 0.22105507134983782
+      }
+    }
+  },
+  {
+    "uid": "inkling-reading-v4/calibration/contract-5217e624acb6b14ebcba48",
+    "scores": {
+      "baseline": {
+        "kl": 1.721748456824571,
+        "readout_nmse": 0.1701533800805919
+      },
+      "keys": {
+        "kl": 1.7279134402051568,
+        "readout_nmse": 0.17391655266692396
+      },
+      "values": {
+        "kl": 1.721748456824571,
+        "readout_nmse": 0.1702332883141935
+      },
+      "both": {
+        "kl": 1.7279134402051568,
+        "readout_nmse": 0.17405335669172928
+      }
+    }
+  },
+  {
+    "uid": "inkling-reading-v4/calibration/wiki-df8da2fe7a4d1f857a1599",
+    "scores": {
+      "baseline": {
+        "kl": 2.310964275151491,
+        "readout_nmse": 0.25928842430585064
+      },
+      "keys": {
+        "kl": 2.2890315605327487,
+        "readout_nmse": 0.26019481146067847
+      },
+      "values": {
+        "kl": 2.310964275151491,
+        "readout_nmse": 0.25974866599426605
+      },
+      "both": {
+        "kl": 2.2890315605327487,
+        "readout_nmse": 0.261203385234694
+      }
+    }
+  },
+  {
+    "uid": "inkling-reading-v4/calibration/wiki-999a1390de0dbb90e6ab6e",
+    "scores": {
+      "baseline": {
+        "kl": 1.8534694905392826,
+        "readout_nmse": 0.20754535868036328
+      },
+      "keys": {
+        "kl": 1.8291635564528406,
+        "readout_nmse": 0.21014459355501458
+      },
+      "values": {
+        "kl": 1.8534694905392826,
+        "readout_nmse": 0.21181512515613576
+      },
+      "both": {
+        "kl": 1.8291635564528406,
+        "readout_nmse": 0.21515968823223375
+      }
+    }
+  },
+  {
+    "uid": "inkling-reading-v4/calibration/quality-20015",
+    "scores": {
+      "baseline": {
+        "kl": 1.553336940240115,
+        "readout_nmse": 0.23002060525323031
+      },
+      "keys": {
+        "kl": 1.5457346853800118,
+        "readout_nmse": 0.23260574766027275
+      },
+      "values": {
+        "kl": 1.553336940240115,
+        "readout_nmse": 0.23132159047963796
+      },
+      "both": {
+        "kl": 1.5457346853800118,
+        "readout_nmse": 0.23460368435189594
+      }
+    }
+  },
+  {
+    "uid": "inkling-reading-v4/calibration/quality-20071",
+    "scores": {
+      "baseline": {
+        "kl": 1.5017123050056398,
+        "readout_nmse": 0.20468480950512458
+      },
+      "keys": {
+        "kl": 1.4946898207999766,
+        "readout_nmse": 0.20495992088399362
+      },
+      "values": {
+        "kl": 1.5017123050056398,
+        "readout_nmse": 0.2043531583767617
+      },
+      "both": {
+        "kl": 1.4946898207999766,
+        "readout_nmse": 0.2048991106421454
+      }
+    }
+  }
+]

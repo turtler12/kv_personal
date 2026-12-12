@@ -1,0 +1,83 @@
+{
+  "rows": [
+    {
+      "name": "native-small",
+      "oracle_only": false,
+      "scores": [
+        1.0,
+        0.6666666666666666,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "summary_sha256": "ca4b1d34bed7d25ec5f9a9eaed8bf811d62feacd843448c8ce4a4bfee91e543a"
+    },
+    {
+      "name": "baseline",
+      "oracle_only": false,
+      "scores": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "summary_sha256": "4d729e07d070e49c56af47f646176146021bd4714417ce13f73eb9495e47afb2"
+    },
+    {
+      "name": "key-scaled",
+      "oracle_only": false,
+      "scores": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "summary_sha256": "4396b0d3adf0d0e2683ff6004f4944118e4475c357a3a964a9dcf62a06601a9e"
+    },
+    {
+      "name": "value-scaled",
+      "oracle_only": false,
+      "scores": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "summary_sha256": "39fa8953ee06e391fdd9bf46c5fca73d888f47bb0530adfa099829ec39279bde"
+    },
+    {
+      "name": "both-scaled",
+      "oracle_only": false,
+      "scores": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "summary_sha256": "cefad6cd6ee4bad788d162b350238a88ea95f0ae13111e5b97f694afa9f770f6"
+    },
+    {
+      "name": "vector-fit",
+      "oracle_only": false,
+      "scores": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "summary_sha256": "488140105d11605863e0bc57697da86fa741c1d675e4243d681e224fcc78e628"
+    }
+  ],
+  "complete": true
+}
