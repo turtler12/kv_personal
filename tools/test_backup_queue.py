@@ -22,6 +22,9 @@ class QueueTests(unittest.TestCase):
         state = patch.object(queue, "STATE", self.base / "state")
         state.start()
         self.addCleanup(state.stop)
+        github = patch.object(backup_run, "GitHub")
+        github.start()
+        self.addCleanup(github.stop)
         self.conn = queue.database()
         self.addCleanup(self.conn.close)
         self.root = self.base / "runs"
@@ -80,6 +83,23 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(
             self.conn.execute("SELECT status FROM jobs").fetchone()[0], "verified"
         )
+
+    def test_public_destination_blocks_new_work(self):
+        with (
+            patch.object(
+                backup_run, "GitHub", side_effect=backup_run.DestinationError("public")
+            ),
+            patch.object(queue.subprocess, "run") as notify,
+            patch.object(queue, "process") as process,
+        ):
+            self.assertEqual(queue.drain(self.conn), 1)
+            self.assertEqual(queue.drain(self.conn), 1)
+            process.assert_not_called()
+            self.assertLessEqual(notify.call_count, 1)
+            self.assertEqual(
+                self.conn.execute("SELECT detail FROM destination").fetchone()[0],
+                "public",
+            )
 
     def test_tar_is_deterministic_and_respects_source_exclusions(self):
         folder = self.mark("small/empty", ".kv-backup-ready", "")

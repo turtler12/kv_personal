@@ -24,6 +24,9 @@ class Response:
 
 
 class MemoryGitHub:
+    def require_private(self):
+        pass
+
     find_asset = staticmethod(backup.GitHub.find_asset)
 
     def __init__(self):
@@ -221,6 +224,7 @@ class BackupTests(unittest.TestCase):
 
     def test_lost_upload_response_resumes_from_remote_digest(self):
         github = object.__new__(backup.GitHub)
+        github.require_private = Mock()
         stored = []
         path = self.base / "chunk"
         path.write_bytes(b"data")
@@ -249,6 +253,7 @@ class BackupTests(unittest.TestCase):
 
     def test_hidden_draft_found_on_second_list_page_without_creation(self):
         github = object.__new__(backup.GitHub)
+        github.require_private = Mock()
         github.session = Mock()
         digest = "a" * 64
         draft = {
@@ -277,6 +282,7 @@ class BackupTests(unittest.TestCase):
 
     def test_ambiguous_drafts_are_refused(self):
         github = object.__new__(backup.GitHub)
+        github.require_private = Mock()
         github.session = Mock()
 
         def request(method, url, **kwargs):
@@ -293,6 +299,7 @@ class BackupTests(unittest.TestCase):
 
     def test_creation_with_lost_response_is_not_repeated(self):
         github = object.__new__(backup.GitHub)
+        github.require_private = Mock()
         github.session = Mock()
         github.release = Mock(return_value=None)
         github.session.post.side_effect = requests.ConnectionError("response lost")
@@ -303,6 +310,7 @@ class BackupTests(unittest.TestCase):
 
     def test_lost_creation_response_resumes_visible_draft(self):
         github = object.__new__(backup.GitHub)
+        github.require_private = Mock()
         github.session = Mock()
         digest = "a" * 64
         draft = {
@@ -315,6 +323,30 @@ class BackupTests(unittest.TestCase):
         with patch.object(backup.time, "sleep"):
             self.assertEqual(github.obtain_release("run-test", digest), draft)
         self.assertEqual(github.session.post.call_count, 1)
+
+    def test_private_repo_identity_is_required_for_each_write(self):
+        for meta in [
+            {
+                "private": False,
+                "id": backup.REPOSITORY_ID,
+                "full_name": backup.REPOSITORY,
+            },
+            {"private": True, "id": 1, "full_name": backup.REPOSITORY},
+        ]:
+            github = object.__new__(backup.GitHub)
+            github.session = Mock()
+            response = Mock(status_code=200)
+            response.json.return_value = meta
+            github.session.request.return_value = response
+            with self.assertRaises(backup.BackupError):
+                github.request(
+                    "PATCH", "https://example.test/release", json={"draft": False}
+                )
+            self.assertEqual(
+                [call.args[0] for call in github.session.request.call_args_list],
+                ["GET"],
+            )
+            github.session.post.assert_not_called()
 
     def test_asset_limit_fails_before_creating_release(self):
         (self.root / "weights.pt").write_bytes(b"abcdefghijkl")

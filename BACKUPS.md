@@ -17,7 +17,7 @@ A run outside those directories can be queued directly. The SSH form uses an exi
 ~/.local/bin/kv-save status
 ```
 
-Use a fresh tag for a changed run. Offline hosts and interrupted uploads stay in the queue. A tag is bound to the snapshot’s manifest. The backup worker rejects source changes and records the verified remote release URL. Keep machine credentials out of run directories. External file dependencies need their own identified snapshot or downloadable, checksum-pinned upstream revision.
+Use a fresh tag for a changed run. The worker checks the repository’s immutable ID and private visibility at each scheduled scan and before each upload. If the destination becomes public or its ID changes, writes pause and the Mac requests attention. Offline hosts and interrupted uploads stay in the queue. A tag is bound to the snapshot’s manifest. The backup worker rejects source changes and records the verified remote release URL. Keep machine credentials out of run directories. External file dependencies need their own identified snapshot or downloadable, checksum-pinned upstream revision.
 
 ## Restore
 

@@ -56,6 +56,9 @@ def database():
         "(root TEXT,host TEXT,patterns TEXT,since_ns INTEGER,detail TEXT,"
         "PRIMARY KEY(root,host,patterns))"
     )
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS destination (id INTEGER PRIMARY KEY, detail TEXT, checked TEXT)"
+    )
     return conn
 
 
@@ -348,6 +351,37 @@ def push_commits(conn):
     return failed
 
 
+def destination_ok(conn):
+    try:
+        backup_run.GitHub()
+        detail, alert = "private", False
+    except (
+        backup_run.BackupError,
+        OSError,
+        ValueError,
+        subprocess.SubprocessError,
+    ) as exc:
+        detail, alert = str(exc), isinstance(exc, backup_run.DestinationError)
+    previous = conn.execute("SELECT detail FROM destination WHERE id=1").fetchone()
+    with conn:
+        conn.execute(
+            "INSERT OR REPLACE INTO destination VALUES(1,?,?)", (detail, now())
+        )
+    if detail == "private":
+        return True
+    print("Backup paused", detail, flush=True)
+    if alert and (not previous or previous[0] != detail) and sys.platform == "darwin":
+        subprocess.run(
+            [
+                "osascript",
+                "-e",
+                'display notification "Check the private GitHub repository. Uploads are paused." with title "KV backup"',
+            ],
+            check=False,
+        )
+    return False
+
+
 def drain(conn):
     # A foreground retry and the scheduled worker may be started at the same moment.
     with (STATE / "worker.lock").open("a+") as lock:
@@ -355,6 +389,8 @@ def drain(conn):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return 0
+        if not destination_ok(conn):
+            return 1
         failed = discover(conn) + push_commits(conn)
         jobs = conn.execute(
             "SELECT * FROM jobs WHERE status != 'verified' ORDER BY updated"
@@ -419,6 +455,9 @@ def main():
         elif args.command == "drain":
             return drain(conn)
         else:
+            target = conn.execute("SELECT * FROM destination WHERE id=1").fetchone()
+            if target:
+                print("destination", target["detail"], target["checked"], sep="\t")
             for row in conn.execute("SELECT * FROM watches ORDER BY host,root"):
                 print(
                     "watch",

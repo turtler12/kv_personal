@@ -24,6 +24,7 @@ import uuid
 import requests
 
 REPOSITORY = "turtler12/kv_personal"
+REPOSITORY_ID = 1493069180
 API = "https://api.github.com/repos/" + REPOSITORY
 FORMAT = "kv-run-backup-v1"
 BLOCK_SIZE = 4 * 1024 * 1024
@@ -45,6 +46,10 @@ EXCLUDED_FILES = {
 
 
 class BackupError(RuntimeError):
+    pass
+
+
+class DestinationError(BackupError):
     pass
 
 
@@ -214,12 +219,22 @@ class GitHub:
                 "X-GitHub-Api-Version": "2022-11-28",
             }
         )
-        if not self.request("GET", API).json().get("private"):
-            raise BackupError("Backup destination must be private.")
+        self.require_private()
+
+    def require_private(self):
+        repo = self.request("GET", API, params={"kv_check": str(time.time_ns())}).json()
+        if repo.get("id") != REPOSITORY_ID or repo.get("full_name") != REPOSITORY:
+            raise DestinationError(
+                "Backup destination identity changed. Upload paused."
+            )
+        if repo.get("private") is not True:
+            raise DestinationError("Backup destination is public. Upload paused.")
 
     def request(self, method, url, allowed=(200,), **kwargs):
         for attempt in range(6):
             try:
+                if method in {"PATCH", "POST", "PUT", "DELETE"}:
+                    self.require_private()
                 response = self.session.request(method, url, timeout=(20, 90), **kwargs)
                 if response.status_code in allowed:
                     return response
@@ -278,6 +293,7 @@ class GitHub:
                 time.sleep(min(30, 2**attempt))
                 continue
             creation_attempted = True
+            self.require_private()
             try:
                 response = self.session.post(
                     API + "/releases",
@@ -355,6 +371,7 @@ class GitHub:
                 + uuid.uuid4().hex
                 + (".json" if kind == "manifest" else ".bin")
             )
+            self.require_private()
             try:
                 with path.open("rb") as stream:
                     response = self.session.post(
@@ -499,6 +516,7 @@ def publish(root, tag, chunk_size=DEFAULT_CHUNK_SIZE, github=None):
         ).json()
     if release["draft"]:
         raise BackupError("Release remains a draft.")
+    github.require_private()
     print("Published verified backup " + release["html_url"], flush=True)
     if manifest["excluded_paths"]:
         print(
