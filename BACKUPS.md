@@ -8,7 +8,7 @@ Finish writing the weights, optimizer or resume state, configs, indices, evaluat
 
 The Mac checks registered project directories every 15 minutes while logged in. It recognizes a final `complete.json`, an `index.json` with `"complete": true`, or a `.kv-backup-ready` file. A marker must have been stable for two minutes. The installed watches include the local KV results trees, the Inkling run directories on the training GPU, and its shared KV artifacts directory. Run `kv-save status` to see the exact coverage and last successful scans.
 
-A run outside those directories can be queued directly. The SSH form uses an existing trusted host and a private staging directory on the Mac. Keep the source available until the status is `verified`.
+A run outside those directories can be queued directly. The SSH form uses an existing trusted host. For large runs or limited free disk space it streams a deterministic tar through the Mac in verified chunks. The original run stays on the GPU. Small runs use a private staging directory. Keep the source available until the status is `verified`.
 
 ```sh
 ~/.local/bin/kv-save add --tag my-run-id --root /absolute/path/to/finished-run
@@ -27,7 +27,7 @@ From a checkout of this branch, restore a run into a new or empty folder with Py
 python3 tools/backup_run.py restore --tag my-run-id --output ./restored-run
 ```
 
-Restoration verifies each downloaded chunk and reconstructed file. The queue packs directories with many small files into a deterministic `run-files.tar` when the per-file layout could exceed GitHub’s release asset limit. Extract that tar inside a new directory. The historical repository and bulk checkpoint releases have their own manifests and restore tools attached to each release.
+Restoration verifies each downloaded chunk and reconstructed file. A streamed GPU release restores to `run-files.tar`. The queue also packs a local directory this way when the per-file layout could exceed GitHub’s release asset limit. Extract that tar inside a new directory. The historical repository and bulk checkpoint releases have their own manifests and restore tools attached to each release.
 
 ## Set up a replacement Mac
 
@@ -38,4 +38,4 @@ python3 tools/install_macos_backup.py
 ~/.local/bin/kv-save watch --ssh user@training-host --root /absolute/path/to/project/runs
 ```
 
-The queue and receipts live in `~/Library/Application Support/KV Personal Backup`. Logs are under `~/Library/Logs/KV Personal Backup`. The login worker retries pending work after a restart. On Linux or a GPU host with suitable private repository credentials, `python3 tools/backup_run.py publish --tag my-run-id --root /path/to/finished-run` uploads directly. Very large GPU backfills can use a short-lived repository-scoped job to upload directly from the training machine.
+The queue and receipts live in `~/Library/Application Support/KV Personal Backup`. Logs are under `~/Library/Logs/KV Personal Backup`. The login worker retries pending work after a restart. On Linux or a GPU host with suitable private repository credentials, `python3 tools/backup_run.py publish --tag my-run-id --root /path/to/finished-run` uploads directly. To force the streamed path from the Mac, use `python3 tools/remote_backup.py --ssh user@host --root /finished/run --tag my-run-id`. The Mac holds one upload chunk at a time. Large backfills can also use a short-lived repository-scoped job to upload directly from the training machine.

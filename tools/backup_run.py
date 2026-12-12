@@ -29,6 +29,7 @@ API = "https://api.github.com/repos/" + REPOSITORY
 FORMAT = "kv-run-backup-v1"
 BLOCK_SIZE = 4 * 1024 * 1024
 DEFAULT_CHUNK_SIZE = 256 * 1024 * 1024
+MAX_CHUNK_SIZE = 1920 * 1024 * 1024
 MAX_RELEASE_ASSETS = 1000
 EXCLUDED_DIRECTORIES = {".git", ".ssh", ".aws", ".gnupg"}
 EXCLUDED_FILES = {
@@ -428,10 +429,63 @@ class GitHub:
         raise BackupError("Download failed checksum verification after retries.")
 
 
-def publish(root, tag, chunk_size=DEFAULT_CHUNK_SIZE, github=None):
+def choose_chunk_size(tar_estimate):
+    """Round up to MiB boundaries, reserving one release asset for the manifest."""
+    slots = MAX_RELEASE_ASSETS - 1
+    if slots < 1:
+        raise BackupError("No release capacity remains for archive chunks.")
+    required = (tar_estimate + slots - 1) // slots
+    mib = 1024**2
+    rounded = ((required + mib - 1) // mib) * mib
+    # The estimate includes conservative PAX overhead. At the ceiling, inspect
+    # actual bytes before deciding whether this source really needs splitting.
+    return min(MAX_CHUNK_SIZE, max(DEFAULT_CHUNK_SIZE, rounded))
+
+
+def previous_chunk_size(github, tag, scratch=None, archive_format=None):
+    """Preserve an existing snapshot's boundaries even if sizing rules change."""
+    release = github.release(tag)
+    if not release:
+        return None
+    match = re.match(
+        r"^" + FORMAT + r"\nManifest SHA256 ([0-9a-f]{64})(?:\n|$)",
+        release.get("body", ""),
+    )
+    if not match:
+        raise BackupError("This tag belongs to another backup. Use a new tag.")
+    asset = github.find_asset(github.assets(release), "manifest", match[1])
+    if not asset:
+        return None
+    with tempfile.TemporaryDirectory(
+        prefix="kv-backup-manifest-", dir=scratch
+    ) as directory:
+        path = Path(directory) / "manifest.json"
+        github.download(asset, path)
+        manifest = json.loads(path.read_bytes())
+    validate_manifest(manifest)
+    if (
+        archive_format
+        and manifest.get("remote_archive", {}).get("format") != archive_format
+    ):
+        raise BackupError("This tag uses a different backup layout. Use a new tag.")
+    return manifest["chunk_bytes"]
+
+
+def publish(root, tag, chunk_size=None, github=None):
     if root.is_symlink():
         raise BackupError("Supply the actual source path, not a symlink.")
     root = root.resolve(strict=True)
+    github = github or GitHub()
+    if chunk_size is None:
+        chunk_size = previous_chunk_size(github, tag)
+        if chunk_size is None:
+            chunk_size = (
+                choose_chunk_size(root.stat().st_size)
+                if root.is_file()
+                else DEFAULT_CHUNK_SIZE
+            )
+    if type(chunk_size) is not int or not 0 < chunk_size <= MAX_CHUNK_SIZE:
+        raise BackupError("Invalid chunk size.")
     manifest, snapshot = inspect_source(root, chunk_size)
     required_chunks = {
         (chunk["sha256"], chunk["bytes"])
@@ -446,7 +500,6 @@ def publish(root, tag, chunk_size=DEFAULT_CHUNK_SIZE, github=None):
         )
     data = encoded(manifest)
     manifest_digest = hashlib.sha256(data).hexdigest()
-    github = github or GitHub()
     release = github.obtain_release(tag, manifest_digest)
     assets = github.assets(release)
     required_assets = [("manifest", manifest_digest, len(data))]
@@ -575,7 +628,7 @@ def validate_manifest(manifest):
             if (
                 not re.fullmatch(r"[0-9a-f]{64}", chunk["sha256"])
                 or type(chunk["bytes"]) is not int
-                or not 0 < chunk["bytes"] <= DEFAULT_CHUNK_SIZE
+                or not 0 < chunk["bytes"] <= MAX_CHUNK_SIZE
             ):
                 raise BackupError("Invalid chunk metadata.")
         if sum(chunk["bytes"] for chunk in item["chunks"]) != item["bytes"]:

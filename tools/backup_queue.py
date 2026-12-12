@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 
 import backup_run
+import remote_backup
 from completed_runs import completed
 
 
@@ -238,10 +239,74 @@ def make_tar(root, inventory, target):
         raise ValueError("The run changed while packing. Retry once it finishes.")
 
 
+def remote_layout(job, spool):
+    """Persist representation before writing so retries never switch manifests."""
+    folder = STATE / "remote-layout"
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    receipt = folder / (job["tag"] + ".json")
+    info = remote_backup.preflight(job["host"], job["source"])
+    free = shutil.disk_usage(STATE).free
+    if receipt.exists():
+        choice = json.loads(receipt.read_bytes())
+        if (choice["host"], choice["source"]) != (job["host"], job["source"]):
+            raise ValueError("Remote layout receipt belongs to another source.")
+        mode = choice["mode"]
+    elif spool.exists():
+        # Old in-flight jobs already mirrored before this version was installed.
+        mode = "mirror"
+    else:
+        mode = "stream" if remote_backup.should_stream(info, free) else "mirror"
+        github = backup_run.GitHub()
+        release = github.release(job["tag"])
+        if release:
+            # Honor a prior tag even when its local receipt/staging was lost.
+            mode = "mirror"
+            match = re.match(
+                r"^" + backup_run.FORMAT + r"\nManifest SHA256 ([0-9a-f]{64})(?:\n|$)",
+                release.get("body", ""),
+            )
+            if match:
+                asset = github.find_asset(github.assets(release), "manifest", match[1])
+                if asset:
+                    with tempfile.TemporaryDirectory(dir=STATE) as temp:
+                        path = Path(temp) / "manifest.json"
+                        github.download(asset, path)
+                        manifest = json.loads(path.read_bytes())
+                        backup_run.validate_manifest(manifest)
+                        if (
+                            manifest.get("remote_archive", {}).get("format")
+                            == "pax-tar-v1"
+                        ):
+                            mode = "stream"
+    if mode not in {"mirror", "stream"}:
+        raise ValueError("Unknown persisted remote backup layout.")
+    if mode == "mirror" and remote_backup.should_stream(
+        info, free, threshold=float("inf")
+    ):
+        raise ValueError(
+            "Insufficient local disk for this legacy mirrored retry. Source and draft are safe. "
+            "Use a new tag with tools/remote_backup.py --ssh HOST --root SOURCE --tag NEW_TAG "
+            "or free enough local space."
+        )
+    if not receipt.exists():
+        with tempfile.NamedTemporaryFile(dir=folder, delete=False) as handle:
+            handle.write(
+                backup_run.encoded(
+                    {"host": job["host"], "source": job["source"], "mode": mode}
+                )
+            )
+            temporary = Path(handle.name)
+        temporary.replace(receipt)
+    return mode
+
+
 def process(job):
     source = Path(job["source"])
     spool = STATE / "remote-staging" / job["tag"]
     if job["host"]:
+        if remote_layout(job, spool) == "stream":
+            remote_backup.publish(job["host"], job["source"], job["tag"], scratch=STATE)
+            return "https://github.com/turtler12/kv_personal/releases/tag/" + job["tag"]
         remote_mirror(job, spool)
         remote_mirror(job, spool, verify=True)
         source = spool

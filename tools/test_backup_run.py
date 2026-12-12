@@ -54,7 +54,7 @@ class MemoryGitHub:
         return dict(self.saved_release)
 
     def release(self, tag):
-        return dict(self.saved_release)
+        return dict(self.saved_release) if self.saved_release else None
 
     def assets(self, release):
         return [dict(asset) for asset in self.stored]
@@ -214,6 +214,28 @@ class BackupTests(unittest.TestCase):
         manifest["directories"] = [{"path": "parent/child", "mode": 0o755}]
         with self.assertRaisesRegex(backup.BackupError, "also an archive directory"):
             backup.validate_manifest(manifest)
+
+    def test_auto_sizes_local_file_and_retains_retry_boundaries(self):
+        source = self.root / "large.tar"
+        source.write_bytes(b"weights" * 2000)
+        with (
+            patch.object(backup, "DEFAULT_CHUNK_SIZE", 4096),
+            patch.object(backup, "MAX_RELEASE_ASSETS", 3),
+        ):
+            original = backup.publish(source, "auto-file", github=self.github)
+        self.assertGreater(original["chunk_bytes"], 4096)
+        with patch.object(
+            backup,
+            "choose_chunk_size",
+            side_effect=AssertionError("Use original boundaries"),
+        ):
+            self.assertEqual(
+                backup.publish(source, "auto-file", github=self.github), original
+            )
+        backup.restore("auto-file", self.base / "restored", github=self.github)
+        self.assertEqual(
+            (self.base / "restored/large.tar").read_bytes(), source.read_bytes()
+        )
 
     def test_single_file_root(self):
         source = self.root / "weights.pt"

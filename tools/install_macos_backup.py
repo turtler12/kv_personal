@@ -36,7 +36,12 @@ def main():
     BIN.mkdir(mode=0o700, exist_ok=True)
     LOGS.mkdir(mode=0o700, parents=True, exist_ok=True)
     here = Path(__file__).parent
-    for script in ("backup_run.py", "backup_queue.py", "completed_runs.py"):
+    for script in (
+        "backup_run.py",
+        "backup_queue.py",
+        "completed_runs.py",
+        "remote_backup.py",
+    ):
         replace(BIN / script, (here / script).read_bytes(), 0o700)
     wrapper = HOME / ".local/bin/kv-save"
     if wrapper.exists() and b"KV Personal Backup" not in wrapper.read_bytes():
